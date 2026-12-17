@@ -1,0 +1,102 @@
+<div align="center">
+
+# 🛠️ TechFlex Toolkit
+
+**Production-Ready Bilingual (עברית RTL / English LTR) IT Technician & System Deployment Suite**  
+**ערכת כלים מקצועית ודו-לשונית לטכנאי IT, תיקון רשתות, התקנות תוכנה ופריסת אופיס (אונליין ואופליין)**
+
+[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B%20%7C%20WPF-0284C7?style=for-the-badge&logo=powershell&logoColor=white)](https://github.com/dor2500/TechFlex-Toolkit)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0F172A?style=for-the-badge&logo=windows&logoColor=38BDF8)](https://github.com/dor2500/TechFlex-Toolkit)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
+
+---
+
+### ⚡ Quick Online Run (One-Liner) / הרצה מהירה אונליין
+
+Run directly from an **Administrator PowerShell** window (auto-elevates if needed):  
+הריצו ישירות מתוך חלון **PowerShell** (מבקש הרשאות מנהל אוטומטית):
+
+```powershell
+irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | iex
+```
+
+</div>
+
+---
+
+## 📸 Screenshots / צילומי מסך
+
+| English (LTR) — Network & Diagnostics | עברית (RTL) — רשת ואבחון |
+| :---: | :---: |
+| ![English Network](docs/screenshots/en-network.png) | ![Hebrew Network](docs/screenshots/he-network.png) |
+
+| Software & Store (Hybrid Engine) | התקנות תוכנה וחנות (עברית) |
+| :---: | :---: |
+| ![English Software](docs/screenshots/en-software.png) | ![Hebrew Software](docs/screenshots/he-software.png) |
+
+| Microsoft Office Deployment | כלי מערכת מהירים (עברית) |
+| :---: | :---: |
+| ![English Office](docs/screenshots/en-office.png) | ![Hebrew System Tools](docs/screenshots/he-systools.png) |
+
+---
+
+## ✨ Features / תכונות עיקריות
+
+### 🌐 Bilingual Live UI (`HE / EN`) + Windows 11 Dark Mode
+- Instant live toggle between **Hebrew (`RightToLeft`)** and **English (`LeftToRight`)** without restarting.
+- Auto-detects Windows UI culture on startup.
+- Always-visible **System Info Dashboard** (Computer Name, Primary Active IPv4, MAC Address, Windows Version & Build, Online/Offline status) with **Copy** and **Refresh** buttons.
+- Non-blocking **PowerShell Runspaces** with a color-coded **Live Execution Console** (`INFO`, `OK`, `WARN`, `ERR`).
+
+### 🔌 Network Repair & Diagnostics (`modules/network.ps1`)
+- **Release IP** (`ipconfig /release`) & **Renew IP** (`ipconfig /renew`)
+- **Flush DNS** (`ipconfig /flushdns`)
+- **Full Network Reset Combo** (`release` → `renew` → `flushdns` → `netsh winsock reset` → `netsh int ip reset`)
+- **Quick Ping Test** (`8.8.8.8`, `1.1.1.1`, and detected Default Gateway)
+- **Network Connections** shortcut (`ncpa.cpl`) + live active adapters table.
+
+### 📦 Hybrid Software & Microsoft Store Engine (`modules/apps.ps1`)
+1. Checks local `./OfflineApps/` first (supports `.exe`, `.msi`, `.msix`, `.appx`).
+2. Falls back to `winget` (`--silent --accept-package-agreements --accept-source-agreements`) when online.
+3. Includes **Download for Offline** to pre-stage packages onto a USB drive.
+- **Store Apps:** Company Portal (`9WZDNCRFJ3PZ`), Adobe Acrobat Reader DC
+- **Essential Freeware:** Google Chrome, 7-Zip, VLC Media Player, Notepad++, Foxit PDF Reader, Everything Search, AnyDesk, RustDesk, PuTTY, WinRAR, Greenshot.
+
+### 📄 Microsoft Office Deployment (`modules/office.ps1` + `modules/office/`)
+- Powered by the integrated [dor2500/office-installer](https://github.com/dor2500/office-installer) engine and official Microsoft **Office Deployment Tool (ODT)**.
+- Supports **Office 2013, 2016, 2019, 2021, 2024, and Microsoft 365**.
+- Choose **Hebrew (`he-il`)**, **English (`en-us`)**, or **Both**, **64-bit / 32-bit**, and **Online Install (`/configure`)**, **Download Offline (`/download`)**, or **Offline Install**.
+- Includes **Preview XML** and **Remove / Scrub Existing Office** (`<Remove All="TRUE" />`).
+
+### 🛠️ Quick System Tools (`modules/sysutils.ps1`)
+- Streamed **SFC** (`sfc /scannow`) & **DISM** (`DISM /Online /Cleanup-Image /RestoreHealth`)
+- Quick Launchers: Task Manager, Device Manager, Services, Disk Management, Event Viewer, Control Panel, Programs & Features, Windows Update
+- Power Actions (with confirmation): Restart, Shut Down, **Restart to UEFI / BIOS** (`shutdown /r /fw /t 0`).
+
+---
+
+## 💾 Offline USB Usage Guide / מדריך שימוש אופליין (דיסק און קי)
+
+1. Download **`TechFlex-Toolkit-Portable.zip`** from the [GitHub Releases](https://github.com/dor2500/TechFlex-Toolkit/releases) page and extract it to your technician USB drive.
+2. While connected to the internet, open `TechFlex-Toolkit.exe`:
+   - In **Software & Store**, select the apps you want and click **Download for Offline** (saves into `./OfflineApps/`).
+   - In **Microsoft Office**, select your Office version/language and choose **Download Offline Package (`/download`)** (saves into `./OfflineOffice/`).
+3. On any air-gapped or offline PC, plug in the USB drive and run `TechFlex-Toolkit.exe`! It will automatically detect and install from `./OfflineApps/` and `./OfflineOffice/`.
+
+---
+
+## 🔨 Build from Source / בנייה מקוד המקור
+
+```powershell
+git clone https://github.com/dor2500/TechFlex-Toolkit.git
+cd TechFlex-Toolkit
+.\build.ps1
+```
+
+`build.ps1` automatically installs `ps2exe` (if missing) and compiles `TechFlex-Toolkit.ps1` into `dist\TechFlex-Toolkit.exe` (with `-NoConsole`, `-RequireAdmin`, and `assets\app.ico`) plus `dist\TechFlex-Toolkit-Portable.zip`.
+
+---
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE). Copyright © 2026 [dor2500](https://github.com/dor2500).

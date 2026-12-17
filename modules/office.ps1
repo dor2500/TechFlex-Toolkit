@@ -1,0 +1,85 @@
+# office.ps1
+# TechFlex wrapper around dor2500/office-installer (modules/office/*.ps1).
+
+$script:OfficeCoreDir = Join-Path $PSScriptRoot 'office'
+. (Join-Path $script:OfficeCoreDir 'OfficeCatalog.ps1')
+. (Join-Path $script:OfficeCoreDir 'ConfigGenerator.ps1')
+. (Join-Path $script:OfficeCoreDir 'DeploymentEngine.ps1')
+
+function Get-TechFlexOfficeVersions {
+    # Expose 2013, 2016, 2019, 2021, 2024, and Microsoft 365
+    return @(Get-OfficeVersionsCatalog | Where-Object { $_.Id -in @('M365', '2024', '2021', '2019', '2016', '2013') })
+}
+
+function New-TechFlexOfficeXml {
+    param(
+        [Parameter(Mandatory)][string]$VersionId,
+        [Parameter(Mandatory)][string]$ProductId,
+        [Parameter(Mandatory)][string]$Channel,
+        [string]$Architecture = '64',
+        [string[]]$Languages = @('he-il'),
+        [string]$SourcePath = '',
+        [bool]$SilentInstall = $false
+    )
+
+    $engine = if ($VersionId -eq '2013') { 'ODT2013' } else { 'ODT' }
+    return New-OfficeConfigurationXml `
+        -Engine $engine `
+        -ProductId $ProductId `
+        -Architecture $Architecture `
+        -Channel $Channel `
+        -Languages $Languages `
+        -AcceptEula $true `
+        -SilentInstall $SilentInstall `
+        -RemoveMsi $true `
+        -EnableUpdates $true `
+        -SourcePath $SourcePath
+}
+
+function Invoke-TechFlexOfficeScrub {
+    param(
+        [Parameter(Mandatory)][string]$WorkDir,
+        [scriptblock]$LogCallback
+    )
+
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+
+    & $log 'Preparing Office Click-to-Run removal configuration...' 'INFO'
+    if (-not (Test-Path -LiteralPath $WorkDir)) {
+        New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
+    }
+
+    $removeXml = @"
+<Configuration>
+  <Remove All="TRUE" />
+  <Display Level="None" AcceptEULA="TRUE" />
+  <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
+</Configuration>
+"@
+
+    $setupExe = Install-OfficeDeploymentTool -WorkDir $WorkDir -Engine 'ODT' -LogCallback {
+        param($m)
+        & $log $m 'INFO'
+    }
+
+    $removePath = Join-Path $WorkDir 'remove-office.xml'
+    [System.IO.File]::WriteAllText($removePath, $removeXml, [System.Text.UTF8Encoding]::new($false))
+    & $log "Running: `"$setupExe`" /configure `"$removePath`"" 'INFO'
+
+    $proc = Start-Process -FilePath $setupExe -ArgumentList "/configure `"$removePath`"" -Wait -PassThru
+    if ($proc.ExitCode -eq 0) {
+        & $log 'Existing Microsoft Office installation(s) removed cleanly.' 'OK'
+        return 0
+    }
+    elseif ($proc.ExitCode -eq 3010) {
+        & $log 'Office removed. A system restart is recommended.' 'WARN'
+        return 3010
+    }
+    else {
+        & $log "Office removal exited with code $($proc.ExitCode)." 'WARN'
+        return $proc.ExitCode
+    }
+}

@@ -1,0 +1,16 @@
+# Compiled binaries & release artifacts
+dist/*.exe
+dist/*.zip
+dist/portable_staging/
+
+# Large offline installer binaries (keep folder structure via .gitkeep)
+OfflineApps/*
+!OfflineApps/.gitkeep
+OfflineOffice/*
+!OfflineOffice/.gitkeep
+
+# Temporary & OS files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
