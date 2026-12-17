@@ -43,6 +43,7 @@ if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
 . (Join-Path $script:ModulesDir 'sysutils.ps1')
 . (Join-Path $script:ModulesDir 'diagnostics.ps1')
 . (Join-Path $script:ModulesDir 'ai_agent.ps1')
+. (Join-Path $script:ModulesDir 'autorepair.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -610,6 +611,8 @@ $script:MainWindowXaml = @'
                                     <WrapPanel x:Name="PanelHardwareApps" Margin="0,0,0,14"/>
                                     <TextBlock x:Name="TxtAppsNetBootGroup" Text="Network, Remote &amp; Boot USB" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelNetBootApps" Margin="0,0,0,14"/>
+                                    <TextBlock x:Name="TxtAppsGitHubGroup" Text="GitHub Open-Source IT Suite" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <WrapPanel x:Name="PanelGitHubApps" Margin="0,0,0,14"/>
                                     <TextBlock x:Name="TxtAppsStoreGroup" Text="Microsoft Store Apps" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelStoreApps" Margin="0,0,0,14"/>
                                     <TextBlock x:Name="TxtAppsFreewareGroup" Text="Essential Freeware &amp; Cleanup" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
@@ -776,6 +779,12 @@ $script:MainWindowXaml = @'
                                             <TextBlock x:Name="TxtSysUpdateDesc" Text="ms-settings:windowsupdate" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
+                                    <Button x:Name="BtnSysWinUtil" Style="{StaticResource FluentButton}" Margin="8,0,0,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtSysWinUtil" Text="Chris Titus WinUtil" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TxtSysWinUtilDesc" Text="GitHub open-source Windows utility" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
                                 </UniformGrid>
 
                                 <TextBlock x:Name="TxtSysConsolesGroup" Text="Administrative Consoles" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
@@ -828,6 +837,7 @@ $script:MainWindowXaml = @'
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button x:Name="BtnDiagScan" Style="{StaticResource AccentButton}" Content="Run Full Deep Scan" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnDiagAutoFix" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Scan &amp; Auto-Fix" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnDiagExport" Style="{StaticResource FluentButton}" Content="Export Report (.txt)" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnDiagMinidump" Style="{StaticResource FluentButton}" Content="Open Minidump Folder"/>
                             </StackPanel>
@@ -1032,7 +1042,7 @@ function Start-TechFlexGui {
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
-        'TxtDiagHeader', 'TxtDiagSubheader', 'BtnDiagScan', 'BtnDiagExport', 'BtnDiagMinidump',
+        'TxtDiagHeader', 'TxtDiagSubheader', 'BtnDiagScan', 'BtnDiagAutoFix', 'BtnDiagExport', 'BtnDiagMinidump',
         'CardDiagHealth', 'LblDiagHealth', 'ValDiagHealth', 'LblDiagBsod', 'ValDiagBsod',
         'LblDiagHardware', 'ValDiagHardware', 'LblDiagResources', 'ValDiagResources', 'LblDiagServices', 'ValDiagServices',
         'TxtDiagSecAlerts', 'GridDiagAlerts', 'TxtDiagSecCrashes', 'GridDiagCrashes',
@@ -1044,7 +1054,7 @@ function Start-TechFlexGui {
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
         'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
-        'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
+        'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
         'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
         'LblOfficeLanguage', 'CmbOfficeLanguage', 'LblOfficeArch', 'CmbOfficeArch', 'LblOfficeMode', 'CmbOfficeMode',
         'BtnOfficeDeploy', 'BtnOfficePreviewXml', 'BtnOfficeScrub',
@@ -1055,7 +1065,7 @@ function Start-TechFlexGui {
         'BtnSysDism', 'TxtSysDism', 'TxtSysDismDesc', 'BtnSysDismClean', 'TxtSysDismClean', 'TxtSysDismCleanDesc',
         'BtnSysWinUpdateReset', 'TxtSysWinUpdateReset', 'TxtSysWinUpdateResetDesc', 'BtnSysChkdsk', 'TxtSysChkdsk', 'TxtSysChkdskDesc',
         'BtnSysClearTemp', 'TxtSysClearTemp', 'TxtSysClearTempDesc', 'BtnSysBatteryReport', 'TxtSysBatteryReport', 'TxtSysBatteryReportDesc',
-        'BtnSysUpdate', 'TxtSysUpdate', 'TxtSysUpdateDesc',
+        'BtnSysUpdate', 'TxtSysUpdate', 'TxtSysUpdateDesc', 'BtnSysWinUtil', 'TxtSysWinUtil', 'TxtSysWinUtilDesc',
         'TxtSysConsolesGroup', 'BtnSysTaskMgr', 'BtnSysDevMgmt', 'BtnSysServices', 'BtnSysDiskMgmt', 'BtnSysEventVwr',
         'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
@@ -1085,6 +1095,7 @@ function Start-TechFlexGui {
         OfficeCatalog = @(Get-TechFlexOfficeVersions)
         LastDiagReport = $null
         LastAiResult   = $null
+        PendingAutoFixes = $null
     })
 
     $writeLog = {
@@ -1182,6 +1193,7 @@ function Start-TechFlexGui {
         $controls.PanelSysinternalsApps.Children.Clear()
         $controls.PanelHardwareApps.Children.Clear()
         $controls.PanelNetBootApps.Children.Clear()
+        $controls.PanelGitHubApps.Children.Clear()
         $controls.PanelStoreApps.Children.Clear()
         $controls.PanelFreewareApps.Children.Clear()
         $state.AppChecks = @()
@@ -1232,6 +1244,7 @@ function Start-TechFlexGui {
                 'Sysinternals' { $controls.PanelSysinternalsApps }
                 'Hardware'     { $controls.PanelHardwareApps }
                 'NetBoot'      { $controls.PanelNetBootApps }
+                'GitHub'       { $controls.PanelGitHubApps }
                 'Store'        { $controls.PanelStoreApps }
                 default        { $controls.PanelFreewareApps }
             }
@@ -1338,6 +1351,7 @@ function Start-TechFlexGui {
         $controls.TxtAppsSysinternalsGroup.Text = $s.AppsSysinternalsGroup
         $controls.TxtAppsHardwareGroup.Text = $s.AppsHardwareGroup
         $controls.TxtAppsNetBootGroup.Text = $s.AppsNetBootGroup
+        $controls.TxtAppsGitHubGroup.Text = $s.AppsGitHubGroup
         $controls.TxtAppsStoreGroup.Text = $s.AppsStoreGroup
         $controls.TxtAppsFreewareGroup.Text = $s.AppsFreewareGroup
 
@@ -1381,6 +1395,8 @@ function Start-TechFlexGui {
         $controls.TxtSysBatteryReportDesc.Text = $s.SysBatteryReportDesc
         $controls.TxtSysUpdate.Text = $s.SysUpdate
         $controls.TxtSysUpdateDesc.Text = $s.SysUpdateDesc
+        $controls.TxtSysWinUtil.Text = $s.SysWinUtil
+        $controls.TxtSysWinUtilDesc.Text = $s.SysWinUtilDesc
         $controls.TxtSysConsolesGroup.Text = $s.SysConsolesGroup
         $controls.BtnSysTaskMgr.Content = $s.SysTaskMgr
         $controls.BtnSysDevMgmt.Content = $s.SysDevMgmt
@@ -1409,6 +1425,7 @@ function Start-TechFlexGui {
         $controls.TxtDiagHeader.Text = $s.DiagHeader
         $controls.TxtDiagSubheader.Text = $s.DiagSubheader
         $controls.BtnDiagScan.Content = $s.DiagBtnScan
+        $controls.BtnDiagAutoFix.Content = $s.DiagBtnAutoFix
         $controls.BtnDiagExport.Content = $s.DiagBtnExport
         $controls.BtnDiagMinidump.Content = $s.DiagBtnMinidump
         $controls.LblDiagHealth.Text = $s.DiagKpiHealth
@@ -1468,6 +1485,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'sysutils.ps1')
             . (Join-Path $ModulesDir 'diagnostics.ps1')
             . (Join-Path $ModulesDir 'ai_agent.ps1')
+            . (Join-Path $ModulesDir 'autorepair.ps1')
 
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
@@ -1529,6 +1547,33 @@ function Start-TechFlexGui {
                 & $buildAppCards
                 if ($state.LastDiagReport) { & $renderDiagnostics $state.LastDiagReport }
                 if ($state.LastAiResult) { & $renderAiResult $state.LastAiResult }
+                if ($null -ne $state.PendingAutoFixes) {
+                    $fixesToRun = @($state.PendingAutoFixes)
+                    $state.PendingAutoFixes = $null
+                    $s = $state.Strings
+                    if ($fixesToRun.Count -eq 0) {
+                        [System.Windows.MessageBox]::Show($s.AutoFixNoneFound, $s.AutoFixTitle, 'OK', 'Information') | Out-Null
+                    }
+                    else {
+                        $listLines = for ($idx = 0; $idx -lt $fixesToRun.Count; $idx++) {
+                            $txt = if ($state.Lang -eq 'he') { $fixesToRun[$idx].TitleHe } else { $fixesToRun[$idx].TitleEn }
+                            "$($idx + 1). $txt"
+                        }
+                        $msg = $s.AutoFixConfirmHeader + ($listLines -join "`n") + $s.AutoFixConfirmFooter
+                        if ([System.Windows.MessageBox]::Show($msg, $s.AutoFixTitle, 'YesNo', 'Question') -eq 'Yes') {
+                            $langNow = $state.Lang
+                            & $startAsyncTask {
+                                Invoke-AutoFixPlan -Fixes $TaskParams.Fixes -LogCallback $logCb
+                                $rep2 = Invoke-DeepSystemDiagnostics -LogCallback $logCb
+                                $aiRes2 = Invoke-AiDiagnosticAgent -AppRoot $AppRoot -Report $rep2 -Lang $TaskParams.Lang -SaveToHistory $true -LogCallback $logCb
+                                $SyncWindow.Dispatcher.Invoke([action]{
+                                    $SyncState.LastDiagReport = $rep2
+                                    $SyncState.LastAiResult = $aiRes2
+                                })
+                            } @{ Fixes = $fixesToRun; Lang = $langNow }
+                        }
+                    }
+                }
             }
         })
         $timer.Start()
@@ -1617,6 +1662,17 @@ function Start-TechFlexGui {
             $aiRes = Invoke-AiDiagnosticAgent -AppRoot $script:AppRoot -Report $state.LastDiagReport -Lang $state.Lang -SaveToHistory $false -LogCallback $writeLog
             & $renderAiResult $aiRes
         }
+    })
+    $controls.BtnDiagAutoFix.Add_Click({
+        $langNow = $state.Lang
+        & $startAsyncTask {
+            $rep = Invoke-DeepSystemDiagnostics -LogCallback $logCb
+            $fixes = @(Get-FixableSystemIssues -DiagReport $rep -LogCallback $logCb)
+            $SyncWindow.Dispatcher.Invoke([action]{
+                $SyncState.LastDiagReport = $rep
+                $SyncState.PendingAutoFixes = $fixes
+            })
+        } @{ Lang = $langNow }
     })
     $controls.BtnDiagExport.Add_Click({
         if (-not $state.LastDiagReport) {
@@ -1761,6 +1817,9 @@ function Start-TechFlexGui {
     $controls.BtnSysClearTemp.Add_Click({ & $startAsyncTask { Invoke-ClearTempCache -LogCallback $logCb } })
     $controls.BtnSysBatteryReport.Add_Click({ & $startAsyncTask { Invoke-BatteryReport -LogCallback $logCb } })
     $controls.BtnSysUpdate.Add_Click({ Start-SysTool 'ms-settings:windowsupdate' })
+    $controls.BtnSysWinUtil.Add_Click({
+        Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "irm https://christitus.com/win | iex"' -Verb RunAs
+    })
     $controls.BtnSysTaskMgr.Add_Click({ Start-SysTool 'taskmgr.exe' })
     $controls.BtnSysDevMgmt.Add_Click({ Start-SysTool 'devmgmt.msc' })
     $controls.BtnSysServices.Add_Click({ Start-SysTool 'services.msc' })

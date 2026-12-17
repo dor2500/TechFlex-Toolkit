@@ -53,6 +53,7 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - Non-blocking **PowerShell Runspaces** with a color-coded **Live Execution Console** (`INFO`, `OK`, `WARN`, `ERR`).
 
 ### 🔍 Deep System & BSOD Diagnostics + AI Agent (`modules/diagnostics.ps1` + `modules/ai_agent.ps1`)
+- **Guided Scan & Auto-Fix (`modules/autorepair.ps1`):** Click **Scan & Auto-Fix** to scan the PC for fixable problems (stopped automatic services, temp bloat, Windows Update stuck, Defender disabled, DNS/Winsock errors, BSOD/system file corruption), review the exact list, and click **Yes** to repair everything automatically.
 - **AI Diagnostic Agent (Offline + Optional Gemini Cloud):**
   - **Cross-Signal Correlation:** Automatically correlates `BugCheck` codes + `WHEA-Logger` + `Kernel-Power 41` + Device Manager faults to pinpoint root causes (e.g., GPU TDR, RAM, PSU/Thermal, or Storage).
   - **Persistent Learning Memory (`./AiMemory/`):** Saves scan snapshots to `history.json` to detect recurring BSODs and memory/health trends across sessions. Technicians can click **Mark Fix Worked** (`knowledge.json`) so the agent remembers and prioritizes proven fixes on future scans.
@@ -77,6 +78,7 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - **Sysinternals & BSOD Forensics:** Microsoft Sysinternals Suite, Process Explorer, Autoruns, TCPView, NirSoft BlueScreenView, Display Driver Uninstaller (DDU)
 - **Hardware, SMART & Stress Testing:** CrystalDiskInfo, HWiNFO, CPU-Z, GPU-Z, OCCT Stress Test, WizTree Disk Analyzer, TreeSize Free
 - **Network, Remote & Boot USB:** Rufus, Ventoy, Wireshark, Nmap, Angry IP Scanner, WinSCP, PuTTY, AnyDesk, RustDesk, TeamViewer
+- **GitHub Open-Source IT Suite:** Microsoft PowerToys, Windows Terminal, PowerShell 7, UniGetUI, Optimizer, Win11Debloat, FanControl, LibreHardwareMonitor, Bulk Crap Uninstaller, NanaZip, LocalSend, ShareX, VeraCrypt, KeePassXC, Bitwarden, OpenHashTab (plus 1-click **Chris Titus WinUtil** launcher in System Tools).
 - **Essential Freeware & Cleanup:** Google Chrome, 7-Zip, WinRAR, VLC Media Player, Notepad++, Foxit PDF Reader, Everything Search, Greenshot, BleachBit, Revo Uninstaller
 - **1-Click "Select Tech Pack"** button to stage core technician repair tools instantly.
 

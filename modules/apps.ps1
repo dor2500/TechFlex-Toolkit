@@ -37,6 +37,24 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'RustDesk'; Name = 'RustDesk'; Category = 'NetBoot'; WingetId = 'RustDesk.RustDesk'; Source = 'winget'; SilentArgs = '--silent-install'; FilePattern = '*rustdesk*'; TechPack = $true },
         [PSCustomObject]@{ Id = 'TeamViewer'; Name = 'TeamViewer'; Category = 'NetBoot'; WingetId = 'TeamViewer.TeamViewer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeamViewer*'; TechPack = $false },
 
+        # === GitHub Open-Source IT Suite ===
+        [PSCustomObject]@{ Id = 'PowerToys'; Name = 'Microsoft PowerToys'; Category = 'GitHub'; WingetId = 'Microsoft.PowerToys'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PowerToys*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'WindowsTerminal'; Name = 'Windows Terminal'; Category = 'GitHub'; WingetId = 'Microsoft.WindowsTerminal'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WindowsTerminal*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'PowerShell7'; Name = 'PowerShell 7'; Category = 'GitHub'; WingetId = 'Microsoft.PowerShell'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*PowerShell*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'UniGetUI'; Name = 'UniGetUI (Winget GUI)'; Category = 'GitHub'; WingetId = 'Marticliment.UniGetUI'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*UniGetUI*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Optimizer'; Name = 'Optimizer (Win Tweaks)'; Category = 'GitHub'; WingetId = 'hellzerg.optimizer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Optimizer*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Win11Debloat'; Name = 'Win11Debloat'; Category = 'GitHub'; WingetId = 'Raphire.Win11Debloat'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Win11Debloat*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'FanControl'; Name = 'FanControl (Thermal)'; Category = 'GitHub'; WingetId = 'Rem0o.FanControl'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FanControl*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'LibreHardwareMonitor'; Name = 'LibreHardwareMonitor'; Category = 'GitHub'; WingetId = 'LibreHardwareMonitor.LibreHardwareMonitor'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LibreHardwareMonitor*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'BCUninstaller'; Name = 'Bulk Crap Uninstaller'; Category = 'GitHub'; WingetId = 'Klocman.BulkCrapUninstaller'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*BCUninstaller*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'NanaZip'; Name = 'NanaZip (Win11 Archive)'; Category = 'GitHub'; WingetId = 'M2Team.NanaZip'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NanaZip*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'LocalSend'; Name = 'LocalSend (LAN Transfer)'; Category = 'GitHub'; WingetId = 'LocalSend.LocalSend'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*LocalSend*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'ShareX'; Name = 'ShareX (Capture + OCR)'; Category = 'GitHub'; WingetId = 'ShareX.ShareX'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*ShareX*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'VeraCrypt'; Name = 'VeraCrypt Encryption'; Category = 'GitHub'; WingetId = 'IDRIX.VeraCrypt'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*VeraCrypt*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'KeePassXC'; Name = 'KeePassXC'; Category = 'GitHub'; WingetId = 'KeePassXCTeam.KeePassXC'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*KeePassXC*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Bitwarden'; Name = 'Bitwarden'; Category = 'GitHub'; WingetId = 'Bitwarden.Bitwarden'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Bitwarden*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OpenHashTab'; Name = 'OpenHashTab (Checksums)'; Category = 'GitHub'; WingetId = 'OpenHashTab.OpenHashTab'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*OpenHashTab*'; TechPack = $false },
+
         # === Essential Freeware & Cleanup ===
         [PSCustomObject]@{ Id = 'Chrome'; Name = 'Google Chrome'; Category = 'Freeware'; WingetId = 'Google.Chrome'; Source = 'winget'; SilentArgs = '/silent /install'; FilePattern = '*Chrome*'; TechPack = $false },
         [PSCustomObject]@{ Id = '7Zip'; Name = '7-Zip'; Category = 'Freeware'; WingetId = '7zip.7zip'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*7z*'; TechPack = $true },

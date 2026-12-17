@@ -48,6 +48,7 @@
   "AppsSysinternalsGroup": "Sysinternals & BSOD Forensics",
   "AppsHardwareGroup": "Hardware, SMART & Stress Testing",
   "AppsNetBootGroup": "Network, Remote & Boot USB",
+  "AppsGitHubGroup": "GitHub Open-Source IT Suite",
   "AppsFreewareGroup": "Essential Freeware & Cleanup",
   "AppsOfflineReady": "Offline Ready",
   "AppsOnlineOnly": "Online (winget)",
@@ -118,6 +119,8 @@
   "SysDxdiag": "DirectX Diag",
   "SysMdsched": "Memory Diagnostic",
   "SysAdvStartup": "Advanced Startup / Safe Mode",
+  "SysWinUtil": "Chris Titus WinUtil",
+  "SysWinUtilDesc": "GitHub open-source Windows utility",
   "PowerConfirmAdvStartup": "Restart into Windows Advanced Startup (Safe Mode / Recovery)?",
   "SysPowerGroup": "Power & Firmware",
   "SysRestart": "Restart PC",
@@ -157,5 +160,10 @@
   "AiDefaultText": "Run a Deep Scan to activate the AI Agent. It correlates BSODs, hardware & trends and learns from past scans.",
   "AiFixPromptTitle": "Teach AI Agent",
   "AiFixPromptMsg": "What fix resolved this issue? (Saved to local AiMemory knowledge base)",
-  "AiFixSaved": "Learned fix saved to AiMemory for pattern"
+  "AiFixSaved": "Learned fix saved to AiMemory for pattern",
+  "DiagBtnAutoFix": "Scan & Auto-Fix",
+  "AutoFixTitle": "Guided Auto-Fix",
+  "AutoFixNoneFound": "No automatically fixable issues were found. Your system looks clean!",
+  "AutoFixConfirmHeader": "The following fixable issues were detected on this PC:\n\n",
+  "AutoFixConfirmFooter": "\n\nDo you want TechFlex Toolkit to repair all of them automatically?"
 }

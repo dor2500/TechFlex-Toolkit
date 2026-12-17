@@ -48,6 +48,7 @@
   "AppsSysinternalsGroup": "Sysinternals וניתוח BSOD",
   "AppsHardwareGroup": "חומרה, SMART ובדיקות מאמץ",
   "AppsNetBootGroup": "רשת, השתלטות ודיסקי אתחול",
+  "AppsGitHubGroup": "חבילת קוד פתוח מ-GitHub",
   "AppsFreewareGroup": "תוכנות חובה וניקוי מערכת",
   "AppsOfflineReady": "זמין באופליין",
   "AppsOnlineOnly": "אונליין (winget)",
@@ -118,6 +119,8 @@
   "SysDxdiag": "אבחון DirectX",
   "SysMdsched": "בדיקת זיכרון RAM",
   "SysAdvStartup": "אתחול מתקדם / מצב בטוח",
+  "SysWinUtil": "Chris Titus WinUtil",
+  "SysWinUtilDesc": "כלי קוד פתוח מוביל מ-GitHub",
   "PowerConfirmAdvStartup": "להפעיל מחדש למסך האתחול המתקדם (מצב בטוח / שחזור)?",
   "SysPowerGroup": "חשמל ו-UEFI",
   "SysRestart": "הפעל מחדש",
@@ -157,5 +160,10 @@
   "AiDefaultText": "הרץ סריקת עומק כדי להפעיל את סוכן ה-AI. הסוכן מצליב נתוני BSOD, חומרה ומגמות ולומד מסריקות קודמות.",
   "AiFixPromptTitle": "לימוד סוכן ה-AI",
   "AiFixPromptMsg": "איזה פתרון פתר את התקלה? (יישמר בזיכרון הלמידה המקומי AiMemory)",
-  "AiFixSaved": "הפתרון נשמר בזיכרון הלמידה עבור דפוס"
+  "AiFixSaved": "הפתרון נשמר בזיכרון הלמידה עבור דפוס",
+  "DiagBtnAutoFix": "סרוק ותקן באישור",
+  "AutoFixTitle": "תיקון אוטומטי באישור",
+  "AutoFixNoneFound": "לא נמצאו תקלות הניתנות לתיקון אוטומטי. המערכת נראית תקינה!",
+  "AutoFixConfirmHeader": "התקלות הבאות זוהו במחשב זה וניתנות לתיקון:\n\n",
+  "AutoFixConfirmFooter": "\n\nהאם ברצונך ש-TechFlex Toolkit יתקן את כולן באופן אוטומטי?"
 }
