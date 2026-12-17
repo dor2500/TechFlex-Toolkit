@@ -36,7 +36,7 @@ $ps2exeParams = @{
     Company      = 'dor2500'
     Product      = 'TechFlex-Toolkit'
     Copyright    = 'Copyright (c) 2026 dor2500 (MIT License)'
-    Version      = '1.5.8.0'
+    Version      = '1.5.9.0'
     STA          = $true
 }
 

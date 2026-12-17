@@ -273,6 +273,10 @@ function New-TechFlexAutounattendXml {
         [bool]$BypassWin11 = $true,
         [bool]$SkipOobe = $true,
         [bool]$HasPostInstall = $false,
+        [string]$LocalUsername = '',
+        [string]$LocalPassword = '',
+        [string]$ComputerName = '',
+        [bool]$AutoLogon = $true,
         [string]$Architecture = 'amd64'
     )
 
@@ -295,17 +299,64 @@ function New-TechFlexAutounattendXml {
 "@
     }
 
+    $compNameXml = ''
+    if (-not [string]::IsNullOrWhiteSpace($ComputerName)) {
+        $escPc = [System.Security.SecurityElement]::Escape($ComputerName.Trim())
+        $compNameXml = "      <ComputerName>$escPc</ComputerName>`r`n"
+    }
+
     $specBlock = ''
-    if ($SkipOobe) {
-        $specBlock = @"
-  <settings pass="specialize">
-    <component name="Microsoft-Windows-Deployment" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+    if ($SkipOobe -or $compNameXml) {
+        $bypassRun = if ($SkipOobe) {
+@"
       <RunSynchronous>
         <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
       </RunSynchronous>
-    </component>
+"@
+        } else { '' }
+        $specBlock = @"
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Deployment" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+$bypassRun    </component>
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+$compNameXml    </component>
   </settings>
 "@
+    }
+
+    $userAccountsXml = ''
+    $autoLogonXml = ''
+    if (-not [string]::IsNullOrWhiteSpace($LocalUsername)) {
+        $escUser = [System.Security.SecurityElement]::Escape($LocalUsername.Trim())
+        $escPass = [System.Security.SecurityElement]::Escape($LocalPassword)
+        $userAccountsXml = @"
+      <UserAccounts>
+        <LocalAccounts>
+          <LocalAccount wcm:action="add">
+            <Name>$escUser</Name>
+            <DisplayName>$escUser</DisplayName>
+            <Group>Administrators</Group>
+            <Password>
+              <Value>$escPass</Value>
+              <PlainText>true</PlainText>
+            </Password>
+          </LocalAccount>
+        </LocalAccounts>
+      </UserAccounts>
+"@
+        if ($AutoLogon) {
+            $autoLogonXml = @"
+      <AutoLogon>
+        <Enabled>true</Enabled>
+        <LogonCount>1</LogonCount>
+        <Username>$escUser</Username>
+        <Password>
+          <Value>$escPass</Value>
+          <PlainText>true</PlainText>
+        </Password>
+      </AutoLogon>
+"@
+        }
     }
 
     $oobeXml = ''
@@ -339,7 +390,7 @@ function New-TechFlexAutounattendXml {
 <unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
 $winPeBlock$specBlock  <settings pass="oobeSystem">
     <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-$oobeXml$firstLogonXml    </component>
+$oobeXml$userAccountsXml$autoLogonXml$firstLogonXml    </component>
   </settings>
 </unattend>
 "@
@@ -361,7 +412,14 @@ function Apply-CustomUnattendedToRoot {
     $hasDebloat = [bool]$CustomOptions.AutoDebloat
     $hasPost = ($hasApps -or $hasDebloat)
 
-    $xml = New-TechFlexAutounattendXml -BypassWin11 ([bool]$CustomOptions.BypassWin11) -SkipOobe ([bool]$CustomOptions.SkipOobe) -HasPostInstall $hasPost
+    $xml = New-TechFlexAutounattendXml `
+        -BypassWin11 ([bool]$CustomOptions.BypassWin11) `
+        -SkipOobe ([bool]$CustomOptions.SkipOobe) `
+        -HasPostInstall $hasPost `
+        -LocalUsername ([string]$CustomOptions.LocalUsername) `
+        -LocalPassword ([string]$CustomOptions.LocalPassword) `
+        -ComputerName ([string]$CustomOptions.ComputerName) `
+        -AutoLogon ([bool]$CustomOptions.AutoLogon)
     $unattendPath = Join-Path $TargetRoot 'autounattend.xml'
     [System.IO.File]::WriteAllText($unattendPath, $xml, [System.Text.UTF8Encoding]::new($false))
     & $log "Injected autounattend.xml (BypassWin11=$($CustomOptions.BypassWin11), SkipOobe=$($CustomOptions.SkipOobe), PostInstall=$hasPost)." 'OK'
@@ -390,9 +448,26 @@ function Apply-CustomUnattendedToRoot {
         }
 
         if ($hasApps) {
-            [void]$sb.AppendLine('# === Post-Install Software ===')
+            [void]$sb.AppendLine('# === Post-Install Software (OfflineApps first, then winget) ===')
+            $offlineSrc = [string]$CustomOptions.OfflineAppsDir
+            $offlineDst = Join-Path $postDir 'OfflineApps'
             foreach ($wid in $CustomOptions.WingetIds) {
-                [void]$sb.AppendLine("winget install --id $wid --exact --silent --accept-package-agreements --accept-source-agreements")
+                $copiedLocal = $false
+                if ($offlineSrc -and (Test-Path -LiteralPath $offlineSrc)) {
+                    $sub = Join-Path $offlineSrc $wid
+                    if (Test-Path -LiteralPath $sub) {
+                        $dstSub = Join-Path $offlineDst $wid
+                        New-Item -ItemType Directory -Path $dstSub -Force | Out-Null
+                        Copy-Item -Path (Join-Path $sub '*') -Destination $dstSub -Recurse -Force -ErrorAction SilentlyContinue
+                        $copiedLocal = $true
+                    }
+                }
+                if ($copiedLocal) {
+                    [void]$sb.AppendLine("Get-ChildItem -Path `"C:\TechFlexPostInstall\OfflineApps\$wid`" -File | Select-Object -First 1 | ForEach-Object { if (`$_.Extension -eq '.msi') { Start-Process msiexec.exe -ArgumentList `"/i `"`"`$(`$_.FullName)`"`" /qn /norestart`" -Wait } else { Start-Process `$_.FullName -ArgumentList '/S' -Wait } }")
+                }
+                else {
+                    [void]$sb.AppendLine("winget install --id $wid --exact --silent --accept-package-agreements --accept-source-agreements")
+                }
             }
         }
 

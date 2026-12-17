@@ -1102,15 +1102,34 @@ $script:MainWindowXaml = @'
                                 </StackPanel>
                             </Grid>
 
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,6,0,0">
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,2,0,0">
                                 <StackPanel>
-                                    <TextBlock x:Name="TxtIsoCustomGroup" Text="Custom Unattended ISO / USB Options (autounattend.xml)" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
-                                    <UniformGrid Columns="2">
-                                        <CheckBox x:Name="ChkIsoBypassWin11" Content="Bypass Win11 TPM / SecureBoot / RAM / CPU" IsChecked="True" Margin="0,0,8,6"/>
-                                        <CheckBox x:Name="ChkIsoSkipOobe" Content="Skip OOBE &amp; Microsoft Account (BypassNRO)" IsChecked="True" Margin="0,0,0,6"/>
-                                        <CheckBox x:Name="ChkIsoAutoDebloat" Content="Auto-Debloat &amp; Privacy Hardening on First Boot" IsChecked="True" Margin="0,0,8,0"/>
-                                        <CheckBox x:Name="ChkIsoPostApps" Content="Auto-Install Selected Apps / Tech Pack After Setup" IsChecked="True"/>
+                                    <TextBlock x:Name="TxtIsoCustomGroup" Text="Custom Unattended ISO / USB Options (autounattend.xml)" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                                    <UniformGrid Columns="2" Margin="0,0,0,6">
+                                        <CheckBox x:Name="ChkIsoBypassWin11" Content="Bypass Win11 TPM / SecureBoot / RAM / CPU" IsChecked="True" Margin="0,0,8,4" FontSize="12"/>
+                                        <CheckBox x:Name="ChkIsoSkipOobe" Content="Skip OOBE &amp; Microsoft Account (BypassNRO)" IsChecked="True" Margin="0,0,0,4" FontSize="12"/>
+                                        <CheckBox x:Name="ChkIsoAutoDebloat" Content="Auto-Debloat &amp; Privacy Hardening on First Boot" IsChecked="True" Margin="0,0,8,4" FontSize="12"/>
+                                        <CheckBox x:Name="ChkIsoPostApps" Content="Auto-Install Apps After Setup" IsChecked="True" Margin="0,0,0,4" FontSize="12"/>
                                     </UniformGrid>
+                                    <UniformGrid Columns="3" Margin="0,0,0,6">
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock x:Name="LblIsoLocalUser" Text="Local Admin User (Optional)" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBox x:Name="TxtIsoLocalUser" Text="Admin" Height="26" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="4,0,4,0">
+                                            <TextBlock x:Name="LblIsoLocalPass" Text="Password (Optional)" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBox x:Name="TxtIsoLocalPass" Text="" Height="26" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="8,0,0,0">
+                                            <TextBlock x:Name="LblIsoCompName" Text="Computer Name (Optional)" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBox x:Name="TxtIsoCompName" Text="" Height="26" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <CheckBox x:Name="ChkIsoAutoLogon" Content="Auto-Login on First Boot" IsChecked="True" FontSize="12" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                        <Button x:Name="BtnIsoPickApps" Style="{StaticResource FluentButton}" Content="Choose Post-Install Apps..." Padding="10,4" FontSize="12" Margin="0,0,10,0"/>
+                                        <TextBlock x:Name="TxtIsoAppsSummary" Text="Post-Install Apps: Tech Pack" FontSize="11.5" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -1190,6 +1209,7 @@ function Start-TechFlexGui {
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtIsoHeader', 'TxtIsoSubheader', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
         'TxtIsoCustomGroup', 'ChkIsoBypassWin11', 'ChkIsoSkipOobe', 'ChkIsoAutoDebloat', 'ChkIsoPostApps',
+        'LblIsoLocalUser', 'TxtIsoLocalUser', 'LblIsoLocalPass', 'TxtIsoLocalPass', 'LblIsoCompName', 'TxtIsoCompName', 'ChkIsoAutoLogon', 'BtnIsoPickApps', 'TxtIsoAppsSummary',
         'TxtDiagHeader', 'TxtDiagSubheader', 'BtnDiagScan', 'BtnDiagAutoFix', 'BtnDiagExport', 'BtnDiagMinidump',
         'CardDiagHealth', 'LblDiagHealth', 'ValDiagHealth', 'LblDiagBsod', 'ValDiagBsod',
         'LblDiagHardware', 'ValDiagHardware', 'LblDiagResources', 'ValDiagResources', 'LblDiagServices', 'ValDiagServices',
@@ -1349,6 +1369,8 @@ function Start-TechFlexGui {
         $cnt = @($state.AppChecks | Where-Object { $_.IsChecked -eq $true }).Count
         if ($state.Strings) {
             $controls.TxtAppsSelectedCount.Text = "$($state.Strings.AppsSelectedCount) $cnt"
+            $isoLabel = if ($cnt -gt 0) { "$cnt" } else { "Tech Pack" }
+            $controls.TxtIsoAppsSummary.Text = "$($state.Strings.IsoAppsSummaryPrefix) $isoLabel"
         }
     }
 
@@ -1664,6 +1686,11 @@ function Start-TechFlexGui {
         $controls.ChkIsoSkipOobe.Content = $s.IsoSkipOobe
         $controls.ChkIsoAutoDebloat.Content = $s.IsoAutoDebloat
         $controls.ChkIsoPostApps.Content = $s.IsoPostApps
+        $controls.LblIsoLocalUser.Text = $s.IsoLocalUserLabel
+        $controls.LblIsoLocalPass.Text = $s.IsoLocalPassLabel
+        $controls.LblIsoCompName.Text = $s.IsoCompNameLabel
+        $controls.ChkIsoAutoLogon.Content = $s.IsoAutoLogon
+        $controls.BtnIsoPickApps.Content = $s.IsoBtnPickApps
 
         if ($controls.CmbIsoOs.Items.Count -eq 0) {
             foreach ($isoItem in $state.IsoCatalog) { $controls.CmbIsoOs.Items.Add($isoItem.Name) | Out-Null }
@@ -1915,12 +1942,21 @@ function Start-TechFlexGui {
             $selectedIds = @()
         }
         return @{
-            BypassWin11 = ($controls.ChkIsoBypassWin11.IsChecked -eq $true)
-            SkipOobe    = ($controls.ChkIsoSkipOobe.IsChecked -eq $true)
-            AutoDebloat = ($controls.ChkIsoAutoDebloat.IsChecked -eq $true)
-            WingetIds   = $selectedIds
+            BypassWin11    = ($controls.ChkIsoBypassWin11.IsChecked -eq $true)
+            SkipOobe       = ($controls.ChkIsoSkipOobe.IsChecked -eq $true)
+            AutoDebloat    = ($controls.ChkIsoAutoDebloat.IsChecked -eq $true)
+            LocalUsername  = $controls.TxtIsoLocalUser.Text.Trim()
+            LocalPassword  = $controls.TxtIsoLocalPass.Text
+            ComputerName   = $controls.TxtIsoCompName.Text.Trim()
+            AutoLogon      = ($controls.ChkIsoAutoLogon.IsChecked -eq $true)
+            OfflineAppsDir = $script:OfflineAppsDir
+            WingetIds      = $selectedIds
         }
     }
+
+    $controls.BtnIsoPickApps.Add_Click({
+        & $setNavHighlight 2
+    })
 
     $controls.CmbIsoOs.Add_SelectionChanged({
         $idx = $controls.CmbIsoOs.SelectedIndex
