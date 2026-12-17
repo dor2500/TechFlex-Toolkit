@@ -52,7 +52,7 @@ function Get-ActiveAdaptersSummary {
 $script:CaptureFailed = $false
 
 Start-TechFlexGui -OnLoaded {
-    param($window, $controls, $state, $applyLanguage, $setNavHighlight, $writeLog, $renderDiagnostics, $renderAiResult)
+    param($window, $controls, $state, $applyLanguage, $setNavHighlight, $writeLog, $renderDiagnostics, $renderAiResult, $applyTheme)
 
     $settle = {
         param([int]$Ms = 300)
@@ -174,6 +174,12 @@ Start-TechFlexGui -OnLoaded {
 
         & $setNavHighlight 5
         & $shoot 'he-systools'
+
+        # Light Mode screenshot (English LTR)
+        & $applyLanguage 'en'
+        & $applyTheme 'Light'
+        & $setNavHighlight 0
+        & $shoot 'en-light'
     }
     catch {
         Write-Host "FAILED: $_ $($_.ScriptStackTrace)"

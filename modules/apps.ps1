@@ -36,6 +36,10 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'AnyDesk'; Name = 'AnyDesk'; Category = 'NetBoot'; WingetId = 'AnyDeskSoftwareGmbH.AnyDesk'; Source = 'winget'; SilentArgs = '--install "C:\Program Files (x86)\AnyDesk" --start-with-win --silent'; FilePattern = '*AnyDesk*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'RustDesk'; Name = 'RustDesk'; Category = 'NetBoot'; WingetId = 'RustDesk.RustDesk'; Source = 'winget'; SilentArgs = '--silent-install'; FilePattern = '*rustdesk*'; TechPack = $true },
         [PSCustomObject]@{ Id = 'TeamViewer'; Name = 'TeamViewer'; Category = 'NetBoot'; WingetId = 'TeamViewer.TeamViewer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeamViewer*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Tailscale'; Name = 'Tailscale Mesh VPN'; Category = 'NetBoot'; WingetId = 'Tailscale.Tailscale'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*tailscale*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'WireGuard'; Name = 'WireGuard VPN'; Category = 'NetBoot'; WingetId = 'WireGuard.WireGuard'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*wireguard*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OpenVPN'; Name = 'OpenVPN Connect'; Category = 'NetBoot'; WingetId = 'OpenVPNTechnologies.OpenVPN'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*openvpn*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'iPerf3'; Name = 'iPerf3 Bandwidth Test'; Category = 'NetBoot'; WingetId = 'ar51an.iPerf3'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*iperf*'; TechPack = $false },
 
         # === GitHub Open-Source IT Suite ===
         [PSCustomObject]@{ Id = 'PowerToys'; Name = 'Microsoft PowerToys'; Category = 'GitHub'; WingetId = 'Microsoft.PowerToys'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PowerToys*'; TechPack = $false },
@@ -54,6 +58,12 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'KeePassXC'; Name = 'KeePassXC'; Category = 'GitHub'; WingetId = 'KeePassXCTeam.KeePassXC'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*KeePassXC*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Bitwarden'; Name = 'Bitwarden'; Category = 'GitHub'; WingetId = 'Bitwarden.Bitwarden'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Bitwarden*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OpenHashTab'; Name = 'OpenHashTab (Checksums)'; Category = 'GitHub'; WingetId = 'OpenHashTab.OpenHashTab'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*OpenHashTab*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Git'; Name = 'Git for Windows'; Category = 'GitHub'; WingetId = 'Git.Git'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Git-*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'VSCode'; Name = 'Visual Studio Code'; Category = 'GitHub'; WingetId = 'Microsoft.VisualStudioCode'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*VSCode*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SumatraPDF'; Name = 'SumatraPDF Viewer'; Category = 'GitHub'; WingetId = 'SumatraPDF.SumatraPDF'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SumatraPDF*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'ImageGlass'; Name = 'ImageGlass Viewer'; Category = 'GitHub'; WingetId = 'ImageGlass.ImageGlass'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*ImageGlass*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'EarTrumpet'; Name = 'EarTrumpet Audio Mixer'; Category = 'GitHub'; WingetId = 'File-New-Project.EarTrumpet'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*EarTrumpet*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'TwinkleTray'; Name = 'Twinkle Tray Brightness'; Category = 'GitHub'; WingetId = 'xanderfrangos.twinkletray'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Twinkle*'; TechPack = $false },
 
         # === Essential Freeware & Cleanup ===
         [PSCustomObject]@{ Id = 'Chrome'; Name = 'Google Chrome'; Category = 'Freeware'; WingetId = 'Google.Chrome'; Source = 'winget'; SilentArgs = '/silent /install'; FilePattern = '*Chrome*'; TechPack = $false },
@@ -65,7 +75,8 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'Everything'; Name = 'Everything Search'; Category = 'Freeware'; WingetId = 'voidtools.Everything'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Everything*'; TechPack = $true },
         [PSCustomObject]@{ Id = 'Greenshot'; Name = 'Greenshot'; Category = 'Freeware'; WingetId = 'Greenshot.Greenshot'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Greenshot*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'BleachBit'; Name = 'BleachBit Cleaner'; Category = 'Freeware'; WingetId = 'BleachBit.BleachBit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*BleachBit*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'RevoUninstaller'; Name = 'Revo Uninstaller'; Category = 'Freeware'; WingetId = 'RevoUninstaller.RevoUninstaller'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Revo*'; TechPack = $false }
+        [PSCustomObject]@{ Id = 'RevoUninstaller'; Name = 'Revo Uninstaller'; Category = 'Freeware'; WingetId = 'RevoUninstaller.RevoUninstaller'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Revo*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'TeraCopy'; Name = 'TeraCopy Fast Copy'; Category = 'Freeware'; WingetId = 'CodeSector.TeraCopy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeraCopy*'; TechPack = $true }
     )
 }
 

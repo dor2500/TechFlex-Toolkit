@@ -42,12 +42,16 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 | :---: | :---: |
 | ![English Office](docs/screenshots/en-office.png) | ![Hebrew System Tools](docs/screenshots/he-systools.png) |
 
+| Light Mode (Fluent Light) |
+| :---: |
+| ![English Light Mode](docs/screenshots/en-light.png) |
+
 ---
 
 ## ✨ Features / תכונות עיקריות
 
-### 🌐 Bilingual Live UI (`HE / EN`) + Windows 11 Dark Mode
-- Instant live toggle between **Hebrew (`RightToLeft`)** and **English (`LeftToRight`)** without restarting.
+### 🌐 Bilingual Live UI (`HE / EN`) + Light / Dark Mode
+- Instant live toggle between **Hebrew (`RightToLeft`)** and **English (`LeftToRight`)** and between **Dark Mode** and **Light Mode** without restarting.
 - Auto-detects Windows UI culture on startup.
 - Always-visible **System Info Dashboard** (Computer Name, Primary Active IPv4, MAC Address, Windows Version & Build, Online/Offline status) with **Copy** and **Refresh** buttons.
 - Non-blocking **PowerShell Runspaces** with a color-coded **Live Execution Console** (`INFO`, `OK`, `WARN`, `ERR`).
@@ -78,10 +82,10 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - **Store Apps:** Company Portal (`9WZDNCRFJ3PZ`), Adobe Acrobat Reader DC
 - **Sysinternals & BSOD Forensics:** Microsoft Sysinternals Suite, Process Explorer, Autoruns, TCPView, NirSoft BlueScreenView, Display Driver Uninstaller (DDU)
 - **Hardware, SMART & Stress Testing:** CrystalDiskInfo, HWiNFO, CPU-Z, GPU-Z, OCCT Stress Test, WizTree Disk Analyzer, TreeSize Free
-- **Network, Remote & Boot USB:** Rufus, Ventoy, Wireshark, Nmap, Angry IP Scanner, WinSCP, PuTTY, AnyDesk, RustDesk, TeamViewer
-- **GitHub Open-Source IT Suite:** Microsoft PowerToys, Windows Terminal, PowerShell 7, UniGetUI, Optimizer, Win11Debloat, FanControl, LibreHardwareMonitor, Bulk Crap Uninstaller, NanaZip, LocalSend, ShareX, VeraCrypt, KeePassXC, Bitwarden, OpenHashTab (plus 1-click **Chris Titus WinUtil** launcher in System Tools).
-- **Essential Freeware & Cleanup:** Google Chrome, 7-Zip, WinRAR, VLC Media Player, Notepad++, Foxit PDF Reader, Everything Search, Greenshot, BleachBit, Revo Uninstaller
-- **1-Click "Select Tech Pack"** button to stage core technician repair tools instantly.
+- **Network, Remote, VPN & Boot USB:** Rufus, Ventoy, Wireshark, Nmap, Angry IP Scanner, WinSCP, PuTTY, AnyDesk, RustDesk, TeamViewer, Tailscale, WireGuard, OpenVPN, iPerf3
+- **GitHub Open-Source IT Suite:** Microsoft PowerToys, Windows Terminal, PowerShell 7, UniGetUI, Optimizer, Win11Debloat, FanControl, LibreHardwareMonitor, Bulk Crap Uninstaller, NanaZip, LocalSend, ShareX, VeraCrypt, KeePassXC, Bitwarden, OpenHashTab, Git, VS Code, SumatraPDF, ImageGlass, EarTrumpet, Twinkle Tray (plus 1-click **Chris Titus WinUtil** launcher in System Tools).
+- **Essential Freeware & Cleanup:** Google Chrome, 7-Zip, WinRAR, VLC Media Player, Notepad++, Foxit PDF Reader, Everything Search, Greenshot, BleachBit, Revo Uninstaller, TeraCopy
+- **Live Search Filter, Selected Counter & 1-Click "Select Tech Pack"** to manage 62+ tools effortlessly.
 
 ### 📄 Microsoft Office Deployment (`modules/office.ps1` + `modules/office/`)
 - Powered by the integrated [dor2500/office-installer](https://github.com/dor2500/office-installer) engine and official Microsoft **Office Deployment Tool (ODT)**.
