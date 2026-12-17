@@ -1,127 +1,53 @@
 # apps.ps1
 # Hybrid Software & Microsoft Store installation engine (OfflineApps first, then winget).
+# Expanded v1.3.0 catalog with 35+ verified IT technician, Sysinternals, hardware, network, and rescue tools.
 
 function Get-TechFlexAppCatalog {
     return @(
-        # Microsoft Store Apps
-        [PSCustomObject]@{
-            Id          = 'CompanyPortal'
-            Name        = 'Company Portal'
-            Category    = 'Store'
-            WingetId    = '9WZDNCRFJ3PZ'
-            Source      = 'msstore'
-            SilentArgs  = ''
-            FilePattern = '*CompanyPortal*'
-        },
-        [PSCustomObject]@{
-            Id          = 'AdobeReader'
-            Name        = 'Adobe Acrobat Reader DC'
-            Category    = 'Store'
-            WingetId    = 'Adobe.Acrobat.Reader.64-bit'
-            Source      = 'winget'
-            SilentArgs  = '/sAll /rs /rps /msi /norestart /quiet'
-            FilePattern = '*Acrobat*|*Reader*'
-        },
-        # Essential Freeware
-        [PSCustomObject]@{
-            Id          = 'Chrome'
-            Name        = 'Google Chrome'
-            Category    = 'Freeware'
-            WingetId    = 'Google.Chrome'
-            Source      = 'winget'
-            SilentArgs  = '/silent /install'
-            FilePattern = '*Chrome*'
-        },
-        [PSCustomObject]@{
-            Id          = '7Zip'
-            Name        = '7-Zip'
-            Category    = 'Freeware'
-            WingetId    = '7zip.7zip'
-            Source      = 'winget'
-            SilentArgs  = '/S'
-            FilePattern = '*7z*'
-        },
-        [PSCustomObject]@{
-            Id          = 'VLC'
-            Name        = 'VLC Media Player'
-            Category    = 'Freeware'
-            WingetId    = 'VideoLAN.VLC'
-            Source      = 'winget'
-            SilentArgs  = '/L=1033 /S'
-            FilePattern = '*vlc*'
-        },
-        [PSCustomObject]@{
-            Id          = 'NotepadPlusPlus'
-            Name        = 'Notepad++'
-            Category    = 'Freeware'
-            WingetId    = 'Notepad++.Notepad++'
-            Source      = 'winget'
-            SilentArgs  = '/S'
-            FilePattern = '*npp*|*notepad*'
-        },
-        [PSCustomObject]@{
-            Id          = 'FoxitReader'
-            Name        = 'Foxit PDF Reader'
-            Category    = 'Freeware'
-            WingetId    = 'Foxit.FoxitReader'
-            Source      = 'winget'
-            SilentArgs  = '/VERYSILENT /NORESTART'
-            FilePattern = '*Foxit*'
-        },
-        [PSCustomObject]@{
-            Id          = 'Everything'
-            Name        = 'Everything Search'
-            Category    = 'Freeware'
-            WingetId    = 'voidtools.Everything'
-            Source      = 'winget'
-            SilentArgs  = '/S'
-            FilePattern = '*Everything*'
-        },
-        [PSCustomObject]@{
-            Id          = 'AnyDesk'
-            Name        = 'AnyDesk'
-            Category    = 'Freeware'
-            WingetId    = 'AnyDeskSoftwareGmbH.AnyDesk'
-            Source      = 'winget'
-            SilentArgs  = '--install "C:\Program Files (x86)\AnyDesk" --start-with-win --silent'
-            FilePattern = '*AnyDesk*'
-        },
-        [PSCustomObject]@{
-            Id          = 'RustDesk'
-            Name        = 'RustDesk'
-            Category    = 'Freeware'
-            WingetId    = 'RustDesk.RustDesk'
-            Source      = 'winget'
-            SilentArgs  = '--silent-install'
-            FilePattern = '*rustdesk*'
-        },
-        [PSCustomObject]@{
-            Id          = 'PuTTY'
-            Name        = 'PuTTY'
-            Category    = 'Freeware'
-            WingetId    = 'PuTTY.PuTTY'
-            Source      = 'winget'
-            SilentArgs  = '/qn /norestart'
-            FilePattern = '*putty*'
-        },
-        [PSCustomObject]@{
-            Id          = 'WinRAR'
-            Name        = 'WinRAR'
-            Category    = 'Freeware'
-            WingetId    = 'RARLab.WinRAR'
-            Source      = 'winget'
-            SilentArgs  = '/S'
-            FilePattern = '*winrar*|*wrar*'
-        },
-        [PSCustomObject]@{
-            Id          = 'Greenshot'
-            Name        = 'Greenshot'
-            Category    = 'Freeware'
-            WingetId    = 'Greenshot.Greenshot'
-            Source      = 'winget'
-            SilentArgs  = '/VERYSILENT /NORESTART'
-            FilePattern = '*Greenshot*'
-        }
+        # === Microsoft Store Apps ===
+        [PSCustomObject]@{ Id = 'CompanyPortal'; Name = 'Company Portal'; Category = 'Store'; WingetId = '9WZDNCRFJ3PZ'; Source = 'msstore'; SilentArgs = ''; FilePattern = '*CompanyPortal*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'AdobeReader'; Name = 'Adobe Acrobat Reader DC'; Category = 'Store'; WingetId = 'Adobe.Acrobat.Reader.64-bit'; Source = 'winget'; SilentArgs = '/sAll /rs /rps /msi /norestart /quiet'; FilePattern = '*Acrobat*|*Reader*'; TechPack = $false },
+
+        # === Sysinternals & BSOD Forensics ===
+        [PSCustomObject]@{ Id = 'SysinternalsSuite'; Name = 'Microsoft Sysinternals Suite'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.Suite'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Sysinternals*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'ProcessExplorer'; Name = 'Process Explorer'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.ProcessExplorer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*procexp*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Autoruns'; Name = 'Autoruns'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.Autoruns'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*autoruns*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'TCPView'; Name = 'TCPView'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.TCPView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*tcpview*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'BlueScreenView'; Name = 'NirSoft BlueScreenView'; Category = 'Sysinternals'; WingetId = 'NirSoft.BlueScreenView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*bluescreenview*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'DDU'; Name = 'Display Driver Uninstaller (DDU)'; Category = 'Sysinternals'; WingetId = 'Wagnardsoft.DisplayDriverUninstaller'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DDU*'; TechPack = $true },
+
+        # === Hardware, SMART & Stress Testing ===
+        [PSCustomObject]@{ Id = 'CrystalDiskInfo'; Name = 'CrystalDiskInfo'; Category = 'Hardware'; WingetId = 'CrystalDewWorld.CrystalDiskInfo'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*CrystalDiskInfo*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'HWiNFO'; Name = 'HWiNFO'; Category = 'Hardware'; WingetId = 'REALiX.HWiNFO'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*HWiNFO*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'CPUZ'; Name = 'CPU-Z'; Category = 'Hardware'; WingetId = 'CPUID.CPU-Z'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*cpu-z*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'GPUZ'; Name = 'GPU-Z'; Category = 'Hardware'; WingetId = 'TechPowerUp.GPU-Z'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*GPU-Z*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OCCT'; Name = 'OCCT Stress Test'; Category = 'Hardware'; WingetId = 'OCBase.OCCT.Personal'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OCCT*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'WizTree'; Name = 'WizTree Disk Analyzer'; Category = 'Hardware'; WingetId = 'AntibodySoftware.WizTree'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*wiztree*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'TreeSizeFree'; Name = 'TreeSize Free'; Category = 'Hardware'; WingetId = 'JAMSoftware.TreeSize.Free'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*TreeSize*'; TechPack = $false },
+
+        # === Network, Remote & Boot USB ===
+        [PSCustomObject]@{ Id = 'Rufus'; Name = 'Rufus Bootable USB'; Category = 'NetBoot'; WingetId = 'Rufus.Rufus'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*rufus*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'Ventoy'; Name = 'Ventoy Multi-Boot USB'; Category = 'NetBoot'; WingetId = 'Ventoy.Ventoy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ventoy*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Wireshark'; Name = 'Wireshark'; Category = 'NetBoot'; WingetId = 'WiresharkFoundation.Wireshark'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Wireshark*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Nmap'; Name = 'Nmap Security Scanner'; Category = 'NetBoot'; WingetId = 'Insecure.Nmap'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*nmap*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'AngryIP'; Name = 'Angry IP Scanner'; Category = 'NetBoot'; WingetId = 'angryziber.AngryIPScanner'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ipscan*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'WinSCP'; Name = 'WinSCP'; Category = 'NetBoot'; WingetId = 'WinSCP.WinSCP'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*WinSCP*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'PuTTY'; Name = 'PuTTY'; Category = 'NetBoot'; WingetId = 'PuTTY.PuTTY'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*putty*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'AnyDesk'; Name = 'AnyDesk'; Category = 'NetBoot'; WingetId = 'AnyDeskSoftwareGmbH.AnyDesk'; Source = 'winget'; SilentArgs = '--install "C:\Program Files (x86)\AnyDesk" --start-with-win --silent'; FilePattern = '*AnyDesk*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'RustDesk'; Name = 'RustDesk'; Category = 'NetBoot'; WingetId = 'RustDesk.RustDesk'; Source = 'winget'; SilentArgs = '--silent-install'; FilePattern = '*rustdesk*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'TeamViewer'; Name = 'TeamViewer'; Category = 'NetBoot'; WingetId = 'TeamViewer.TeamViewer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeamViewer*'; TechPack = $false },
+
+        # === Essential Freeware & Cleanup ===
+        [PSCustomObject]@{ Id = 'Chrome'; Name = 'Google Chrome'; Category = 'Freeware'; WingetId = 'Google.Chrome'; Source = 'winget'; SilentArgs = '/silent /install'; FilePattern = '*Chrome*'; TechPack = $false },
+        [PSCustomObject]@{ Id = '7Zip'; Name = '7-Zip'; Category = 'Freeware'; WingetId = '7zip.7zip'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*7z*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'WinRAR'; Name = 'WinRAR'; Category = 'Freeware'; WingetId = 'RARLab.WinRAR'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*winrar*|*wrar*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'VLC'; Name = 'VLC Media Player'; Category = 'Freeware'; WingetId = 'VideoLAN.VLC'; Source = 'winget'; SilentArgs = '/L=1033 /S'; FilePattern = '*vlc*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NotepadPlusPlus'; Name = 'Notepad++'; Category = 'Freeware'; WingetId = 'Notepad++.Notepad++'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*npp*|*notepad*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'FoxitReader'; Name = 'Foxit PDF Reader'; Category = 'Freeware'; WingetId = 'Foxit.FoxitReader'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Foxit*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Everything'; Name = 'Everything Search'; Category = 'Freeware'; WingetId = 'voidtools.Everything'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Everything*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'Greenshot'; Name = 'Greenshot'; Category = 'Freeware'; WingetId = 'Greenshot.Greenshot'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Greenshot*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'BleachBit'; Name = 'BleachBit Cleaner'; Category = 'Freeware'; WingetId = 'BleachBit.BleachBit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*BleachBit*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'RevoUninstaller'; Name = 'Revo Uninstaller'; Category = 'Freeware'; WingetId = 'RevoUninstaller.RevoUninstaller'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Revo*'; TechPack = $false }
     )
 }
 
@@ -135,7 +61,6 @@ function Find-OfflineInstaller {
 
     $extensions = @('.msi', '.exe', '.msix', '.appx', '.msixbundle', '.appxbundle')
 
-    # 1. Check dedicated subfolder: OfflineApps/<AppId> or OfflineApps/<WingetId>
     foreach ($sub in @($App.Id, $App.WingetId)) {
         $subPath = Join-Path $OfflineDir $sub
         if (Test-Path -LiteralPath $subPath) {
@@ -146,7 +71,6 @@ function Find-OfflineInstaller {
         }
     }
 
-    # 2. Check root OfflineApps matching FilePattern
     $patterns = $App.FilePattern -split '\|'
     $allFiles = Get-ChildItem -LiteralPath $OfflineDir -File -ErrorAction SilentlyContinue |
         Where-Object { $extensions -contains $_.Extension.ToLowerInvariant() }
@@ -198,7 +122,6 @@ function Install-ToolkitApp {
 
     & $log "Preparing installation: $($App.Name) ($($App.WingetId))" 'INFO'
 
-    # Step 1: Check local OfflineApps first
     $localInstaller = Find-OfflineInstaller -App $App -OfflineDir $OfflineDir
     if ($localInstaller) {
         & $log "Found local offline installer: $localInstaller" 'OK'
@@ -235,7 +158,6 @@ function Install-ToolkitApp {
         }
     }
 
-    # Step 2: Fallback to winget if online and not forced offline
     if ($ForceOffline -or -not $IsOnline) {
         & $log "Offline mode active and no local installer found for $($App.Name) in $OfflineDir." 'ERR'
         return $false

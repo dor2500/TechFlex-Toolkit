@@ -74,7 +74,11 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 2. Falls back to `winget` (`--silent --accept-package-agreements --accept-source-agreements`) when online.
 3. Includes **Download for Offline** to pre-stage packages onto a USB drive.
 - **Store Apps:** Company Portal (`9WZDNCRFJ3PZ`), Adobe Acrobat Reader DC
-- **Essential Freeware:** Google Chrome, 7-Zip, VLC Media Player, Notepad++, Foxit PDF Reader, Everything Search, AnyDesk, RustDesk, PuTTY, WinRAR, Greenshot.
+- **Sysinternals & BSOD Forensics:** Microsoft Sysinternals Suite, Process Explorer, Autoruns, TCPView, NirSoft BlueScreenView, Display Driver Uninstaller (DDU)
+- **Hardware, SMART & Stress Testing:** CrystalDiskInfo, HWiNFO, CPU-Z, GPU-Z, OCCT Stress Test, WizTree Disk Analyzer, TreeSize Free
+- **Network, Remote & Boot USB:** Rufus, Ventoy, Wireshark, Nmap, Angry IP Scanner, WinSCP, PuTTY, AnyDesk, RustDesk, TeamViewer
+- **Essential Freeware & Cleanup:** Google Chrome, 7-Zip, WinRAR, VLC Media Player, Notepad++, Foxit PDF Reader, Everything Search, Greenshot, BleachBit, Revo Uninstaller
+- **1-Click "Select Tech Pack"** button to stage core technician repair tools instantly.
 
 ### 📄 Microsoft Office Deployment (`modules/office.ps1` + `modules/office/`)
 - Powered by the integrated [dor2500/office-installer](https://github.com/dor2500/office-installer) engine and official Microsoft **Office Deployment Tool (ODT)**.
@@ -82,10 +86,10 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - Choose **Hebrew (`he-il`)**, **English (`en-us`)**, or **Both**, **64-bit / 32-bit**, and **Online Install (`/configure`)**, **Download Offline (`/download`)**, or **Offline Install**.
 - Includes **Preview XML** and **Remove / Scrub Existing Office** (`<Remove All="TRUE" />`).
 
-### 🛠️ Quick System Tools (`modules/sysutils.ps1`)
-- Streamed **SFC** (`sfc /scannow`) & **DISM** (`DISM /Online /Cleanup-Image /RestoreHealth`)
-- Quick Launchers: Task Manager, Device Manager, Services, Disk Management, Event Viewer, Control Panel, Programs & Features, Windows Update
-- Power Actions (with confirmation): Restart, Shut Down, **Restart to UEFI / BIOS** (`shutdown /r /fw /t 0`).
+### 🛠️ Quick System & Rescue Tools (`modules/sysutils.ps1`)
+- Streamed **SFC** (`sfc /scannow`), **DISM RestoreHealth**, **DISM Component Cleanup**, **CHKDSK** (`chkdsk /scan`), **Reset Windows Update** (`SoftwareDistribution` & `catroot2`), **Clear Temp Cache**, and **Battery Health Report** (`powercfg /batteryreport`).
+- Quick Launchers: Task Manager, Device Manager, Services, Disk Management, Event Viewer, Resource Monitor, Performance Monitor, Registry Editor, Group Policy, System Info (`msinfo32`), DirectX Diag (`dxdiag`), Memory Diagnostic (`mdsched`), Control Panel, Programs & Features, Windows Update.
+- Power Actions (with confirmation): Restart, Shut Down, **Restart to UEFI / BIOS** (`shutdown /r /fw /t 0`), and **Advanced Startup / Safe Mode** (`shutdown /r /o /t 0`).
 
 ---
 

@@ -596,6 +596,7 @@ $script:MainWindowXaml = @'
 
                             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button x:Name="BtnAppsSelectAll" Style="{StaticResource FluentButton}" Content="Select All" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnAppsTechPack" Style="{StaticResource FluentButton}" Content="Select Tech Pack" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnAppsClearAll" Style="{StaticResource FluentButton}" Content="Clear Selection" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnAppsInstall" Style="{StaticResource AccentButton}" Content="Install Selected" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnAppsDownloadOffline" Style="{StaticResource FluentButton}" Content="Download for Offline"/>
@@ -603,9 +604,15 @@ $script:MainWindowXaml = @'
 
                             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                                 <StackPanel>
+                                    <TextBlock x:Name="TxtAppsSysinternalsGroup" Text="Sysinternals &amp; BSOD Forensics" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <WrapPanel x:Name="PanelSysinternalsApps" Margin="0,0,0,14"/>
+                                    <TextBlock x:Name="TxtAppsHardwareGroup" Text="Hardware, SMART &amp; Stress Testing" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <WrapPanel x:Name="PanelHardwareApps" Margin="0,0,0,14"/>
+                                    <TextBlock x:Name="TxtAppsNetBootGroup" Text="Network, Remote &amp; Boot USB" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <WrapPanel x:Name="PanelNetBootApps" Margin="0,0,0,14"/>
                                     <TextBlock x:Name="TxtAppsStoreGroup" Text="Microsoft Store Apps" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelStoreApps" Margin="0,0,0,14"/>
-                                    <TextBlock x:Name="TxtAppsFreewareGroup" Text="Essential Technician Freeware" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <TextBlock x:Name="TxtAppsFreewareGroup" Text="Essential Freeware &amp; Cleanup" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelFreewareApps"/>
                                 </StackPanel>
                             </ScrollViewer>
@@ -720,20 +727,50 @@ $script:MainWindowXaml = @'
                                 <TextBlock x:Name="TxtSysSubheader" Text="System integrity repair..." FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,14"/>
 
                                 <TextBlock x:Name="TxtSysRepairGroup" Text="Windows Integrity &amp; Repair" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
-                                <UniformGrid Columns="3" Margin="0,0,0,16">
-                                    <Button x:Name="BtnSysSfc" Style="{StaticResource AccentButton}" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                <UniformGrid Columns="3" Margin="0,0,0,14">
+                                    <Button x:Name="BtnSysSfc" Style="{StaticResource AccentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysSfc" Text="Run SFC Scan" FontWeight="Bold"/>
                                             <TextBlock x:Name="TxtSysSfcDesc" Text="sfc /scannow" FontSize="11" Foreground="#E0F2FE" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="BtnSysDism" Style="{StaticResource AccentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                    <Button x:Name="BtnSysDism" Style="{StaticResource AccentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysDism" Text="Run DISM RestoreHealth" FontWeight="Bold"/>
                                             <TextBlock x:Name="TxtSysDismDesc" Text="DISM /RestoreHealth" FontSize="11" Foreground="#E0F2FE" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="BtnSysUpdate" Style="{StaticResource FluentButton}" Margin="8,0,0,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                    <Button x:Name="BtnSysDismClean" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtSysDismClean" Text="DISM Cleanup" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TxtSysDismCleanDesc" Text="StartComponentCleanup" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnSysWinUpdateReset" Style="{StaticResource FluentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtSysWinUpdateReset" Text="Reset Windows Update" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TxtSysWinUpdateResetDesc" Text="SoftwareDistribution &amp; catroot2" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnSysChkdsk" Style="{StaticResource FluentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtSysChkdsk" Text="Check Disk (Scan)" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TxtSysChkdskDesc" Text="chkdsk /scan" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnSysClearTemp" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtSysClearTemp" Text="Clear Temp Cache" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TxtSysClearTempDesc" Text="Clean %TEMP% &amp; Windows\Temp" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnSysBatteryReport" Style="{StaticResource FluentButton}" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtSysBatteryReport" Text="Battery Report" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TxtSysBatteryReportDesc" Text="powercfg /batteryreport" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnSysUpdate" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysUpdate" Text="Windows Update" FontWeight="Bold"/>
                                             <TextBlock x:Name="TxtSysUpdateDesc" Text="ms-settings:windowsupdate" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
@@ -742,12 +779,19 @@ $script:MainWindowXaml = @'
                                 </UniformGrid>
 
                                 <TextBlock x:Name="TxtSysConsolesGroup" Text="Administrative Consoles" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
-                                <WrapPanel Margin="0,0,0,16">
+                                <WrapPanel Margin="0,0,0,14">
                                     <Button x:Name="BtnSysTaskMgr" Style="{StaticResource FluentButton}" Content="Task Manager" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysDevMgmt" Style="{StaticResource FluentButton}" Content="Device Manager" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysServices" Style="{StaticResource FluentButton}" Content="Services" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysDiskMgmt" Style="{StaticResource FluentButton}" Content="Disk Management" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysEventVwr" Style="{StaticResource FluentButton}" Content="Event Viewer" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysResMon" Style="{StaticResource FluentButton}" Content="Resource Monitor" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysPerfMon" Style="{StaticResource FluentButton}" Content="Performance Monitor" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysRegedit" Style="{StaticResource FluentButton}" Content="Registry Editor" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysGpedit" Style="{StaticResource FluentButton}" Content="Group Policy" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysMsinfo" Style="{StaticResource FluentButton}" Content="System Info" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysDxdiag" Style="{StaticResource FluentButton}" Content="DirectX Diag" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysMdsched" Style="{StaticResource FluentButton}" Content="Memory Diagnostic" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysControl" Style="{StaticResource FluentButton}" Content="Control Panel" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysAppWiz" Style="{StaticResource FluentButton}" Content="Programs &amp; Features" Margin="0,0,8,8"/>
                                 </WrapPanel>
@@ -756,7 +800,8 @@ $script:MainWindowXaml = @'
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="BtnSysRestart" Style="{StaticResource FluentButton}" Content="Restart PC" Margin="0,0,8,0"/>
                                     <Button x:Name="BtnSysShutdown" Style="{StaticResource DangerButton}" Content="Shut Down PC" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnSysUefi" Style="{StaticResource FluentButton}" Content="Restart to UEFI / BIOS"/>
+                                    <Button x:Name="BtnSysUefi" Style="{StaticResource FluentButton}" Content="Restart to UEFI / BIOS" Margin="0,0,8,0"/>
+                                    <Button x:Name="BtnSysAdvStartup" Style="{StaticResource FluentButton}" Content="Advanced Startup / Safe Mode"/>
                                 </StackPanel>
                             </StackPanel>
                         </ScrollViewer>
@@ -997,8 +1042,9 @@ function Start-TechFlexGui {
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
-        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsSelectAll', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline',
-        'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
+        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline',
+        'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
+        'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
         'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
         'LblOfficeLanguage', 'CmbOfficeLanguage', 'LblOfficeArch', 'CmbOfficeArch', 'LblOfficeMode', 'CmbOfficeMode',
         'BtnOfficeDeploy', 'BtnOfficePreviewXml', 'BtnOfficeScrub',
@@ -1006,9 +1052,13 @@ function Start-TechFlexGui {
         'LblOfflineOfficeCache', 'ValOfflineOfficeCache', 'ChkForceOffline', 'BtnOfflineOpenFolder', 'BtnOfflineOpenOffice',
         'BtnOfflineRescan', 'GridOfflineFiles',
         'TxtSysHeader', 'TxtSysSubheader', 'TxtSysRepairGroup', 'BtnSysSfc', 'TxtSysSfc', 'TxtSysSfcDesc',
-        'BtnSysDism', 'TxtSysDism', 'TxtSysDismDesc', 'BtnSysUpdate', 'TxtSysUpdate', 'TxtSysUpdateDesc',
-        'TxtSysConsolesGroup', 'BtnSysTaskMgr', 'BtnSysDevMgmt', 'BtnSysServices', 'BtnSysDiskMgmt', 'BtnSysEventVwr', 'BtnSysControl', 'BtnSysAppWiz',
-        'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi',
+        'BtnSysDism', 'TxtSysDism', 'TxtSysDismDesc', 'BtnSysDismClean', 'TxtSysDismClean', 'TxtSysDismCleanDesc',
+        'BtnSysWinUpdateReset', 'TxtSysWinUpdateReset', 'TxtSysWinUpdateResetDesc', 'BtnSysChkdsk', 'TxtSysChkdsk', 'TxtSysChkdskDesc',
+        'BtnSysClearTemp', 'TxtSysClearTemp', 'TxtSysClearTempDesc', 'BtnSysBatteryReport', 'TxtSysBatteryReport', 'TxtSysBatteryReportDesc',
+        'BtnSysUpdate', 'TxtSysUpdate', 'TxtSysUpdateDesc',
+        'TxtSysConsolesGroup', 'BtnSysTaskMgr', 'BtnSysDevMgmt', 'BtnSysServices', 'BtnSysDiskMgmt', 'BtnSysEventVwr',
+        'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
+        'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
         'TxtLogHeader', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress'
     )) {
         $controls[$name] = $window.FindName($name)
@@ -1129,6 +1179,9 @@ function Start-TechFlexGui {
     }
 
     $buildAppCards = {
+        $controls.PanelSysinternalsApps.Children.Clear()
+        $controls.PanelHardwareApps.Children.Clear()
+        $controls.PanelNetBootApps.Children.Clear()
         $controls.PanelStoreApps.Children.Clear()
         $controls.PanelFreewareApps.Children.Clear()
         $state.AppChecks = @()
@@ -1175,12 +1228,14 @@ function Start-TechFlexGui {
             $sp.Children.Add($meta) | Out-Null
             $card.Child = $sp
 
-            if ($app.Category -eq 'Store') {
-                $controls.PanelStoreApps.Children.Add($card) | Out-Null
+            $targetPanel = switch ($app.Category) {
+                'Sysinternals' { $controls.PanelSysinternalsApps }
+                'Hardware'     { $controls.PanelHardwareApps }
+                'NetBoot'      { $controls.PanelNetBootApps }
+                'Store'        { $controls.PanelStoreApps }
+                default        { $controls.PanelFreewareApps }
             }
-            else {
-                $controls.PanelFreewareApps.Children.Add($card) | Out-Null
-            }
+            $targetPanel.Children.Add($card) | Out-Null
             $state.AppChecks += $chk
         }
     }
@@ -1276,9 +1331,13 @@ function Start-TechFlexGui {
         $controls.TxtAppsHeader.Text = $s.AppsHeader
         $controls.TxtAppsSubheader.Text = $s.AppsSubheader
         $controls.BtnAppsSelectAll.Content = $s.AppsSelectAll
+        $controls.BtnAppsTechPack.Content = $s.AppsSelectTechPack
         $controls.BtnAppsClearAll.Content = $s.AppsClearAll
         $controls.BtnAppsInstall.Content = $s.AppsInstallSelected
         $controls.BtnAppsDownloadOffline.Content = $s.AppsDownloadOffline
+        $controls.TxtAppsSysinternalsGroup.Text = $s.AppsSysinternalsGroup
+        $controls.TxtAppsHardwareGroup.Text = $s.AppsHardwareGroup
+        $controls.TxtAppsNetBootGroup.Text = $s.AppsNetBootGroup
         $controls.TxtAppsStoreGroup.Text = $s.AppsStoreGroup
         $controls.TxtAppsFreewareGroup.Text = $s.AppsFreewareGroup
 
@@ -1310,6 +1369,16 @@ function Start-TechFlexGui {
         $controls.TxtSysSfcDesc.Text = $s.SysSfcDesc
         $controls.TxtSysDism.Text = $s.SysDism
         $controls.TxtSysDismDesc.Text = $s.SysDismDesc
+        $controls.TxtSysDismClean.Text = $s.SysDismClean
+        $controls.TxtSysDismCleanDesc.Text = $s.SysDismCleanDesc
+        $controls.TxtSysWinUpdateReset.Text = $s.SysWinUpdateReset
+        $controls.TxtSysWinUpdateResetDesc.Text = $s.SysWinUpdateResetDesc
+        $controls.TxtSysChkdsk.Text = $s.SysChkdsk
+        $controls.TxtSysChkdskDesc.Text = $s.SysChkdskDesc
+        $controls.TxtSysClearTemp.Text = $s.SysClearTemp
+        $controls.TxtSysClearTempDesc.Text = $s.SysClearTempDesc
+        $controls.TxtSysBatteryReport.Text = $s.SysBatteryReport
+        $controls.TxtSysBatteryReportDesc.Text = $s.SysBatteryReportDesc
         $controls.TxtSysUpdate.Text = $s.SysUpdate
         $controls.TxtSysUpdateDesc.Text = $s.SysUpdateDesc
         $controls.TxtSysConsolesGroup.Text = $s.SysConsolesGroup
@@ -1318,12 +1387,20 @@ function Start-TechFlexGui {
         $controls.BtnSysServices.Content = $s.SysServices
         $controls.BtnSysDiskMgmt.Content = $s.SysDiskMgmt
         $controls.BtnSysEventVwr.Content = $s.SysEventVwr
+        $controls.BtnSysResMon.Content = $s.SysResMon
+        $controls.BtnSysPerfMon.Content = $s.SysPerfMon
+        $controls.BtnSysRegedit.Content = $s.SysRegedit
+        $controls.BtnSysGpedit.Content = $s.SysGpedit
+        $controls.BtnSysMsinfo.Content = $s.SysMsinfo
+        $controls.BtnSysDxdiag.Content = $s.SysDxdiag
+        $controls.BtnSysMdsched.Content = $s.SysMdsched
         $controls.BtnSysControl.Content = $s.SysControl
         $controls.BtnSysAppWiz.Content = $s.SysAppWiz
         $controls.TxtSysPowerGroup.Text = $s.SysPowerGroup
         $controls.BtnSysRestart.Content = $s.SysRestart
         $controls.BtnSysShutdown.Content = $s.SysShutdown
         $controls.BtnSysUefi.Content = $s.SysUefi
+        $controls.BtnSysAdvStartup.Content = $s.SysAdvStartup
 
         $controls.TxtLogHeader.Text = $s.LogHeader
         $controls.BtnClearLog.Content = $s.LogClear
@@ -1584,6 +1661,7 @@ function Start-TechFlexGui {
 
     # Software Events
     $controls.BtnAppsSelectAll.Add_Click({ foreach ($c in $state.AppChecks) { $c.IsChecked = $true } })
+    $controls.BtnAppsTechPack.Add_Click({ foreach ($c in $state.AppChecks) { $c.IsChecked = [bool]$c.Tag.TechPack } })
     $controls.BtnAppsClearAll.Add_Click({ foreach ($c in $state.AppChecks) { $c.IsChecked = $false } })
     $controls.BtnAppsInstall.Add_Click({
         $selected = @($state.AppChecks | Where-Object { $_.IsChecked -eq $true } | ForEach-Object { $_.Tag })
@@ -1677,12 +1755,24 @@ function Start-TechFlexGui {
     # System Tools Events
     $controls.BtnSysSfc.Add_Click({ & $startAsyncTask { Invoke-SfcScan -LogCallback $logCb } })
     $controls.BtnSysDism.Add_Click({ & $startAsyncTask { Invoke-DismRestoreHealth -LogCallback $logCb } })
+    $controls.BtnSysDismClean.Add_Click({ & $startAsyncTask { Invoke-DismComponentCleanup -LogCallback $logCb } })
+    $controls.BtnSysWinUpdateReset.Add_Click({ & $startAsyncTask { Invoke-ResetWindowsUpdate -LogCallback $logCb } })
+    $controls.BtnSysChkdsk.Add_Click({ & $startAsyncTask { Invoke-ChkdskScan -LogCallback $logCb } })
+    $controls.BtnSysClearTemp.Add_Click({ & $startAsyncTask { Invoke-ClearTempCache -LogCallback $logCb } })
+    $controls.BtnSysBatteryReport.Add_Click({ & $startAsyncTask { Invoke-BatteryReport -LogCallback $logCb } })
     $controls.BtnSysUpdate.Add_Click({ Start-SysTool 'ms-settings:windowsupdate' })
     $controls.BtnSysTaskMgr.Add_Click({ Start-SysTool 'taskmgr.exe' })
     $controls.BtnSysDevMgmt.Add_Click({ Start-SysTool 'devmgmt.msc' })
     $controls.BtnSysServices.Add_Click({ Start-SysTool 'services.msc' })
     $controls.BtnSysDiskMgmt.Add_Click({ Start-SysTool 'diskmgmt.msc' })
     $controls.BtnSysEventVwr.Add_Click({ Start-SysTool 'eventvwr.msc' })
+    $controls.BtnSysResMon.Add_Click({ Start-SysTool 'resmon.exe' })
+    $controls.BtnSysPerfMon.Add_Click({ Start-SysTool 'perfmon.exe' })
+    $controls.BtnSysRegedit.Add_Click({ Start-SysTool 'regedit.exe' })
+    $controls.BtnSysGpedit.Add_Click({ Start-SysTool 'gpedit.msc' })
+    $controls.BtnSysMsinfo.Add_Click({ Start-SysTool 'msinfo32.exe' })
+    $controls.BtnSysDxdiag.Add_Click({ Start-SysTool 'dxdiag.exe' })
+    $controls.BtnSysMdsched.Add_Click({ Start-SysTool 'mdsched.exe' })
     $controls.BtnSysControl.Add_Click({ Start-SysTool 'control.exe' })
     $controls.BtnSysAppWiz.Add_Click({ Start-SysTool 'appwiz.cpl' })
 
@@ -1699,6 +1789,11 @@ function Start-TechFlexGui {
     $controls.BtnSysUefi.Add_Click({
         if ([System.Windows.MessageBox]::Show($state.Strings.PowerConfirmUefi, $state.Strings.PowerConfirmTitle, 'YesNo', 'Warning') -eq 'Yes') {
             Invoke-PowerAction -Action 'UEFI'
+        }
+    })
+    $controls.BtnSysAdvStartup.Add_Click({
+        if ([System.Windows.MessageBox]::Show($state.Strings.PowerConfirmAdvStartup, $state.Strings.PowerConfirmTitle, 'YesNo', 'Warning') -eq 'Yes') {
+            Invoke-PowerAction -Action 'AdvancedStartup'
         }
     })
 
