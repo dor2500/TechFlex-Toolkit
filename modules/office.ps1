@@ -19,11 +19,12 @@ function New-TechFlexOfficeXml {
         [string]$Architecture = '64',
         [string[]]$Languages = @('he-il'),
         [string]$SourcePath = '',
+        [string]$ProductKey = '',
         [bool]$SilentInstall = $false
     )
 
     $engine = if ($VersionId -eq '2013') { 'ODT2013' } else { 'ODT' }
-    return New-OfficeConfigurationXml `
+    $xml = New-OfficeConfigurationXml `
         -Engine $engine `
         -ProductId $ProductId `
         -Architecture $Architecture `
@@ -33,7 +34,13 @@ function New-TechFlexOfficeXml {
         -SilentInstall $SilentInstall `
         -RemoveMsi $true `
         -EnableUpdates $true `
+        -ProductKey $ProductKey `
         -SourcePath $SourcePath
+
+    if (-not [string]::IsNullOrWhiteSpace($ProductKey)) {
+        $xml = $xml -replace 'Name="AUTOACTIVATE" Value="0"', 'Name="AUTOACTIVATE" Value="1"'
+    }
+    return $xml
 }
 
 function Invoke-TechFlexOfficeScrub {

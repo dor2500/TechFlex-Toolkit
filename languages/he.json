@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.5.4",
+  "VersionBadge": "v1.5.5",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -79,6 +79,7 @@
   "OfficeModeOnline": "התקנה מקוונת (/configure)",
   "OfficeModeDownload": "הורדת חבילה לאופליין (/download)",
   "OfficeModeOffline": "התקנה מאופליין (/configure מתיקייה מקומית)",
+  "OfficeProductKeyLabel": "מפתח מוצר (אופציונלי)",
   "OfficeBtnDeploy": "התחל פריסת Office",
   "OfficeBtnScrub": "הסרה נקייה של Office קיים",
   "OfficeBtnPreviewXml": "תצוגת XML",

@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.5.4",
+  "VersionBadge": "v1.5.5",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -79,6 +79,7 @@
   "OfficeModeOnline": "Online Install (/configure)",
   "OfficeModeDownload": "Download Offline Package (/download)",
   "OfficeModeOffline": "Offline Install (/configure from local cache)",
+  "OfficeProductKeyLabel": "Product Key (Optional)",
   "OfficeBtnDeploy": "Start Office Deployment",
   "OfficeBtnScrub": "Remove / Scrub Existing Office",
   "OfficeBtnPreviewXml": "Preview XML",

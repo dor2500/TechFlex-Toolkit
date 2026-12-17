@@ -90,7 +90,7 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 ### 📄 Microsoft Office Deployment (`modules/office.ps1` + `modules/office/`)
 - Powered by the integrated [dor2500/office-installer](https://github.com/dor2500/office-installer) engine and official Microsoft **Office Deployment Tool (ODT)**.
 - Supports **Office 2013, 2016, 2019, 2021, 2024, and Microsoft 365**.
-- Choose **Hebrew (`he-il`)**, **English (`en-us`)**, or **Both**, **64-bit / 32-bit**, and **Online Install (`/configure`)**, **Download Offline (`/download`)**, or **Offline Install**.
+- Choose **Hebrew (`he-il`)**, **English (`en-us`)**, or **Both**, **64-bit / 32-bit**, **Online Install (`/configure`)**, **Download Offline (`/download`)**, **Offline Install**, and an optional **Product Key (`PIDKEY` + `AUTOACTIVATE`)**.
 - Includes **Preview XML** and **Remove / Scrub Existing Office** (`<Remove All="TRUE" />`).
 
 ### 💿 Windows & Server ISO Downloader + USB Creator (`modules/iso.ps1`)

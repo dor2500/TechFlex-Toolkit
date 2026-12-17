@@ -702,6 +702,9 @@ $script:MainWindowXaml = @'
 
                                     <TextBlock x:Name="LblOfficeMode" Text="Deployment Mode" FontSize="12.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
                                     <ComboBox x:Name="CmbOfficeMode" Margin="0,0,0,12"/>
+
+                                    <TextBlock x:Name="LblOfficeProductKey" Text="Product Key (Optional)" FontSize="12.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="TxtOfficeProductKey" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="13" FontFamily="Consolas" CharacterCasing="Upper" FlowDirection="LeftToRight" ToolTip="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"/>
                                 </StackPanel>
                             </Grid>
 
@@ -1159,7 +1162,7 @@ function Start-TechFlexGui {
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
         'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
-        'LblOfficeLanguage', 'CmbOfficeLanguage', 'LblOfficeArch', 'CmbOfficeArch', 'LblOfficeMode', 'CmbOfficeMode',
+        'LblOfficeLanguage', 'CmbOfficeLanguage', 'LblOfficeArch', 'CmbOfficeArch', 'LblOfficeMode', 'CmbOfficeMode', 'LblOfficeProductKey', 'TxtOfficeProductKey',
         'BtnOfficeDeploy', 'BtnOfficePreviewXml', 'BtnOfficeScrub',
         'TxtOfflineHeader', 'TxtOfflineSubheader', 'LblOfflinePath', 'ValOfflinePath', 'LblOfflineCount', 'ValOfflineCount',
         'LblOfflineOfficeCache', 'ValOfflineOfficeCache', 'ChkForceOffline', 'BtnOfflineOpenFolder', 'BtnOfflineOpenOffice',
@@ -1538,6 +1541,7 @@ function Start-TechFlexGui {
         $controls.LblOfficeLanguage.Text = $s.OfficeLanguageLabel
         $controls.LblOfficeArch.Text = $s.OfficeArchLabel
         $controls.LblOfficeMode.Text = $s.OfficeModeLabel
+        $controls.LblOfficeProductKey.Text = $s.OfficeProductKeyLabel
         $controls.BtnOfficeDeploy.Content = $s.OfficeBtnDeploy
         $controls.BtnOfficeScrub.Content = $s.OfficeBtnScrub
         $controls.BtnOfficePreviewXml.Content = $s.OfficeBtnPreviewXml
@@ -2068,18 +2072,19 @@ function Start-TechFlexGui {
             Arch      = $arch
             Mode      = $mode
             SourcePath = $srcPath
+            ProductKey = $controls.TxtOfficeProductKey.Text.Trim()
         }
     }
 
     $controls.BtnOfficePreviewXml.Add_Click({
         $p = & $getSelectedOfficeParams
-        $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -SourcePath $p.SourcePath
+        $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -SourcePath $p.SourcePath -ProductKey $p.ProductKey
         [System.Windows.MessageBox]::Show($xml, $state.Strings.OfficeXmlTitle, 'OK', 'Information') | Out-Null
     })
 
     $controls.BtnOfficeDeploy.Add_Click({
         $p = & $getSelectedOfficeParams
-        $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -SourcePath $p.SourcePath
+        $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -SourcePath $p.SourcePath -ProductKey $p.ProductKey
         $engine = if ($p.VersionId -eq '2013') { 'ODT2013' } else { 'ODT' }
         & $startAsyncTask {
             $workDir = if ($TaskParams.Mode -eq 'Download' -or $TaskParams.SourcePath) { $OfflineOfficeDir } else { Join-Path $env:TEMP 'TechFlexOffice' }
