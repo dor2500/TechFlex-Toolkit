@@ -18,9 +18,32 @@ function Get-WindowsIsoCatalog {
 function Get-WindowsIsoReleases {
     param([Parameter(Mandatory)][string]$OsId)
     switch ($OsId) {
-        'Win11' { return @('Latest', '25H2', '24H2', '23H2', '22H2', '21H2') }
-        'Win10' { return @('Latest', '22H2', '21H2', '21H1', '20H2', '2004', '1909') }
-        'Win81' { return @('Latest') }
+        'Win11' {
+            return @(
+                'Latest',
+                '26H2 (Build 26300 - Insider/Canary)',
+                '25H2 (Build 26200)',
+                '24H2 (Build 26100.2894)',
+                '24H2 (Build 26100.1742)',
+                '23H2 (Build 22631.4602)',
+                '23H2 (Build 22631.2861)',
+                '22H2 (Build 22621.4317)',
+                '21H2 (Build 22000.2538)'
+            )
+        }
+        'Win10' {
+            return @(
+                'Latest',
+                '22H2 (Build 19045.5131)',
+                '22H2 (Build 19045.3803)',
+                '21H2 (Build 19044.3086)',
+                '21H1 (Build 19043)',
+                '20H2 (Build 19042)',
+                '2004 (Build 19041)',
+                '1909 (Build 18363)'
+            )
+        }
+        'Win81' { return @('Latest (8.1 Update 3 - Build 9600)') }
         default { return @('Evaluation (180-Day ISO)') }
     }
 }
@@ -126,7 +149,9 @@ function Invoke-DownloadWindowsIso {
     $fidoPath = Get-FidoScriptPath -WorkDir $OutDir -LogCallback $LogCallback
     & $log "Resolving official Microsoft ISO URL for $($CatalogItem.Name) [$Release | $Edition] ($Language / $Architecture)..." 'INFO'
 
-    $relArg = if ($Release -and $Release -ne 'Latest') { " -Rel `"$Release`"" } else { '' }
+    $fidoRel = $Release
+    if ($Release -match '^([0-9]{2}H[12]|2004|1909)\b') { $fidoRel = $Matches[1] }
+    $relArg = if ($fidoRel -and $fidoRel -notmatch '^Latest') { " -Rel `"$fidoRel`"" } else { '' }
     $edArg = if ($Edition -match 'Education') { ' -Ed "Edu"' } else { '' }
 
     $psi = [System.Diagnostics.ProcessStartInfo]::new()

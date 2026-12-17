@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.5.10",
+  "VersionBadge": "v1.5.11",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -237,5 +237,12 @@
   "BkpBtnProfile": "Backup User Profile",
   "BkpBtnRestorePt": "Create Restore Point",
   "BkpBtnAppsCsv": "Export Installed Apps (.csv)",
-  "BkpBtnWifi": "Export Wi-Fi Profiles (.txt)"
+  "BkpBtnWifi": "Export Wi-Fi Profiles (.txt)",
+  "SysUpdatesGroup": "Windows & App Update Control",
+  "SysWuPause": "Pause WU (35 Days)",
+  "SysWuResume": "Resume WU",
+  "SysWuBlockDrivers": "Block Driver Updates",
+  "SysWuAllowDrivers": "Allow Driver Updates",
+  "SysWuNoReboot": "Disable Auto-Reboot",
+  "SysWingetUpgrade": "Update All Apps (winget)"
 }

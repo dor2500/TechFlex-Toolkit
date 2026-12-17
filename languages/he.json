@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.5.10",
+  "VersionBadge": "v1.5.11",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -237,5 +237,12 @@
   "BkpBtnProfile": "גבה פרופיל משתמש",
   "BkpBtnRestorePt": "צור נקודת שחזור",
   "BkpBtnAppsCsv": "ייצא רשימת תוכנות (.csv)",
-  "BkpBtnWifi": "ייצא פרופילי Wi-Fi (.txt)"
+  "BkpBtnWifi": "ייצא פרופילי Wi-Fi (.txt)",
+  "SysUpdatesGroup": "שליטה על עדכוני Windows ותוכנות",
+  "SysWuPause": "השהה עדכונים (35 יום)",
+  "SysWuResume": "חדש עדכונים",
+  "SysWuBlockDrivers": "חסום עדכוני דרייברים",
+  "SysWuAllowDrivers": "אפשר עדכוני דרייברים",
+  "SysWuNoReboot": "בטל אתחול אוטומטי",
+  "SysWingetUpgrade": "עדכן את כל התוכנות (winget)"
 }

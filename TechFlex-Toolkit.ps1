@@ -50,6 +50,7 @@ if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
 . (Join-Path $script:ModulesDir 'drivers.ps1')
 . (Join-Path $script:ModulesDir 'security.ps1')
 . (Join-Path $script:ModulesDir 'backup.ps1')
+. (Join-Path $script:ModulesDir 'updates.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -887,6 +888,17 @@ $script:MainWindowXaml = @'
                                     <Button x:Name="BtnSysAppWiz" Style="{StaticResource FluentButton}" Content="Programs &amp; Features" Margin="0,0,8,8"/>
                                 </WrapPanel>
 
+                                <TextBlock x:Name="TxtSysUpdatesGroup" Text="Windows &amp; App Update Control" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,12,0,6"/>
+                                <TextBlock x:Name="TxtWuStatusBadge" Text="Active" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,6"/>
+                                <WrapPanel Margin="0,0,0,14">
+                                    <Button x:Name="BtnSysWuPause" Style="{StaticResource FluentButton}" Content="Pause WU (35 Days)" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysWuResume" Style="{StaticResource FluentButton}" Content="Resume WU" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysWuBlockDrv" Style="{StaticResource FluentButton}" Content="Block Driver Updates" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysWuAllowDrv" Style="{StaticResource FluentButton}" Content="Allow Driver Updates" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysWuNoReboot" Style="{StaticResource FluentButton}" Content="Disable Auto-Reboot" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysWingetUpgrade" Style="{StaticResource AccentButton}" Content="Update All Apps (winget)" Margin="0,0,8,8"/>
+                                </WrapPanel>
+
                                 <TextBlock x:Name="TxtSysPowerGroup" Text="Power &amp; Firmware" FontSize="13.5" FontWeight="Bold" Foreground="#F87171" Margin="0,0,0,8"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="BtnSysRestart" Style="{StaticResource FluentButton}" Content="Restart PC" Margin="0,0,8,0"/>
@@ -1367,6 +1379,7 @@ function Start-TechFlexGui {
         'BtnSysUpdate', 'TxtSysUpdate', 'TxtSysUpdateDesc', 'BtnSysWinUtil', 'TxtSysWinUtil', 'TxtSysWinUtilDesc', 'BtnSysDebloatAll', 'TxtSysDebloatAll', 'TxtSysDebloatAllDesc', 'BtnSysDebloatTweaks', 'TxtSysDebloatTweaks', 'TxtSysDebloatTweaksDesc',
         'TxtSysConsolesGroup', 'BtnSysTaskMgr', 'BtnSysDevMgmt', 'BtnSysServices', 'BtnSysDiskMgmt', 'BtnSysEventVwr',
         'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
+        'TxtSysUpdatesGroup', 'TxtWuStatusBadge', 'BtnSysWuPause', 'BtnSysWuResume', 'BtnSysWuBlockDrv', 'BtnSysWuAllowDrv', 'BtnSysWuNoReboot', 'BtnSysWingetUpgrade',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
         'TxtLogHeader', 'TxtTaskTimer', 'BtnCopyLog', 'BtnExpandLog', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress', 'ConsoleRow'
     )) {
@@ -1795,6 +1808,13 @@ function Start-TechFlexGui {
         $controls.BtnSysMdsched.Content = $s.SysMdsched
         $controls.BtnSysControl.Content = $s.SysControl
         $controls.BtnSysAppWiz.Content = $s.SysAppWiz
+        $controls.TxtSysUpdatesGroup.Text = $s.SysUpdatesGroup
+        $controls.BtnSysWuPause.Content = $s.SysWuPause
+        $controls.BtnSysWuResume.Content = $s.SysWuResume
+        $controls.BtnSysWuBlockDrv.Content = $s.SysWuBlockDrivers
+        $controls.BtnSysWuAllowDrv.Content = $s.SysWuAllowDrivers
+        $controls.BtnSysWuNoReboot.Content = $s.SysWuNoReboot
+        $controls.BtnSysWingetUpgrade.Content = $s.SysWingetUpgrade
         $controls.TxtSysPowerGroup.Text = $s.SysPowerGroup
         $controls.BtnSysRestart.Content = $s.SysRestart
         $controls.BtnSysShutdown.Content = $s.SysShutdown
@@ -1939,6 +1959,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'drivers.ps1')
             . (Join-Path $ModulesDir 'security.ps1')
             . (Join-Path $ModulesDir 'backup.ps1')
+            . (Join-Path $ModulesDir 'updates.ps1')
 
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
@@ -2107,7 +2128,7 @@ function Start-TechFlexGui {
     $controls.NavBtnSecurity.Add_Click({ & $setNavHighlight 6; & $refreshSecurityTab })
     $controls.NavBtnBackup.Add_Click({ & $setNavHighlight 7 })
     $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 8; & $refreshOfflineRepo })
-    $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 9 })
+    $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 9; & $refreshWuStatus })
 
     # Drivers & Hardware Events
     $controls.BtnDrvRefresh.Add_Click({ & $refreshDriversHw; & $writeLog 'Hardware inventory refreshed.' 'OK' })
@@ -2539,6 +2560,18 @@ function Start-TechFlexGui {
     $controls.BtnSysMdsched.Add_Click({ Start-SysTool 'mdsched.exe' })
     $controls.BtnSysControl.Add_Click({ Start-SysTool 'control.exe' })
     $controls.BtnSysAppWiz.Add_Click({ Start-SysTool 'appwiz.cpl' })
+
+    $refreshWuStatus = {
+        $wu = Get-WindowsUpdateControlStatus
+        $controls.TxtWuStatusBadge.Text = "$($wu.StatusText) | DriversBlocked=$($wu.DriversBlocked) | NoAutoReboot=$($wu.NoAutoReboot)"
+    }
+
+    $controls.BtnSysWuPause.Add_Click({ & $startAsyncTask { Set-WindowsUpdatesPaused -Days 35 -LogCallback $logCb }; & $refreshWuStatus })
+    $controls.BtnSysWuResume.Add_Click({ & $startAsyncTask { Resume-WindowsUpdates -LogCallback $logCb }; & $refreshWuStatus })
+    $controls.BtnSysWuBlockDrv.Add_Click({ & $startAsyncTask { Set-DriverUpdatesBlocked -Block $true -LogCallback $logCb }; & $refreshWuStatus })
+    $controls.BtnSysWuAllowDrv.Add_Click({ & $startAsyncTask { Set-DriverUpdatesBlocked -Block $false -LogCallback $logCb }; & $refreshWuStatus })
+    $controls.BtnSysWuNoReboot.Add_Click({ & $startAsyncTask { Set-NoAutoRebootPolicy -DisableReboot $true -LogCallback $logCb }; & $refreshWuStatus })
+    $controls.BtnSysWingetUpgrade.Add_Click({ & $startAsyncTask { Invoke-WingetUpgradeAll -LogCallback $logCb } })
 
     $controls.BtnSysRestart.Add_Click({
         if ([System.Windows.MessageBox]::Show($state.Strings.PowerConfirmRestart, $state.Strings.PowerConfirmTitle, 'YesNo', 'Warning') -eq 'Yes') {
