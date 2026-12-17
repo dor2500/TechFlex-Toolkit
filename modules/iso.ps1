@@ -4,8 +4,8 @@
 
 function Get-WindowsIsoCatalog {
     return @(
-        [PSCustomObject]@{ Id = 'Win11'; Name = 'Windows 11 (Latest 24H2/25H2)'; Engine = 'Fido'; FidoWin = '11'; EvalUrl = 'https://www.microsoft.com/software-download/windows11' },
-        [PSCustomObject]@{ Id = 'Win10'; Name = 'Windows 10 (22H2)'; Engine = 'Fido'; FidoWin = '10'; EvalUrl = 'https://www.microsoft.com/software-download/windows10ISO' },
+        [PSCustomObject]@{ Id = 'Win11'; Name = 'Windows 11 (All Releases & Editions)'; Engine = 'Fido'; FidoWin = '11'; EvalUrl = 'https://www.microsoft.com/software-download/windows11' },
+        [PSCustomObject]@{ Id = 'Win10'; Name = 'Windows 10 (All Releases & Editions)'; Engine = 'Fido'; FidoWin = '10'; EvalUrl = 'https://www.microsoft.com/software-download/windows10ISO' },
         [PSCustomObject]@{ Id = 'Win81'; Name = 'Windows 8.1'; Engine = 'Fido'; FidoWin = '8.1'; EvalUrl = 'https://www.microsoft.com/software-download/windows8ISO' },
         [PSCustomObject]@{ Id = 'Srv2025'; Name = 'Windows Server 2025 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025' },
         [PSCustomObject]@{ Id = 'Srv2022'; Name = 'Windows Server 2022 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2022' },
@@ -13,6 +13,47 @@ function Get-WindowsIsoCatalog {
         [PSCustomObject]@{ Id = 'Srv2016'; Name = 'Windows Server 2016 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2016' },
         [PSCustomObject]@{ Id = 'Srv2012R2'; Name = 'Windows Server 2012 R2 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2012-r2' }
     )
+}
+
+function Get-WindowsIsoReleases {
+    param([Parameter(Mandatory)][string]$OsId)
+    switch ($OsId) {
+        'Win11' { return @('Latest', '25H2', '24H2', '23H2', '22H2', '21H2') }
+        'Win10' { return @('Latest', '22H2', '21H2', '21H1', '20H2', '2004', '1909') }
+        'Win81' { return @('Latest') }
+        default { return @('Evaluation (180-Day ISO)') }
+    }
+}
+
+function Get-WindowsIsoEditions {
+    param([Parameter(Mandatory)][string]$OsId)
+    switch ($OsId) {
+        'Win11' { return @('Home/Pro/Edu (Multi-Edition)', 'Windows 11 Home', 'Windows 11 Pro', 'Windows 11 Pro for Workstations', 'Windows 11 Education') }
+        'Win10' { return @('Home/Pro/Edu (Multi-Edition)', 'Windows 10 Home', 'Windows 10 Pro', 'Windows 10 Pro for Workstations', 'Windows 10 Education') }
+        'Win81' { return @('Windows 8.1 (Home / Pro)') }
+        default { return @('Standard / Datacenter (Desktop Experience + Core)') }
+    }
+}
+
+function Get-FidoLiveReleases {
+    param(
+        [Parameter(Mandatory)][string]$FidoWin,
+        [Parameter(Mandatory)][string]$WorkDir,
+        [scriptblock]$LogCallback
+    )
+    $fidoPath = Get-FidoScriptPath -WorkDir $WorkDir -LogCallback $LogCallback
+    $psi = [System.Diagnostics.ProcessStartInfo]::new()
+    $psi.FileName = 'powershell.exe'
+    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$fidoPath`" -Win $FidoWin -Rel List"
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $stdout = $proc.StandardOutput.ReadToEnd()
+    $proc.WaitForExit()
+    $rels = @($stdout -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^Please|^Reading|^Available|^http' })
+    return $rels
 }
 
 function Get-ConnectedUsbDrives {
@@ -57,6 +98,8 @@ function Get-FidoScriptPath {
 function Invoke-DownloadWindowsIso {
     param(
         [Parameter(Mandatory)][psobject]$CatalogItem,
+        [string]$Release = 'Latest',
+        [string]$Edition = 'Home/Pro/Edu (Multi-Edition)',
         [string]$Language = 'English',
         [string]$Architecture = 'x64',
         [Parameter(Mandatory)][string]$OutDir,
@@ -81,11 +124,14 @@ function Invoke-DownloadWindowsIso {
     }
 
     $fidoPath = Get-FidoScriptPath -WorkDir $OutDir -LogCallback $LogCallback
-    & $log "Resolving official Microsoft ISO URL for $($CatalogItem.Name) ($Language / $Architecture)..." 'INFO'
+    & $log "Resolving official Microsoft ISO URL for $($CatalogItem.Name) [$Release | $Edition] ($Language / $Architecture)..." 'INFO'
+
+    $relArg = if ($Release -and $Release -ne 'Latest') { " -Rel `"$Release`"" } else { '' }
+    $edArg = if ($Edition -match 'Education') { ' -Ed "Edu"' } else { '' }
 
     $psi = [System.Diagnostics.ProcessStartInfo]::new()
     $psi.FileName = 'powershell.exe'
-    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$fidoPath`" -Win $($CatalogItem.FidoWin) -Lang `"$Language`" -Arch $Architecture -GetUrl"
+    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$fidoPath`" -Win $($CatalogItem.FidoWin)$relArg$edArg -Lang `"$Language`" -Arch $Architecture -GetUrl"
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
     $psi.UseShellExecute = $false
@@ -104,7 +150,7 @@ function Invoke-DownloadWindowsIso {
     }
 
     & $log "Resolved Microsoft CDN URL: $($url.Substring(0, [math]::Min(90, $url.Length)))..." 'OK'
-    $fileName = "$($CatalogItem.Id)-$Language-$Architecture.iso" -replace '[^A-Za-z0-9\.\-_]', '_'
+    $fileName = "$($CatalogItem.Id)-$Release-$Language-$Architecture.iso" -replace '[^A-Za-z0-9\.\-_]', '_'
     $isoPath = Join-Path $OutDir $fileName
     & $log "Downloading ISO to $isoPath (this may take several minutes)..." 'INFO'
 

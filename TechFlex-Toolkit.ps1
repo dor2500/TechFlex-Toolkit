@@ -1067,18 +1067,31 @@ $script:MainWindowXaml = @'
 
                                 <StackPanel Grid.Column="0" Margin="0,0,14,0">
                                     <TextBlock x:Name="LblIsoOs" Text="Windows / Server Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoOs" Margin="0,0,0,12"/>
+                                    <ComboBox x:Name="CmbIsoOs" Margin="0,0,0,10"/>
 
-                                    <TextBlock x:Name="LblIsoLang" Text="ISO Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoLang" Margin="0,0,0,12"/>
+                                    <TextBlock x:Name="LblIsoRelease" Text="Release / Build" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox x:Name="CmbIsoRelease" Grid.Column="0" Margin="0,0,8,0"/>
+                                        <Button x:Name="BtnIsoFetchBuilds" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Fetch Live" Padding="10,7"/>
+                                    </Grid>
+
+                                    <TextBlock x:Name="LblIsoEdition" Text="Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbIsoEdition" Margin="0,0,0,10"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                    <TextBlock x:Name="LblIsoLang" Text="ISO Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbIsoLang" Margin="0,0,0,10"/>
+
                                     <TextBlock x:Name="LblIsoArch" Text="Architecture" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoArch" Margin="0,0,0,12"/>
+                                    <ComboBox x:Name="CmbIsoArch" Margin="0,0,0,10"/>
 
                                     <TextBlock x:Name="LblIsoUsb" Text="Target USB Drive" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <Grid Margin="0,0,0,12">
+                                    <Grid Margin="0,0,0,10">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
@@ -1175,7 +1188,7 @@ function Start-TechFlexGui {
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnIso', 'TxtNavIso', 'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
-        'TxtIsoHeader', 'TxtIsoSubheader', 'LblIsoOs', 'CmbIsoOs', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
+        'TxtIsoHeader', 'TxtIsoSubheader', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
         'TxtIsoCustomGroup', 'ChkIsoBypassWin11', 'ChkIsoSkipOobe', 'ChkIsoAutoDebloat', 'ChkIsoPostApps',
         'TxtDiagHeader', 'TxtDiagSubheader', 'BtnDiagScan', 'BtnDiagAutoFix', 'BtnDiagExport', 'BtnDiagMinidump',
         'CardDiagHealth', 'LblDiagHealth', 'ValDiagHealth', 'LblDiagBsod', 'ValDiagBsod',
@@ -1232,6 +1245,7 @@ function Start-TechFlexGui {
         AppChecks    = @()
         OfficeCatalog = @(Get-TechFlexOfficeVersions)
         IsoCatalog    = @(Get-WindowsIsoCatalog)
+        IsoLiveRels   = $null
         UsbDrives     = @()
         LastDiagReport = $null
         LastAiResult   = $null
@@ -1634,6 +1648,9 @@ function Start-TechFlexGui {
         $controls.TxtIsoHeader.Text = $s.IsoHeader
         $controls.TxtIsoSubheader.Text = $s.IsoSubheader
         $controls.LblIsoOs.Text = $s.IsoOsLabel
+        $controls.LblIsoRelease.Text = $s.IsoReleaseLabel
+        $controls.LblIsoEdition.Text = $s.IsoEditionLabel
+        $controls.BtnIsoFetchBuilds.Content = $s.IsoBtnFetchBuilds
         $controls.LblIsoLang.Text = $s.IsoLangLabel
         $controls.LblIsoArch.Text = $s.IsoArchLabel
         $controls.LblIsoUsb.Text = $s.IsoUsbLabel
@@ -1800,6 +1817,13 @@ function Start-TechFlexGui {
                 & $buildAppCards
                 if ($state.LastDiagReport) { & $renderDiagnostics $state.LastDiagReport }
                 if ($state.LastAiResult) { & $renderAiResult $state.LastAiResult }
+                if ($state.IsoLiveRels -and $state.IsoLiveRels.Count -gt 0) {
+                    $controls.CmbIsoRelease.Items.Clear()
+                    foreach ($r in $state.IsoLiveRels) { $controls.CmbIsoRelease.Items.Add($r) | Out-Null }
+                    $controls.CmbIsoRelease.SelectedIndex = 0
+                    & $writeLog "Loaded $($state.IsoLiveRels.Count) live release(s) from Microsoft." 'OK'
+                    $state.IsoLiveRels = $null
+                }
                 if ($null -ne $state.PendingAutoFixes) {
                     $fixesToRun = @($state.PendingAutoFixes)
                     $state.PendingAutoFixes = $null
@@ -1898,15 +1922,40 @@ function Start-TechFlexGui {
         }
     }
 
+    $controls.CmbIsoOs.Add_SelectionChanged({
+        $idx = $controls.CmbIsoOs.SelectedIndex
+        if ($idx -lt 0 -or $idx -ge $state.IsoCatalog.Count) { return }
+        $os = $state.IsoCatalog[$idx]
+        $controls.CmbIsoRelease.Items.Clear()
+        foreach ($r in (Get-WindowsIsoReleases -OsId $os.Id)) { $controls.CmbIsoRelease.Items.Add($r) | Out-Null }
+        if ($controls.CmbIsoRelease.Items.Count -gt 0) { $controls.CmbIsoRelease.SelectedIndex = 0 }
+
+        $controls.CmbIsoEdition.Items.Clear()
+        foreach ($ed in (Get-WindowsIsoEditions -OsId $os.Id)) { $controls.CmbIsoEdition.Items.Add($ed) | Out-Null }
+        if ($controls.CmbIsoEdition.Items.Count -gt 0) { $controls.CmbIsoEdition.SelectedIndex = 0 }
+    })
+
     # Windows ISO & USB Events
+    $controls.BtnIsoFetchBuilds.Add_Click({
+        $os = $state.IsoCatalog[$controls.CmbIsoOs.SelectedIndex]
+        if ($os.Engine -ne 'Fido') { return }
+        & $startAsyncTask {
+            $rels = @(Get-FidoLiveReleases -FidoWin $TaskParams.FidoWin -WorkDir $OfflineIsoDir -LogCallback $logCb)
+            $SyncWindow.Dispatcher.Invoke([action]{
+                $SyncState.IsoLiveRels = $rels
+            })
+        } @{ FidoWin = $os.FidoWin }
+    })
     $controls.BtnIsoRefreshUsb.Add_Click({ & $refreshUsbList; & $writeLog "USB list refreshed ($($state.UsbDrives.Count) drive(s))." 'INFO' })
     $controls.BtnIsoDownload.Add_Click({
         $osItem = $state.IsoCatalog[$controls.CmbIsoOs.SelectedIndex]
+        $relVal = "$($controls.CmbIsoRelease.SelectedItem)"
+        $edVal = "$($controls.CmbIsoEdition.SelectedItem)"
         $langVal = "$($controls.CmbIsoLang.SelectedItem)"
         $archVal = "$($controls.CmbIsoArch.SelectedItem)"
         & $startAsyncTask {
-            Invoke-DownloadWindowsIso -CatalogItem $TaskParams.Item -Language $TaskParams.Lang -Architecture $TaskParams.Arch -OutDir $OfflineIsoDir -LogCallback $logCb | Out-Null
-        } @{ Item = $osItem; Lang = $langVal; Arch = $archVal }
+            Invoke-DownloadWindowsIso -CatalogItem $TaskParams.Item -Release $TaskParams.Rel -Edition $TaskParams.Ed -Language $TaskParams.Lang -Architecture $TaskParams.Arch -OutDir $OfflineIsoDir -LogCallback $logCb | Out-Null
+        } @{ Item = $osItem; Rel = $relVal; Ed = $edVal; Lang = $langVal; Arch = $archVal }
     })
     $controls.BtnIsoDownloadBurn.Add_Click({
         if ($controls.CmbIsoUsb.SelectedIndex -lt 0 -or $state.UsbDrives.Count -eq 0) {
@@ -1915,16 +1964,18 @@ function Start-TechFlexGui {
         }
         if ([System.Windows.MessageBox]::Show($state.Strings.IsoEraseConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
         $osItem = $state.IsoCatalog[$controls.CmbIsoOs.SelectedIndex]
+        $relVal = "$($controls.CmbIsoRelease.SelectedItem)"
+        $edVal = "$($controls.CmbIsoEdition.SelectedItem)"
         $langVal = "$($controls.CmbIsoLang.SelectedItem)"
         $archVal = "$($controls.CmbIsoArch.SelectedItem)"
         $diskNum = $state.UsbDrives[$controls.CmbIsoUsb.SelectedIndex].DiskNumber
         $customOpts = & $getCustomIsoOptions
         & $startAsyncTask {
-            $isoPath = Invoke-DownloadWindowsIso -CatalogItem $TaskParams.Item -Language $TaskParams.Lang -Architecture $TaskParams.Arch -OutDir $OfflineIsoDir -LogCallback $logCb
+            $isoPath = Invoke-DownloadWindowsIso -CatalogItem $TaskParams.Item -Release $TaskParams.Rel -Edition $TaskParams.Ed -Language $TaskParams.Lang -Architecture $TaskParams.Arch -OutDir $OfflineIsoDir -LogCallback $logCb
             if ($isoPath) {
                 Write-IsoToUsb -IsoPath $isoPath -DiskNumber $TaskParams.DiskNum -CustomOptions $TaskParams.CustomOpts -LogCallback $logCb
             }
-        } @{ Item = $osItem; Lang = $langVal; Arch = $archVal; DiskNum = $diskNum; CustomOpts = $customOpts }
+        } @{ Item = $osItem; Rel = $relVal; Ed = $edVal; Lang = $langVal; Arch = $archVal; DiskNum = $diskNum; CustomOpts = $customOpts }
     })
     $controls.BtnIsoBurnLocal.Add_Click({
         if ($controls.CmbIsoUsb.SelectedIndex -lt 0 -or $state.UsbDrives.Count -eq 0) {

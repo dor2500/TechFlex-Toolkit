@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.5.7",
+  "VersionBadge": "v1.5.8",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -186,6 +186,9 @@
   "IsoHeader": "Windows & Server ISO Downloader + USB Creator",
   "IsoSubheader": "Download official Windows 8.1, 10, 11 (via Fido) & Windows Server 2012 R2-2025 ISOs and create UEFI bootable USB drives.",
   "IsoOsLabel": "Windows / Server Edition",
+  "IsoReleaseLabel": "Release / Build",
+  "IsoEditionLabel": "Edition",
+  "IsoBtnFetchBuilds": "Fetch Live",
   "IsoLangLabel": "ISO Language",
   "IsoArchLabel": "Architecture",
   "IsoUsbLabel": "Target USB Drive",

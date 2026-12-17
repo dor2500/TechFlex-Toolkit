@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.5.7",
+  "VersionBadge": "v1.5.8",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -186,6 +186,9 @@
   "IsoHeader": "הורדת Windows & Server ISO וצריבה ישירה ל-USB",
   "IsoSubheader": "הורדה רשמית של Windows 8.1, 10, 11 (באמצעות Fido) ו-Windows Server 2012 R2-2025 + יצירת דיסק און קי מאתחל UEFI.",
   "IsoOsLabel": "גרסת Windows / Server",
+  "IsoReleaseLabel": "גרסה / Build",
+  "IsoEditionLabel": "מהדורה (Edition)",
+  "IsoBtnFetchBuilds": "טען גרסאות חיות",
   "IsoLangLabel": "שפת ה-ISO",
   "IsoArchLabel": "ארכיטקטורה",
   "IsoUsbLabel": "כונן USB יעד",
