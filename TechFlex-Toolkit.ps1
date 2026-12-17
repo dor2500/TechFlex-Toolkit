@@ -41,6 +41,7 @@ if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
 . (Join-Path $script:ModulesDir 'apps.ps1')
 . (Join-Path $script:ModulesDir 'office.ps1')
 . (Join-Path $script:ModulesDir 'sysutils.ps1')
+. (Join-Path $script:ModulesDir 'diagnostics.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -481,6 +482,12 @@ $script:MainWindowXaml = @'
                             <TextBlock x:Name="TxtNavNetwork" Text="Dashboard &amp; Network" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                    <Button x:Name="NavBtnDiagnostics" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtNavDiagnostics" Text="Deep Diagnostics (BSOD)" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="NavBtnSoftware" Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
@@ -753,6 +760,151 @@ $script:MainWindowXaml = @'
                             </StackPanel>
                         </ScrollViewer>
                 </Border>
+
+                <!-- PAGE 5: DEEP DIAGNOSTICS (BSOD & SYSTEM INTERNALS) -->
+                <Border x:Name="PageDiagnostics" Style="{StaticResource CardBorder}" Padding="16" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="TxtDiagHeader" Text="Deep System &amp; BSOD Diagnostics" FontSize="18" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtDiagSubheader" Text="Single-screen health analysis..." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnDiagScan" Style="{StaticResource AccentButton}" Content="Run Full Deep Scan" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnDiagExport" Style="{StaticResource FluentButton}" Content="Export Report (.txt)" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnDiagMinidump" Style="{StaticResource FluentButton}" Content="Open Minidump Folder"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 5 KPI CARDS -->
+                        <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,10">
+                            <Border x:Name="CardDiagHealth" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDiagHealth" Text="Health Score" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBlock x:Name="ValDiagHealth" Text="-- / 100" FontSize="15" FontWeight="Bold" Foreground="#38BDF8" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDiagBsod" Text="BSOD &amp; Crashes" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBlock x:Name="ValDiagBsod" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDiagHardware" Text="Storage &amp; Devices" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBlock x:Name="ValDiagHardware" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDiagResources" Text="CPU &amp; RAM" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBlock x:Name="ValDiagResources" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="6,0,0,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDiagServices" Text="Services &amp; Reboot" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBlock x:Name="ValDiagServices" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- SINGLE-SCREEN 2x2 DIAGNOSTICS GRID -->
+                        <Grid Grid.Row="3">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- TOP-LEFT: ALERTS -->
+                            <Grid Grid.Row="0" Grid.Column="0" Margin="0,0,6,6">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtDiagSecAlerts" Text="Alerts &amp; Recommended Actions" FontSize="12.5" FontWeight="Bold" Foreground="#FBBF24" Margin="0,0,0,4"/>
+                                <DataGrid x:Name="GridDiagAlerts" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
+                                          Background="#0F172A" Foreground="#F8FAFC" RowBackground="#162032" AlternatingRowBackground="#1E293B"
+                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                          HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24">
+                                    <DataGrid.RowStyle>
+                                        <Style TargetType="DataGridRow">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Severity}" Value="CRITICAL">
+                                                    <Setter Property="Background" Value="#450A0A"/>
+                                                    <Setter Property="Foreground" Value="#FCA5A5"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Severity}" Value="WARN">
+                                                    <Setter Property="Background" Value="#451A03"/>
+                                                    <Setter Property="Foreground" Value="#FDE68A"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Severity}" Value="OK">
+                                                    <Setter Property="Background" Value="#052E16"/>
+                                                    <Setter Property="Foreground" Value="#86EFAC"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGrid.RowStyle>
+                                </DataGrid>
+                            </Grid>
+
+                            <!-- TOP-RIGHT: BSOD & CRASHES -->
+                            <Grid Grid.Row="0" Grid.Column="1" Margin="6,0,0,6">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtDiagSecCrashes" Text="BSOD Minidumps, BugCheck &amp; Crash Events" FontSize="12.5" FontWeight="Bold" Foreground="#F87171" Margin="0,0,0,4"/>
+                                <DataGrid x:Name="GridDiagCrashes" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
+                                          Background="#0F172A" Foreground="#F8FAFC" RowBackground="#162032" AlternatingRowBackground="#1E293B"
+                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                          HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
+                            </Grid>
+
+                            <!-- BOTTOM-LEFT: HARDWARE & STORAGE -->
+                            <Grid Grid.Row="1" Grid.Column="0" Margin="0,6,6,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtDiagSecHardware" Text="Hardware, SMART Storage &amp; Device Faults" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                <DataGrid x:Name="GridDiagHardware" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
+                                          Background="#0F172A" Foreground="#F8FAFC" RowBackground="#162032" AlternatingRowBackground="#1E293B"
+                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                          HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
+                            </Grid>
+
+                            <!-- BOTTOM-RIGHT: TOP PROCESSES -->
+                            <Grid Grid.Row="1" Grid.Column="1" Margin="6,6,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtDiagSecProcesses" Text="Top Resource-Consuming Processes" FontSize="12.5" FontWeight="Bold" Foreground="#4ADE80" Margin="0,0,0,4"/>
+                                <DataGrid x:Name="GridDiagProcesses" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
+                                          Background="#0F172A" Foreground="#F8FAFC" RowBackground="#162032" AlternatingRowBackground="#1E293B"
+                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                          HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Border>
             </Grid>
         </Grid>
 
@@ -808,9 +960,14 @@ function Start-TechFlexGui {
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
         'LblMAC', 'ValMAC', 'BtnCopyMAC', 'BtnRefreshAll3',
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
-        'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
+        'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
-        'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageOffline', 'PageSysTools',
+        'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'TxtDiagHeader', 'TxtDiagSubheader', 'BtnDiagScan', 'BtnDiagExport', 'BtnDiagMinidump',
+        'CardDiagHealth', 'LblDiagHealth', 'ValDiagHealth', 'LblDiagBsod', 'ValDiagBsod',
+        'LblDiagHardware', 'ValDiagHardware', 'LblDiagResources', 'ValDiagResources', 'LblDiagServices', 'ValDiagServices',
+        'TxtDiagSecAlerts', 'GridDiagAlerts', 'TxtDiagSecCrashes', 'GridDiagCrashes',
+        'TxtDiagSecHardware', 'GridDiagHardware', 'TxtDiagSecProcesses', 'GridDiagProcesses',
         'TxtNetHeader', 'TxtNetSubheader', 'BtnNetRelease', 'TxtNetReleaseIP', 'TxtNetReleaseIPDesc',
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
@@ -851,6 +1008,7 @@ function Start-TechFlexGui {
         Gateway      = ''
         AppChecks    = @()
         OfficeCatalog = @(Get-TechFlexOfficeVersions)
+        LastDiagReport = $null
     })
 
     $writeLog = {
@@ -879,8 +1037,8 @@ function Start-TechFlexGui {
 
     $setNavHighlight = {
         param([int]$Index)
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnOffline, $controls.NavBtnSysTools)
-        $pages = @($controls.PageNetwork, $controls.PageSoftware, $controls.PageOffice, $controls.PageOffline, $controls.PageSysTools)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnOffline, $controls.NavBtnSysTools)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageOffline, $controls.PageSysTools)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             if ($i -eq $Index) {
                 $navBtns[$i].Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#0284C7')
@@ -1067,6 +1225,7 @@ function Start-TechFlexGui {
         foreach ($b in @($controls.BtnRefreshAll1, $controls.BtnRefreshAll2, $controls.BtnRefreshAll3, $controls.BtnRefreshAll4)) { $b.ToolTip = $s.BtnRefresh }
 
         $controls.TxtNavNetwork.Text = $s.NavNetwork
+        $controls.TxtNavDiagnostics.Text = $s.NavDiagnostics
         $controls.TxtNavSoftware.Text = $s.NavSoftware
         $controls.TxtNavOffice.Text = $s.NavOffice
         $controls.TxtNavOffline.Text = $s.NavOffline
@@ -1144,6 +1303,21 @@ function Start-TechFlexGui {
         $controls.BtnClearLog.Content = $s.LogClear
         if (-not $state.IsRunning) { $controls.TxtStatus.Text = $s.StatusReady }
 
+        $controls.TxtDiagHeader.Text = $s.DiagHeader
+        $controls.TxtDiagSubheader.Text = $s.DiagSubheader
+        $controls.BtnDiagScan.Content = $s.DiagBtnScan
+        $controls.BtnDiagExport.Content = $s.DiagBtnExport
+        $controls.BtnDiagMinidump.Content = $s.DiagBtnMinidump
+        $controls.LblDiagHealth.Text = $s.DiagKpiHealth
+        $controls.LblDiagBsod.Text = $s.DiagKpiBsod
+        $controls.LblDiagHardware.Text = $s.DiagKpiHardware
+        $controls.LblDiagResources.Text = $s.DiagKpiResources
+        $controls.LblDiagServices.Text = $s.DiagKpiServices
+        $controls.TxtDiagSecAlerts.Text = $s.DiagSecAlerts
+        $controls.TxtDiagSecCrashes.Text = $s.DiagSecCrashes
+        $controls.TxtDiagSecHardware.Text = $s.DiagSecHardware
+        $controls.TxtDiagSecProcesses.Text = $s.DiagSecProcesses
+
         & $populateOfficeCombos
         & $buildAppCards
         & $refreshSysInfo
@@ -1183,6 +1357,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'apps.ps1')
             . (Join-Path $ModulesDir 'office.ps1')
             . (Join-Path $ModulesDir 'sysutils.ps1')
+            . (Join-Path $ModulesDir 'diagnostics.ps1')
 
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
@@ -1242,17 +1417,72 @@ function Start-TechFlexGui {
                 & $refreshSysInfo
                 & $refreshOfflineRepo
                 & $buildAppCards
+                if ($state.LastDiagReport) { & $renderDiagnostics $state.LastDiagReport }
             }
         })
         $timer.Start()
     }
 
+    $renderDiagnostics = {
+        param([psobject]$Report)
+        if (-not $Report) { return }
+        $state.LastDiagReport = $Report
+        $controls.ValDiagHealth.Text = "$($Report.Score)/100 ($($Report.Verdict))"
+        $healthColor = switch ($Report.Verdict) {
+            'HEALTHY'  { '#4ADE80' }
+            'WARNING'  { '#FBBF24' }
+            default    { '#F87171' }
+        }
+        $controls.ValDiagHealth.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($healthColor)
+        $controls.CardDiagHealth.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString($healthColor)
+
+        $controls.ValDiagBsod.Text = "$($Report.DumpCount) Dumps | $($Report.BugCheckCount) BSOD | $($Report.KP41Count) KP41"
+        $controls.ValDiagHardware.Text = "Disks: $($Report.DiskStatus) | Faults: $($Report.DeviceFaults)"
+        $controls.ValDiagResources.Text = "CPU $($Report.CpuLoadPct)% | RAM $($Report.RamUsedPct)% ($($Report.RamTotalGb)GB)"
+        $rebText = if ($Report.RebootPending) { 'Reboot Pending' } else { 'No Reboot' }
+        $controls.ValDiagServices.Text = "$($Report.StoppedAutoSvc) Stopped | $rebText"
+
+        $controls.GridDiagAlerts.ItemsSource = @($Report.Alerts)
+        $controls.GridDiagCrashes.ItemsSource = @($Report.Crashes)
+        $controls.GridDiagHardware.ItemsSource = @($Report.Hardware)
+        $controls.GridDiagProcesses.ItemsSource = @($Report.Processes)
+    }
+
     # Navigation Events
     $controls.NavBtnNetwork.Add_Click({ & $setNavHighlight 0 })
-    $controls.NavBtnSoftware.Add_Click({ & $setNavHighlight 1 })
-    $controls.NavBtnOffice.Add_Click({ & $setNavHighlight 2 })
-    $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 3; & $refreshOfflineRepo })
-    $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 4 })
+    $controls.NavBtnDiagnostics.Add_Click({ & $setNavHighlight 1 })
+    $controls.NavBtnSoftware.Add_Click({ & $setNavHighlight 2 })
+    $controls.NavBtnOffice.Add_Click({ & $setNavHighlight 3 })
+    $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 4; & $refreshOfflineRepo })
+    $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 5 })
+
+    # Diagnostics Events
+    $controls.BtnDiagScan.Add_Click({
+        & $startAsyncTask {
+            $rep = Invoke-DeepSystemDiagnostics -LogCallback $logCb
+            $SyncWindow.Dispatcher.Invoke([action]{
+                $SyncState.LastDiagReport = $rep
+            })
+        }
+    })
+    $controls.BtnDiagExport.Add_Click({
+        if (-not $state.LastDiagReport) {
+            [System.Windows.MessageBox]::Show($state.Strings.DiagNotScanned, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
+            return
+        }
+        $outFile = Join-Path $script:AppRoot ("TechFlex-Diag-$(Get-Date -Format 'yyyyMMdd-HHmmss').txt")
+        Export-DiagnosticsReport -Report $state.LastDiagReport -OutPath $outFile | Out-Null
+        & $writeLog "$($state.Strings.DiagExportSaved): $outFile" 'OK'
+    })
+    $controls.BtnDiagMinidump.Add_Click({
+        $md = Join-Path $env:SystemRoot 'Minidump'
+        if (Test-Path -LiteralPath $md) {
+            Start-Process explorer.exe $md
+        }
+        else {
+            & $writeLog $state.Strings.DiagNoMinidumpDir 'INFO'
+        }
+    })
 
     # Header Events
     $controls.BtnLangToggle.Add_Click({
@@ -1401,7 +1631,7 @@ function Start-TechFlexGui {
         & $setNavHighlight 0
         & $writeLog "TechFlex Toolkit initialized. AppRoot: $script:AppRoot" 'OK'
         if ($OnLoaded) {
-            & $OnLoaded $window $controls $state $applyLanguage $setNavHighlight $writeLog
+            & $OnLoaded $window $controls $state $applyLanguage $setNavHighlight $writeLog $renderDiagnostics
         }
     })
 

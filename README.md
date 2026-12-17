@@ -30,6 +30,10 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 | :---: | :---: |
 | ![English Network](docs/screenshots/en-network.png) | ![Hebrew Network](docs/screenshots/he-network.png) |
 
+| Deep System & BSOD Diagnostics (EN) | אבחון עומק ומסכים כחולים (עברית) |
+| :---: | :---: |
+| ![English Diagnostics](docs/screenshots/en-diagnostics.png) | ![Hebrew Diagnostics](docs/screenshots/he-diagnostics.png) |
+
 | Software & Store (Hybrid Engine) | התקנות תוכנה וחנות (עברית) |
 | :---: | :---: |
 | ![English Software](docs/screenshots/en-software.png) | ![Hebrew Software](docs/screenshots/he-software.png) |
@@ -47,6 +51,12 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - Auto-detects Windows UI culture on startup.
 - Always-visible **System Info Dashboard** (Computer Name, Primary Active IPv4, MAC Address, Windows Version & Build, Online/Offline status) with **Copy** and **Refresh** buttons.
 - Non-blocking **PowerShell Runspaces** with a color-coded **Live Execution Console** (`INFO`, `OK`, `WARN`, `ERR`).
+
+### 🔍 Deep System & BSOD Diagnostics (`modules/diagnostics.ps1`)
+- **Single-Screen Health Dashboard:** Health Score (`0–100`), KPI strip, and a 2×2 live grid for Alerts, BSOD/Crash Events, Hardware/SMART, and Top Processes.
+- **BSOD & Crash Forensics:** Scans `C:\Windows\Minidump\*.dmp` & `MEMORY.DMP`, parses `BugCheck 1001` hex stop codes with built-in root-cause translation (e.g., `0x00000116 VIDEO_TDR_FAILURE`, `0x00000124 WHEA_UNCORRECTABLE_ERROR`), `Kernel-Power 41` unexpected shutdowns, `WHEA-Logger` hardware errors, and `AppCrash 1000` events.
+- **Hardware, Storage & Internals:** Physical disk SMART health/temperature/wear (`Get-PhysicalDisk` / `Get-StorageReliabilityCounter`), low disk space alerts, Device Manager faults (`ConfigManagerErrorCode != 0`), stopped automatic services, pending reboot detection, and top CPU/RAM processes.
+- **One-Click Report Export:** Saves a full diagnostic `.txt` report next to the toolkit.
 
 ### 🔌 Network Repair & Diagnostics (`modules/network.ps1`)
 - **Release IP** (`ipconfig /release`) & **Renew IP** (`ipconfig /renew`)

@@ -52,7 +52,7 @@ function Get-ActiveAdaptersSummary {
 $script:CaptureFailed = $false
 
 Start-TechFlexGui -OnLoaded {
-    param($window, $controls, $state, $applyLanguage, $setNavHighlight, $writeLog)
+    param($window, $controls, $state, $applyLanguage, $setNavHighlight, $writeLog, $renderDiagnostics)
 
     $settle = {
         param([int]$Ms = 300)
@@ -94,14 +94,57 @@ Start-TechFlexGui -OnLoaded {
         & $writeLog 'Checking primary network adapter and DNS resolver...' 'INFO'
         & $writeLog 'Gateway 10.24.18.1 reachable (avg=1.2ms), 1.1.1.1 reachable (avg=8.4ms)' 'OK'
 
+        # Populate simulated Deep Diagnostics report (zero personal data)
+        $simDiag = [PSCustomObject]@{
+            Score          = 63
+            Verdict        = 'WARNING'
+            DumpCount      = 2
+            BugCheckCount  = 1
+            KP41Count      = 1
+            DiskStatus     = 'Healthy'
+            DeviceFaults   = 1
+            CpuLoadPct     = 22
+            RamUsedPct     = 48
+            RamTotalGb     = 32
+            StoppedAutoSvc = 1
+            RebootPending  = $true
+            Alerts         = @(
+                [PSCustomObject]@{ Severity = 'CRITICAL'; Category = 'BSOD'; Issue = '1 BSOD BugCheck event in last 30 days'; Action = '0x00000116 VIDEO_TDR_FAILURE -> Reinstall GPU driver via DDU' },
+                [PSCustomObject]@{ Severity = 'WARN'; Category = 'Power'; Issue = '1 unexpected shutdown (Kernel-Power 41)'; Action = 'Check PSU, battery health, or driver hang' },
+                [PSCustomObject]@{ Severity = 'WARN'; Category = 'Hardware'; Issue = '1 device has Device Manager Error Code 43'; Action = 'Open Device Manager & update flagged driver' },
+                [PSCustomObject]@{ Severity = 'WARN'; Category = 'Windows'; Issue = 'System restart pending (Updates)'; Action = 'Reboot PC to complete servicing' }
+            )
+            Crashes        = @(
+                [PSCustomObject]@{ Time = '2026-12-16 18:42'; Source = 'BugCheck 1001'; Code = '0x00000116'; Details = 'VIDEO_TDR_FAILURE (GPU driver hang)' },
+                [PSCustomObject]@{ Time = '2026-12-16 18:41'; Source = 'Minidump'; Code = '121626-8421-01.dmp'; Details = 'Size: 1842 KB (C:\Windows\Minidump)' },
+                [PSCustomObject]@{ Time = '2026-12-14 11:15'; Source = 'Kernel-Power 41'; Code = 'Power Loss'; Details = 'Rebooted without clean shutdown' }
+            )
+            Hardware       = @(
+                [PSCustomObject]@{ Component = 'CPU'; Name = 'Intel Core i7-13700H'; Status = 'Load: 22%'; Details = '14 Cores / 20 Threads' },
+                [PSCustomObject]@{ Component = 'Memory'; Name = '32 GB DDR5'; Status = 'Used: 48%'; Details = 'Normal' },
+                [PSCustomObject]@{ Component = 'Disk'; Name = 'Samsung PM9A1 1TB NVMe'; Status = 'Healthy'; Details = 'Temp: 41C | Wear: 3%' },
+                [PSCustomObject]@{ Component = 'Device Fault'; Name = 'USB-C Controller'; Status = 'Error Code 43'; Details = 'PCI\VEN_8086&DEV_461E' }
+            )
+            Processes      = @(
+                [PSCustomObject]@{ Name = 'chrome'; PID = 8412; MemoryMB = '1240 MB'; CPUTimeS = '142.3s'; Threads = 42 },
+                [PSCustomObject]@{ Name = 'svchost'; PID = 1420; MemoryMB = '312 MB'; CPUTimeS = '58.1s'; Threads = 28 },
+                [PSCustomObject]@{ Name = 'explorer'; PID = 5104; MemoryMB = '218 MB'; CPUTimeS = '31.4s'; Threads = 64 },
+                [PSCustomObject]@{ Name = 'MsMpEng'; PID = 3180; MemoryMB = '195 MB'; CPUTimeS = '44.0s'; Threads = 33 }
+            )
+        }
+        & $renderDiagnostics $simDiag
+
         # English LTR screenshots
         & $setNavHighlight 0
         & $shoot 'en-network'
 
         & $setNavHighlight 1
-        & $shoot 'en-software'
+        & $shoot 'en-diagnostics'
 
         & $setNavHighlight 2
+        & $shoot 'en-software'
+
+        & $setNavHighlight 3
         & $shoot 'en-office'
 
         # Switch to Hebrew RTL
@@ -110,9 +153,12 @@ Start-TechFlexGui -OnLoaded {
         & $shoot 'he-network'
 
         & $setNavHighlight 1
+        & $shoot 'he-diagnostics'
+
+        & $setNavHighlight 2
         & $shoot 'he-software'
 
-        & $setNavHighlight 4
+        & $setNavHighlight 5
         & $shoot 'he-systools'
     }
     catch {
