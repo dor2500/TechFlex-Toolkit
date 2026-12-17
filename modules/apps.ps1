@@ -272,3 +272,82 @@ function Save-ToolkitAppOffline {
         return $false
     }
 }
+
+function Resolve-WinstallPackageIds {
+    param([Parameter(Mandatory)][string]$InputText)
+
+    $ids = [System.Collections.Generic.List[string]]::new()
+    $trimmed = $InputText.Trim()
+    if (-not $trimmed) { return @() }
+
+    # 1. If JSON (winstall.app export)
+    if ($trimmed.StartsWith('{') -or $trimmed.StartsWith('[')) {
+        try {
+            $json = $trimmed | ConvertFrom-Json
+            $appsNode = if ($json.apps) { $json.apps } elseif ($json -is [System.Array]) { $json } else { @() }
+            foreach ($item in $appsNode) {
+                if ($item._id) { $ids.Add([string]$item._id) }
+                elseif ($item.id) { $ids.Add([string]$item.id) }
+                elseif ($item -is [string]) { $ids.Add($item) }
+            }
+        }
+        catch { }
+    }
+
+    # 2. Parse winget install commands (--id=X or --id X)
+    if ($ids.Count -eq 0) {
+        $matches = [regex]::Matches($trimmed, '(?:--id[=\s]+|winget\s+install\s+(?:-e\s+)?)([A-Za-z0-9\.\-_]+(?:\.[A-Za-z0-9\.\-_]+)+|[A-Z0-9]{12})')
+        foreach ($m in $matches) {
+            $val = $m.Groups[1].Value.Trim()
+            if ($val -and -not ($ids -contains $val)) {
+                $ids.Add($val)
+            }
+        }
+    }
+
+    return @($ids | Select-Object -Unique)
+}
+
+function Install-WinstallBundle {
+    param(
+        [Parameter(Mandatory)][string]$InputText,
+        [Parameter(Mandatory)][string]$OfflineDir,
+        [bool]$ForceOffline = $false,
+        [bool]$IsOnline = $true,
+        [scriptblock]$LogCallback
+    )
+
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+
+    $pkgIds = @(Resolve-WinstallPackageIds -InputText $InputText)
+    if ($pkgIds.Count -eq 0) {
+        & $log 'No valid winget / winstall package IDs found in input.' 'WARN'
+        return 0
+    }
+
+    & $log "winstall parser detected $($pkgIds.Count) package(s): $($pkgIds -join ', ')" 'OK'
+    $catalog = Get-TechFlexAppCatalog
+    $installed = 0
+    foreach ($pid in $pkgIds) {
+        $match = $catalog | Where-Object { $_.WingetId -eq $pid } | Select-Object -First 1
+        if (-not $match) {
+            $match = [PSCustomObject]@{
+                Id          = ($pid -replace '[^A-Za-z0-9]', '')
+                Name        = $pid
+                Category    = 'Winstall'
+                WingetId    = $pid
+                Source      = if ($pid -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' }
+                SilentArgs  = '/S'
+                FilePattern = "*$pid*"
+                TechPack    = $false
+            }
+        }
+        if (Install-ToolkitApp -App $match -OfflineDir $OfflineDir -ForceOffline:$ForceOffline -IsOnline:$IsOnline -LogCallback $LogCallback) {
+            $installed++
+        }
+    }
+    return $installed
+}

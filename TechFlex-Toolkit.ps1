@@ -358,9 +358,8 @@ $script:MainWindowXaml = @'
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#0284C7" CornerRadius="8" Width="38" Height="38" Margin="0,0,12,0">
-                        <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="#FFFFFF"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Background="#0284C7" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0" ClipToBounds="True">
+                        <Image x:Name="ImgHeaderLogo" Stretch="UniformToFill"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -489,44 +488,59 @@ $script:MainWindowXaml = @'
 
             <!-- SIDEBAR -->
             <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="10" Margin="0,0,12,0">
-                <StackPanel>
-                    <Button x:Name="NavBtnNetwork" Style="{StaticResource NavButton}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtNavNetwork" Text="Dashboard &amp; Network" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="NavBtnDiagnostics" Style="{StaticResource NavButton}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtNavDiagnostics" Text="Deep Diagnostics (BSOD)" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="NavBtnSoftware" Style="{StaticResource NavButton}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtNavSoftware" Text="Software &amp; Store" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="NavBtnOffice" Style="{StaticResource NavButton}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtNavOffice" Text="Microsoft Office" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtNavOffline" Text="Offline Repository" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="NavBtnSysTools" Style="{StaticResource NavButton}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtNavSysTools" Text="System Tools" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0">
+                        <Button x:Name="NavBtnNetwork" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavNetwork" Text="Dashboard &amp; Network" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnDiagnostics" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavDiagnostics" Text="Deep Diagnostics (BSOD)" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnSoftware" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavSoftware" Text="Software &amp; Store" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnOffice" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavOffice" Text="Microsoft Office" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavOffline" Text="Offline Repository" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnSysTools" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavSysTools" Text="System Tools" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" Height="64" Margin="0,8,0,0" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+                        <Grid>
+                            <Image x:Name="ImgSidebarAccent" Stretch="UniformToFill"/>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="TechFlex Suite" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center"/>
+                                <TextBlock Text="62+ Tools | AI + Office" FontSize="10.5" Foreground="#BAE6FD" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
             </Border>
 
             <!-- CONTENT PAGES -->
@@ -607,14 +621,21 @@ $script:MainWindowXaml = @'
                                 <TextBlock x:Name="TxtAppsSubheader" Text="Hybrid engine..." FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,0"/>
                             </StackPanel>
 
-                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button x:Name="BtnAppsSelectAll" Style="{StaticResource FluentButton}" Content="Select All" Margin="0,0,6,0"/>
-                                <Button x:Name="BtnAppsTechPack" Style="{StaticResource FluentButton}" Content="Select Tech Pack" Margin="0,0,6,0"/>
-                                <Button x:Name="BtnAppsClearAll" Style="{StaticResource FluentButton}" Content="Clear Selection" Margin="0,0,6,0"/>
-                                <Button x:Name="BtnAppsInstall" Style="{StaticResource AccentButton}" Content="Install Selected" Margin="0,0,6,0"/>
-                                <Button x:Name="BtnAppsDownloadOffline" Style="{StaticResource FluentButton}" Content="Download for Offline" Margin="0,0,10,0"/>
-                                <TextBox x:Name="TxtAppsSearch" Width="150" Height="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock x:Name="TxtAppsSelectedCount" Text="Selected: 0" FontSize="12" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Button x:Name="BtnAppsSelectAll" Style="{StaticResource FluentButton}" Content="Select All" Margin="0,0,6,0" Padding="10,6"/>
+                                    <Button x:Name="BtnAppsTechPack" Style="{StaticResource FluentButton}" Content="Select Tech Pack" Margin="0,0,6,0" Padding="10,6"/>
+                                    <Button x:Name="BtnAppsClearAll" Style="{StaticResource FluentButton}" Content="Clear Selection" Margin="0,0,6,0" Padding="10,6"/>
+                                    <Button x:Name="BtnAppsInstall" Style="{StaticResource AccentButton}" Content="Install Selected" Margin="0,0,6,0" Padding="10,6"/>
+                                    <Button x:Name="BtnAppsDownloadOffline" Style="{StaticResource FluentButton}" Content="Download for Offline" Margin="0,0,10,0" Padding="10,6"/>
+                                    <TextBox x:Name="TxtAppsSearch" Width="150" Height="28" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,4" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock x:Name="TxtAppsSelectedCount" Text="Selected: 0" FontSize="12" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnAppsWinstallOpen" Style="{StaticResource FluentButton}" Content="Browse winstall.app" Padding="10,5" FontSize="12" Margin="0,0,6,0"/>
+                                    <Button x:Name="BtnAppsWinstallImport" Style="{StaticResource FluentButton}" Content="Run winstall Cmd/JSON" Padding="10,5" FontSize="12" Margin="0,0,6,0"/>
+                                    <Button x:Name="BtnAppsWinstallExport" Style="{StaticResource FluentButton}" Content="Export winstall .ps1" Padding="10,5" FontSize="12"/>
+                                </StackPanel>
                             </StackPanel>
 
                             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
@@ -1055,7 +1076,7 @@ function Start-TechFlexGui {
 
     $controls = @{}
     foreach ($name in @(
-        'OuterHost', 'RootGrid', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
+        'OuterHost', 'RootGrid', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle',
         'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
@@ -1074,7 +1095,7 @@ function Start-TechFlexGui {
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
-        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount',
+        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
         'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
@@ -1437,6 +1458,9 @@ function Start-TechFlexGui {
         $controls.BtnAppsClearAll.Content = $s.AppsClearAll
         $controls.BtnAppsInstall.Content = $s.AppsInstallSelected
         $controls.BtnAppsDownloadOffline.Content = $s.AppsDownloadOffline
+        $controls.BtnAppsWinstallOpen.Content = $s.AppsWinstallOpen
+        $controls.BtnAppsWinstallImport.Content = $s.AppsWinstallImport
+        $controls.BtnAppsWinstallExport.Content = $s.AppsWinstallExport
         $controls.TxtAppsSysinternalsGroup.Text = $s.AppsSysinternalsGroup
         $controls.TxtAppsHardwareGroup.Text = $s.AppsHardwareGroup
         $controls.TxtAppsNetBootGroup.Text = $s.AppsNetBootGroup
@@ -1861,6 +1885,30 @@ function Start-TechFlexGui {
             }
         } @{ SelectedApps = $selected }
     })
+    $controls.BtnAppsWinstallOpen.Add_Click({ Start-Process 'https://winstall.app/' })
+    $controls.BtnAppsWinstallImport.Add_Click({
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        $rawWinstall = [Microsoft.VisualBasic.Interaction]::InputBox($state.Strings.AppsWinstallPromptMsg, $state.Strings.AppsWinstallPromptTitle, '')
+        if ([string]::IsNullOrWhiteSpace($rawWinstall)) { return }
+        & $startAsyncTask {
+            Install-WinstallBundle -InputText $TaskParams.RawText -OfflineDir $OfflineAppsDir -ForceOffline:$SyncState.ForceOffline -IsOnline:$SyncState.IsOnline -LogCallback $logCb | Out-Null
+        } @{ RawText = $rawWinstall }
+    })
+    $controls.BtnAppsWinstallExport.Add_Click({
+        $selected = @($state.AppChecks | Where-Object { $_.IsChecked -eq $true } | ForEach-Object { $_.Tag })
+        if ($selected.Count -eq 0) {
+            [System.Windows.MessageBox]::Show($state.Strings.AppsNoneSelected, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
+            return
+        }
+        $lines = @('# Generated by TechFlex Toolkit (winstall.app compatible)')
+        foreach ($app in $selected) {
+            $srcFlag = if ($app.Source -eq 'msstore') { ' --source msstore' } else { '' }
+            $lines += "winget install --id=$($app.WingetId) -e$srcFlag --accept-package-agreements --accept-source-agreements --silent"
+        }
+        $outPs1 = Join-Path $script:AppRoot ("winstall-bundle-$(Get-Date -Format 'yyyyMMdd-HHmmss').ps1")
+        [System.IO.File]::WriteAllText($outPs1, ($lines -join "`r`n"), [System.Text.UTF8Encoding]::new($false))
+        & $writeLog "$($state.Strings.AppsWinstallExported): $outPs1" 'OK'
+    })
 
     # Office Events
     $getSelectedOfficeParams = {
@@ -1975,6 +2023,14 @@ function Start-TechFlexGui {
     })
 
     $window.Add_Loaded({
+        $logoFile = Join-Path $script:AppRoot 'assets\logo.png'
+        if (Test-Path -LiteralPath $logoFile) {
+            $controls.ImgHeaderLogo.Source = [System.Windows.Media.Imaging.BitmapImage]::new([Uri]$logoFile)
+        }
+        $sideFile = Join-Path $script:AppRoot 'assets\sidebar_accent.png'
+        if (Test-Path -LiteralPath $sideFile) {
+            $controls.ImgSidebarAccent.Source = [System.Windows.Media.Imaging.BitmapImage]::new([Uri]$sideFile)
+        }
         & $applyLanguage $state.Lang
         & $setNavHighlight 0
         & $writeLog "TechFlex Toolkit initialized. AppRoot: $script:AppRoot" 'OK'

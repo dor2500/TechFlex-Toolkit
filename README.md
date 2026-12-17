@@ -85,7 +85,7 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - **Network, Remote, VPN & Boot USB:** Rufus, Ventoy, Wireshark, Nmap, Angry IP Scanner, WinSCP, PuTTY, AnyDesk, RustDesk, TeamViewer, Tailscale, WireGuard, OpenVPN, iPerf3
 - **GitHub Open-Source IT Suite:** Microsoft PowerToys, Windows Terminal, PowerShell 7, UniGetUI, Optimizer, Win11Debloat, FanControl, LibreHardwareMonitor, Bulk Crap Uninstaller, NanaZip, LocalSend, ShareX, VeraCrypt, KeePassXC, Bitwarden, OpenHashTab, Git, VS Code, SumatraPDF, ImageGlass, EarTrumpet, Twinkle Tray (plus 1-click **Chris Titus WinUtil** launcher in System Tools).
 - **Essential Freeware & Cleanup:** Google Chrome, 7-Zip, WinRAR, VLC Media Player, Notepad++, Foxit PDF Reader, Everything Search, Greenshot, BleachBit, Revo Uninstaller, TeraCopy
-- **Live Search Filter, Selected Counter & 1-Click "Select Tech Pack"** to manage 62+ tools effortlessly.
+- **Live Search Filter, Selected Counter, 1-Click "Select Tech Pack" & `winstall.app` Integration:** Browse `winstall.app`, paste any `winstall` command or JSON to install live (checking `./OfflineApps/` first), or export your selection as a `winstall`-compatible `.ps1` script.
 
 ### 📄 Microsoft Office Deployment (`modules/office.ps1` + `modules/office/`)
 - Powered by the integrated [dor2500/office-installer](https://github.com/dor2500/office-installer) engine and official Microsoft **Office Deployment Tool (ODT)**.
