@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.5.3",
+  "VersionBadge": "v1.5.4",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -22,6 +22,7 @@
   "NavDiagnostics": "אבחון עומק ותקלות (BSOD)",
   "NavSoftware": "התקנות תוכנה וחנות",
   "NavOffice": "חבילות אופיס",
+  "NavIso": "הורדת ISO וצריבה ל-USB",
   "NavOffline": "מצב אופליין / תיקייה מקומית",
   "NavSysTools": "כלי מערכת מהירים",
   "NetHeader": "תיקון ואבחון רשת",
@@ -180,5 +181,17 @@
   "AutoFixTitle": "תיקון אוטומטי באישור",
   "AutoFixNoneFound": "לא נמצאו תקלות הניתנות לתיקון אוטומטי. המערכת נראית תקינה!",
   "AutoFixConfirmHeader": "התקלות הבאות זוהו במחשב זה וניתנות לתיקון:\n\n",
-  "AutoFixConfirmFooter": "\n\nהאם ברצונך ש-TechFlex Toolkit יתקן את כולן באופן אוטומטי?"
+  "AutoFixConfirmFooter": "\n\nהאם ברצונך ש-TechFlex Toolkit יתקן את כולן באופן אוטומטי?",
+  "IsoHeader": "הורדת Windows & Server ISO וצריבה ישירה ל-USB",
+  "IsoSubheader": "הורדה רשמית של Windows 8.1, 10, 11 (באמצעות Fido) ו-Windows Server 2012 R2-2025 + יצירת דיסק און קי מאתחל UEFI.",
+  "IsoOsLabel": "גרסת Windows / Server",
+  "IsoLangLabel": "שפת ה-ISO",
+  "IsoArchLabel": "ארכיטקטורה",
+  "IsoUsbLabel": "כונן USB יעד",
+  "IsoBtnRefreshUsb": "רענן כונני USB",
+  "IsoBtnDownload": "הורד ISO בלבד",
+  "IsoBtnDownloadBurn": "הורד וצרוב ישירות ל-USB",
+  "IsoBtnBurnLocal": "צרוב קובץ ISO מקומי ל-USB",
+  "IsoNoUsbSelected": "לא נבחר כונן USB. חבר דיסק און קי ולחץ 'רענן כונני USB'.",
+  "IsoEraseConfirm": "אזהרה: כל המידע על כונן ה-USB שנבחר יימחק לצמיתות ויעוצב כ-UEFI FAT32.\n\nלהמשיך?"
 }

@@ -42,9 +42,9 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 | :---: | :---: |
 | ![English Office](docs/screenshots/en-office.png) | ![Hebrew System Tools](docs/screenshots/he-systools.png) |
 
-| Light Mode (Fluent Light) |
-| :---: |
-| ![English Light Mode](docs/screenshots/en-light.png) |
+| Light Mode (Fluent Light) | Windows & Server ISO + USB Creator |
+| :---: | :---: |
+| ![English Light Mode](docs/screenshots/en-light.png) | ![Windows ISO & USB](docs/screenshots/en-iso.png) |
 
 ---
 
@@ -92,6 +92,11 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - Supports **Office 2013, 2016, 2019, 2021, 2024, and Microsoft 365**.
 - Choose **Hebrew (`he-il`)**, **English (`en-us`)**, or **Both**, **64-bit / 32-bit**, and **Online Install (`/configure`)**, **Download Offline (`/download`)**, or **Offline Install**.
 - Includes **Preview XML** and **Remove / Scrub Existing Office** (`<Remove All="TRUE" />`).
+
+### 💿 Windows & Server ISO Downloader + USB Creator (`modules/iso.ps1`)
+- **Official Microsoft ISO Catalog:** Supports **Windows 11**, **Windows 10**, **Windows 8.1** (automated direct CDN download via `pbatard/Fido`), and **Windows Server 2025, 2022, 2019, 2016, 2012 R2** (Microsoft Evaluation Center).
+- **Direct UEFI Bootable USB Burner:** Formats the selected USB flash drive as UEFI FAT32, mounts the ISO, and automatically splits `install.wim` (>4GB) via `DISM /Split-Image` into `install.swm` so Secure Boot UEFI works out of the box.
+- **1-Click Modes:** `Download ISO Only`, `Download & Burn to USB`, or `Burn Local ISO to USB`.
 
 ### 🛠️ Quick System & Rescue Tools (`modules/sysutils.ps1`)
 - Streamed **SFC** (`sfc /scannow`), **DISM RestoreHealth**, **DISM Component Cleanup**, **CHKDSK** (`chkdsk /scan`), **Reset Windows Update** (`SoftwareDistribution` & `catroot2`), **Clear Temp Cache**, and **Battery Health Report** (`powercfg /batteryreport`).

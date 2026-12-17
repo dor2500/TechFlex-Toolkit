@@ -1,4 +1,4 @@
-# capture-screenshots.ps1
+﻿# capture-screenshots.ps1
 # Captures 2x DPI screenshots of the live TechFlex-Toolkit WPF window in a simulated environment (no personal/host details).
 # Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1
 
@@ -13,6 +13,17 @@ New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 
 # Override system/network functions with simulated technician environment data
 function Test-IsAdmin { return $true }
+function Get-ConnectedUsbDrives {
+    return @(
+        [PSCustomObject]@{
+            DiskNumber   = 2
+            FriendlyName = 'SanDisk Ultra USB 3.2'
+            SizeGB       = 64.0
+            DriveLetters = 'E:'
+            Display      = 'Disk #2 - SanDisk Ultra USB 3.2 (64.0 GB) [E:]'
+        }
+    )
+}
 function Get-SystemDashboardInfo {
     param([bool]$ForceOffline = $false)
     return [PSCustomObject]@{
@@ -154,6 +165,12 @@ Start-TechFlexGui -OnLoaded {
         & $setNavHighlight 3
         & $shoot 'en-office'
 
+        & $setNavHighlight 4
+        $controls.CmbIsoUsb.Items.Clear()
+        $controls.CmbIsoUsb.Items.Add('Disk #2 - SanDisk Ultra USB 3.2 (64.0 GB) [E:]') | Out-Null
+        $controls.CmbIsoUsb.SelectedIndex = 0
+        & $shoot 'en-iso'
+
         # Switch to Hebrew RTL
         & $applyLanguage 'he'
         $controls.TxtAiPrompt.Text = 'המחשב עובד לאט'
@@ -172,7 +189,7 @@ Start-TechFlexGui -OnLoaded {
         & $setNavHighlight 2
         & $shoot 'he-software'
 
-        & $setNavHighlight 5
+        & $setNavHighlight 6
         & $shoot 'he-systools'
 
         # Light Mode screenshot (English LTR)

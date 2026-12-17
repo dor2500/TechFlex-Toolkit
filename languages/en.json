@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.5.3",
+  "VersionBadge": "v1.5.4",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -22,6 +22,7 @@
   "NavDiagnostics": "Deep Diagnostics (BSOD)",
   "NavSoftware": "Software & Store",
   "NavOffice": "Microsoft Office",
+  "NavIso": "Windows ISO & USB",
   "NavOffline": "Offline Repository",
   "NavSysTools": "System Tools",
   "NetHeader": "Network Repair & Diagnostics",
@@ -180,5 +181,17 @@
   "AutoFixTitle": "Guided Auto-Fix",
   "AutoFixNoneFound": "No automatically fixable issues were found. Your system looks clean!",
   "AutoFixConfirmHeader": "The following fixable issues were detected on this PC:\n\n",
-  "AutoFixConfirmFooter": "\n\nDo you want TechFlex Toolkit to repair all of them automatically?"
+  "AutoFixConfirmFooter": "\n\nDo you want TechFlex Toolkit to repair all of them automatically?",
+  "IsoHeader": "Windows & Server ISO Downloader + USB Creator",
+  "IsoSubheader": "Download official Windows 8.1, 10, 11 (via Fido) & Windows Server 2012 R2-2025 ISOs and create UEFI bootable USB drives.",
+  "IsoOsLabel": "Windows / Server Edition",
+  "IsoLangLabel": "ISO Language",
+  "IsoArchLabel": "Architecture",
+  "IsoUsbLabel": "Target USB Drive",
+  "IsoBtnRefreshUsb": "Refresh USBs",
+  "IsoBtnDownload": "Download ISO Only",
+  "IsoBtnDownloadBurn": "Download & Burn to USB",
+  "IsoBtnBurnLocal": "Burn Local ISO to USB",
+  "IsoNoUsbSelected": "No USB drive selected. Connect a USB flash drive and click Refresh USBs.",
+  "IsoEraseConfirm": "WARNING: ALL DATA on the selected USB drive will be permanently erased and formatted as UEFI FAT32.\n\nContinue?"
 }

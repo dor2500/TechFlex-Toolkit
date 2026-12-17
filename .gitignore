@@ -10,6 +10,8 @@ OfflineOffice/*
 !OfflineOffice/.gitkeep
 AiMemory/*
 !AiMemory/.gitkeep
+OfflineISOs/*
+!OfflineISOs/.gitkeep
 
 # Temporary & OS files
 *.log
