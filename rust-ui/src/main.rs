@@ -78,7 +78,7 @@ impl TechFlexRustApp {
         cc.egui_ctx.set_fonts(fonts);
 
         let shared = Arc::new(Mutex::new(SharedState {
-            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.5.11) | Root: {}", app_root.display())],
+            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.5.12) | Root: {}", app_root.display())],
             is_running: false,
             status: "Ready".to_string(),
             computer_name: std::env::var("COMPUTERNAME").unwrap_or_else(|_| "WORKSTATION".into()),
@@ -222,7 +222,7 @@ impl eframe::App for TechFlexRustApp {
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.heading(egui::RichText::new("TechFlex Toolkit v1.5.11 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
+                ui.heading(egui::RichText::new("TechFlex Toolkit v1.5.12 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button(if he { "English / EN" } else { "עברית / HE" }).clicked() {
                         self.lang_he = !self.lang_he;

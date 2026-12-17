@@ -20,27 +20,14 @@ function Get-WindowsIsoReleases {
     switch ($OsId) {
         'Win11' {
             return @(
-                'Latest',
-                '26H2 (Build 26300 - Insider/Canary)',
-                '25H2 (Build 26200)',
-                '24H2 (Build 26100.2894)',
-                '24H2 (Build 26100.1742)',
-                '23H2 (Build 22631.4602)',
-                '23H2 (Build 22631.2861)',
-                '22H2 (Build 22621.4317)',
-                '21H2 (Build 22000.2538)'
+                'Latest (Microsoft Official Current)',
+                '26H2 (Build 26300.9457 - 2026.09)'
             )
         }
         'Win10' {
             return @(
-                'Latest',
-                '22H2 (Build 19045.5131)',
-                '22H2 (Build 19045.3803)',
-                '21H2 (Build 19044.3086)',
-                '21H1 (Build 19043)',
-                '20H2 (Build 19042)',
-                '2004 (Build 19041)',
-                '1909 (Build 18363)'
+                'Latest (Microsoft Official Current)',
+                '22H2'
             )
         }
         'Win81' { return @('Latest (8.1 Update 3 - Build 9600)') }
@@ -75,8 +62,8 @@ function Get-FidoLiveReleases {
     $proc = [System.Diagnostics.Process]::Start($psi)
     $stdout = $proc.StandardOutput.ReadToEnd()
     $proc.WaitForExit()
-    $rels = @($stdout -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^Please|^Reading|^Available|^http' })
-    return $rels
+    $rels = @($stdout -split "`r?`n" | ForEach-Object { ($_ -replace '^\s*-\s*', '').Trim() } | Where-Object { $_ -and $_ -notmatch '^Please|^Reading|^Available|^http' })
+    return @('Latest (Microsoft Official Current)') + $rels
 }
 
 function Get-ConnectedUsbDrives {
@@ -154,20 +141,30 @@ function Invoke-DownloadWindowsIso {
     $relArg = if ($fidoRel -and $fidoRel -notmatch '^Latest') { " -Rel `"$fidoRel`"" } else { '' }
     $edArg = if ($Edition -match 'Education') { ' -Ed "Edu"' } else { '' }
 
-    $psi = [System.Diagnostics.ProcessStartInfo]::new()
-    $psi.FileName = 'powershell.exe'
-    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$fidoPath`" -Win $($CatalogItem.FidoWin)$relArg$edArg -Lang `"$Language`" -Arch $Architecture -GetUrl"
-    $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $true
-    $psi.UseShellExecute = $false
-    $psi.CreateNoWindow = $true
+    $runFidoUrl = {
+        param([string]$ExtraArgs)
+        $psi = [System.Diagnostics.ProcessStartInfo]::new()
+        $psi.FileName = 'powershell.exe'
+        $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$fidoPath`" -Win $($CatalogItem.FidoWin)$ExtraArgs -GetUrl"
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $proc = [System.Diagnostics.Process]::Start($psi)
+        $stdout = $proc.StandardOutput.ReadToEnd()
+        $stderr = $proc.StandardError.ReadToEnd()
+        $proc.WaitForExit()
+        $found = ($stdout -split "`r?`n" | Where-Object { $_ -match '^https?://' } | Select-Object -Last 1)
+        return @{ Url = $found; Stderr = $stderr }
+    }
 
-    $proc = [System.Diagnostics.Process]::Start($psi)
-    $stdout = $proc.StandardOutput.ReadToEnd()
-    $stderr = $proc.StandardError.ReadToEnd()
-    $proc.WaitForExit()
-
-    $url = ($stdout -split "`r?`n" | Where-Object { $_ -match '^https?://' } | Select-Object -Last 1)
+    $res = & $runFidoUrl "$relArg$edArg -Lang `"$Language`" -Arch $Architecture"
+    if (-not $res.Url -and $relArg) {
+        & $log "Release '$Release' is no longer served directly by Microsoft. Falling back to Latest available release..." 'WARN'
+        $res = & $runFidoUrl "$edArg -Lang `"$Language`" -Arch $Architecture"
+    }
+    $url = $res.Url
+    $stderr = $res.Stderr
     if (-not $url) {
         & $log "Could not auto-resolve direct URL via Fido ($stderr). Opening official Microsoft page..." 'WARN'
         Start-Process $CatalogItem.EvalUrl
