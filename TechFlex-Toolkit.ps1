@@ -42,6 +42,7 @@ if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
 . (Join-Path $script:ModulesDir 'office.ps1')
 . (Join-Path $script:ModulesDir 'sysutils.ps1')
 . (Join-Path $script:ModulesDir 'diagnostics.ps1')
+. (Join-Path $script:ModulesDir 'ai_agent.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -821,6 +822,29 @@ $script:MainWindowXaml = @'
                             </Border>
                         </UniformGrid>
 
+                        <!-- AI DIAGNOSTIC AGENT BANNER (ROW 2) -->
+                        <Border Grid.Row="2" Background="#0B172A" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                        <TextBlock Text="&#xE99A;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="#38BDF8" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtAiPanelTitle" Text="AI Diagnostic Agent (Correlations + Learning Memory)" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtAiModeBadge" Text="" FontSize="11" Foreground="#94A3B8" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtAiSummary" Text="Run a Deep Scan to activate the AI Agent..." FontSize="11.5" Foreground="#E2E8F0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <PasswordBox x:Name="TxtGeminiApiKey" Width="150" Height="30" Background="#0F172A" Foreground="#F8FAFC" BorderBrush="#334155" Padding="6,4" Margin="0,0,6,0" ToolTip="Optional Gemini API Key"/>
+                                    <Button x:Name="BtnAiAnalyze" Style="{StaticResource AccentButton}" Content="Run AI Analysis" Padding="10,6" Margin="0,0,6,0"/>
+                                    <Button x:Name="BtnAiMarkWorked" Style="{StaticResource FluentButton}" Content="Mark Fix Worked" Padding="10,6"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
                         <!-- SINGLE-SCREEN 2x2 DIAGNOSTICS GRID -->
                         <Grid Grid.Row="3">
                             <Grid.RowDefinitions>
@@ -968,6 +992,7 @@ function Start-TechFlexGui {
         'LblDiagHardware', 'ValDiagHardware', 'LblDiagResources', 'ValDiagResources', 'LblDiagServices', 'ValDiagServices',
         'TxtDiagSecAlerts', 'GridDiagAlerts', 'TxtDiagSecCrashes', 'GridDiagCrashes',
         'TxtDiagSecHardware', 'GridDiagHardware', 'TxtDiagSecProcesses', 'GridDiagProcesses',
+        'TxtAiPanelTitle', 'TxtAiModeBadge', 'TxtAiSummary', 'TxtGeminiApiKey', 'BtnAiAnalyze', 'BtnAiMarkWorked',
         'TxtNetHeader', 'TxtNetSubheader', 'BtnNetRelease', 'TxtNetReleaseIP', 'TxtNetReleaseIPDesc',
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
@@ -1009,6 +1034,7 @@ function Start-TechFlexGui {
         AppChecks    = @()
         OfficeCatalog = @(Get-TechFlexOfficeVersions)
         LastDiagReport = $null
+        LastAiResult   = $null
     })
 
     $writeLog = {
@@ -1317,6 +1343,11 @@ function Start-TechFlexGui {
         $controls.TxtDiagSecCrashes.Text = $s.DiagSecCrashes
         $controls.TxtDiagSecHardware.Text = $s.DiagSecHardware
         $controls.TxtDiagSecProcesses.Text = $s.DiagSecProcesses
+        $controls.TxtAiPanelTitle.Text = $s.AiPanelTitle
+        $controls.BtnAiAnalyze.Content = $s.AiBtnAnalyze
+        $controls.BtnAiMarkWorked.Content = $s.AiBtnMarkWorked
+        $controls.TxtGeminiApiKey.ToolTip = $s.AiGeminiKeyPlaceholder
+        if (-not $state.LastAiResult) { $controls.TxtAiSummary.Text = $s.AiDefaultText }
 
         & $populateOfficeCombos
         & $buildAppCards
@@ -1344,6 +1375,7 @@ function Start-TechFlexGui {
         $rs.SessionStateProxy.SetVariable('SyncWindow', $window)
         $rs.SessionStateProxy.SetVariable('SyncControls', $controls)
         $rs.SessionStateProxy.SetVariable('ModulesDir', $script:ModulesDir)
+        $rs.SessionStateProxy.SetVariable('AppRoot', $script:AppRoot)
         $rs.SessionStateProxy.SetVariable('OfflineAppsDir', $script:OfflineAppsDir)
         $rs.SessionStateProxy.SetVariable('OfflineOfficeDir', $script:OfflineOfficeDir)
         $rs.SessionStateProxy.SetVariable('TaskParams', $Params)
@@ -1358,6 +1390,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'office.ps1')
             . (Join-Path $ModulesDir 'sysutils.ps1')
             . (Join-Path $ModulesDir 'diagnostics.ps1')
+            . (Join-Path $ModulesDir 'ai_agent.ps1')
 
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
@@ -1418,6 +1451,7 @@ function Start-TechFlexGui {
                 & $refreshOfflineRepo
                 & $buildAppCards
                 if ($state.LastDiagReport) { & $renderDiagnostics $state.LastDiagReport }
+                if ($state.LastAiResult) { & $renderAiResult $state.LastAiResult }
             }
         })
         $timer.Start()
@@ -1448,6 +1482,14 @@ function Start-TechFlexGui {
         $controls.GridDiagProcesses.ItemsSource = @($Report.Processes)
     }
 
+    $renderAiResult = {
+        param([psobject]$AiRes)
+        if (-not $AiRes) { return }
+        $state.LastAiResult = $AiRes
+        $controls.TxtAiModeBadge.Text = "[$($AiRes.Mode) | Scans: $($AiRes.HistoryCount)]"
+        $controls.TxtAiSummary.Text = $AiRes.SummaryText
+    }
+
     # Navigation Events
     $controls.NavBtnNetwork.Add_Click({ & $setNavHighlight 0 })
     $controls.NavBtnDiagnostics.Add_Click({ & $setNavHighlight 1 })
@@ -1458,11 +1500,45 @@ function Start-TechFlexGui {
 
     # Diagnostics Events
     $controls.BtnDiagScan.Add_Click({
+        $langNow = $state.Lang
+        $apiKey = $controls.TxtGeminiApiKey.Password
         & $startAsyncTask {
             $rep = Invoke-DeepSystemDiagnostics -LogCallback $logCb
+            $aiRes = Invoke-AiDiagnosticAgent -AppRoot $AppRoot -Report $rep -Lang $TaskParams.Lang -GeminiApiKey $TaskParams.ApiKey -SaveToHistory $true -LogCallback $logCb
             $SyncWindow.Dispatcher.Invoke([action]{
                 $SyncState.LastDiagReport = $rep
+                $SyncState.LastAiResult = $aiRes
             })
+        } @{ Lang = $langNow; ApiKey = $apiKey }
+    })
+    $controls.BtnAiAnalyze.Add_Click({
+        if (-not $state.LastDiagReport) {
+            [System.Windows.MessageBox]::Show($state.Strings.DiagNotScanned, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
+            return
+        }
+        $langNow = $state.Lang
+        $apiKey = $controls.TxtGeminiApiKey.Password
+        $rep = $state.LastDiagReport
+        & $startAsyncTask {
+            $aiRes = Invoke-AiDiagnosticAgent -AppRoot $AppRoot -Report $TaskParams.Report -Lang $TaskParams.Lang -GeminiApiKey $TaskParams.ApiKey -SaveToHistory $false -LogCallback $logCb
+            $SyncWindow.Dispatcher.Invoke([action]{
+                $SyncState.LastAiResult = $aiRes
+            })
+        } @{ Report = $rep; Lang = $langNow; ApiKey = $apiKey }
+    })
+    $controls.BtnAiMarkWorked.Add_Click({
+        if (-not $state.LastAiResult) {
+            [System.Windows.MessageBox]::Show($state.Strings.DiagNotScanned, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
+            return
+        }
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        $fixNote = [Microsoft.VisualBasic.Interaction]::InputBox($state.Strings.AiFixPromptMsg, $state.Strings.AiFixPromptTitle, '')
+        if (-not [string]::IsNullOrWhiteSpace($fixNote)) {
+            $pat = $state.LastAiResult.PatternKey
+            Register-LearnedFix -AppRoot $script:AppRoot -PatternKey $pat -FixNote $fixNote
+            & $writeLog "$($state.Strings.AiFixSaved): $pat" 'OK'
+            $aiRes = Invoke-AiDiagnosticAgent -AppRoot $script:AppRoot -Report $state.LastDiagReport -Lang $state.Lang -SaveToHistory $false -LogCallback $writeLog
+            & $renderAiResult $aiRes
         }
     })
     $controls.BtnDiagExport.Add_Click({
@@ -1631,7 +1707,7 @@ function Start-TechFlexGui {
         & $setNavHighlight 0
         & $writeLog "TechFlex Toolkit initialized. AppRoot: $script:AppRoot" 'OK'
         if ($OnLoaded) {
-            & $OnLoaded $window $controls $state $applyLanguage $setNavHighlight $writeLog $renderDiagnostics
+            & $OnLoaded $window $controls $state $applyLanguage $setNavHighlight $writeLog $renderDiagnostics $renderAiResult
         }
     })
 

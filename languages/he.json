@@ -126,5 +126,13 @@
   "DiagSecProcesses": "תהליכים צורכי משאבים (RAM / CPU)",
   "DiagNotScanned": "לחץ על 'הרץ סריקת עומק מלאה' כדי לנתח את קרבי המערכת.",
   "DiagNoMinidumpDir": "תיקיית C:\\Windows\\Minidump לא קיימת במחשב זה (לא נרשמו מסכים כחולים).",
-  "DiagExportSaved": "דוח האבחון נשמר בהצלחה אל"
+  "DiagExportSaved": "דוח האבחון נשמר בהצלחה אל",
+  "AiPanelTitle": "סוכן AI לאבחון חכם (מתאמים + למידה מהעבר)",
+  "AiBtnAnalyze": "נתח עם AI",
+  "AiBtnMarkWorked": "סמן שפתרון עבד",
+  "AiGeminiKeyPlaceholder": "מפתח Gemini API (אופציונלי)",
+  "AiDefaultText": "הרץ סריקת עומק כדי להפעיל את סוכן ה-AI. הסוכן מצליב נתוני BSOD, חומרה ומגמות ולומד מסריקות קודמות.",
+  "AiFixPromptTitle": "לימוד סוכן ה-AI",
+  "AiFixPromptMsg": "איזה פתרון פתר את התקלה? (יישמר בזיכרון הלמידה המקומי AiMemory)",
+  "AiFixSaved": "הפתרון נשמר בזיכרון הלמידה עבור דפוס"
 }

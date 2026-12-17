@@ -52,7 +52,11 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - Always-visible **System Info Dashboard** (Computer Name, Primary Active IPv4, MAC Address, Windows Version & Build, Online/Offline status) with **Copy** and **Refresh** buttons.
 - Non-blocking **PowerShell Runspaces** with a color-coded **Live Execution Console** (`INFO`, `OK`, `WARN`, `ERR`).
 
-### 🔍 Deep System & BSOD Diagnostics (`modules/diagnostics.ps1`)
+### 🔍 Deep System & BSOD Diagnostics + AI Agent (`modules/diagnostics.ps1` + `modules/ai_agent.ps1`)
+- **AI Diagnostic Agent (Offline + Optional Gemini Cloud):**
+  - **Cross-Signal Correlation:** Automatically correlates `BugCheck` codes + `WHEA-Logger` + `Kernel-Power 41` + Device Manager faults to pinpoint root causes (e.g., GPU TDR, RAM, PSU/Thermal, or Storage).
+  - **Persistent Learning Memory (`./AiMemory/`):** Saves scan snapshots to `history.json` to detect recurring BSODs and memory/health trends across sessions. Technicians can click **Mark Fix Worked** (`knowledge.json`) so the agent remembers and prioritizes proven fixes on future scans.
+  - **Optional Gemini API:** Paste a Gemini API key to synthesize deep root-cause action plans when online; works 100% offline otherwise.
 - **Single-Screen Health Dashboard:** Health Score (`0–100`), KPI strip, and a 2×2 live grid for Alerts, BSOD/Crash Events, Hardware/SMART, and Top Processes.
 - **BSOD & Crash Forensics:** Scans `C:\Windows\Minidump\*.dmp` & `MEMORY.DMP`, parses `BugCheck 1001` hex stop codes with built-in root-cause translation (e.g., `0x00000116 VIDEO_TDR_FAILURE`, `0x00000124 WHEA_UNCORRECTABLE_ERROR`), `Kernel-Power 41` unexpected shutdowns, `WHEA-Logger` hardware errors, and `AppCrash 1000` events.
 - **Hardware, Storage & Internals:** Physical disk SMART health/temperature/wear (`Get-PhysicalDisk` / `Get-StorageReliabilityCounter`), low disk space alerts, Device Manager faults (`ConfigManagerErrorCode != 0`), stopped automatic services, pending reboot detection, and top CPU/RAM processes.

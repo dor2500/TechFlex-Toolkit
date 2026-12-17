@@ -126,5 +126,13 @@
   "DiagSecProcesses": "Top Resource-Consuming Processes",
   "DiagNotScanned": "Click 'Run Full Deep Scan' to analyze system internals.",
   "DiagNoMinidumpDir": "No C:\\Windows\\Minidump folder exists on this PC (no BSOD minidumps recorded).",
-  "DiagExportSaved": "Diagnostic report exported to"
+  "DiagExportSaved": "Diagnostic report exported to",
+  "AiPanelTitle": "AI Diagnostic Agent (Correlations + Learning Memory)",
+  "AiBtnAnalyze": "Run AI Analysis",
+  "AiBtnMarkWorked": "Mark Fix Worked",
+  "AiGeminiKeyPlaceholder": "Optional Gemini API Key",
+  "AiDefaultText": "Run a Deep Scan to activate the AI Agent. It correlates BSODs, hardware & trends and learns from past scans.",
+  "AiFixPromptTitle": "Teach AI Agent",
+  "AiFixPromptMsg": "What fix resolved this issue? (Saved to local AiMemory knowledge base)",
+  "AiFixSaved": "Learned fix saved to AiMemory for pattern"
 }

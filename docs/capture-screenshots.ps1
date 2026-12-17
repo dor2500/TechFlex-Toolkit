@@ -1,4 +1,4 @@
-# capture-screenshots.ps1
+﻿# capture-screenshots.ps1
 # Captures 2x DPI screenshots of the live TechFlex-Toolkit WPF window in a simulated environment (no personal/host details).
 # Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1
 
@@ -52,7 +52,7 @@ function Get-ActiveAdaptersSummary {
 $script:CaptureFailed = $false
 
 Start-TechFlexGui -OnLoaded {
-    param($window, $controls, $state, $applyLanguage, $setNavHighlight, $writeLog, $renderDiagnostics)
+    param($window, $controls, $state, $applyLanguage, $setNavHighlight, $writeLog, $renderDiagnostics, $renderAiResult)
 
     $settle = {
         param([int]$Ms = 300)
@@ -133,6 +133,12 @@ Start-TechFlexGui -OnLoaded {
             )
         }
         & $renderDiagnostics $simDiag
+        & $renderAiResult ([PSCustomObject]@{
+            Mode         = 'Offline AI + Learning Memory'
+            PatternKey   = 'GPU_TDR_0x116'
+            HistoryCount = 4
+            SummaryText  = "[BSOD Root Cause] Stop code 0x00000116 indicates a GPU driver TDR hang. Run DDU in Safe Mode and clean-install the GPU driver.`n[Historical Pattern] Recurring BSOD detected across 2 previous scans on this PC.`n[Learned Past Fix (Worked 3x)] DDU clean uninstall + NVIDIA Studio Driver 566.36 resolved TDR."
+        })
 
         # English LTR screenshots
         & $setNavHighlight 0
@@ -149,6 +155,12 @@ Start-TechFlexGui -OnLoaded {
 
         # Switch to Hebrew RTL
         & $applyLanguage 'he'
+        & $renderAiResult ([PSCustomObject]@{
+            Mode         = 'Offline AI + Learning Memory'
+            PatternKey   = 'GPU_TDR_0x116'
+            HistoryCount = 4
+            SummaryText  = "[אבחון BSOD] קוד 0x00000116 מצביע על קריסת דרייבר תצוגה (GPU TDR). מומלץ לבצע הסרה נקייה עם DDU ולהתקין דרייבר יציב.`n[למידה מההיסטוריה] תקלת BSOD חוזרת זוהתה ב-2 סריקות קודמות במחשב זה.`n[פתרון שנלמד מהעבר (הצליח 3 פעמים)] הסרה נקייה עם DDU + התקנת דרייבר יציב פתרו את התקלה."
+        })
         & $setNavHighlight 0
         & $shoot 'he-network'
 

@@ -8,6 +8,8 @@ OfflineApps/*
 !OfflineApps/.gitkeep
 OfflineOffice/*
 !OfflineOffice/.gitkeep
+AiMemory/*
+!AiMemory/.gitkeep
 
 # Temporary & OS files
 *.log
