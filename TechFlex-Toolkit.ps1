@@ -885,17 +885,18 @@ $script:MainWindowXaml = @'
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                         <TextBlock Text="&#xE99A;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="#38BDF8" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtAiPanelTitle" Text="AI Diagnostic Agent (Correlations + Learning Memory)" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtAiPanelTitle" Text="AI Diagnostic Agent (Offline / Zero API Required)" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="TxtAiModeBadge" Text="" FontSize="11" Foreground="#94A3B8" Margin="10,0,0,0" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock x:Name="TxtAiSummary" Text="Run a Deep Scan to activate the AI Agent..." FontSize="11.5" Foreground="#E2E8F0" TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <PasswordBox x:Name="TxtGeminiApiKey" Width="150" Height="30" Background="#0F172A" Foreground="#F8FAFC" BorderBrush="#334155" Padding="6,4" Margin="0,0,6,0" ToolTip="Optional Gemini API Key"/>
-                                    <Button x:Name="BtnAiAnalyze" Style="{StaticResource AccentButton}" Content="Run AI Analysis" Padding="10,6" Margin="0,0,6,0"/>
-                                    <Button x:Name="BtnAiMarkWorked" Style="{StaticResource FluentButton}" Content="Mark Fix Worked" Padding="10,6"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                        <TextBox x:Name="TxtAiPrompt" Width="390" Height="28" Background="#0F172A" Foreground="#F8FAFC" CaretBrush="#38BDF8" BorderBrush="#334155" BorderThickness="1" Padding="8,4" FontSize="12" Margin="0,0,6,0" ToolTip="Describe issue (e.g. PC is running slow)..."/>
+                                        <Button x:Name="BtnAiAnalyze" Style="{StaticResource AccentButton}" Content="Ask AI &amp; Run Checks" Padding="10,5" Margin="0,0,6,0"/>
+                                        <Button x:Name="BtnAiMarkWorked" Style="{StaticResource FluentButton}" Content="Mark Fix Worked" Padding="10,5" Margin="0,0,6,0"/>
+                                        <PasswordBox x:Name="TxtGeminiApiKey" Width="110" Height="28" Background="#0F172A" Foreground="#F8FAFC" BorderBrush="#334155" Padding="6,4" ToolTip="Optional Gemini Key (Not Required)"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtAiSummary" Text="Type a symptom (e.g. 'PC is running slow')..." FontSize="11.5" Foreground="#E2E8F0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -1047,7 +1048,7 @@ function Start-TechFlexGui {
         'LblDiagHardware', 'ValDiagHardware', 'LblDiagResources', 'ValDiagResources', 'LblDiagServices', 'ValDiagServices',
         'TxtDiagSecAlerts', 'GridDiagAlerts', 'TxtDiagSecCrashes', 'GridDiagCrashes',
         'TxtDiagSecHardware', 'GridDiagHardware', 'TxtDiagSecProcesses', 'GridDiagProcesses',
-        'TxtAiPanelTitle', 'TxtAiModeBadge', 'TxtAiSummary', 'TxtGeminiApiKey', 'BtnAiAnalyze', 'BtnAiMarkWorked',
+        'TxtAiPanelTitle', 'TxtAiModeBadge', 'TxtAiPrompt', 'TxtAiSummary', 'TxtGeminiApiKey', 'BtnAiAnalyze', 'BtnAiMarkWorked',
         'TxtNetHeader', 'TxtNetSubheader', 'BtnNetRelease', 'TxtNetReleaseIP', 'TxtNetReleaseIPDesc',
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
@@ -1440,6 +1441,7 @@ function Start-TechFlexGui {
         $controls.TxtAiPanelTitle.Text = $s.AiPanelTitle
         $controls.BtnAiAnalyze.Content = $s.AiBtnAnalyze
         $controls.BtnAiMarkWorked.Content = $s.AiBtnMarkWorked
+        $controls.TxtAiPrompt.ToolTip = $s.AiPromptPlaceholder
         $controls.TxtGeminiApiKey.ToolTip = $s.AiGeminiKeyPlaceholder
         if (-not $state.LastAiResult) { $controls.TxtAiSummary.Text = $s.AiDefaultText }
 
@@ -1634,19 +1636,22 @@ function Start-TechFlexGui {
         } @{ Lang = $langNow; ApiKey = $apiKey }
     })
     $controls.BtnAiAnalyze.Add_Click({
-        if (-not $state.LastDiagReport) {
-            [System.Windows.MessageBox]::Show($state.Strings.DiagNotScanned, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
-            return
-        }
         $langNow = $state.Lang
         $apiKey = $controls.TxtGeminiApiKey.Password
-        $rep = $state.LastDiagReport
+        $userPrompt = $controls.TxtAiPrompt.Text
         & $startAsyncTask {
-            $aiRes = Invoke-AiDiagnosticAgent -AppRoot $AppRoot -Report $TaskParams.Report -Lang $TaskParams.Lang -GeminiApiKey $TaskParams.ApiKey -SaveToHistory $false -LogCallback $logCb
+            $res = Invoke-LocalAiSymptomCheck -AppRoot $AppRoot -UserPrompt $TaskParams.UserPrompt -Lang $TaskParams.Lang -GeminiApiKey $TaskParams.ApiKey -LogCallback $logCb
             $SyncWindow.Dispatcher.Invoke([action]{
-                $SyncState.LastAiResult = $aiRes
+                $SyncState.LastDiagReport = $res.Report
+                $SyncState.LastAiResult = $res.AiResult
             })
-        } @{ Report = $rep; Lang = $langNow; ApiKey = $apiKey }
+        } @{ UserPrompt = $userPrompt; Lang = $langNow; ApiKey = $apiKey }
+    })
+    $controls.TxtAiPrompt.Add_KeyDown({
+        param($sender, $e)
+        if ($e.Key -eq 'Return') {
+            $controls.BtnAiAnalyze.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+        }
     })
     $controls.BtnAiMarkWorked.Add_Click({
         if (-not $state.LastAiResult) {

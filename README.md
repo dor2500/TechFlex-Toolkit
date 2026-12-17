@@ -54,7 +54,8 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 
 ### 🔍 Deep System & BSOD Diagnostics + AI Agent (`modules/diagnostics.ps1` + `modules/ai_agent.ps1`)
 - **Guided Scan & Auto-Fix (`modules/autorepair.ps1`):** Click **Scan & Auto-Fix** to scan the PC for fixable problems (stopped automatic services, temp bloat, Windows Update stuck, Defender disabled, DNS/Winsock errors, BSOD/system file corruption), review the exact list, and click **Yes** to repair everything automatically.
-- **AI Diagnostic Agent (Offline + Optional Gemini Cloud):**
+- **AI Diagnostic Agent (100% Offline / Zero API Required):**
+  - **Natural-Language Symptom Troubleshooter:** Type a symptom like *"המחשב עובד לאט"* or *"PC is running slow"* (no API key needed!) and the AI Agent automatically runs targeted bottleneck checks (Power Plan throttling, Startup bloat, CPU/RAM pressure, Temp bloat, Disk SMART, Network/DNS, and BSODs).
   - **Cross-Signal Correlation:** Automatically correlates `BugCheck` codes + `WHEA-Logger` + `Kernel-Power 41` + Device Manager faults to pinpoint root causes (e.g., GPU TDR, RAM, PSU/Thermal, or Storage).
   - **Persistent Learning Memory (`./AiMemory/`):** Saves scan snapshots to `history.json` to detect recurring BSODs and memory/health trends across sessions. Technicians can click **Mark Fix Worked** (`knowledge.json`) so the agent remembers and prioritizes proven fixes on future scans.
   - **Optional Gemini API:** Paste a Gemini API key to synthesize deep root-cause action plans when online; works 100% offline otherwise.

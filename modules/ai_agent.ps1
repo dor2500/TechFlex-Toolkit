@@ -1,4 +1,4 @@
-# ai_agent.ps1
+﻿# ai_agent.ps1
 # AI Diagnostic Agent with persistent learning memory (./AiMemory/) + optional Gemini API reasoning.
 # Works 100% offline via correlation & historical trend analysis, and optionally enhances with Gemini when online.
 
@@ -289,5 +289,140 @@ function Invoke-AiDiagnosticAgent {
         PatternKey   = $patternKey
         HistoryCount = ($hostHistory.Count + $(if ($SaveToHistory) { 1 } else { 0 }))
         SummaryText  = $summaryText
+    }
+}
+
+function Invoke-LocalAiSymptomCheck {
+    param(
+        [Parameter(Mandatory)][string]$AppRoot,
+        [string]$UserPrompt = '',
+        [ValidateSet('en', 'he')][string]$Lang = 'en',
+        [string]$GeminiApiKey = '',
+        [scriptblock]$LogCallback
+    )
+
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+
+    $q = if ($UserPrompt) { $UserPrompt.Trim() } else { '' }
+    & $log "AI Agent (Offline Mode) analyzing request: '$q'" 'INFO'
+
+    # Detect user intent locally (zero API required)
+    $isSlow    = ($q -match 'לאט|איטי|זוחל|נתקע|תקוע|כבד|עמוס|ביצועים|slow|lag|freeze|sluggish|hang|choppy|performance|cpu|ram|memory')
+    $isNet     = ($q -match 'רשת|אינטרנט|וויפי|wifi|פינג|dns|מנותק|network|internet|ping|disconnect')
+    $isDisk    = ($q -match 'דיסק|אחסון|מלא|מקום|ssd|nvme|hdd|disk|storage|space|full|smart')
+    $isBsod    = ($q -match 'כחול|קריסה|קורס|מאתחל|bsod|blue|crash|dump|whea|reboot')
+
+    # Always run full deep system diagnostics as the foundation
+    $rep = Invoke-DeepSystemDiagnostics -LogCallback $LogCallback
+    $extraFindings = [System.Collections.Generic.List[string]]::new()
+    $patternKey = 'SYMPTOM_GENERAL'
+
+    if ($isSlow -or (-not $isNet -and -not $isDisk -and -not $isBsod)) {
+        $patternKey = 'SYMPTOM_SLOW_PC'
+        & $log 'Running deep Slow-PC bottleneck checks (Power Plan, Startup Bloat, Disk/Temp, Top CPU/RAM)...' 'INFO'
+
+        # 1. Active Power Plan check
+        try {
+            $schemeOut = (& powercfg.exe /getactivescheme 2>$null) | Out-String
+            if ($schemeOut -match 'a1841308-3541-4fab-bc81-f71556f20b4a' -or $schemeOut -match 'Power saver|חיסכון בחשמל') {
+                if ($Lang -eq 'he') {
+                    $extraFindings.Add('[צוואר בקבוק - תוכנית חשמל] המחשב מוגדר על "חיסכון בחשמל" (Power Saver) שמגביל את מהירות המעבד! מומלץ להעביר ל-Balanced או High Performance.')
+                } else {
+                    $extraFindings.Add('[Bottleneck - Power Plan] PC is set to "Power Saver" mode, throttling CPU speed! Switch to Balanced or High Performance.')
+                }
+            }
+        }
+        catch { }
+
+        # 2. Startup Programs Count
+        try {
+            $startupItems = @(Get-CimInstance -ClassName Win32_StartupCommand -ErrorAction SilentlyContinue)
+            if ($startupItems.Count -ge 10) {
+                if ($Lang -eq 'he') {
+                    $extraFindings.Add("[האטה בעלייה] זוהו $($startupItems.Count) תוכנות שעולות אוטומטית עם Windows. מומלץ לבטל תוכנות מיותרות ב-Task Manager -> Startup או Autoruns.")
+                } else {
+                    $extraFindings.Add("[Startup Bloat] $($startupItems.Count) startup programs detected. Disable unnecessary items in Task Manager -> Startup or Autoruns.")
+                }
+            }
+        }
+        catch { }
+
+        # 3. CPU / RAM / Top Process Bottleneck
+        if ($rep.CpuLoadPct -ge 80 -and $rep.Processes.Count -gt 0) {
+            $top = $rep.Processes[0]
+            if ($Lang -eq 'he') {
+                $extraFindings.Add("[עומס מעבד] עומס CPU גבוה ($($rep.CpuLoadPct)%). התהליך הכבד ביותר כרגע: $($top.Name) ($($top.MemoryMB), זמן מעבד $($top.CPUTimeS)).")
+            } else {
+                $extraFindings.Add("[High CPU] CPU load is $($rep.CpuLoadPct)%. Heaviest process: $($top.Name) ($($top.MemoryMB), CPU $($top.CPUTimeS)).")
+            }
+        }
+        if ($rep.RamUsedPct -ge 80 -and $rep.Processes.Count -gt 0) {
+            $top = $rep.Processes[0]
+            if ($Lang -eq 'he') {
+                $extraFindings.Add("[עומס זיכרון] צריכת RAM גבוהה ($($rep.RamUsedPct)% מתוך $($rep.RamTotalGb)GB). צרכן מוביל: $($top.Name) ($($top.MemoryMB)).")
+            } else {
+                $extraFindings.Add("[Memory Pressure] RAM is $($rep.RamUsedPct)% full ($($rep.RamTotalGb)GB). Top consumer: $($top.Name) ($($top.MemoryMB)).")
+            }
+        }
+
+        # 4. Temp bloat check
+        try {
+            $tempBytes = 0
+            foreach ($t in @($env:TEMP, (Join-Path $env:SystemRoot 'Temp')) | Select-Object -Unique) {
+                if (Test-Path -LiteralPath $t) {
+                    $sum = (Get-ChildItem -LiteralPath $t -File -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+                    if ($sum) { $tempBytes += $sum }
+                }
+            }
+            $tempMb = [math]::Round($tempBytes / 1MB, 0)
+            if ($tempMb -ge 150) {
+                if ($Lang -eq 'he') {
+                    $extraFindings.Add("[קבצים זמניים] הצטברו $tempMb MB של קבצים זמניים — מומלץ ללחוץ 'סרוק ותקן באישור' או 'ניקוי קבצים זמניים'.")
+                } else {
+                    $extraFindings.Add("[Temp Bloat] $tempMb MB of temporary files found — run 'Scan & Auto-Fix' or 'Clear Temp Cache'.")
+                }
+            }
+        }
+        catch { }
+
+        if ($extraFindings.Count -eq 0) {
+            if ($Lang -eq 'he') {
+                $extraFindings.Add("[בדיקת איטיות] CPU ($($rep.CpuLoadPct)%) ו-RAM ($($rep.RamUsedPct)%) תקינים כרגע. בדוק עדכוני Windows, טמפרטורות ב-HWiNFO, או הרץ WizTree לאיתור קבצים גדולים.")
+            } else {
+                $extraFindings.Add("[Slow-PC Check] CPU ($($rep.CpuLoadPct)%) and RAM ($($rep.RamUsedPct)%) look normal right now. Check thermals in HWiNFO or disk usage with WizTree.")
+            }
+        }
+    }
+
+    if ($isNet) {
+        $patternKey = 'SYMPTOM_NETWORK'
+        & $log 'Running AI Network & DNS diagnostics...' 'INFO'
+        $dnsOk = $false
+        try { [System.Net.Dns]::GetHostAddresses('www.microsoft.com') | Out-Null; $dnsOk = $true } catch { }
+        $pingOk = $false
+        try { $pingOk = ([System.Net.NetworkInformation.Ping]::new().Send('1.1.1.1', 1200).Status -eq 'Success') } catch { }
+
+        if ($Lang -eq 'he') {
+            $extraFindings.Add("[בדיקת רשת] Ping ל-1.1.1.1: $(if ($pingOk) {'תקין'} else {'נכשל'}) | פענוח DNS: $(if ($dnsOk) {'תקין'} else {'נכשל - הרץ Flush DNS / איפוס רשת'}).")
+        } else {
+            $extraFindings.Add("[Network Check] Ping 1.1.1.1: $(if ($pingOk) {'OK'} else {'FAILED'}) | DNS Resolution: $(if ($dnsOk) {'OK'} else {'FAILED - run Flush DNS / Full Reset'}).")
+        }
+    }
+
+    # Run core AI Agent (history + correlations + learned fixes, no API needed)
+    $baseAi = Invoke-AiDiagnosticAgent -AppRoot $AppRoot -Report $rep -Lang $Lang -GeminiApiKey $GeminiApiKey -SaveToHistory $true -LogCallback $LogCallback
+
+    $combined = @($extraFindings) + @($baseAi.SummaryText)
+    return [PSCustomObject]@{
+        Report   = $rep
+        AiResult = [PSCustomObject]@{
+            Mode         = $baseAi.Mode
+            PatternKey   = if ($patternKey -ne 'SYMPTOM_GENERAL') { $patternKey } else { $baseAi.PatternKey }
+            HistoryCount = $baseAi.HistoryCount
+            SummaryText  = ($combined -join "`n")
+        }
     }
 }

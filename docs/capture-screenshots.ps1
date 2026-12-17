@@ -1,4 +1,4 @@
-# capture-screenshots.ps1
+﻿# capture-screenshots.ps1
 # Captures 2x DPI screenshots of the live TechFlex-Toolkit WPF window in a simulated environment (no personal/host details).
 # Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1
 
@@ -132,6 +132,7 @@ Start-TechFlexGui -OnLoaded {
                 [PSCustomObject]@{ Name = 'MsMpEng'; PID = 3180; MemoryMB = '195 MB'; CPUTimeS = '44.0s'; Threads = 33 }
             )
         }
+        $controls.TxtAiPrompt.Text = 'PC is running slow'
         & $renderDiagnostics $simDiag
         & $renderAiResult ([PSCustomObject]@{
             Mode         = 'Offline AI + Learning Memory'
@@ -155,6 +156,7 @@ Start-TechFlexGui -OnLoaded {
 
         # Switch to Hebrew RTL
         & $applyLanguage 'he'
+        $controls.TxtAiPrompt.Text = 'המחשב עובד לאט'
         & $renderAiResult ([PSCustomObject]@{
             Mode         = 'Offline AI + Learning Memory'
             PatternKey   = 'GPU_TDR_0x116'
