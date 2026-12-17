@@ -346,7 +346,7 @@ $script:MainWindowXaml = @'
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="195"/>
+            <RowDefinition x:Name="ConsoleRow" Height="195"/>
         </Grid.RowDefinitions>
 
         <!-- TOP HEADER -->
@@ -1012,8 +1012,15 @@ $script:MainWindowXaml = @'
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0" Margin="0,0,0,6">
-                    <TextBlock x:Name="TxtLogHeader" Text="Live Execution Console" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                    <Button x:Name="BtnClearLog" Style="{StaticResource MiniIconButton}" Content="Clear Log" FontFamily="Segoe UI" FontSize="11.5" HorizontalAlignment="Right" Padding="8,3"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtLogHeader" Text="Live Execution Console" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtTaskTimer" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#4ADE80" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="BtnCopyLog" Style="{StaticResource MiniIconButton}" Content="Copy Log" FontFamily="Segoe UI" FontSize="11.5" Padding="8,3" Margin="0,0,4,0"/>
+                        <Button x:Name="BtnExpandLog" Style="{StaticResource MiniIconButton}" Content="Expand" FontFamily="Segoe UI" FontSize="11.5" Padding="8,3" Margin="0,0,4,0"/>
+                        <Button x:Name="BtnClearLog" Style="{StaticResource MiniIconButton}" Content="Clear Log" FontFamily="Segoe UI" FontSize="11.5" Padding="8,3"/>
+                    </StackPanel>
                 </Grid>
 
                 <RichTextBox x:Name="TxtConsole" Grid.Row="1" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
@@ -1084,7 +1091,7 @@ function Start-TechFlexGui {
         'TxtSysConsolesGroup', 'BtnSysTaskMgr', 'BtnSysDevMgmt', 'BtnSysServices', 'BtnSysDiskMgmt', 'BtnSysEventVwr',
         'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
-        'TxtLogHeader', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress'
+        'TxtLogHeader', 'TxtTaskTimer', 'BtnCopyLog', 'BtnExpandLog', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress', 'ConsoleRow'
     )) {
         $controls[$name] = $window.FindName($name)
     }
@@ -1103,6 +1110,7 @@ function Start-TechFlexGui {
         Lang         = $defaultLang
         Theme        = 'Dark'
         ActivePage   = 0
+        ConsoleExpanded = $false
         Strings      = $null
         IsRunning    = $false
         ForceOffline = $false
@@ -1500,6 +1508,8 @@ function Start-TechFlexGui {
         $controls.BtnSysAdvStartup.Content = $s.SysAdvStartup
 
         $controls.TxtLogHeader.Text = $s.LogHeader
+        $controls.BtnCopyLog.Content = $s.LogCopy
+        $controls.BtnExpandLog.Content = if ($state.ConsoleExpanded) { $s.LogCollapse } else { $s.LogExpand }
         $controls.BtnClearLog.Content = $s.LogClear
         if (-not $state.IsRunning) { $controls.TxtStatus.Text = $s.StatusReady }
 
@@ -1544,6 +1554,8 @@ function Start-TechFlexGui {
         $state.IsRunning = $true
         $controls.TxtStatus.Text = $state.Strings.StatusRunning
         $controls.TaskProgress.IsIndeterminate = $true
+        $taskStartedAt = Get-Date
+        $controls.TxtTaskTimer.Text = '00:00'
 
         $rs = [runspacefactory]::CreateRunspace()
         $rs.ApartmentState = 'STA'
@@ -1592,6 +1604,7 @@ function Start-TechFlexGui {
                     $p.Inlines.Add($r2)
                     $SyncControls.TxtConsole.Document.Blocks.Add($p)
                     $SyncControls.TxtConsole.ScrollToEnd()
+                    $SyncControls.TxtStatus.Text = $Msg.Trim()
                 })
             }
 
@@ -1617,12 +1630,15 @@ function Start-TechFlexGui {
 
         $timer = [System.Windows.Threading.DispatcherTimer]::new()
         $timer.Interval = [TimeSpan]::FromMilliseconds(300)
-        $timer.Tag = @{ PS = $ps; Handle = $handle; RS = $rs }
+        $timer.Tag = @{ PS = $ps; Handle = $handle; RS = $rs; Started = $taskStartedAt }
         $timer.Add_Tick({
             param($sender, $e)
             $tag = $sender.Tag
+            $elapsed = (Get-Date) - $tag.Started
+            $controls.TxtTaskTimer.Text = '{0:mm\:ss}' -f $elapsed
             if ($tag.Handle.IsCompleted) {
                 $sender.Stop()
+                $controls.TxtTaskTimer.Text = ''
                 try { $tag.PS.EndInvoke($tag.Handle) } catch { }
                 $tag.PS.Dispose()
                 $tag.RS.Dispose()
@@ -1797,6 +1813,16 @@ function Start-TechFlexGui {
     $controls.BtnCopyMAC.Add_Click({ [System.Windows.Clipboard]::SetText($controls.ValMAC.Text); & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValMAC.Text)" 'OK' })
     $controls.BtnCopyWindows.Add_Click({ [System.Windows.Clipboard]::SetText($controls.ValWindows.Text); & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValWindows.Text)" 'OK' })
     $controls.BtnClearLog.Add_Click({ $controls.TxtConsole.Document.Blocks.Clear() })
+    $controls.BtnCopyLog.Add_Click({
+        $tr = [System.Windows.Documents.TextRange]::new($controls.TxtConsole.Document.ContentStart, $controls.TxtConsole.Document.ContentEnd)
+        [System.Windows.Clipboard]::SetText($tr.Text)
+        & $writeLog $state.Strings.LogCopied 'OK'
+    })
+    $controls.BtnExpandLog.Add_Click({
+        $state.ConsoleExpanded = -not $state.ConsoleExpanded
+        $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($state.ConsoleExpanded) { 380 } else { 195 }))
+        $controls.BtnExpandLog.Content = if ($state.ConsoleExpanded) { $state.Strings.LogCollapse } else { $state.Strings.LogExpand }
+    })
 
     # Network Events
     $controls.BtnNetRelease.Add_Click({ & $startAsyncTask { Invoke-NetReleaseIP -LogCallback $logCb } })

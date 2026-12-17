@@ -24,16 +24,15 @@ function Invoke-NetworkCommand {
         $psi.CreateNoWindow = $true
 
         $proc = [System.Diagnostics.Process]::Start($psi)
-        $stdout = $proc.StandardOutput.ReadToEnd()
-        $stderr = $proc.StandardError.ReadToEnd()
-        $proc.WaitForExit()
-
-        foreach ($line in ($stdout -split "`r?`n")) {
-            $trimmed = $line.Trim()
+        while (-not $proc.StandardOutput.EndOfStream) {
+            $line = $proc.StandardOutput.ReadLine()
+            $trimmed = ($line -replace "`0", '').Trim()
             if ($trimmed) { & $log "  $trimmed" 'INFO' }
         }
+        $stderr = $proc.StandardError.ReadToEnd()
+        $proc.WaitForExit()
         foreach ($line in ($stderr -split "`r?`n")) {
-            $trimmed = $line.Trim()
+            $trimmed = ($line -replace "`0", '').Trim()
             if ($trimmed) { & $log "  $trimmed" 'WARN' }
         }
 

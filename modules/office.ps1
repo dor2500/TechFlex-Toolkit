@@ -69,7 +69,14 @@ function Invoke-TechFlexOfficeScrub {
     [System.IO.File]::WriteAllText($removePath, $removeXml, [System.Text.UTF8Encoding]::new($false))
     & $log "Running: `"$setupExe`" /configure `"$removePath`"" 'INFO'
 
-    $proc = Start-Process -FilePath $setupExe -ArgumentList "/configure `"$removePath`"" -Wait -PassThru
+    $proc = Start-Process -FilePath $setupExe -ArgumentList "/configure `"$removePath`"" -PassThru
+    $ticks = 0
+    while (-not $proc.HasExited) {
+        Start-Sleep -Seconds 2
+        $ticks += 2
+        & $log "  Office removal in progress... (${ticks}s elapsed)" 'INFO'
+    }
+    $proc.WaitForExit()
     if ($proc.ExitCode -eq 0) {
         & $log 'Existing Microsoft Office installation(s) removed cleanly.' 'OK'
         return 0

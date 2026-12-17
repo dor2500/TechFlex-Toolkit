@@ -205,10 +205,9 @@ function Install-ToolkitApp {
 
     & $log "Running: winget $($wgArgs -join ' ')" 'INFO'
     try {
-        $output = & $winget.Source @wgArgs 2>&1
-        foreach ($line in $output) {
-            $t = "$line".Trim()
-            if ($t -and $t -notmatch '^[\-\|\\\/]+$') { & $log "  $t" 'INFO' }
+        & $winget.Source @wgArgs 2>&1 | ForEach-Object {
+            $t = "$_".Trim()
+            if ($t -and $t -notmatch '^[\-\|\\\/\s]+$') { & $log "  $t" 'INFO' }
         }
         if ($LASTEXITCODE -eq 0) {
             & $log "Successfully installed $($App.Name) via winget." 'OK'
@@ -253,12 +252,11 @@ function Save-ToolkitAppOffline {
         $wgArgs += @('--source', 'msstore')
     }
 
-    & $log "Downloading $($App.Name) to $targetDir ..." 'INFO'
+    & $log "Downloading $($App.Name): winget $($wgArgs -join ' ')" 'INFO'
     try {
-        $output = & $winget.Source @wgArgs 2>&1
-        foreach ($line in $output) {
-            $t = "$line".Trim()
-            if ($t -and $t -notmatch '^[\-\|\\\/]+$') { & $log "  $t" 'INFO' }
+        & $winget.Source @wgArgs 2>&1 | ForEach-Object {
+            $t = "$_".Trim()
+            if ($t -and $t -notmatch '^[\-\|\\\/\s]+$') { & $log "  $t" 'INFO' }
         }
         if ($LASTEXITCODE -eq 0) {
             & $log "Downloaded offline package for $($App.Name)." 'OK'

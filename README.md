@@ -54,7 +54,7 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - Instant live toggle between **Hebrew (`RightToLeft`)** and **English (`LeftToRight`)** and between **Dark Mode** and **Light Mode** without restarting.
 - Auto-detects Windows UI culture on startup.
 - Always-visible **System Info Dashboard** (Computer Name, Primary Active IPv4, MAC Address, Windows Version & Build, Online/Offline status) with **Copy** and **Refresh** buttons.
-- Non-blocking **PowerShell Runspaces** with a color-coded **Live Execution Console** (`INFO`, `OK`, `WARN`, `ERR`).
+- Non-blocking **PowerShell Runspaces** with a transparent, real-time line-by-line **Live Execution Console** (`INFO`, `OK`, `WARN`, `ERR`), live step status, elapsed timer (`mm:ss`), **Copy Log**, and **Expand/Collapse** toggle.
 
 ### 🔍 Deep System & BSOD Diagnostics + AI Agent (`modules/diagnostics.ps1` + `modules/ai_agent.ps1`)
 - **Guided Scan & Auto-Fix (`modules/autorepair.ps1`):** Click **Scan & Auto-Fix** to scan the PC for fixable problems (stopped automatic services, temp bloat, Windows Update stuck, Defender disabled, DNS/Winsock errors, BSOD/system file corruption), review the exact list, and click **Yes** to repair everything automatically.
