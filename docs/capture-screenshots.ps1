@@ -211,6 +211,10 @@ Start-TechFlexGui -OnLoaded {
         $controls.GridSecUsers.ItemsSource = @(Get-LocalUsersOverview)
         & $shoot 'en-security'
 
+        & $setNavHighlight 8
+        $controls.GridCmdCatalog.ItemsSource = @(Get-TechFlexCommandCatalog)
+        & $shoot 'en-cmdhub'
+
         # Switch to Hebrew RTL
         & $applyLanguage 'he'
         $controls.TxtAiPrompt.Text = 'המחשב עובד לאט'
@@ -229,7 +233,7 @@ Start-TechFlexGui -OnLoaded {
         & $setNavHighlight 2
         & $shoot 'he-software'
 
-        & $setNavHighlight 9
+        & $setNavHighlight 10
         & $shoot 'he-systools'
 
         # Light Mode screenshot (English LTR)

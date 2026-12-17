@@ -123,6 +123,9 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 ### 🦀 Native Rust Desktop UI (`rust-ui/`)
 - Includes a native **Rust (`eframe` / `egui`)** desktop GUI (`TechFlex-Toolkit-Rust.exe`) alongside the PowerShell WPF GUI, streaming all `modules/*.ps1` actions in real time.
 
+### ⌨️ CMD & PowerShell Technician Hub (`modules/cmdhub.ps1`)
+- **69+ Categorized Windows CMD & PowerShell Commands:** Filter by 7 categories (`Network & DNS`, `System & Hardware`, `Repair & Disk`, `Processes & Services`, `Event Logs & Updates`, `Security & Firewall`, `Packages & PowerShell`) or search by keyword, run in 1 click with live output, or execute any custom CMD/PowerShell command.
+
 ### 🛠️ Quick System, Debloat & Rescue Tools (`modules/sysutils.ps1` + `modules/debloat.ps1`)
 - **Safe Windows Debloat & Privacy Hardening:** 1-click **Safe Windows Debloat** (removes pre-installed bloatware, disables telemetry/Bing ads, enables classic Win11 right-click menu & file extensions) or **Privacy & Classic Explorer Only**.
 - Streamed **SFC** (`sfc /scannow`), **DISM RestoreHealth**, **DISM Component Cleanup**, **CHKDSK** (`chkdsk /scan`), **Reset Windows Update** (`SoftwareDistribution` & `catroot2`), **Clear Temp Cache**, and **Battery Health Report** (`powercfg /batteryreport`).

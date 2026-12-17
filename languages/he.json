@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.5.12",
+  "VersionBadge": "v1.5.13",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -26,6 +26,7 @@
   "NavDrivers": "דרייברים, חומרה ורישיון",
   "NavSecurity": "אבטחה, הפעלה ומשתמשים",
   "NavBackup": "גיבוי, שחזור והעברה",
+  "NavCmdHub": "מרכז פקודות CMD / PS",
   "NavOffline": "מצב אופליין / תיקייה מקומית",
   "NavSysTools": "כלי מערכת מהירים",
   "NetHeader": "תיקון ואבחון רשת",
@@ -244,5 +245,12 @@
   "SysWuBlockDrivers": "חסום עדכוני דרייברים",
   "SysWuAllowDrivers": "אפשר עדכוני דרייברים",
   "SysWuNoReboot": "בטל אתחול אוטומטי",
-  "SysWingetUpgrade": "עדכן את כל התוכנות (winget)"
+  "SysWingetUpgrade": "עדכן את כל התוכנות (winget)",
+  "CmdHeader": "מרכז פקודות CMD ו-PowerShell",
+  "CmdSubheader": "ספריית פקודות מחולקת לקטגוריות לטכנאי IT עם חיפוש מהיר, הרצה ישירה בזמן אמת ושורת פקודה חופשית.",
+  "CmdBtnRunSelected": "הרץ פקודה נבחרת",
+  "CmdBtnCopy": "העתק פקודה",
+  "CmdBtnRunCustomPs": "הרץ PowerShell",
+  "CmdBtnRunCustomCmd": "הרץ CMD",
+  "CmdCustomPlaceholder": "הקלד כל פקודת PowerShell או CMD להרצה ישירה..."
 }

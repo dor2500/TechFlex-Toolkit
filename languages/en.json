@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.5.12",
+  "VersionBadge": "v1.5.13",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -26,6 +26,7 @@
   "NavDrivers": "Drivers & Hardware",
   "NavSecurity": "Security & Startup",
   "NavBackup": "Backup & Migration",
+  "NavCmdHub": "CMD & PowerShell Hub",
   "NavOffline": "Offline Repository",
   "NavSysTools": "System Tools",
   "NetHeader": "Network Repair & Diagnostics",
@@ -244,5 +245,12 @@
   "SysWuBlockDrivers": "Block Driver Updates",
   "SysWuAllowDrivers": "Allow Driver Updates",
   "SysWuNoReboot": "Disable Auto-Reboot",
-  "SysWingetUpgrade": "Update All Apps (winget)"
+  "SysWingetUpgrade": "Update All Apps (winget)",
+  "CmdHeader": "CMD & PowerShell Technician Hub",
+  "CmdSubheader": "Browse 69+ categorized Windows CMD & PowerShell commands, filter by category/keyword, or run any custom command live.",
+  "CmdBtnRunSelected": "Run Selected",
+  "CmdBtnCopy": "Copy Command",
+  "CmdBtnRunCustomPs": "Run PowerShell",
+  "CmdBtnRunCustomCmd": "Run CMD",
+  "CmdCustomPlaceholder": "Type any custom PowerShell or CMD command..."
 }

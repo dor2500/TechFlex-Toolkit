@@ -51,6 +51,7 @@ if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
 . (Join-Path $script:ModulesDir 'security.ps1')
 . (Join-Path $script:ModulesDir 'backup.ps1')
 . (Join-Path $script:ModulesDir 'updates.ps1')
+. (Join-Path $script:ModulesDir 'cmdhub.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -548,6 +549,12 @@ $script:MainWindowXaml = @'
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtNavBackup" Text="Backup &amp; Migration" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnCmdHub" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE756;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavCmdHub" Text="CMD &amp; PowerShell Hub" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
@@ -1280,6 +1287,42 @@ $script:MainWindowXaml = @'
                         </UniformGrid>
                     </StackPanel>
                 </Border>
+
+                <!-- PAGE 10: CMD & POWERSHELL HUB -->
+                <Border x:Name="PageCmdHub" Style="{StaticResource CardBorder}" Padding="16" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                            <TextBlock x:Name="TxtCmdHeader" Text="CMD &amp; PowerShell Technician Hub" FontSize="18" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtCmdSubheader" Text="Browse categorized Windows CMD &amp; PowerShell commands..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                            <ComboBox x:Name="CmbCmdCategory" Width="190" Margin="0,0,8,0"/>
+                            <TextBox x:Name="TxtCmdSearch" Width="210" Height="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnCmdRunSelected" Style="{StaticResource AccentButton}" Content="Run Selected" Padding="12,6" Margin="0,0,6,0"/>
+                            <Button x:Name="BtnCmdCopy" Style="{StaticResource FluentButton}" Content="Copy Command" Padding="10,6"/>
+                        </StackPanel>
+                        <DataGrid x:Name="GridCmdCatalog" Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True" SelectionMode="Single"
+                                  Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                  BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                  HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
+                        <Grid Grid.Row="3" Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtCmdCustom" Grid.Column="0" Height="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontFamily="Consolas" FontSize="12" FlowDirection="LeftToRight" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnCmdRunCustomPs" Grid.Column="1" Style="{StaticResource AccentButton}" Content="Run PowerShell" Padding="10,6" Margin="0,0,6,0"/>
+                            <Button x:Name="BtnCmdRunCustomCmd" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Run CMD" Padding="10,6"/>
+                        </Grid>
+                    </Grid>
+                </Border>
             </Grid>
         </Grid>
 
@@ -1343,9 +1386,10 @@ function Start-TechFlexGui {
         'LblMAC', 'ValMAC', 'BtnCopyMAC', 'BtnRefreshAll3',
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
-        'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup',
+        'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
-        'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'TxtCmdHeader', 'TxtCmdSubheader', 'CmbCmdCategory', 'TxtCmdSearch', 'BtnCmdRunSelected', 'BtnCmdCopy', 'GridCmdCatalog', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
         'TxtDrvHeader', 'TxtDrvSubheader', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
@@ -1444,8 +1488,8 @@ function Start-TechFlexGui {
         param([int]$Index)
         $state.ActivePage = $Index
         $inactiveFg = if ($state.Theme -eq 'Light') { '#334155' } else { '#CBD5E1' }
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnOffline, $controls.NavBtnSysTools)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageOffline, $controls.PageSysTools)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             if ($i -eq $Index) {
                 $navBtns[$i].Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#0284C7')
@@ -1710,6 +1754,7 @@ function Start-TechFlexGui {
         $controls.TxtNavDrivers.Text = $s.NavDrivers
         $controls.TxtNavSecurity.Text = $s.NavSecurity
         $controls.TxtNavBackup.Text = $s.NavBackup
+        $controls.TxtNavCmdHub.Text = $s.NavCmdHub
         $controls.TxtNavOffline.Text = $s.NavOffline
         $controls.TxtNavSysTools.Text = $s.NavSysTools
 
@@ -1878,6 +1923,21 @@ function Start-TechFlexGui {
         $controls.BtnBkpAppsCsv.Content = $s.BkpBtnAppsCsv
         $controls.BtnBkpWifi.Content = $s.BkpBtnWifi
 
+        $controls.TxtCmdHeader.Text = $s.CmdHeader
+        $controls.TxtCmdSubheader.Text = $s.CmdSubheader
+        $controls.BtnCmdRunSelected.Content = $s.CmdBtnRunSelected
+        $controls.BtnCmdCopy.Content = $s.CmdBtnCopy
+        $controls.BtnCmdRunCustomPs.Content = $s.CmdBtnRunCustomPs
+        $controls.BtnCmdRunCustomCmd.Content = $s.CmdBtnRunCustomCmd
+        $controls.TxtCmdCustom.ToolTip = $s.CmdCustomPlaceholder
+        if ($controls.CmbCmdCategory.Items.Count -eq 0) {
+            $controls.CmbCmdCategory.Items.Add('All') | Out-Null
+            foreach ($cat in (@(Get-TechFlexCommandCatalog | Select-Object -ExpandProperty Category -Unique))) {
+                $controls.CmbCmdCategory.Items.Add($cat) | Out-Null
+            }
+            $controls.CmbCmdCategory.SelectedIndex = 0
+        }
+
         $controls.TxtLogHeader.Text = $s.LogHeader
         $controls.BtnCopyLog.Content = $s.LogCopy
         $controls.BtnExpandLog.Content = if ($state.ConsoleExpanded) { $s.LogCollapse } else { $s.LogExpand }
@@ -1960,6 +2020,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'security.ps1')
             . (Join-Path $ModulesDir 'backup.ps1')
             . (Join-Path $ModulesDir 'updates.ps1')
+            . (Join-Path $ModulesDir 'cmdhub.ps1')
 
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
@@ -2126,9 +2187,46 @@ function Start-TechFlexGui {
     $controls.NavBtnIso.Add_Click({ & $setNavHighlight 4; & $refreshUsbList })
     $controls.NavBtnDrivers.Add_Click({ & $setNavHighlight 5; & $refreshDriversHw })
     $controls.NavBtnSecurity.Add_Click({ & $setNavHighlight 6; & $refreshSecurityTab })
+    $refreshCmdGrid = {
+        $cat = "$($controls.CmbCmdCategory.SelectedItem)"
+        $q = if ($controls.TxtCmdSearch.Text) { $controls.TxtCmdSearch.Text.Trim().ToLowerInvariant() } else { '' }
+        $all = @(Get-TechFlexCommandCatalog)
+        $filtered = $all | Where-Object {
+            ($cat -eq '' -or $cat -eq 'All' -or $_.Category -eq $cat) -and
+            (-not $q -or $_.Command.ToLowerInvariant().Contains($q) -or $_.Description.ToLowerInvariant().Contains($q) -or $_.Category.ToLowerInvariant().Contains($q))
+        }
+        $controls.GridCmdCatalog.ItemsSource = @($filtered)
+    }
+
+    $controls.CmbCmdCategory.Add_SelectionChanged($refreshCmdGrid)
+    $controls.TxtCmdSearch.Add_TextChanged($refreshCmdGrid)
+    $controls.BtnCmdCopy.Add_Click({
+        $sel = $controls.GridCmdCatalog.SelectedItem
+        if ($sel) {
+            [System.Windows.Clipboard]::SetText($sel.Command)
+            & $writeLog "$($state.Strings.CopiedMsg): $($sel.Command)" 'OK'
+        }
+    })
+    $controls.BtnCmdRunSelected.Add_Click({
+        $sel = $controls.GridCmdCatalog.SelectedItem
+        if (-not $sel) { return }
+        & $startAsyncTask { Invoke-TechFlexCustomCommand -CommandText $TaskParams.Cmd -ShellType $TaskParams.Typ -LogCallback $logCb } @{ Cmd = $sel.Command; Typ = $sel.Type }
+    })
+    $controls.BtnCmdRunCustomPs.Add_Click({
+        $txt = $controls.TxtCmdCustom.Text.Trim()
+        if (-not $txt) { return }
+        & $startAsyncTask { Invoke-TechFlexCustomCommand -CommandText $TaskParams.Cmd -ShellType 'PowerShell' -LogCallback $logCb } @{ Cmd = $txt }
+    })
+    $controls.BtnCmdRunCustomCmd.Add_Click({
+        $txt = $controls.TxtCmdCustom.Text.Trim()
+        if (-not $txt) { return }
+        & $startAsyncTask { Invoke-TechFlexCustomCommand -CommandText $TaskParams.Cmd -ShellType 'CMD' -LogCallback $logCb } @{ Cmd = $txt }
+    })
+
     $controls.NavBtnBackup.Add_Click({ & $setNavHighlight 7 })
-    $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 8; & $refreshOfflineRepo })
-    $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 9; & $refreshWuStatus })
+    $controls.NavBtnCmdHub.Add_Click({ & $setNavHighlight 8; & $refreshCmdGrid })
+    $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 9; & $refreshOfflineRepo })
+    $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 10; & $refreshWuStatus })
 
     # Drivers & Hardware Events
     $controls.BtnDrvRefresh.Add_Click({ & $refreshDriversHw; & $writeLog 'Hardware inventory refreshed.' 'OK' })
