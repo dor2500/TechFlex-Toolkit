@@ -1058,7 +1058,8 @@ $script:MainWindowXaml = @'
                             <TextBlock x:Name="TxtIsoSubheader" Text="Download official Windows 8.1, 10, 11 &amp; Windows Server ISOs..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                         </StackPanel>
 
-                        <StackPanel Grid.Row="1">
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -1133,6 +1134,7 @@ $script:MainWindowXaml = @'
                                 </StackPanel>
                             </Border>
                         </StackPanel>
+                        </ScrollViewer>
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
                             <Button x:Name="BtnIsoDownload" Style="{StaticResource FluentButton}" Content="Download ISO Only" Margin="0,0,8,0"/>
