@@ -46,6 +46,7 @@ if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
 . (Join-Path $script:ModulesDir 'ai_agent.ps1')
 . (Join-Path $script:ModulesDir 'autorepair.ps1')
 . (Join-Path $script:ModulesDir 'iso.ps1')
+. (Join-Path $script:ModulesDir 'debloat.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -825,10 +826,22 @@ $script:MainWindowXaml = @'
                                             <TextBlock x:Name="TxtSysUpdateDesc" Text="ms-settings:windowsupdate" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="BtnSysWinUtil" Style="{StaticResource FluentButton}" Margin="8,0,0,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                    <Button x:Name="BtnSysWinUtil" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysWinUtil" Text="Chris Titus WinUtil" FontWeight="Bold"/>
                                             <TextBlock x:Name="TxtSysWinUtilDesc" Text="GitHub open-source Windows utility" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnSysDebloatAll" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtSysDebloatAll" Text="Safe Windows Debloat" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TxtSysDebloatAllDesc" Text="Remove bloatware, telemetry, Bing" FontSize="11" Foreground="#D1FAE5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnSysDebloatTweaks" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtSysDebloatTweaks" Text="Privacy &amp; Classic Explorer" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TxtSysDebloatTweaksDesc" Text="Telemetry/Ads + Classic right-click" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                 </UniformGrid>
@@ -1045,40 +1058,55 @@ $script:MainWindowXaml = @'
                             <TextBlock x:Name="TxtIsoSubheader" Text="Download official Windows 8.1, 10, 11 &amp; Windows Server ISOs..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                         </StackPanel>
 
-                        <Grid Grid.Row="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Row="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                                <TextBlock x:Name="LblIsoOs" Text="Windows / Server Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbIsoOs" Margin="0,0,0,12"/>
+                                <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                    <TextBlock x:Name="LblIsoOs" Text="Windows / Server Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbIsoOs" Margin="0,0,0,12"/>
 
-                                <TextBlock x:Name="LblIsoLang" Text="ISO Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbIsoLang" Margin="0,0,0,12"/>
-                            </StackPanel>
+                                    <TextBlock x:Name="LblIsoLang" Text="ISO Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbIsoLang" Margin="0,0,0,12"/>
+                                </StackPanel>
 
-                            <StackPanel Grid.Column="1" Margin="14,0,0,0">
-                                <TextBlock x:Name="LblIsoArch" Text="Architecture" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbIsoArch" Margin="0,0,0,12"/>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                    <TextBlock x:Name="LblIsoArch" Text="Architecture" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbIsoArch" Margin="0,0,0,12"/>
 
-                                <TextBlock x:Name="LblIsoUsb" Text="Target USB Drive" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="CmbIsoUsb" Grid.Column="0" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnIsoRefreshUsb" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Refresh USBs" Padding="10,7"/>
-                                </Grid>
-                            </StackPanel>
-                        </Grid>
+                                    <TextBlock x:Name="LblIsoUsb" Text="Target USB Drive" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox x:Name="CmbIsoUsb" Grid.Column="0" Margin="0,0,8,0"/>
+                                        <Button x:Name="BtnIsoRefreshUsb" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Refresh USBs" Padding="10,7"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,6,0,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtIsoCustomGroup" Text="Custom Unattended ISO / USB Options (autounattend.xml)" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <UniformGrid Columns="2">
+                                        <CheckBox x:Name="ChkIsoBypassWin11" Content="Bypass Win11 TPM / SecureBoot / RAM / CPU" IsChecked="True" Margin="0,0,8,6"/>
+                                        <CheckBox x:Name="ChkIsoSkipOobe" Content="Skip OOBE &amp; Microsoft Account (BypassNRO)" IsChecked="True" Margin="0,0,0,6"/>
+                                        <CheckBox x:Name="ChkIsoAutoDebloat" Content="Auto-Debloat &amp; Privacy Hardening on First Boot" IsChecked="True" Margin="0,0,8,0"/>
+                                        <CheckBox x:Name="ChkIsoPostApps" Content="Auto-Install Selected Apps / Tech Pack After Setup" IsChecked="True"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
-                            <Button x:Name="BtnIsoDownload" Style="{StaticResource FluentButton}" Content="Download ISO Only" Margin="0,0,10,0"/>
-                            <Button x:Name="BtnIsoDownloadBurn" Style="{StaticResource AccentButton}" Content="Download &amp; Burn to USB" Margin="0,0,10,0"/>
-                            <Button x:Name="BtnIsoBurnLocal" Style="{StaticResource FluentButton}" Content="Burn Local ISO to USB"/>
+                            <Button x:Name="BtnIsoDownload" Style="{StaticResource FluentButton}" Content="Download ISO Only" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnIsoDownloadBurn" Style="{StaticResource AccentButton}" Content="Download &amp; Burn to USB" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnIsoBurnLocal" Style="{StaticResource FluentButton}" Content="Burn Local ISO to USB" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnIsoBuildCustom" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Build Custom .ISO"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -1147,7 +1175,8 @@ function Start-TechFlexGui {
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnIso', 'TxtNavIso', 'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
-        'TxtIsoHeader', 'TxtIsoSubheader', 'LblIsoOs', 'CmbIsoOs', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal',
+        'TxtIsoHeader', 'TxtIsoSubheader', 'LblIsoOs', 'CmbIsoOs', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
+        'TxtIsoCustomGroup', 'ChkIsoBypassWin11', 'ChkIsoSkipOobe', 'ChkIsoAutoDebloat', 'ChkIsoPostApps',
         'TxtDiagHeader', 'TxtDiagSubheader', 'BtnDiagScan', 'BtnDiagAutoFix', 'BtnDiagExport', 'BtnDiagMinidump',
         'CardDiagHealth', 'LblDiagHealth', 'ValDiagHealth', 'LblDiagBsod', 'ValDiagBsod',
         'LblDiagHardware', 'ValDiagHardware', 'LblDiagResources', 'ValDiagResources', 'LblDiagServices', 'ValDiagServices',
@@ -1171,7 +1200,7 @@ function Start-TechFlexGui {
         'BtnSysDism', 'TxtSysDism', 'TxtSysDismDesc', 'BtnSysDismClean', 'TxtSysDismClean', 'TxtSysDismCleanDesc',
         'BtnSysWinUpdateReset', 'TxtSysWinUpdateReset', 'TxtSysWinUpdateResetDesc', 'BtnSysChkdsk', 'TxtSysChkdsk', 'TxtSysChkdskDesc',
         'BtnSysClearTemp', 'TxtSysClearTemp', 'TxtSysClearTempDesc', 'BtnSysBatteryReport', 'TxtSysBatteryReport', 'TxtSysBatteryReportDesc',
-        'BtnSysUpdate', 'TxtSysUpdate', 'TxtSysUpdateDesc', 'BtnSysWinUtil', 'TxtSysWinUtil', 'TxtSysWinUtilDesc',
+        'BtnSysUpdate', 'TxtSysUpdate', 'TxtSysUpdateDesc', 'BtnSysWinUtil', 'TxtSysWinUtil', 'TxtSysWinUtilDesc', 'BtnSysDebloatAll', 'TxtSysDebloatAll', 'TxtSysDebloatAllDesc', 'BtnSysDebloatTweaks', 'TxtSysDebloatTweaks', 'TxtSysDebloatTweaksDesc',
         'TxtSysConsolesGroup', 'BtnSysTaskMgr', 'BtnSysDevMgmt', 'BtnSysServices', 'BtnSysDiskMgmt', 'BtnSysEventVwr',
         'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
@@ -1577,6 +1606,10 @@ function Start-TechFlexGui {
         $controls.TxtSysUpdateDesc.Text = $s.SysUpdateDesc
         $controls.TxtSysWinUtil.Text = $s.SysWinUtil
         $controls.TxtSysWinUtilDesc.Text = $s.SysWinUtilDesc
+        $controls.TxtSysDebloatAll.Text = $s.SysDebloatAll
+        $controls.TxtSysDebloatAllDesc.Text = $s.SysDebloatAllDesc
+        $controls.TxtSysDebloatTweaks.Text = $s.SysDebloatTweaks
+        $controls.TxtSysDebloatTweaksDesc.Text = $s.SysDebloatTweaksDesc
         $controls.TxtSysConsolesGroup.Text = $s.SysConsolesGroup
         $controls.BtnSysTaskMgr.Content = $s.SysTaskMgr
         $controls.BtnSysDevMgmt.Content = $s.SysDevMgmt
@@ -1608,6 +1641,12 @@ function Start-TechFlexGui {
         $controls.BtnIsoDownload.Content = $s.IsoBtnDownload
         $controls.BtnIsoDownloadBurn.Content = $s.IsoBtnDownloadBurn
         $controls.BtnIsoBurnLocal.Content = $s.IsoBtnBurnLocal
+        $controls.BtnIsoBuildCustom.Content = $s.IsoBtnBuildCustom
+        $controls.TxtIsoCustomGroup.Text = $s.IsoCustomGroup
+        $controls.ChkIsoBypassWin11.Content = $s.IsoBypassWin11
+        $controls.ChkIsoSkipOobe.Content = $s.IsoSkipOobe
+        $controls.ChkIsoAutoDebloat.Content = $s.IsoAutoDebloat
+        $controls.ChkIsoPostApps.Content = $s.IsoPostApps
 
         if ($controls.CmbIsoOs.Items.Count -eq 0) {
             foreach ($isoItem in $state.IsoCatalog) { $controls.CmbIsoOs.Items.Add($isoItem.Name) | Out-Null }
@@ -1695,6 +1734,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'ai_agent.ps1')
             . (Join-Path $ModulesDir 'autorepair.ps1')
             . (Join-Path $ModulesDir 'iso.ps1')
+            . (Join-Path $ModulesDir 'debloat.ps1')
 
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
@@ -1842,6 +1882,22 @@ function Start-TechFlexGui {
     $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 5; & $refreshOfflineRepo })
     $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 6 })
 
+    $getCustomIsoOptions = {
+        $selectedIds = @($state.AppChecks | Where-Object { $_.IsChecked -eq $true } | ForEach-Object { $_.Tag.WingetId })
+        if ($controls.ChkIsoPostApps.IsChecked -eq $true -and $selectedIds.Count -eq 0) {
+            $selectedIds = @(Get-TechFlexAppCatalog | Where-Object { $_.TechPack } | Select-Object -ExpandProperty WingetId)
+        }
+        elseif ($controls.ChkIsoPostApps.IsChecked -ne $true) {
+            $selectedIds = @()
+        }
+        return @{
+            BypassWin11 = ($controls.ChkIsoBypassWin11.IsChecked -eq $true)
+            SkipOobe    = ($controls.ChkIsoSkipOobe.IsChecked -eq $true)
+            AutoDebloat = ($controls.ChkIsoAutoDebloat.IsChecked -eq $true)
+            WingetIds   = $selectedIds
+        }
+    }
+
     # Windows ISO & USB Events
     $controls.BtnIsoRefreshUsb.Add_Click({ & $refreshUsbList; & $writeLog "USB list refreshed ($($state.UsbDrives.Count) drive(s))." 'INFO' })
     $controls.BtnIsoDownload.Add_Click({
@@ -1862,12 +1918,13 @@ function Start-TechFlexGui {
         $langVal = "$($controls.CmbIsoLang.SelectedItem)"
         $archVal = "$($controls.CmbIsoArch.SelectedItem)"
         $diskNum = $state.UsbDrives[$controls.CmbIsoUsb.SelectedIndex].DiskNumber
+        $customOpts = & $getCustomIsoOptions
         & $startAsyncTask {
             $isoPath = Invoke-DownloadWindowsIso -CatalogItem $TaskParams.Item -Language $TaskParams.Lang -Architecture $TaskParams.Arch -OutDir $OfflineIsoDir -LogCallback $logCb
             if ($isoPath) {
-                Write-IsoToUsb -IsoPath $isoPath -DiskNumber $TaskParams.DiskNum -LogCallback $logCb
+                Write-IsoToUsb -IsoPath $isoPath -DiskNumber $TaskParams.DiskNum -CustomOptions $TaskParams.CustomOpts -LogCallback $logCb
             }
-        } @{ Item = $osItem; Lang = $langVal; Arch = $archVal; DiskNum = $diskNum }
+        } @{ Item = $osItem; Lang = $langVal; Arch = $archVal; DiskNum = $diskNum; CustomOpts = $customOpts }
     })
     $controls.BtnIsoBurnLocal.Add_Click({
         if ($controls.CmbIsoUsb.SelectedIndex -lt 0 -or $state.UsbDrives.Count -eq 0) {
@@ -1880,9 +1937,23 @@ function Start-TechFlexGui {
         if ([System.Windows.MessageBox]::Show($state.Strings.IsoEraseConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
         $isoFile = $dlg.FileName
         $diskNum = $state.UsbDrives[$controls.CmbIsoUsb.SelectedIndex].DiskNumber
+        $customOpts = & $getCustomIsoOptions
         & $startAsyncTask {
-            Write-IsoToUsb -IsoPath $TaskParams.IsoFile -DiskNumber $TaskParams.DiskNum -LogCallback $logCb
-        } @{ IsoFile = $isoFile; DiskNum = $diskNum }
+            Write-IsoToUsb -IsoPath $TaskParams.IsoFile -DiskNumber $TaskParams.DiskNum -CustomOptions $TaskParams.CustomOpts -LogCallback $logCb
+        } @{ IsoFile = $isoFile; DiskNum = $diskNum; CustomOpts = $customOpts }
+    })
+    $controls.BtnIsoBuildCustom.Add_Click({
+        $srcDlg = [System.Windows.Forms.OpenFileDialog]::new()
+        $srcDlg.Filter = 'Source Windows ISO (*.iso)|*.iso'
+        if ($srcDlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+        $saveDlg = [System.Windows.Forms.SaveFileDialog]::new()
+        $saveDlg.Filter = 'Custom Windows ISO (*.iso)|*.iso'
+        $saveDlg.FileName = 'TechFlex-Custom-Windows.iso'
+        if ($saveDlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+        $customOpts = & $getCustomIsoOptions
+        & $startAsyncTask {
+            New-CustomWindowsIso -SourceIsoPath $TaskParams.Src -OutputIsoPath $TaskParams.Dst -CustomOptions $TaskParams.CustomOpts -LogCallback $logCb
+        } @{ Src = $srcDlg.FileName; Dst = $saveDlg.FileName; CustomOpts = $customOpts }
     })
 
     # Diagnostics Events
@@ -2127,6 +2198,16 @@ function Start-TechFlexGui {
     $controls.BtnSysUpdate.Add_Click({ Start-SysTool 'ms-settings:windowsupdate' })
     $controls.BtnSysWinUtil.Add_Click({
         Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "irm https://christitus.com/win | iex"' -Verb RunAs
+    })
+    $controls.BtnSysDebloatAll.Add_Click({
+        if ([System.Windows.MessageBox]::Show($state.Strings.DebloatConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Question') -eq 'Yes') {
+            & $startAsyncTask { Invoke-WindowsDebloat -RemoveBloatApps $true -DisableTelemetry $true -DisableBingAndAds $true -ClassicContextAndExtensions $true -LogCallback $logCb }
+        }
+    })
+    $controls.BtnSysDebloatTweaks.Add_Click({
+        if ([System.Windows.MessageBox]::Show($state.Strings.DebloatConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Question') -eq 'Yes') {
+            & $startAsyncTask { Invoke-WindowsDebloat -RemoveBloatApps $false -DisableTelemetry $true -DisableBingAndAds $true -ClassicContextAndExtensions $true -LogCallback $logCb }
+        }
     })
     $controls.BtnSysTaskMgr.Add_Click({ Start-SysTool 'taskmgr.exe' })
     $controls.BtnSysDevMgmt.Add_Click({ Start-SysTool 'devmgmt.msc' })

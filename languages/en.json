@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.5.5",
+  "VersionBadge": "v1.5.6",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -194,5 +194,16 @@
   "IsoBtnDownloadBurn": "Download & Burn to USB",
   "IsoBtnBurnLocal": "Burn Local ISO to USB",
   "IsoNoUsbSelected": "No USB drive selected. Connect a USB flash drive and click Refresh USBs.",
-  "IsoEraseConfirm": "WARNING: ALL DATA on the selected USB drive will be permanently erased and formatted as UEFI FAT32.\n\nContinue?"
+  "IsoEraseConfirm": "WARNING: ALL DATA on the selected USB drive will be permanently erased and formatted as UEFI FAT32.\n\nContinue?",
+  "IsoCustomGroup": "Custom Unattended ISO / USB Options (autounattend.xml)",
+  "IsoBypassWin11": "Bypass Win11 TPM / SecureBoot / RAM / CPU",
+  "IsoSkipOobe": "Skip OOBE & Microsoft Account (BypassNRO)",
+  "IsoAutoDebloat": "Auto-Debloat & Privacy Hardening on First Boot",
+  "IsoPostApps": "Auto-Install Selected Apps / Tech Pack After Setup",
+  "IsoBtnBuildCustom": "Build Custom .ISO",
+  "SysDebloatAll": "Safe Windows Debloat",
+  "SysDebloatAllDesc": "Remove bloatware, telemetry, Bing & enable classic menu",
+  "SysDebloatTweaks": "Privacy & Classic Explorer",
+  "SysDebloatTweaksDesc": "Disable telemetry/ads + Win11 classic right-click",
+  "DebloatConfirm": "Apply Windows Debloat & Optimization to this PC?"
 }

@@ -212,8 +212,228 @@ function Write-IsoToUsb {
         }
 
         & $log "Bootable USB created successfully on ${usbLetter}: (Disk #$DiskNumber)!" 'OK'
+
+        if ($CustomOptions) {
+            Apply-CustomUnattendedToRoot -TargetRoot $dstRoot -CustomOptions $CustomOptions -LogCallback $LogCallback
+        }
     }
     finally {
         Dismount-DiskImage -ImagePath $IsoPath -ErrorAction SilentlyContinue | Out-Null
+    }
+}
+
+function New-TechFlexAutounattendXml {
+    param(
+        [bool]$BypassWin11 = $true,
+        [bool]$SkipOobe = $true,
+        [bool]$HasPostInstall = $false,
+        [string]$Architecture = 'amd64'
+    )
+
+    $winPeBlock = ''
+    if ($BypassWin11) {
+        $winPeBlock = @"
+  <settings pass="windowsPE">
+    <component name="Microsoft-Windows-Setup" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>reg add HKLM\SYSTEM\Setup\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add"><Order>2</Order><Path>reg add HKLM\SYSTEM\Setup\LabConfig /v BypassSecureBootCheck /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add"><Order>3</Order><Path>reg add HKLM\SYSTEM\Setup\LabConfig /v BypassRAMCheck /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add"><Order>4</Order><Path>reg add HKLM\SYSTEM\Setup\LabConfig /v BypassCPUCheck /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+"@
+    }
+
+    $specBlock = ''
+    if ($SkipOobe) {
+        $specBlock = @"
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Deployment" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+"@
+    }
+
+    $oobeXml = ''
+    if ($SkipOobe) {
+        $oobeXml = @"
+      <OOBE>
+        <HideEULAPage>true</HideEULAPage>
+        <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+        <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+        <ProtectYourPC>3</ProtectYourPC>
+      </OOBE>
+"@
+    }
+
+    $firstLogonXml = ''
+    if ($HasPostInstall) {
+        $firstLogonXml = @"
+      <FirstLogonCommands>
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Description>TechFlex Post-Install Automation</Description>
+          <CommandLine>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\TechFlexPostInstall\postinstall.ps1</CommandLine>
+        </SynchronousCommand>
+      </FirstLogonCommands>
+"@
+    }
+
+    return @"
+<?xml version="1.0" encoding="utf-8"?>
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+$winPeBlock$specBlock  <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+$oobeXml$firstLogonXml    </component>
+  </settings>
+</unattend>
+"@
+}
+
+function Apply-CustomUnattendedToRoot {
+    param(
+        [Parameter(Mandatory)][string]$TargetRoot,
+        [Parameter(Mandatory)][hashtable]$CustomOptions,
+        [scriptblock]$LogCallback
+    )
+
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+
+    $hasApps = ($CustomOptions.WingetIds -and $CustomOptions.WingetIds.Count -gt 0)
+    $hasDebloat = [bool]$CustomOptions.AutoDebloat
+    $hasPost = ($hasApps -or $hasDebloat)
+
+    $xml = New-TechFlexAutounattendXml -BypassWin11 ([bool]$CustomOptions.BypassWin11) -SkipOobe ([bool]$CustomOptions.SkipOobe) -HasPostInstall $hasPost
+    $unattendPath = Join-Path $TargetRoot 'autounattend.xml'
+    [System.IO.File]::WriteAllText($unattendPath, $xml, [System.Text.UTF8Encoding]::new($false))
+    & $log "Injected autounattend.xml (BypassWin11=$($CustomOptions.BypassWin11), SkipOobe=$($CustomOptions.SkipOobe), PostInstall=$hasPost)." 'OK'
+
+    if ($hasPost) {
+        $postDir = Join-Path $TargetRoot 'sources\$OEM$\$1\TechFlexPostInstall'
+        if (-not (Test-Path -LiteralPath $postDir)) {
+            New-Item -ItemType Directory -Path $postDir -Force | Out-Null
+        }
+
+        $sb = [System.Text.StringBuilder]::new()
+        [void]$sb.AppendLine('# TechFlex Toolkit Automated Post-Install Script')
+        [void]$sb.AppendLine('$ErrorActionPreference = "SilentlyContinue"')
+        [void]$sb.AppendLine('Start-Transcript -Path "C:\TechFlexPostInstall\postinstall.log" -Append')
+
+        if ($hasDebloat) {
+            [void]$sb.AppendLine('# === Auto-Debloat & Privacy Hardening ===')
+            [void]$sb.AppendLine('foreach ($pat in @("Clipchamp.Clipchamp","Microsoft.BingNews","Microsoft.BingWeather","Microsoft.GetHelp","Microsoft.Getstarted","Microsoft.MicrosoftOfficeHub","Microsoft.MicrosoftSolitaireCollection","Microsoft.People","Microsoft.WindowsFeedbackHub","Microsoft.XboxGamingOverlay","Microsoft.YourPhone","Microsoft.549981C3F5F10","MicrosoftTeams")) {')
+            [void]$sb.AppendLine('  Get-AppxPackage -Name "*$pat*" -AllUsers | Remove-AppxPackage -AllUsers')
+            [void]$sb.AppendLine('  Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -like "*$pat*" } | Remove-AppxProvisionedPackage -Online | Out-Null')
+            [void]$sb.AppendLine('}')
+            [void]$sb.AppendLine('reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" /v AllowTelemetry /t REG_DWORD /d 0 /f | Out-Null')
+            [void]$sb.AppendLine('reg add "HKCU\Software\Policies\Microsoft\Windows\Explorer" /v DisableSearchBoxSuggestions /t REG_DWORD /d 1 /f | Out-Null')
+            [void]$sb.AppendLine('reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v HideFileExt /t REG_DWORD /d 0 /f | Out-Null')
+            [void]$sb.AppendLine('reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /t REG_SZ /d "" /f | Out-Null')
+        }
+
+        if ($hasApps) {
+            [void]$sb.AppendLine('# === Post-Install Software ===')
+            foreach ($wid in $CustomOptions.WingetIds) {
+                [void]$sb.AppendLine("winget install --id $wid --exact --silent --accept-package-agreements --accept-source-agreements")
+            }
+        }
+
+        [void]$sb.AppendLine('Stop-Transcript')
+        $postScriptPath = Join-Path $postDir 'postinstall.ps1'
+        [System.IO.File]::WriteAllText($postScriptPath, $sb.ToString(), [System.Text.UTF8Encoding]::new($false))
+        & $log "Staged FirstLogon postinstall.ps1 ($($CustomOptions.WingetIds.Count) app(s), Debloat=$hasDebloat)." 'OK'
+    }
+}
+
+function New-CustomWindowsIso {
+    param(
+        [Parameter(Mandatory)][string]$SourceIsoPath,
+        [Parameter(Mandatory)][string]$OutputIsoPath,
+        [Parameter(Mandatory)][hashtable]$CustomOptions,
+        [scriptblock]$LogCallback
+    )
+
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+
+    $stageDir = Join-Path $env:TEMP ("TechFlexIsoStage_" + (Get-Date -Format 'yyyyMMddHHmmss'))
+    New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+
+    & $log "Mounting source ISO: $SourceIsoPath" 'INFO'
+    $img = Mount-DiskImage -ImagePath $SourceIsoPath -PassThru -ErrorAction Stop
+    try {
+        $isoLetter = ($img | Get-Volume).DriveLetter
+        if (-not $isoLetter) { throw 'Failed to resolve mounted ISO drive letter.' }
+        $srcRoot = "${isoLetter}:\"
+        & $log "Extracting ISO contents to staging folder..." 'INFO'
+        & robocopy.exe $srcRoot $stageDir /E /NFL /NDL /NJH /NJS | Out-Null
+
+        # Clear read-only attributes from extracted ISO files
+        Get-ChildItem -Path $stageDir -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
+            if ($_.Attributes -band [IO.FileAttributes]::ReadOnly) {
+                $_.Attributes = $_.Attributes -bxor [IO.FileAttributes]::ReadOnly
+            }
+        }
+
+        Apply-CustomUnattendedToRoot -TargetRoot $stageDir -CustomOptions $CustomOptions -LogCallback $LogCallback
+
+        $oscdimg = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits" -Filter 'oscdimg.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        $efiBoot = Join-Path $stageDir 'efi\microsoft\boot\efisys.bin'
+        $biosBoot = Join-Path $stageDir 'boot\etfsboot.com'
+
+        if ($oscdimg) {
+            & $log "Building bootable Custom ISO via oscdimg.exe -> $OutputIsoPath" 'INFO'
+            $bootArg = if ((Test-Path $biosBoot) -and (Test-Path $efiBoot)) { "-bootdata:2#p0,e,b`"$biosBoot`"#pEF,e,b`"$efiBoot`"" } elseif (Test-Path $efiBoot) { "-b`"$efiBoot`"" } else { '' }
+            $proc = Start-Process -FilePath $oscdimg.FullName -ArgumentList "-m -o -u2 -udfver102 $bootArg `"$stageDir`" `"$OutputIsoPath`"" -Wait -PassThru -NoNewWindow
+            if ($proc.ExitCode -ne 0) { throw "oscdimg.exe exited with code $($proc.ExitCode)" }
+        }
+        else {
+            & $log "Building bootable Custom ISO via native Windows IMAPI2 -> $OutputIsoPath" 'INFO'
+            $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+            $fsi.FileSystemsToCreate = 4 # UDF
+            $fsi.VolumeName = 'TECHFLEX_CUSTOM'
+            $fsi.FreeMediaBlocks = 0
+
+            $bootFile = if (Test-Path $efiBoot) { $efiBoot } elseif (Test-Path $biosBoot) { $biosBoot } else { $null }
+            if ($bootFile) {
+                $bootStream = New-Object -ComObject ADODB.Stream
+                $bootStream.Type = 1
+                $bootStream.Open()
+                $bootStream.LoadFromFile($bootFile)
+                $bootOpts = New-Object -ComObject IMAPI2FS.BootOptions
+                $bootOpts.AssignBootImage($bootStream)
+                $bootOpts.PlatformId = if ($bootFile -eq $efiBoot) { 0xEF } else { 0 }
+                $fsi.BootImageOptions = $bootOpts
+            }
+
+            $fsi.Root.AddTree($stageDir, $false)
+            $result = $fsi.CreateResultImage()
+            $inStm = $result.ImageStream
+            $outFs = [System.IO.File]::Create($OutputIsoPath)
+            $buf = New-Object byte[] 65536
+            while ($true) {
+                $bytesRead = $inStm.Read($buf, $buf.Length)
+                if ($bytesRead -le 0) { break }
+                $outFs.Write($buf, 0, $bytesRead)
+            }
+            $outFs.Close()
+        }
+
+        & $log "Custom ISO created successfully: $OutputIsoPath" 'OK'
+    }
+    finally {
+        Dismount-DiskImage -ImagePath $SourceIsoPath -ErrorAction SilentlyContinue | Out-Null
+        if (Test-Path -LiteralPath $stageDir) { Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue }
     }
 }

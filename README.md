@@ -96,9 +96,13 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 ### 💿 Windows & Server ISO Downloader + USB Creator (`modules/iso.ps1`)
 - **Official Microsoft ISO Catalog:** Supports **Windows 11**, **Windows 10**, **Windows 8.1** (automated direct CDN download via `pbatard/Fido`), and **Windows Server 2025, 2022, 2019, 2016, 2012 R2** (Microsoft Evaluation Center).
 - **Direct UEFI Bootable USB Burner:** Formats the selected USB flash drive as UEFI FAT32, mounts the ISO, and automatically splits `install.wim` (>4GB) via `DISM /Split-Image` into `install.swm` so Secure Boot UEFI works out of the box.
-- **1-Click Modes:** `Download ISO Only`, `Download & Burn to USB`, or `Burn Local ISO to USB`.
+- **Custom Unattended ISO / USB Builder (`autounattend.xml` + `$OEM$`):**
+  - Optional toggles to **Bypass Win11 TPM/SecureBoot/RAM/CPU**, **Skip OOBE & Microsoft Account (`BypassNRO`)**, **Auto-Debloat on First Boot**, and **Auto-Install Selected Apps / Tech Pack** after setup.
+  - Export directly to a **Bootable USB** OR build a standalone **Custom `.ISO`** (`oscdimg.exe` or built-in Windows `IMAPI2`).
+- **1-Click Modes:** `Download ISO Only`, `Download & Burn to USB`, `Burn Local ISO to USB`, or `Build Custom .ISO`.
 
-### 🛠️ Quick System & Rescue Tools (`modules/sysutils.ps1`)
+### 🛠️ Quick System, Debloat & Rescue Tools (`modules/sysutils.ps1` + `modules/debloat.ps1`)
+- **Safe Windows Debloat & Privacy Hardening:** 1-click **Safe Windows Debloat** (removes pre-installed bloatware, disables telemetry/Bing ads, enables classic Win11 right-click menu & file extensions) or **Privacy & Classic Explorer Only**.
 - Streamed **SFC** (`sfc /scannow`), **DISM RestoreHealth**, **DISM Component Cleanup**, **CHKDSK** (`chkdsk /scan`), **Reset Windows Update** (`SoftwareDistribution` & `catroot2`), **Clear Temp Cache**, and **Battery Health Report** (`powercfg /batteryreport`).
 - Quick Launchers: Task Manager, Device Manager, Services, Disk Management, Event Viewer, Resource Monitor, Performance Monitor, Registry Editor, Group Policy, System Info (`msinfo32`), DirectX Diag (`dxdiag`), Memory Diagnostic (`mdsched`), Control Panel, Programs & Features, Windows Update.
 - Power Actions (with confirmation): Restart, Shut Down, **Restart to UEFI / BIOS** (`shutdown /r /fw /t 0`), and **Advanced Startup / Safe Mode** (`shutdown /r /o /t 0`).
