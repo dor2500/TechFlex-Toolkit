@@ -1,4 +1,4 @@
-# capture-screenshots.ps1
+﻿# capture-screenshots.ps1
 # Captures 2x DPI screenshots of the live TechFlex-Toolkit WPF window in a simulated environment (no personal/host details).
 # Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1
 
@@ -22,6 +22,33 @@ function Get-ConnectedUsbDrives {
             DriveLetters = 'E:'
             Display      = 'Disk #2 - SanDisk Ultra USB 3.2 (64.0 GB) [E:]'
         }
+    )
+}
+function Get-FullHardwareInventory {
+    return @(
+        [PSCustomObject]@{ Category = 'System'; Component = 'Manufacturer / Model'; Value = 'Dell Precision 3660 Tower' },
+        [PSCustomObject]@{ Category = 'BIOS'; Component = 'BIOS Version & Serial'; Value = '2.18.0 | SN: TF-SIM-98421' },
+        [PSCustomObject]@{ Category = 'Motherboard'; Component = 'BaseBoard'; Value = 'Dell Inc. 0R7W6X' },
+        [PSCustomObject]@{ Category = 'CPU'; Component = 'Processor'; Value = 'Intel Core i7-13700H (14C/20T)' },
+        [PSCustomObject]@{ Category = 'GPU'; Component = 'Graphics'; Value = 'NVIDIA RTX A2000 (12288 MB) | Driver: 566.36' },
+        [PSCustomObject]@{ Category = 'RAM'; Component = 'DIMM #1 (DIMM_A1)'; Value = '16 GB @ 4800 MHz (SK Hynix)' },
+        [PSCustomObject]@{ Category = 'RAM'; Component = 'DIMM #2 (DIMM_B1)'; Value = '16 GB @ 4800 MHz (SK Hynix)' },
+        [PSCustomObject]@{ Category = 'License'; Component = 'Windows Activation'; Value = 'Licensed (Activated) (Key ending: 3V66T)' }
+    )
+}
+function Get-SecurityStatusSummary {
+    return [PSCustomObject]@{ Defender = 'Active'; Firewall = 'All Profiles ON'; BitLocker = 'Off (0%)' }
+}
+function Get-StartupEntries {
+    return @(
+        [PSCustomObject]@{ Name = 'SecurityHealth'; Command = 'C:\Windows\system32\SecurityHealthSystray.exe'; Location = 'HKLM\...\Run'; User = 'Public' },
+        [PSCustomObject]@{ Name = 'OneDrive'; Command = 'C:\Program Files\Microsoft OneDrive\OneDrive.exe /background'; Location = 'HKCU\...\Run'; User = 'Admin' }
+    )
+}
+function Get-LocalUsersOverview {
+    return @(
+        [PSCustomObject]@{ Name = 'Admin'; Enabled = $true; IsAdmin = $true; LastLogon = '2026-12-17 09:15' },
+        [PSCustomObject]@{ Name = 'Administrator'; Enabled = $false; IsAdmin = $true; LastLogon = 'Never' }
     )
 }
 function Get-SystemDashboardInfo {
@@ -171,6 +198,19 @@ Start-TechFlexGui -OnLoaded {
         $controls.CmbIsoUsb.SelectedIndex = 0
         & $shoot 'en-iso'
 
+        & $setNavHighlight 5
+        $controls.GridDriversHw.ItemsSource = @(Get-FullHardwareInventory)
+        & $shoot 'en-drivers'
+
+        & $setNavHighlight 6
+        $sec = Get-SecurityStatusSummary
+        $controls.ValSecDefender.Text = $sec.Defender
+        $controls.ValSecFirewall.Text = $sec.Firewall
+        $controls.ValSecBitLocker.Text = $sec.BitLocker
+        $controls.GridSecStartup.ItemsSource = @(Get-StartupEntries)
+        $controls.GridSecUsers.ItemsSource = @(Get-LocalUsersOverview)
+        & $shoot 'en-security'
+
         # Switch to Hebrew RTL
         & $applyLanguage 'he'
         $controls.TxtAiPrompt.Text = 'המחשב עובד לאט'
@@ -189,7 +229,7 @@ Start-TechFlexGui -OnLoaded {
         & $setNavHighlight 2
         & $shoot 'he-software'
 
-        & $setNavHighlight 6
+        & $setNavHighlight 9
         & $shoot 'he-systools'
 
         # Light Mode screenshot (English LTR)

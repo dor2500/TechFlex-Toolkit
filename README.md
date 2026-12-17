@@ -46,6 +46,10 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 | :---: | :---: |
 | ![English Light Mode](docs/screenshots/en-light.png) | ![Windows ISO & USB](docs/screenshots/en-iso.png) |
 
+| Drivers, BIOS & Hardware | Security, Startup & Users |
+| :---: | :---: |
+| ![Drivers & Hardware](docs/screenshots/en-drivers.png) | ![Security & Startup](docs/screenshots/en-security.png) |
+
 ---
 
 ## ✨ Features / תכונות עיקריות
@@ -100,6 +104,18 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
   - Optional toggles to **Bypass Win11 TPM/SecureBoot/RAM/CPU**, **Skip OOBE & Microsoft Account (`BypassNRO`)**, **Auto-Debloat on First Boot**, and **Auto-Install Selected Apps / Tech Pack** after setup.
   - Export directly to a **Bootable USB** OR build a standalone **Custom `.ISO`** (`oscdimg.exe` or built-in Windows `IMAPI2`).
 - **1-Click Modes:** `Download ISO Only`, `Download & Burn to USB`, `Burn Local ISO to USB`, or `Build Custom .ISO`.
+
+### 🚗 Drivers, BIOS & Hardware Inventory (`modules/drivers.ps1`)
+- **Backup & Restore All 3rd-Party Drivers:** 1-click `pnputil /export-driver *` before formatting and `pnputil /add-driver *.inf /subdirs /install` after clean install.
+- **Full Hardware & License Inspector:** Motherboard, BIOS Version & Serial, CPU, GPU VRAM/Driver, RAM DIMM slots/speeds, Windows Activation status, and UEFI/BIOS embedded OA3 key.
+
+### 🔐 Security, Startup & Local Users (`modules/security.ps1`)
+- **Defender, Firewall & BitLocker Dashboard:** 1-click **Defender Quick Scan** and **Enable All Firewalls**.
+- **Startup Manager & Local Users:** Inspect and remove unwanted Startup items, view local users/admins, and create new local Administrator accounts.
+
+### 💾 Backup, Restore Point & Migration (`modules/backup.ps1`)
+- **Multi-Threaded User Profile Backup (`robocopy /MT:8`):** Backs up Desktop, Documents, Downloads, Pictures, and Chrome Bookmarks.
+- **System Restore Point, Installed Apps CSV & Saved Wi-Fi Profiles Export:** 1-click migration prep before OS reinstalls.
 
 ### 🛠️ Quick System, Debloat & Rescue Tools (`modules/sysutils.ps1` + `modules/debloat.ps1`)
 - **Safe Windows Debloat & Privacy Hardening:** 1-click **Safe Windows Debloat** (removes pre-installed bloatware, disables telemetry/Bing ads, enables classic Win11 right-click menu & file extensions) or **Privacy & Classic Explorer Only**.

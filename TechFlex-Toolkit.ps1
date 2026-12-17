@@ -47,6 +47,9 @@ if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
 . (Join-Path $script:ModulesDir 'autorepair.ps1')
 . (Join-Path $script:ModulesDir 'iso.ps1')
 . (Join-Path $script:ModulesDir 'debloat.ps1')
+. (Join-Path $script:ModulesDir 'drivers.ps1')
+. (Join-Path $script:ModulesDir 'security.ps1')
+. (Join-Path $script:ModulesDir 'backup.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -234,11 +237,11 @@ $script:MainWindowXaml = @'
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#CBD5E1"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="14,12"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -496,7 +499,8 @@ $script:MainWindowXaml = @'
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0">
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
                         <Button x:Name="NavBtnNetwork" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
@@ -523,8 +527,26 @@ $script:MainWindowXaml = @'
                         </Button>
                         <Button x:Name="NavBtnIso" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE958;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE958;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtNavIso" Text="Windows ISO &amp; USB" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnDrivers" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavDrivers" Text="Drivers &amp; Hardware" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnSecurity" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavSecurity" Text="Security &amp; Startup" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnBackup" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavBackup" Text="Backup &amp; Migration" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
@@ -540,7 +562,8 @@ $script:MainWindowXaml = @'
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" Height="64" Margin="0,8,0,0" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+                    </ScrollViewer>
+                    <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" Height="50" Margin="0,6,0,0" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
                         <Grid>
                             <Image x:Name="ImgSidebarAccent" Stretch="UniformToFill"/>
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -1144,6 +1167,107 @@ $script:MainWindowXaml = @'
                         </StackPanel>
                     </Grid>
                 </Border>
+
+                <!-- PAGE 7: DRIVERS & HARDWARE -->
+                <Border x:Name="PageDrivers" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, BIOS &amp; Hardware Inventory" FontSize="18" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtDrvSubheader" Text="Export all 3rd-party drivers..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+                            <Button x:Name="BtnDrvBackup" Style="{StaticResource AccentButton}" Content="Backup All Drivers" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnDrvRestore" Style="{StaticResource FluentButton}" Content="Restore Drivers from Folder" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnDrvRefresh" Style="{StaticResource FluentButton}" Content="Refresh Hardware"/>
+                        </StackPanel>
+                        <DataGrid x:Name="GridDriversHw" Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True"
+                                  Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                  BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                  HeadersVisibility="Column" ColumnHeaderHeight="30" RowHeight="26"/>
+                    </Grid>
+                </Border>
+
+                <!-- PAGE 8: SECURITY, STARTUP & USERS -->
+                <Border x:Name="PageSecurity" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                            <TextBlock x:Name="TxtSecHeader" Text="Security, Startup &amp; Local Users" FontSize="18" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtSecSubheader" Text="Manage Defender, Firewall..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
+                                <StackPanel>
+                                    <TextBlock Text="Windows Defender" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValSecDefender" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#4ADE80" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                                <StackPanel>
+                                    <TextBlock Text="Windows Firewall" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValSecFirewall" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="6,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="BitLocker" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValSecBitLocker" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button x:Name="BtnSecScan" Style="{StaticResource AccentButton}" Content="Defender Quick Scan" Margin="0,0,6,0" Padding="10,6"/>
+                            <Button x:Name="BtnSecFirewall" Style="{StaticResource FluentButton}" Content="Enable All Firewalls" Margin="0,0,6,0" Padding="10,6"/>
+                            <Button x:Name="BtnSecDisableStartup" Style="{StaticResource DangerButton}" Content="Remove Selected Startup" Margin="0,0,6,0" Padding="10,6"/>
+                            <Button x:Name="BtnSecCreateAdmin" Style="{StaticResource FluentButton}" Content="Create Local Admin" Margin="0,0,6,0" Padding="10,6"/>
+                            <Button x:Name="BtnSecRefresh" Style="{StaticResource FluentButton}" Content="Refresh Security" Padding="10,6"/>
+                        </StackPanel>
+                        <Grid Grid.Row="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Margin="0,0,6,0">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtSecGrpStartup" Text="Startup Programs" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                <DataGrid x:Name="GridSecStartup" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True" SelectionMode="Single"
+                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155" HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
+                            </Grid>
+                            <Grid Grid.Column="1" Margin="6,0,0,0">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtSecGrpUsers" Text="Local Users" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                <DataGrid x:Name="GridSecUsers" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
+                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155" HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- PAGE 9: BACKUP & MIGRATION -->
+                <Border x:Name="PageBackup" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtBkpHeader" Text="Backup, Restore Point &amp; Migration" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock x:Name="TxtBkpSubheader" Text="Back up Desktop/Documents..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,16"/>
+                        <UniformGrid Columns="2">
+                            <Button x:Name="BtnBkpProfile" Style="{StaticResource AccentButton}" Content="Backup User Profile" Margin="0,0,8,10" Padding="14,12"/>
+                            <Button x:Name="BtnBkpRestorePt" Style="{StaticResource FluentButton}" Content="Create Restore Point" Margin="8,0,0,10" Padding="14,12"/>
+                            <Button x:Name="BtnBkpAppsCsv" Style="{StaticResource FluentButton}" Content="Export Installed Apps (.csv)" Margin="0,0,8,0" Padding="14,12"/>
+                            <Button x:Name="BtnBkpWifi" Style="{StaticResource FluentButton}" Content="Export Wi-Fi Profiles (.txt)" Margin="8,0,0,0" Padding="14,12"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
             </Grid>
         </Grid>
 
@@ -1207,8 +1331,13 @@ function Start-TechFlexGui {
         'LblMAC', 'ValMAC', 'BtnCopyMAC', 'BtnRefreshAll3',
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
-        'NavBtnIso', 'TxtNavIso', 'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
-        'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup',
+        'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
+        'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'GridDriversHw',
+        'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
+        'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
+        'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi',
         'TxtIsoHeader', 'TxtIsoSubheader', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
         'TxtIsoCustomGroup', 'ChkIsoBypassWin11', 'ChkIsoSkipOobe', 'ChkIsoAutoDebloat', 'ChkIsoPostApps',
         'LblIsoLocalUser', 'TxtIsoLocalUser', 'LblIsoLocalPass', 'TxtIsoLocalPass', 'LblIsoCompName', 'TxtIsoCompName', 'ChkIsoAutoLogon', 'BtnIsoPickApps', 'TxtIsoAppsSummary',
@@ -1302,8 +1431,8 @@ function Start-TechFlexGui {
         param([int]$Index)
         $state.ActivePage = $Index
         $inactiveFg = if ($state.Theme -eq 'Light') { '#334155' } else { '#CBD5E1' }
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnOffline, $controls.NavBtnSysTools)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageOffline, $controls.PageSysTools)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnOffline, $controls.NavBtnSysTools)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageOffline, $controls.PageSysTools)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             if ($i -eq $Index) {
                 $navBtns[$i].Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#0284C7')
@@ -1565,6 +1694,9 @@ function Start-TechFlexGui {
         $controls.TxtNavSoftware.Text = $s.NavSoftware
         $controls.TxtNavOffice.Text = $s.NavOffice
         $controls.TxtNavIso.Text = $s.NavIso
+        $controls.TxtNavDrivers.Text = $s.NavDrivers
+        $controls.TxtNavSecurity.Text = $s.NavSecurity
+        $controls.TxtNavBackup.Text = $s.NavBackup
         $controls.TxtNavOffline.Text = $s.NavOffline
         $controls.TxtNavSysTools.Text = $s.NavSysTools
 
@@ -1703,6 +1835,29 @@ function Start-TechFlexGui {
             $controls.CmbIsoArch.SelectedIndex = 0
         }
 
+        $controls.TxtDrvHeader.Text = $s.DrvHeader
+        $controls.TxtDrvSubheader.Text = $s.DrvSubheader
+        $controls.BtnDrvBackup.Content = $s.DrvBtnBackup
+        $controls.BtnDrvRestore.Content = $s.DrvBtnRestore
+        $controls.BtnDrvRefresh.Content = $s.DrvBtnRefresh
+
+        $controls.TxtSecHeader.Text = $s.SecHeader
+        $controls.TxtSecSubheader.Text = $s.SecSubheader
+        $controls.BtnSecScan.Content = $s.SecBtnScan
+        $controls.BtnSecFirewall.Content = $s.SecBtnFirewall
+        $controls.BtnSecDisableStartup.Content = $s.SecBtnDisableStartup
+        $controls.BtnSecCreateAdmin.Content = $s.SecBtnCreateAdmin
+        $controls.BtnSecRefresh.Content = $s.SecBtnRefresh
+        $controls.TxtSecGrpStartup.Text = $s.SecGrpStartup
+        $controls.TxtSecGrpUsers.Text = $s.SecGrpUsers
+
+        $controls.TxtBkpHeader.Text = $s.BkpHeader
+        $controls.TxtBkpSubheader.Text = $s.BkpSubheader
+        $controls.BtnBkpProfile.Content = $s.BkpBtnProfile
+        $controls.BtnBkpRestorePt.Content = $s.BkpBtnRestorePt
+        $controls.BtnBkpAppsCsv.Content = $s.BkpBtnAppsCsv
+        $controls.BtnBkpWifi.Content = $s.BkpBtnWifi
+
         $controls.TxtLogHeader.Text = $s.LogHeader
         $controls.BtnCopyLog.Content = $s.LogCopy
         $controls.BtnExpandLog.Content = if ($state.ConsoleExpanded) { $s.LogCollapse } else { $s.LogExpand }
@@ -1781,6 +1936,9 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'autorepair.ps1')
             . (Join-Path $ModulesDir 'iso.ps1')
             . (Join-Path $ModulesDir 'debloat.ps1')
+            . (Join-Path $ModulesDir 'drivers.ps1')
+            . (Join-Path $ModulesDir 'security.ps1')
+            . (Join-Path $ModulesDir 'backup.ps1')
 
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
@@ -1926,14 +2084,83 @@ function Start-TechFlexGui {
         if ($controls.CmbIsoUsb.Items.Count -gt 0) { $controls.CmbIsoUsb.SelectedIndex = 0 }
     }
 
+    $refreshDriversHw = {
+        $controls.GridDriversHw.ItemsSource = @(Get-FullHardwareInventory)
+    }
+
+    $refreshSecurityTab = {
+        $sec = Get-SecurityStatusSummary
+        $controls.ValSecDefender.Text = $sec.Defender
+        $controls.ValSecFirewall.Text = $sec.Firewall
+        $controls.ValSecBitLocker.Text = $sec.BitLocker
+        $controls.GridSecStartup.ItemsSource = @(Get-StartupEntries)
+        $controls.GridSecUsers.ItemsSource = @(Get-LocalUsersOverview)
+    }
+
     # Navigation Events
     $controls.NavBtnNetwork.Add_Click({ & $setNavHighlight 0 })
     $controls.NavBtnDiagnostics.Add_Click({ & $setNavHighlight 1 })
     $controls.NavBtnSoftware.Add_Click({ & $setNavHighlight 2 })
     $controls.NavBtnOffice.Add_Click({ & $setNavHighlight 3 })
     $controls.NavBtnIso.Add_Click({ & $setNavHighlight 4; & $refreshUsbList })
-    $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 5; & $refreshOfflineRepo })
-    $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 6 })
+    $controls.NavBtnDrivers.Add_Click({ & $setNavHighlight 5; & $refreshDriversHw })
+    $controls.NavBtnSecurity.Add_Click({ & $setNavHighlight 6; & $refreshSecurityTab })
+    $controls.NavBtnBackup.Add_Click({ & $setNavHighlight 7 })
+    $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 8; & $refreshOfflineRepo })
+    $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 9 })
+
+    # Drivers & Hardware Events
+    $controls.BtnDrvRefresh.Add_Click({ & $refreshDriversHw; & $writeLog 'Hardware inventory refreshed.' 'OK' })
+    $controls.BtnDrvBackup.Add_Click({
+        $fbd = [System.Windows.Forms.FolderBrowserDialog]::new()
+        if ($fbd.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+        $dest = Join-Path $fbd.SelectedPath ("Drivers-$($env:COMPUTERNAME)-$(Get-Date -Format 'yyyyMMdd')")
+        & $startAsyncTask { Invoke-BackupAllDrivers -DestinationDir $TaskParams.Dest -LogCallback $logCb } @{ Dest = $dest }
+    })
+    $controls.BtnDrvRestore.Add_Click({
+        $fbd = [System.Windows.Forms.FolderBrowserDialog]::new()
+        if ($fbd.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+        $src = $fbd.SelectedPath
+        & $startAsyncTask { Invoke-RestoreDriversFromFolder -SourceDir $TaskParams.Src -LogCallback $logCb } @{ Src = $src }
+    })
+
+    # Security, Startup & Users Events
+    $controls.BtnSecRefresh.Add_Click({ & $refreshSecurityTab; & $writeLog 'Security & Startup overview refreshed.' 'OK' })
+    $controls.BtnSecScan.Add_Click({ & $startAsyncTask { Invoke-DefenderQuickScan -LogCallback $logCb } })
+    $controls.BtnSecFirewall.Add_Click({ & $startAsyncTask { Enable-AllFirewallProfiles -LogCallback $logCb }; & $refreshSecurityTab })
+    $controls.BtnSecDisableStartup.Add_Click({
+        $sel = $controls.GridSecStartup.SelectedItem
+        if (-not $sel) { return }
+        Remove-StartupEntry -Entry $sel -LogCallback $writeLog | Out-Null
+        & $refreshSecurityTab
+    })
+    $controls.BtnSecCreateAdmin.Add_Click({
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        $u = [Microsoft.VisualBasic.Interaction]::InputBox('Enter new local Admin username:', $state.Strings.AppTitle, 'TechAdmin')
+        if ([string]::IsNullOrWhiteSpace($u)) { return }
+        $p = [Microsoft.VisualBasic.Interaction]::InputBox('Enter password (leave blank for none):', $state.Strings.AppTitle, '')
+        New-TechFlexLocalAdmin -Username $u.Trim() -Password $p -LogCallback $writeLog | Out-Null
+        & $refreshSecurityTab
+    })
+
+    # Backup & Migration Events
+    $controls.BtnBkpProfile.Add_Click({
+        $fbd = [System.Windows.Forms.FolderBrowserDialog]::new()
+        if ($fbd.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+        $dest = $fbd.SelectedPath
+        & $startAsyncTask { Invoke-UserProfileBackup -TargetRoot $TaskParams.Dest -LogCallback $logCb | Out-Null } @{ Dest = $dest }
+    })
+    $controls.BtnBkpRestorePt.Add_Click({
+        & $startAsyncTask { Invoke-CreateRestorePoint -LogCallback $logCb }
+    })
+    $controls.BtnBkpAppsCsv.Add_Click({
+        $outCsv = Join-Path $script:AppRoot ("InstalledApps-$($env:COMPUTERNAME)-$(Get-Date -Format 'yyyyMMdd-HHmm').csv")
+        & $startAsyncTask { Export-InstalledAppsList -OutCsvPath $TaskParams.Out -LogCallback $logCb | Out-Null } @{ Out = $outCsv }
+    })
+    $controls.BtnBkpWifi.Add_Click({
+        $outTxt = Join-Path $script:AppRoot ("WifiProfiles-$($env:COMPUTERNAME)-$(Get-Date -Format 'yyyyMMdd-HHmm').txt")
+        & $startAsyncTask { Export-WifiProfilesBackup -OutTxtPath $TaskParams.Out -LogCallback $logCb | Out-Null } @{ Out = $outTxt }
+    })
 
     $getCustomIsoOptions = {
         $selectedIds = @($state.AppChecks | Where-Object { $_.IsChecked -eq $true } | ForEach-Object { $_.Tag.WingetId })
