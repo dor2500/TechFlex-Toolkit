@@ -109,6 +109,25 @@ $wsEn = Get-Content (Join-Path $root 'languages\en.json') -Raw -Encoding UTF8 | 
 $wsHe = Get-Content (Join-Path $root 'languages\he.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $wsKeys = @('all', 'trending', 'packs', 'packs_trending') + @(Get-WinstallCategoryList)
 Assert-True (@($wsKeys | Where-Object { -not $wsEn."WsNav_$_" -or -not $wsHe."WsNav_$_" }).Count -eq 0) 'winstall.app: every menu section and category has a translation'
+. (Join-Path $root 'modules\remote.ps1')
+$adTrace = @(
+    'Incoming    2026-12-17, 12:56    Token                            1234567890    1234567890',
+    'Outgoing    2026-12-18, 13:05    User                             987654321    987654321',
+    'Incoming    2026-12-18, 07:12    Passwd                           1234567890    1234567890',
+    'garbage line')
+$adRows = @(ConvertFrom-AnyDeskConnectionTrace -Lines $adTrace -Names @{ '987654321' = 'Office PC' })
+Assert-True ($adRows.Count -eq 2 -and $adRows[0].Id -eq '987654321' -and $adRows[0].Dir -eq 'out' -and $adRows[0].Name -eq 'Office PC' -and $adRows[0].IdText -eq '987 654 321' -and $adRows[1].Count -eq 2 -and $adRows[1].Auth -eq 'Passwd' -and $adRows[1].When -eq '2026-12-18  07:12') 'AnyDesk: connection history groups by device, newest first'
+$adLog = @(
+    '   info 2026-12-18 13:05:36.841      front  43104  42988                  app.frontend_session - Session started.',
+    '   info 2026-12-18 13:05:36.846       ctrl   2812  18708                        ad_app.control - Session count: (1, 0).',
+    '   info 2026-12-18 13:20:37.282      front  43104  43256                  app.frontend_session - Session stopped.',
+    '   info 2026-12-18 07:12:00.776       back  20668  11111                   app.backend_session - Session started (ok).',
+    '   info 2026-12-18 07:12:00.803       ctrl   2812  18708                        ad_app.control - Session count: (1, 1).',
+    '   info 2026-12-18 07:12:00.900      front  43104  42988                  app.frontend_session - Requesting a new thumbnail.')
+$adEv = @(ConvertFrom-AnyDeskTraceLines -Lines $adLog)
+Assert-True (($adEv.Type -join ',') -eq 'OutStarted,Count,OutStopped,InStarted,Count' -and $adEv[0].Pid -eq 43104 -and $adEv[4].Incoming -eq 1 -and $adEv[1].Incoming -eq 0) 'AnyDesk: session start/stop events read from its log'
+$adBad = 0; foreach ($t in '1 --remove', '123;calc', '"123"', '-x') { try { Get-AnyDeskSessionArguments -Target $t | Out-Null } catch { $adBad++ } }
+Assert-True ((Get-AnyDeskSessionArguments -Target '123 456 789' -Plain -WithPassword) -eq '123456789 --plain --with-password' -and (Get-AnyDeskSessionArguments -Target '192.168.10.25' -FileTransfer) -eq '192.168.10.25 --file-transfer' -and $adBad -eq 4) 'AnyDesk: connect arguments accept IDs/IPs and reject anything else'
 
 # Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
 # run.ps1 is the exception: it is fetched with `irm ... | iex`, which keeps a BOM as a stray character and fails.

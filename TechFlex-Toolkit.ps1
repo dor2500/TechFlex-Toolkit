@@ -2223,65 +2223,258 @@ $script:MainWindowXaml = @'
                                 </Button>
                             </StackPanel>
                         </Border>
-                            <Border Grid.Column="2" Background="#7F1D1D" BorderBrush="#F87171" BorderThickness="1" CornerRadius="10" Padding="14,6" Margin="12,0,0,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <StackPanel>
-                                        <TextBlock x:Name="LblRemoteMyId" Text="Your AnyDesk ID" FontSize="11" Foreground="#FECACA"/>
-                                        <TextBlock x:Name="ValRemoteMyId" Text="---" FontSize="21" FontWeight="Bold" Foreground="#FFFFFF" FlowDirection="LeftToRight"/>
-                                    </StackPanel>
-                                    <Button x:Name="BtnRemoteCopyId" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" Foreground="#FECACA" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="Copy"/>
-                                </StackPanel>
-                            </Border>
                         </Grid>
 
 
-                        <!-- AnyDesk pane -->
+                        <!-- AnyDesk pane: TechFlex's own remote-support screen. AnyDesk stays in the background;
+                             only the remote screen of a live session is shown, inside RemoteSession. -->
                         <Grid x:Name="RemoteAnyDeskPane" Grid.Row="2">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                        <WrapPanel Grid.Row="0" Margin="0,0,0,10">
-                                <TextBox x:Name="TxtRemoteConnectId" Width="200" Height="34" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="14" FontFamily="Consolas" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnRemoteConnect" Style="{StaticResource AccentButton}" Content="Connect" Padding="14,7" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnRemoteReload" Style="{StaticResource FluentButton}" Content="Reload AnyDesk" Padding="12,7" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnRemoteTabs" Style="{StaticResource FluentButton}" Content="Show AnyDesk tabs" Padding="12,7" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnRemoteFull" Style="{StaticResource AccentButton}" Padding="12,7" Margin="0,0,8,6">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE740;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtRemoteFull" Text="Full screen" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="BtnRemotePopOut" Style="{StaticResource FluentButton}" Content="Pop Out" Padding="12,7" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnRemoteMore" Style="{StaticResource FluentButton}" Padding="12,7" Margin="0,0,0,6">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock x:Name="TxtRemoteMore" Text="More" VerticalAlignment="Center"/>
-                                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="8,1,0,0" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                <Popup x:Name="PopRemoteMore" PlacementTarget="{Binding ElementName=BtnRemoteMore}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
-                                    <Border Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,6,0,0" MinWidth="220">
+                            <Grid x:Name="RemoteHome">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="340"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- This computer -->
+                                <Border Style="{StaticResource CardBorder}" Padding="18" Margin="0,0,14,0">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                         <StackPanel>
-                                            <Button x:Name="BtnRemoteQuickAssist" Style="{StaticResource MenuRowButton}" Content="Quick Assist"/>
-                                            <Button x:Name="BtnRemoteMstsc" Style="{StaticResource MenuRowButton}" Content="Remote Desktop (mstsc)"/>
-                                            <Button x:Name="BtnRemoteRdpOn" Style="{StaticResource MenuRowButton}" Content="Enable RDP"/>
-                                            <Button x:Name="BtnRemoteRdpOff" Style="{StaticResource MenuRowButton}" Content="Disable RDP"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtRemoteThisPc" Text="This computer" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <Border x:Name="PillRemoteStatus" Grid.Column="1" CornerRadius="10" Padding="9,3" Background="{DynamicResource BgSurfaceHover}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse x:Name="DotRemoteStatus" Width="8" Height="8" Fill="#8A90A2" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                        <TextBlock x:Name="TxtRemoteStatus" Text="..." FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock x:Name="LblRemoteMyId" Text="Your AnyDesk ID" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,16,0,2"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="ValRemoteMyId" Text="---" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                                <Button x:Name="BtnRemoteCopyId" Grid.Column="1" Style="{StaticResource FluentButton}" Padding="10,6" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtRemoteCopyId" Text="Copy" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+                                            <TextBlock x:Name="TxtRemoteAlias" Text="" FontSize="12.5" Foreground="{DynamicResource NavText}" FlowDirection="LeftToRight" HorizontalAlignment="Left" Visibility="Collapsed"/>
+                                            <TextBlock x:Name="TxtRemoteVersion" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="TxtRemoteShareHint" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                                            <Border x:Name="BannerRemoteIncoming" Background="#1F7F1D1D" BorderBrush="#F87171" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,12,0,0" Visibility="Collapsed">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#F87171" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtRemoteIncoming" Text="" FontSize="12.5" TextWrapping="Wrap" MaxWidth="250"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border Height="1" Background="{DynamicResource BorderBrushSubtle}" Margin="0,16,0,14"/>
+                                            <TextBlock x:Name="TxtRemoteUaTitle" Text="Unattended access" FontSize="14" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="TxtRemoteUaHint" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,8"/>
+                                            <Grid Margin="0,0,0,6">
+                                                <PasswordBox x:Name="PwdRemoteUa" Height="32" Padding="8,4" FlowDirection="LeftToRight"/>
+                                                <TextBlock x:Name="HintRemoteUa" Text="New password" Foreground="{DynamicResource TextMuted}" FontSize="12.5" VerticalAlignment="Center" Margin="10,0" IsHitTestVisible="False"/>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,8">
+                                                <PasswordBox x:Name="PwdRemoteUa2" Height="32" Padding="8,4" FlowDirection="LeftToRight"/>
+                                                <TextBlock x:Name="HintRemoteUa2" Text="Repeat password" Foreground="{DynamicResource TextMuted}" FontSize="12.5" VerticalAlignment="Center" Margin="10,0" IsHitTestVisible="False"/>
+                                            </Grid>
+                                            <Button x:Name="BtnRemoteUaSet" Style="{StaticResource FluentButton}" Padding="12,7" HorizontalAlignment="Left">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtRemoteUaSet" Text="Set password" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+
+                                            <Border Height="1" Background="{DynamicResource BorderBrushSubtle}" Margin="0,16,0,12"/>
+                                            <WrapPanel>
+                                                <Button x:Name="BtnRemoteOpenAnyDesk" Style="{StaticResource FluentButton}" Content="Open AnyDesk" Padding="11,6" Margin="0,0,6,6"/>
+                                                <Button x:Name="BtnRemoteSettings" Style="{StaticResource FluentButton}" Content="AnyDesk settings" Padding="11,6" Margin="0,0,6,6"/>
+                                                <Button x:Name="BtnRemoteMore" Style="{StaticResource FluentButton}" Padding="11,6" Margin="0,0,0,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock x:Name="TxtRemoteMore" Text="More" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="8,1,0,0" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Popup x:Name="PopRemoteMore" PlacementTarget="{Binding ElementName=BtnRemoteMore}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                                                    <Border Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,6,0,0" MinWidth="220">
+                                                        <StackPanel>
+                                                            <Button x:Name="BtnRemoteQuickAssist" Style="{StaticResource MenuRowButton}" Content="Quick Assist"/>
+                                                            <Button x:Name="BtnRemoteMstsc" Style="{StaticResource MenuRowButton}" Content="Remote Desktop (mstsc)"/>
+                                                            <Button x:Name="BtnRemoteRdpOn" Style="{StaticResource MenuRowButton}" Content="Enable RDP"/>
+                                                            <Button x:Name="BtnRemoteRdpOff" Style="{StaticResource MenuRowButton}" Content="Disable RDP"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Popup>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </Border>
+
+                                <!-- Connect + recent connections -->
+                                <Grid Grid.Column="1">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Border Style="{StaticResource CardBorder}" Padding="18" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtRemoteConnectTitle" Text="Connect to a remote device" FontSize="16" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="TxtRemoteConnectSub" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,12"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="200"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid>
+                                                    <TextBox x:Name="TxtRemoteConnectId" Height="46" Padding="12,0" FontSize="20" FontFamily="Consolas" FlowDirection="LeftToRight" VerticalContentAlignment="Center"/>
+                                                    <TextBlock x:Name="HintRemoteConnectId" Text="AnyDesk ID" Foreground="{DynamicResource TextMuted}" FontSize="15" VerticalAlignment="Center" Margin="14,0" IsHitTestVisible="False"/>
+                                                </Grid>
+                                                <Grid Grid.Column="1" Margin="10,0,0,0">
+                                                    <PasswordBox x:Name="PwdRemoteConnect" Height="46" Padding="10,0" FontSize="14" FlowDirection="LeftToRight" VerticalContentAlignment="Center"/>
+                                                    <TextBlock x:Name="HintRemoteConnectPwd" Text="Password (optional)" Foreground="{DynamicResource TextMuted}" FontSize="12.5" VerticalAlignment="Center" Margin="12,0" IsHitTestVisible="False"/>
+                                                </Grid>
+                                            </Grid>
+                                            <WrapPanel Margin="0,12,0,0">
+                                                <Button x:Name="BtnRemoteConnect" Style="{StaticResource AccentButton}" Padding="18,9" Margin="0,0,8,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtRemoteConnect" Text="Connect" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnRemoteFileTransfer" Style="{StaticResource FluentButton}" Padding="14,9" Margin="0,0,14,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE8B5;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtRemoteFileTransfer" Text="File transfer" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <CheckBox x:Name="ChkRemoteAutoFull" Content="Open in full screen" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                                            </WrapPanel>
+                                            <TextBlock x:Name="TxtRemoteConnectStatus" Text="" FontSize="12.5" Foreground="#F5A524" TextWrapping="Wrap" Margin="2,4,0,0" Visibility="Collapsed"/>
                                         </StackPanel>
                                     </Border>
-                                </Popup>
-                            </WrapPanel>
-                        <Border x:Name="BorderRemoteHost" Grid.Row="1" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" FlowDirection="LeftToRight" ClipToBounds="True">
-                                <StackPanel x:Name="PanelRemoteIdle" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
-                                    <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                                    <TextBlock x:Name="TxtRemotePlaceholder" Text="AnyDesk is not running." HorizontalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="460"/>
-                                    <Button x:Name="BtnRemoteStart" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Padding="18,8" Margin="0,14,0,0">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBlock x:Name="TxtRemoteStart" Text="Start AnyDesk" VerticalAlignment="Center"/>
+                                    <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="14,14,14,8">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid Margin="4,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtRemoteRecentTitle" Text="Recent connections" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <Button x:Name="BtnRemoteRecentRefresh" Grid.Column="1" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" FontSize="13" ToolTip="Refresh"/>
+                                            </Grid>
+                                            <ListBox x:Name="LstRemoteRecent" Grid.Row="1" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                                <ListBox.ItemContainerStyle>
+                                                    <Style TargetType="ListBoxItem">
+                                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                                        <Setter Property="Cursor" Value="Hand"/>
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="ListBoxItem">
+                                                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="9" Padding="10,7" Margin="0,0,0,2">
+                                                                        <ContentPresenter/>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                                                        </Trigger>
+                                                                        <Trigger Property="IsSelected" Value="True">
+                                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </ListBox.ItemContainerStyle>
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="40"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" HorizontalAlignment="Left">
+                                                                <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" FontFamily="Consolas" Foreground="{DynamicResource TextPrimary}" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding SubLine}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="2" Text="{Binding When}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" FlowDirection="LeftToRight" Margin="10,0"/>
+                                                            <Button Grid.Column="3" Tag="connect" Style="{StaticResource FluentButton}" Content="{Binding ConnectText}" Padding="11,5" VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <TextBlock x:Name="TxtRemoteRecentEmpty" Grid.Row="1" Text="" Foreground="{DynamicResource TextMuted}" FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Visibility="Collapsed"/>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+
+                            <!-- A live session: TechFlex's bar on top, the remote screen below -->
+                            <Grid x:Name="RemoteSession" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Style="{StaticResource CardBorder}" Padding="12,8" Margin="0,0,0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse x:Name="DotRemoteSession" Width="10" Height="10" Fill="#F5A524" VerticalAlignment="Center" Margin="2,0,10,0"/>
+                                            <StackPanel>
+                                                <TextBlock x:Name="TxtRemoteSessionTitle" Text="" FontSize="14" FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="TxtRemoteSessionSub" Text="" FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
+                                            </StackPanel>
                                         </StackPanel>
-                                    </Button>
-                                </StackPanel>
-                            </Border>
+                                        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <Button x:Name="BtnRemoteFull" Style="{StaticResource AccentButton}" Padding="12,7" Margin="8,2,0,2">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE740;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtRemoteFull" Text="Full screen" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="BtnRemoteTabs" Style="{StaticResource FluentButton}" Content="Hide AnyDesk bar" Padding="12,7" Margin="8,2,0,2"/>
+                                            <Button x:Name="BtnRemotePopOut" Style="{StaticResource FluentButton}" Content="Pop Out" Padding="12,7" Margin="8,2,0,2"/>
+                                            <Button x:Name="BtnRemoteEnd" Style="{StaticResource DangerButton}" Padding="12,7" Margin="8,2,0,2">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtRemoteEnd" Text="End session" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </WrapPanel>
+                                    </Grid>
+                                </Border>
+                                <Border x:Name="BorderRemoteHost" Grid.Row="1" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" FlowDirection="LeftToRight" ClipToBounds="True">
+                                    <StackPanel x:Name="PanelRemoteIdle" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                                        <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                        <TextBlock x:Name="TxtRemotePlaceholder" Text="" HorizontalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480"/>
+                                        <Button x:Name="BtnRemoteStart" Style="{StaticResource FluentButton}" HorizontalAlignment="Center" Padding="18,8" Margin="0,14,0,0">
+                                            <TextBlock x:Name="TxtRemoteStart" Text="Cancel" VerticalAlignment="Center"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
                         </Grid>
 
                         <!-- IP scanner pane -->
@@ -2464,7 +2657,7 @@ function Start-TechFlexGui {
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnRemote', 'TxtNavRemote', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
-        'PageRemote', 'TxtRemoteHeader', 'TxtRemoteSubheader', 'LblRemoteMyId', 'ValRemoteMyId', 'BtnRemoteCopyId', 'TxtRemoteConnectId', 'BtnRemoteConnect', 'BtnRemoteReload', 'BtnRemotePopOut', 'BtnRemoteQuickAssist', 'BtnRemoteMstsc', 'BtnRemoteRdpOn', 'BtnRemoteRdpOff', 'BorderRemoteHost', 'TxtRemotePlaceholder',
+        'PageRemote', 'TxtRemoteHeader', 'TxtRemoteSubheader', 'LblRemoteMyId', 'ValRemoteMyId', 'BtnRemoteCopyId', 'TxtRemoteConnectId', 'BtnRemoteConnect', 'RemoteHome', 'RemoteSession', 'TxtRemoteThisPc', 'PillRemoteStatus', 'DotRemoteStatus', 'TxtRemoteStatus', 'TxtRemoteCopyId', 'TxtRemoteAlias', 'TxtRemoteVersion', 'TxtRemoteShareHint', 'BannerRemoteIncoming', 'TxtRemoteIncoming', 'TxtRemoteUaTitle', 'TxtRemoteUaHint', 'PwdRemoteUa', 'HintRemoteUa', 'PwdRemoteUa2', 'HintRemoteUa2', 'BtnRemoteUaSet', 'TxtRemoteUaSet', 'BtnRemoteOpenAnyDesk', 'BtnRemoteSettings', 'TxtRemoteConnectTitle', 'TxtRemoteConnectSub', 'HintRemoteConnectId', 'PwdRemoteConnect', 'HintRemoteConnectPwd', 'TxtRemoteConnect', 'BtnRemoteFileTransfer', 'TxtRemoteFileTransfer', 'ChkRemoteAutoFull', 'TxtRemoteConnectStatus', 'TxtRemoteRecentTitle', 'BtnRemoteRecentRefresh', 'LstRemoteRecent', 'TxtRemoteRecentEmpty', 'DotRemoteSession', 'TxtRemoteSessionTitle', 'TxtRemoteSessionSub', 'BtnRemoteEnd', 'TxtRemoteEnd', 'BtnRemotePopOut', 'BtnRemoteQuickAssist', 'BtnRemoteMstsc', 'BtnRemoteRdpOn', 'BtnRemoteRdpOff', 'BorderRemoteHost', 'TxtRemotePlaceholder',
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
@@ -2888,7 +3081,7 @@ function Start-TechFlexGui {
         $controls.TxtRemoteTabAnyDesk.Text = $s.RemoteTabAnyDesk
         $controls.TxtRemoteTabScan.Text = $s.RemoteTabScan
         $controls.TxtRemoteMore.Text = $s.RemoteMore
-        $controls.BtnRemoteTabs.Content = if ($state.AnyDeskShowBar) { $s.RemoteHideTabs } else { $s.RemoteShowTabs }
+        $controls.BtnRemoteTabs.Content = if ($state.AnyDeskHideBar) { $s.RemoteShowTabs } else { $s.RemoteHideTabs }
         $controls.LblScanRange.Text = $s.ScanRangeLabel
         $controls.TxtScanStart.Text = $s.ScanStart
         $controls.ChkScanPorts.Content = $s.ScanPorts
@@ -2914,8 +3107,7 @@ function Start-TechFlexGui {
         $controls.TxtRemoteHeader.Text = $s.RemoteHeader
         $controls.TxtRemoteSubheader.Text = $s.RemoteSubheader
         $controls.LblRemoteMyId.Text = $s.RemoteMyId
-        $controls.BtnRemoteConnect.Content = $s.RemoteConnect
-        $controls.BtnRemoteReload.Content = $s.RemoteReload
+        $controls.TxtRemoteConnect.Text = $s.RemoteConnect
         $controls.BtnRemotePopOut.Content = $s.RemotePopOut
         $controls.TxtRemoteFull.Text = $s.RemoteFull
         $controls.BtnRemoteQuickAssist.Content = $s.RemoteQuickAssist
@@ -2924,8 +3116,32 @@ function Start-TechFlexGui {
         $controls.BtnRemoteRdpOff.Content = $s.RemoteRdpOff
         $controls.TxtRemoteConnectId.ToolTip = $s.RemoteConnectHint
         $controls.BtnRemoteCopyId.ToolTip = $s.BtnCopy
-        if ($remote.Hwnd -eq [IntPtr]::Zero -and -not $remote.Timer) { $controls.TxtRemotePlaceholder.Text = $s.RemoteIdle }
-        $controls.TxtRemoteStart.Text = $s.RemoteStart
+        $controls.TxtRemoteStart.Text = $s.RemoteCancel
+        $controls.TxtRemoteThisPc.Text = $s.RemoteThisPc
+        $controls.TxtRemoteCopyId.Text = $s.WsCopy
+        $controls.TxtRemoteShareHint.Text = $s.RemoteShareHint
+        $controls.TxtRemoteUaTitle.Text = $s.RemoteUaTitle
+        $controls.TxtRemoteUaHint.Text = $s.RemoteUaHint
+        $controls.HintRemoteUa.Text = $s.RemoteUaPass
+        $controls.HintRemoteUa2.Text = $s.RemoteUaPass2
+        $controls.TxtRemoteUaSet.Text = $s.RemoteUaSet
+        $controls.BtnRemoteOpenAnyDesk.Content = $s.RemoteOpenAnyDesk
+        $controls.BtnRemoteSettings.Content = $s.RemoteSettings
+        $controls.TxtRemoteConnectTitle.Text = $s.RemoteConnectTitle
+        $controls.TxtRemoteConnectSub.Text = $s.RemoteConnectSub
+        $controls.HintRemoteConnectId.Text = $s.RemoteIdHint
+        $controls.HintRemoteConnectPwd.Text = $s.RemotePassHint
+        $controls.TxtRemoteFileTransfer.Text = $s.RemoteFileTransfer
+        $controls.ChkRemoteAutoFull.Content = $s.RemoteAutoFull
+        $controls.TxtRemoteRecentTitle.Text = $s.RemoteRecentTitle
+        $controls.TxtRemoteRecentEmpty.Text = $s.RemoteRecentEmpty
+        $controls.BtnRemoteRecentRefresh.ToolTip = $s.RemoteRefresh
+        $controls.TxtRemoteEnd.Text = $s.RemoteEnd
+        $controls.TxtRemotePlaceholder.FlowDirection = if ($Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' }
+        foreach ($hint in @($controls.HintRemoteConnectId, $controls.HintRemoteConnectPwd, $controls.HintRemoteUa, $controls.HintRemoteUa2)) {
+            $hint.FlowDirection = if ($Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' }
+        }
+        if ($state.RemoteLangChanged) { & $state.RemoteLangChanged }
         $controls.TxtToolboxHeader.Text = $s.ToolboxHeader
         $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
@@ -4268,13 +4484,13 @@ function Start-TechFlexGui {
     # Runs one API call in a background runspace (the window never waits on the network),
     # then hands the result to OnDone on the UI thread. Work gets one hashtable argument.
     $wsFetch = {
-        param([scriptblock]$Work, [hashtable]$WorkArgs, [scriptblock]$OnDone, [hashtable]$Ctx = @{})
+        param([scriptblock]$Work, [hashtable]$WorkArgs, [scriptblock]$OnDone, [hashtable]$Ctx = @{}, [string]$Module = 'apps.ps1')
         $bg = [powershell]::Create()
         $bg.AddScript({
-            param($m, $work, $a)
-            . (Join-Path $m 'apps.ps1')
+            param($m, $work, $a, $mod)
+            . (Join-Path $m $mod)
             try { & ([scriptblock]::Create($work)) $a } catch { [PSCustomObject]@{ WsError = $_.Exception.Message } }
-        }).AddArgument($script:ModulesDir).AddArgument($Work.ToString()).AddArgument($WorkArgs) | Out-Null
+        }).AddArgument($script:ModulesDir).AddArgument($Work.ToString()).AddArgument($WorkArgs).AddArgument($Module) | Out-Null
         $t = [System.Windows.Threading.DispatcherTimer]::new()
         $t.Interval = [TimeSpan]::FromMilliseconds(120)
         $t.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke(); OnDone = $OnDone; Ctx = $Ctx }
@@ -4895,36 +5111,39 @@ function Start-TechFlexGui {
         }
     })
 
-    # ===== Remote Support: AnyDesk window hosted inside TechFlex =====
-    $remote = @{ Hwnd = [IntPtr]::Zero; OldStyle = 0L; Host = $null; Panel = $null; Timer = $null }
-
-    $refreshAnyDeskId = {
-        $id = Format-AnyDeskId (Get-AnyDeskId)
-        $controls.ValRemoteMyId.Text = if ($id) { $id } else { '---' }
+    # ===== Remote Support: TechFlex's own AnyDesk screen =====
+    # AnyDesk does the work in the background. TechFlex shows its own page (your ID, status, connect, history),
+    # starts sessions with --plain (a window with no AnyDesk frame or menus) and hosts only that remote screen.
+    # Session start/stop comes from AnyDesk's own log (%APPDATA%\AnyDesk\ad.trace).
+    $remote = @{
+        Hwnd = [IntPtr]::Zero; OldStyle = 0L; Host = $null; Panel = $null; Mode = 'home'; Target = ''; Before = @()
+        FrontPid = 0; Started = $false; StartTime = $null; Ticks = 0; Seen = 0L; SeenTicks = 0; TraceOffset = -1L; Incoming = 0
+        Skip = [System.Collections.Generic.List[long]]::new(); IsMain = $false
     }
+    $glyphOut = [string][char]0xE8AF
+    $glyphIn = [string][char]0xE7F4
 
-    # AnyDesk paints its own title bar (logo, session tabs, min/max/close) inside its client area and a
-    # 1 px accent frame around it. Placing the window so those fall outside the host panel makes AnyDesk
-    # look like part of TechFlex. "Show AnyDesk tabs" brings the bar back (session tabs live there).
+    # AnyDesk's 32-DIP bar can be cut off with "Hide AnyDesk bar" (useful when a session opens in AnyDesk's
+    # main window instead of a plain one); the 1 px frame always falls outside the host panel.
     $fitAnyDesk = {
         if ($remote.Hwnd -eq [IntPtr]::Zero -or -not $remote.Panel -or -not [TechFlexWin32]::IsWindow($remote.Hwnd)) { return }
-        # In TechFlex full screen the session lives in the full-screen form's panel instead of the page.
         $hostPanel = if ($remote.FullPanel) { $remote.FullPanel } else { $remote.Panel }
         if (-not $remote.Dpi) {
             $g = [System.Drawing.Graphics]::FromHwnd($remote.Panel.Handle)
             $remote.Dpi = $g.DpiX; $g.Dispose()
         }
-        $bar = if ($state.AnyDeskShowBar) { 0 } else { [int][Math]::Round(32 * $remote.Dpi / 96) }
+        $bar = if ($state.AnyDeskHideBar) { [int][Math]::Round(32 * $remote.Dpi / 96) } else { 0 }
         [TechFlexWin32]::MoveWindow($remote.Hwnd, -1, -1 - $bar, $hostPanel.Width + 2, $hostPanel.Height + $bar + 2, $true) | Out-Null
     }
 
     $ensureRemoteHost = {
         if ($remote.Panel) { return }
         $panel = [System.Windows.Forms.Panel]::new()
-        $panel.BackColor = [System.Drawing.Color]::FromArgb(30, 30, 30)
+        $panel.BackColor = [System.Drawing.Color]::FromArgb(17, 19, 25)
         $panel.Add_Resize({ & $fitAnyDesk })
         $wfh = [System.Windows.Forms.Integration.WindowsFormsHost]::new()
         $wfh.Child = $panel
+        $wfh.Visibility = 'Collapsed'
         $grid = [System.Windows.Controls.Grid]::new()
         $controls.BorderRemoteHost.Child = $null
         $grid.Children.Add($controls.PanelRemoteIdle) | Out-Null
@@ -4935,8 +5154,94 @@ function Start-TechFlexGui {
         $window.UpdateLayout()
     }
 
-    # ===== TechFlex full screen: the AnyDesk session moves into a borderless form that covers the
-    # monitor TechFlex is on, with TechFlex's own thin bar on top (not AnyDesk's full-screen mode). =====
+    # ----- This computer: ID, alias, online status, version -----
+    $state.RemoteApplyInfo = {
+        $i = $state.RemoteInfo; $s = $state.Strings
+        if (-not $i) {
+            $controls.TxtRemoteStatus.Text = $s.RemoteStatusChecking
+            $controls.DotRemoteStatus.Fill = [System.Windows.Media.Brushes]::Gray
+            return
+        }
+        $controls.ValRemoteMyId.Text = if ($i.Id) { Format-AnyDeskId $i.Id } else { '---' }
+        $controls.TxtRemoteAlias.Text = $i.Alias
+        $controls.TxtRemoteAlias.Visibility = if ($i.Alias) { 'Visible' } else { 'Collapsed' }
+        $col, $txt = if (-not $i.Found) { '#8A90A2', $s.RemoteStatusMissing } elseif ($i.Status -eq 'online') { '#3FB950', $s.RemoteStatusOnline } else { '#F5A524', $s.RemoteStatusOffline }
+        $controls.DotRemoteStatus.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFrom($col)
+        $controls.TxtRemoteStatus.Text = $txt
+        $controls.TxtRemoteVersion.Text = if ($i.Found) { $s.RemoteVersionLine -f $i.Version, $(if ($i.Installed) { $s.RemoteInstalled } else { $s.RemotePortable }) } else { $s.RemoteMissingHint }
+    }
+    $refreshRemoteInfo = {
+        if ($state.RemoteInfoBusy) { return }
+        $state.RemoteInfoBusy = $true
+        & $state.RemoteApplyInfo
+        & $wsFetch { param($a) Get-AnyDeskInfo } @{} {
+            param($res, $ctx)
+            $state.RemoteInfoBusy = $false
+            if (-not $res.WsError -and -not $state.RemoteInfoLocked) { $state.RemoteInfo = $res }
+            & $state.RemoteApplyInfo
+        } @{} 'remote.ps1'
+    }
+
+    # ----- recent connections (connection_trace.txt + address book names) -----
+    $state.RemoteShowRecent = {
+        $s = $state.Strings
+        $items = @(foreach ($r in @($state.RemoteRecent)) {
+            $dir = if ($r.Dir -eq 'in') { $s.RemoteRecentIn } else { $s.RemoteRecentOut }
+            [pscustomobject]@{
+                Id = $r.Id
+                Title = $(if ($r.Name) { "$($r.Name)  ·  $($r.IdText)" } else { $r.IdText })
+                SubLine = "$dir  ·  $($s.RemoteRecentTimes -f $r.Count)"
+                When = $r.When
+                Glyph = $(if ($r.Dir -eq 'in') { $glyphIn } else { $glyphOut })
+                ConnectText = $s.RemoteConnect
+            }
+        })
+        $controls.LstRemoteRecent.ItemsSource = $items
+        $controls.TxtRemoteRecentEmpty.Visibility = if ($items.Count) { 'Collapsed' } else { 'Visible' }
+    }
+    $refreshRemoteRecent = {
+        & $wsFetch { param($a) [pscustomobject]@{ Rows = @(Get-AnyDeskRecentConnections -Max 40) } } @{} {
+            param($res, $ctx)
+            if (-not $res.WsError -and -not $state.RemoteInfoLocked) { $state.RemoteRecent = @($res.Rows) }
+            & $state.RemoteShowRecent
+        } @{} 'remote.ps1'
+    }
+
+    $remoteIncomingBanner = {
+        $controls.BannerRemoteIncoming.Visibility = if ($remote.Incoming -gt 0) { 'Visible' } else { 'Collapsed' }
+        $controls.TxtRemoteIncoming.Text = $state.Strings.RemoteIncoming -f $remote.Incoming
+    }
+
+    # ----- switching between the home page and a session -----
+    $remoteShowHome = {
+        $remote.Mode = 'home'
+        $controls.RemoteSession.Visibility = 'Collapsed'
+        $controls.RemoteHome.Visibility = 'Visible'
+        if ($remote.Host) { $remote.Host.Visibility = 'Collapsed' }
+    }
+    $remoteSessionTexts = {
+        $s = $state.Strings
+        $idText = Format-AnyDeskId $remote.Target
+        $controls.TxtRemoteSessionTitle.Text = $s.RemoteSessionWith -f $idText
+        if ($remote.Mode -eq 'connecting' -or -not $remote.Started) {
+            $controls.TxtRemoteSessionSub.Text = $s.RemoteWaiting
+            $controls.TxtRemotePlaceholder.Text = $s.RemoteConnecting -f $idText
+        } elseif ($remote.StartTime) {
+            $controls.TxtRemoteSessionSub.Text = $s.RemoteSessionTime -f ((Get-Date) - $remote.StartTime).ToString('hh\:mm\:ss')
+        } else {
+            $controls.TxtRemoteSessionSub.Text = $s.RemoteSessionLive
+        }
+        $controls.DotRemoteSession.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFrom($(if ($remote.Mode -eq 'session' -and $remote.Started) { '#3FB950' } else { '#F5A524' }))
+    }
+    $state.RemoteLangChanged = {
+        & $state.RemoteApplyInfo
+        & $state.RemoteShowRecent
+        & $remoteIncomingBanner
+        if ($remote.Mode -ne 'home') { & $remoteSessionTexts }
+    }
+
+    # ===== TechFlex full screen: the session moves into a borderless form that covers the monitor TechFlex
+    # is on, with TechFlex's own thin bar on top (not AnyDesk's full-screen mode). =====
     $exitRemoteFull = {
         $f = $remote.FullForm
         if (-not $f) { return }
@@ -4965,7 +5270,7 @@ function Start-TechFlexGui {
         $bar = [System.Windows.Forms.Panel]::new()
         $bar.Dock = 'Top'; $bar.Height = [int](40 * $scale); $bar.BackColor = [System.Drawing.Color]::FromArgb(24, 26, 34)
         $title = [System.Windows.Forms.Label]::new()
-        $title.Text = 'TechFlex  |  AnyDesk'; $title.ForeColor = [System.Drawing.Color]::FromArgb(157, 140, 255)
+        $title.Text = "TechFlex  |  $($s.RemoteSessionWith -f (Format-AnyDeskId $remote.Target))"; $title.ForeColor = [System.Drawing.Color]::FromArgb(157, 140, 255)
         $title.Font = [System.Drawing.Font]::new('Segoe UI Semibold', 10); $title.AutoSize = $true
         $title.Location = [System.Drawing.Point]::new([int](14 * $scale), [int](11 * $scale))
         $exit = [System.Windows.Forms.Button]::new()
@@ -4978,7 +5283,7 @@ function Start-TechFlexGui {
         $bar.Controls.Add($title); $bar.Controls.Add($exit)
         $bar.Add_Resize({ param($b) $btn = $b.Controls[1]; $btn.Location = [System.Drawing.Point]::new($b.Width - $btn.Width - [int](12 * $scale), [int](($b.Height - $btn.Height) / 2)) })
         $panel = [System.Windows.Forms.Panel]::new()
-        $panel.Dock = 'Fill'; $panel.BackColor = [System.Drawing.Color]::FromArgb(30, 30, 30)
+        $panel.Dock = 'Fill'; $panel.BackColor = [System.Drawing.Color]::FromArgb(17, 19, 25)
         $panel.Add_Resize({ & $fitAnyDesk })
         $form.Controls.Add($panel); $form.Controls.Add($bar)
         $form.Add_KeyDown({ param($f, $e) if ($e.KeyCode -eq 'Escape') { & $exitRemoteFull } })
@@ -4991,133 +5296,284 @@ function Start-TechFlexGui {
         [TechFlexWin32]::SetForegroundWindow($remote.Hwnd) | Out-Null
     }
 
+    # Hands the session window back to the desktop (pop out, or TechFlex closing): the session keeps running.
     $releaseAnyDesk = {
-        param([switch]$Minimize)
         if ($remote.FullForm) { & $exitRemoteFull }
-        if ($remote.Timer) { $remote.Timer.Stop(); $remote.Timer = $null }
         if ($remote.Hwnd -ne [IntPtr]::Zero) {
-            try {
-                [TechFlexWin32]::Release($remote.Hwnd, $remote.OldStyle)
-                # On exit, park AnyDesk in the taskbar instead of throwing its window in your face;
-                # a live session keeps running.
-                if ($Minimize) { [TechFlexWin32]::ShowWindow($remote.Hwnd, 6) | Out-Null }
-            } catch { }
+            try { [TechFlexWin32]::Release($remote.Hwnd, $remote.OldStyle) } catch { }
             $remote.Hwnd = [IntPtr]::Zero
         }
-        if ($remote.Host) { $remote.Host.Visibility = 'Collapsed' }
-        $controls.BtnRemoteStart.Visibility = 'Visible'
-        $controls.TxtRemotePlaceholder.Text = $state.Strings.RemoteIdle
+        & $remoteShowHome
     }
 
-    $embedAnyDesk = {
-        param([string]$ConnectTo = '')
-        $s = $state.Strings
-        $isLive = ($remote.Hwnd -ne [IntPtr]::Zero) -and [TechFlexWin32]::IsWindow($remote.Hwnd) -and ($remote.Panel) -and ([TechFlexWin32]::GetParent($remote.Hwnd) -eq $remote.Panel.Handle)
-        if ($isLive -and -not $ConnectTo) { return }
-        if (-not $isLive) { $remote.Hwnd = [IntPtr]::Zero }
-
-        $exe = $null
-        foreach ($c in @((Join-Path ${env:ProgramFiles(x86)} 'AnyDesk\AnyDesk.exe'), (Join-Path $env:ProgramFiles 'AnyDesk\AnyDesk.exe'), (Get-AnyDeskCachePath))) {
-            if (Test-Path -LiteralPath $c) { $exe = $c; break }
+    # The session is over: close its window (the plain session window only), back to the home page.
+    $remoteEnded = {
+        param([string]$Why = '')
+        if ($remote.Mode -eq 'home') { return }
+        $dur = if ($remote.StartTime) { ((Get-Date) - $remote.StartTime).ToString('hh\:mm\:ss') } else { '00:00:00' }
+        $wasLive = $remote.Started
+        if ($remote.FullForm) { & $exitRemoteFull }
+        if ($remote.Hwnd -ne [IntPtr]::Zero -and [TechFlexWin32]::IsWindow($remote.Hwnd)) {
+            if ($remote.IsMain) {
+                try { [TechFlexWin32]::Release($remote.Hwnd, $remote.OldStyle); [TechFlexWin32]::ShowWindow($remote.Hwnd, 6) | Out-Null } catch { }
+            } else {
+                [TechFlexWin32]::Close($remote.Hwnd)
+            }
         }
+        elseif ($remote.FrontPid) {
+            # Not hosted yet (e.g. AnyDesk's "could not connect" dialog): close that session process's windows.
+            foreach ($w in [TechFlexWin32]::ListWindows([int[]]@($remote.FrontPid))) {
+                if ($remote.Before -notcontains $w) { [TechFlexWin32]::Close([IntPtr]$w) }
+            }
+        }
+        $remote.Hwnd = [IntPtr]::Zero
+        $sp = if ($remote.FrontPid) { Get-Process -Id $remote.FrontPid -ErrorAction SilentlyContinue }
+        if ($sp -and $remote.ConnectAt -and $sp.StartTime -ge $remote.ConnectAt.AddSeconds(-2)) {
+            # Only a process this connect started (never the AnyDesk main window): once its window is gone and it
+            # still lingers hidden, stop it, so the next connect opens a fresh session window.
+            $reap = [System.Windows.Threading.DispatcherTimer]::new()
+            $reap.Interval = [TimeSpan]::FromSeconds(3)
+            $reap.Tag = $sp.Id
+            $reap.Add_Tick({
+                param($t)
+                $t.Stop()
+                $rp = Get-Process -Id $t.Tag -ErrorAction SilentlyContinue
+                if ($rp -and $remote.FrontPid -ne $t.Tag -and [TechFlexWin32]::ListWindows([int[]]@($t.Tag)).Count -eq 0) { try { $rp.Kill() } catch { } }
+            })
+            $reap.Start()
+        }
+        $remote.FrontPid = 0; $remote.Started = $false
+        & $remoteShowHome
+        if ($wasLive) { & $writeLog ($state.Strings.RemoteEnded -f (Format-AnyDeskId $remote.Target), $dur) 'OK' }
+        elseif ($Why) { & $writeLog $Why 'WARN' }
+        & $refreshRemoteRecent
+    }
+
+    # Looks for the window the new session opened and moves it into TechFlex.
+    $remoteTryEmbed = {
+        $remote.Ticks++
+        $pids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+        $h = [IntPtr]::Zero; $best = 0L
+        if ($pids.Count) {
+            foreach ($w in [TechFlexWin32]::ListWindows([int[]]$pids)) {
+                if ($remote.Before -contains $w -or $remote.Skip.Contains($w)) { continue }
+                $hw = [IntPtr]$w
+                if ($remote.FrontPid -and [TechFlexWin32]::WindowPid($hw) -ne $remote.FrontPid) { continue }
+                $a = [TechFlexWin32]::Area($hw)
+                if ($a -gt $best) { $best = $a; $h = $hw }
+            }
+        }
+        $isMain = $false
+        if ($h -eq [IntPtr]::Zero -and $remote.Started -and $remote.FrontPid -and $remote.Ticks -gt 6) {
+            # No separate session window: the session is a tab in AnyDesk's main window. Host that, bar hidden.
+            $h = [TechFlexWin32]::FindMainWindow([int[]]@($remote.FrontPid), [long[]]$remote.Skip.ToArray())
+            $isMain = $h -ne [IntPtr]::Zero
+        }
+        if ($h -eq [IntPtr]::Zero) {
+            if ($remote.Ticks -gt 90) { & $remoteEnded ($state.Strings.RemoteNoAnswer -f (Format-AnyDeskId $remote.Target)) }
+            return
+        }
+        # Wait until the same window is seen twice, so a window that is still being created is not grabbed.
+        if ($remote.Seen -ne $h.ToInt64()) { $remote.Seen = $h.ToInt64(); return }
+        $remote.Host.Visibility = 'Visible'
+        $window.UpdateLayout()
+        $old = [TechFlexWin32]::Embed($h, $remote.Panel.Handle, $remote.Panel.Width, $remote.Panel.Height)
+        if ([TechFlexWin32]::GetParent($h) -ne $remote.Panel.Handle) {
+            # Windows refused: that AnyDesk runs as administrator and TechFlex does not.
+            try { [TechFlexWin32]::Release($h, $old) } catch { }
+            $remote.Skip.Add($h.ToInt64())
+            $remote.Host.Visibility = 'Collapsed'
+            & $writeLog $state.Strings.RemoteElevated 'WARN'
+            & $remoteShowHome
+            return
+        }
+        $remote.Hwnd = $h; $remote.OldStyle = $old; $remote.IsMain = $isMain
+        if ($isMain -and -not $state.AnyDeskHideBar) { $state.AnyDeskHideBar = $true; $controls.BtnRemoteTabs.Content = $state.Strings.RemoteShowTabs }
+        $remote.Mode = 'session'
+        & $fitAnyDesk
+        & $remoteSessionTexts
+        & $writeLog ($state.Strings.RemoteSessionShown -f (Format-AnyDeskId $remote.Target)) 'OK'
+        if ($controls.ChkRemoteAutoFull.IsChecked) { & $enterRemoteFull }
+    }
+
+    # One timer follows AnyDesk's log and the session window for the whole time TechFlex is open.
+    $remoteWatch = [System.Windows.Threading.DispatcherTimer]::new()
+    $remoteWatch.Interval = [TimeSpan]::FromMilliseconds(700)
+    $remoteWatch.Add_Tick({
+        try {
+            $r = Read-AnyDeskTraceTail -Offset $remote.TraceOffset
+            $remote.TraceOffset = $r.Offset
+            $since = if ($remote.Mode -ne 'home' -and $remote.ConnectAt) { $remote.ConnectAt.ToUniversalTime().AddSeconds(-2) } else { [datetime]::UtcNow.AddMinutes(-1) }
+            foreach ($e in @(ConvertFrom-AnyDeskTraceLines -Lines $r.Lines -Since $since)) {
+                switch ($e.Type) {
+                    'Count' { $remote.Incoming = $e.Incoming; & $remoteIncomingBanner }
+                    'OutRequest' { if ($remote.Mode -eq 'connecting' -and -not $remote.FrontPid) { $remote.FrontPid = $e.Pid } }
+                    'OutError' {
+                        if ($remote.Mode -ne 'home' -and $e.Pid -eq $remote.FrontPid) {
+                            $why = $state.Strings.RemoteFailedWhy -f (Format-AnyDeskId $remote.Target), $e.Reason
+                            $remote.ErrorShown = $true
+                            & $remoteEnded $why
+                            $controls.TxtRemoteConnectStatus.Text = $why
+                            $controls.TxtRemoteConnectStatus.Visibility = 'Visible'
+                        }
+                    }
+                    'OutStarted' {
+                        if ($remote.Mode -ne 'home' -and -not $remote.Started) {
+                            $remote.Started = $true; $remote.FrontPid = $e.Pid; $remote.StartTime = Get-Date
+                            if ($remote.Mode -eq 'session') { & $remoteSessionTexts }
+                        }
+                    }
+                    'OutStopped' { if ($remote.Mode -ne 'home' -and ($e.Pid -eq $remote.FrontPid -or ($remote.Started -and -not $remote.FrontPid))) { & $remoteEnded } }
+                    'InStopped' { & $refreshRemoteRecent }
+                }
+            }
+        } catch { }
+        if ($remote.Mode -eq 'connecting') { & $remoteTryEmbed }
+        elseif ($remote.Mode -eq 'session') {
+            if ($remote.Hwnd -eq [IntPtr]::Zero -or -not [TechFlexWin32]::IsWindow($remote.Hwnd)) { & $remoteEnded }
+            else { & $remoteSessionTexts }
+        }
+    })
+    $remoteWatch.Start()
+
+    # Connect (also used by the IP scanner and after the first-use AnyDesk download).
+    $embedAnyDesk = {
+        param([string]$ConnectTo = '', [switch]$FileTransfer)
+        $s = $state.Strings
+        $target = ($ConnectTo -replace '\s', '')
+        $exe = Get-AnyDeskExe
+        if (-not $target) {
+            # "Open AnyDesk" after the first-use download.
+            if ($exe) { Start-Process -FilePath $exe }
+            & $refreshRemoteInfo
+            return
+        }
+        if ($remote.Mode -ne 'home') {
+            [System.Windows.MessageBox]::Show($s.RemoteBusy, $s.AppTitle, 'OK', 'Information') | Out-Null
+            return
+        }
+        try { Get-AnyDeskSessionArguments -Target $target | Out-Null } catch {
+            [System.Windows.MessageBox]::Show($s.RemoteBadId, $s.AppTitle, 'OK', 'Warning') | Out-Null
+            return
+        }
+        & $ensureRemoteHost
+        $controls.RemoteHome.Visibility = 'Collapsed'
+        $controls.RemoteSession.Visibility = 'Visible'
+        $remote.Host.Visibility = 'Collapsed'
         if (-not $exe) {
-            # First use on this PC: fetch the official signed portable AnyDesk in the background, then embed.
+            # First use on this PC: fetch the official signed portable AnyDesk in the background, then connect.
             $controls.TxtRemotePlaceholder.Text = $s.RemotePreparing
-            $state.PendingAnyDeskConnect = $ConnectTo
+            $state.PendingAnyDeskConnect = $target
             & $startAsyncTask {
                 Get-AnyDeskPath -LogCallback $logCb | Out-Null
                 $SyncWindow.Dispatcher.Invoke([action]{ $SyncState.PendingAnyDeskEmbed = $true })
             }
             return
         }
-
-        & $ensureRemoteHost
-        # Reuse an AnyDesk window that is already open (or minimized) instead of starting another copy.
-        $existing = [IntPtr]::Zero
-        if (-not $isLive) {
-            $adPids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-            if (-not $remote.Skip) { $remote.Skip = [System.Collections.Generic.List[long]]::new() }
-            if ($adPids.Count -gt 0) { $existing = [TechFlexWin32]::FindMainWindow([int[]]$adPids, [long[]]$remote.Skip.ToArray()) }
+        $pids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+        $remote.Before = if ($pids.Count) { @([TechFlexWin32]::ListWindows([int[]]$pids)) } else { @() }
+        $pwd = $controls.PwdRemoteConnect.Password
+        $remote.ConnectAt = Get-Date
+        try {
+            Start-AnyDeskSession -ExePath $exe -Target $target -Password $pwd -FileTransfer:$FileTransfer -Plain | Out-Null
+        } catch {
+            & $remoteShowHome
+            & $writeLog "AnyDesk: $($_.Exception.Message)" 'ERR'
+            return
         }
-        $argLine = ($ConnectTo -replace '\s', '')
-        if ($argLine) {
-            Start-Process -FilePath $exe -ArgumentList $argLine
-            & $writeLog "AnyDesk: connecting to $argLine" 'INFO'
-        } elseif ($existing -eq [IntPtr]::Zero) {
-            Start-Process -FilePath $exe
-        }
-        if ($isLive) { return }
-
-        $controls.TxtRemotePlaceholder.Text = $s.RemoteStarting
-        $controls.BtnRemoteStart.Visibility = 'Collapsed'
-        if ($remote.Timer) { $remote.Timer.Stop() }
-        $timer = [System.Windows.Threading.DispatcherTimer]::new()
-        $timer.Interval = [TimeSpan]::FromMilliseconds(400)
-        $timer.Tag = @{ Ticks = 0; Exe = $exe }
-        $timer.Add_Tick({
-            param($sender, $e)
-            $sender.Tag.Ticks++
-            $pids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-            $h = if ($pids.Count -gt 0) { [TechFlexWin32]::FindMainWindow([int[]]$pids, [long[]]$remote.Skip.ToArray()) } else { [IntPtr]::Zero }
-            if ($h -ne [IntPtr]::Zero) {
-                $remote.Host.Visibility = 'Visible'
-                $window.UpdateLayout()
-                $old = [TechFlexWin32]::Embed($h, $remote.Panel.Handle, $remote.Panel.Width, $remote.Panel.Height)
-                if ([TechFlexWin32]::GetParent($h) -ne $remote.Panel.Handle) {
-                    # Windows refused (an AnyDesk running as administrator while TechFlex is not):
-                    # leave that window alone and start our own copy instead.
-                    try { [TechFlexWin32]::Release($h, $old) } catch { }
-                    $remote.Skip.Add($h.ToInt64())
-                    $remote.Host.Visibility = 'Collapsed'
-                    & $writeLog 'That AnyDesk window runs with higher rights; starting a separate AnyDesk.' 'WARN'
-                    Start-Process -FilePath $sender.Tag.Exe
-                    return
-                }
-                $sender.Stop(); $remote.Timer = $null
-                $remote.Hwnd = $h
-                $remote.OldStyle = $old
-                & $fitAnyDesk
-                $controls.TxtRemotePlaceholder.Text = ''
-                & $refreshAnyDeskId
-                & $writeLog 'AnyDesk is now running inside TechFlex.' 'OK'
-            }
-            elseif ($sender.Tag.Ticks -gt 75) {
-                $sender.Stop(); $remote.Timer = $null
-                $controls.TxtRemotePlaceholder.Text = $state.Strings.RemoteFailed
-                $controls.BtnRemoteStart.Visibility = 'Visible'
-                & $writeLog 'AnyDesk window did not appear within 30 seconds.' 'WARN'
-            }
-        })
-        $remote.Timer = $timer
-        $timer.Start()
+        $controls.PwdRemoteConnect.Password = ''
+        $controls.TxtRemoteConnectStatus.Visibility = 'Collapsed'
+        $remote.Mode = 'connecting'; $remote.Target = $target; $remote.FrontPid = 0; $remote.Started = $false
+        $remote.StartTime = $null; $remote.Ticks = 0; $remote.Seen = 0L; $remote.Hwnd = [IntPtr]::Zero
+        & $remoteSessionTexts
+        & $writeLog ($s.RemoteConnectingLog -f (Format-AnyDeskId $target), $(if ($pwd) { ' (password)' } else { '' })) 'INFO'
     }
 
-    $controls.NavBtnRemote.Add_Click({ & $setNavHighlight 11; & $refreshAnyDeskId })
-    $controls.BtnRemoteStart.Add_Click({ & $embedAnyDesk })
+    # ----- buttons -----
+    $remoteConnectFromBox = {
+        param([switch]$FileTransfer)
+        $target = ($controls.TxtRemoteConnectId.Text -replace '\s', '')
+        if (-not $target) {
+            [System.Windows.MessageBox]::Show($state.Strings.RemoteNeedId, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
+            $controls.TxtRemoteConnectId.Focus() | Out-Null; return
+        }
+        & $embedAnyDesk $target -FileTransfer:$FileTransfer
+    }
+    $controls.NavBtnRemote.Add_Click({
+        & $setNavHighlight 11
+        if (-not $state.RemoteInfoLocked) { & $refreshRemoteInfo; & $refreshRemoteRecent }
+    })
+    $controls.BtnRemoteConnect.Add_Click({ & $remoteConnectFromBox })
+    $controls.BtnRemoteFileTransfer.Add_Click({ & $remoteConnectFromBox -FileTransfer })
+    $controls.TxtRemoteConnectId.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Return') { & $remoteConnectFromBox } })
+    $controls.PwdRemoteConnect.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Return') { & $remoteConnectFromBox } })
+    $controls.TxtRemoteConnectId.Add_TextChanged({ $controls.HintRemoteConnectId.Visibility = if ($controls.TxtRemoteConnectId.Text) { 'Collapsed' } else { 'Visible' } })
+    $controls.PwdRemoteConnect.Add_PasswordChanged({ $controls.HintRemoteConnectPwd.Visibility = if ($controls.PwdRemoteConnect.Password) { 'Collapsed' } else { 'Visible' } })
+    $controls.PwdRemoteUa.Add_PasswordChanged({ $controls.HintRemoteUa.Visibility = if ($controls.PwdRemoteUa.Password) { 'Collapsed' } else { 'Visible' } })
+    $controls.PwdRemoteUa2.Add_PasswordChanged({ $controls.HintRemoteUa2.Visibility = if ($controls.PwdRemoteUa2.Password) { 'Collapsed' } else { 'Visible' } })
     $controls.BtnRemoteCopyId.Add_Click({
         $id = ($controls.ValRemoteMyId.Text -replace '\s', '')
         if ($id -match '^\d+$' -and (& $setClipboardSafe $id)) { & $writeLog "$($state.Strings.CopiedMsg): $id" 'OK' }
     })
-    $controls.BtnRemoteConnect.Add_Click({
-        $target = ($controls.TxtRemoteConnectId.Text -replace '\s', '')
-        if (-not $target) { $controls.TxtRemoteConnectId.Focus() | Out-Null; return }
-        & $embedAnyDesk $target
-    })
-    $controls.TxtRemoteConnectId.Add_KeyDown({
+    $controls.BtnRemoteRecentRefresh.Add_Click({ & $refreshRemoteRecent; & $refreshRemoteInfo })
+    $controls.LstRemoteRecent.Add_SelectionChanged({ $it = $controls.LstRemoteRecent.SelectedItem; if ($it) { $controls.TxtRemoteConnectId.Text = Format-AnyDeskId $it.Id } })
+    $controls.LstRemoteRecent.Add_MouseDoubleClick({ $it = $controls.LstRemoteRecent.SelectedItem; if ($it) { & $embedAnyDesk $it.Id } })
+    $controls.LstRemoteRecent.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [System.Windows.RoutedEventHandler]{
         param($sender, $e)
-        if ($e.Key -eq 'Return') { $controls.BtnRemoteConnect.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent)) }
+        $b = $e.OriginalSource
+        if ($b -is [System.Windows.Controls.Button] -and $b.Tag -eq 'connect' -and $b.DataContext) { $e.Handled = $true; & $embedAnyDesk $b.DataContext.Id }
     })
-    $controls.BtnRemoteReload.Add_Click({ & $releaseAnyDesk; & $embedAnyDesk })
+    $controls.BtnRemoteStart.Add_Click({
+        # Cancel while connecting (or while AnyDesk is being prepared).
+        if ($remote.Hwnd -ne [IntPtr]::Zero) { & $remoteEnded; return }
+        $state.PendingAnyDeskConnect = ''
+        & $remoteShowHome
+    })
+    $controls.BtnRemoteEnd.Add_Click({
+        if ($remote.Hwnd -ne [IntPtr]::Zero -and [TechFlexWin32]::IsWindow($remote.Hwnd) -and -not $remote.IsMain) {
+            [TechFlexWin32]::Close($remote.Hwnd)   # AnyDesk ends the session; the log/window check brings us home
+        } else { & $remoteEnded }
+    })
+    $controls.BtnRemoteFull.Add_Click({ & $enterRemoteFull })
+    $controls.BtnRemoteTabs.Add_Click({
+        $state.AnyDeskHideBar = -not $state.AnyDeskHideBar
+        $controls.BtnRemoteTabs.Content = if ($state.AnyDeskHideBar) { $state.Strings.RemoteShowTabs } else { $state.Strings.RemoteHideTabs }
+        & $fitAnyDesk
+    })
+    $controls.BtnRemotePopOut.Add_Click({
+        if ($remote.Hwnd -eq [IntPtr]::Zero) { return }
+        & $releaseAnyDesk
+        & $writeLog $state.Strings.RemotePoppedOut 'INFO'
+    })
+    $controls.BtnRemoteOpenAnyDesk.Add_Click({
+        $exe = Get-AnyDeskExe
+        if ($exe) { Start-Process -FilePath $exe; return }
+        $state.PendingAnyDeskConnect = ''
+        & $startAsyncTask {
+            Get-AnyDeskPath -LogCallback $logCb | Out-Null
+            $SyncWindow.Dispatcher.Invoke([action]{ $SyncState.PendingAnyDeskEmbed = $true })
+        }
+    })
+    $controls.BtnRemoteSettings.Add_Click({ $exe = Get-AnyDeskExe; if ($exe) { Start-Process -FilePath $exe -ArgumentList '--settings' } })
+    $controls.BtnRemoteUaSet.Add_Click({
+        $s = $state.Strings
+        $p1 = $controls.PwdRemoteUa.Password; $p2 = $controls.PwdRemoteUa2.Password
+        $exe = Get-AnyDeskExe
+        $msg = if (-not $exe) { $s.RemoteStatusMissing } elseif ($p1.Length -lt 8) { $s.RemoteUaShort } elseif ($p1 -ne $p2) { $s.RemoteUaMismatch } elseif (-not (Test-IsAdmin)) { $s.RemoteUaNeedAdmin } else { $null }
+        if ($msg) { [System.Windows.MessageBox]::Show($msg, $s.AppTitle, 'OK', 'Warning') | Out-Null; return }
+        if ([System.Windows.MessageBox]::Show($s.RemoteUaConfirm, $s.AppTitle, 'YesNo', 'Question') -ne 'Yes') { return }
+        $controls.PwdRemoteUa.Password = ''; $controls.PwdRemoteUa2.Password = ''
+        & $startAsyncTask {
+            $code = Set-AnyDeskUnattendedPassword -ExePath $TaskParams.Exe -Password $TaskParams.P
+            if ($code -eq 0) { & $logCb $TaskParams.Ok 'OK' } else { & $logCb ($TaskParams.Fail -f $code) 'ERR' }
+        } @{ Exe = $exe; P = $p1; Ok = $s.RemoteUaDone; Fail = $s.RemoteUaFailed }
+    })
     $controls.BtnRemoteMore.Add_Click({ $controls.PopRemoteMore.IsOpen = -not $controls.PopRemoteMore.IsOpen })
     foreach ($mb in @($controls.BtnRemoteQuickAssist, $controls.BtnRemoteMstsc, $controls.BtnRemoteRdpOn, $controls.BtnRemoteRdpOff)) {
         $mb.Add_Click({ $controls.PopRemoteMore.IsOpen = $false })
     }
-    $controls.BtnRemoteFull.Add_Click({ & $enterRemoteFull })
-    $controls.BtnRemoteTabs.Add_Click({
-        $state.AnyDeskShowBar = -not $state.AnyDeskShowBar
-        $controls.BtnRemoteTabs.Content = if ($state.AnyDeskShowBar) { $state.Strings.RemoteHideTabs } else { $state.Strings.RemoteShowTabs }
-        & $fitAnyDesk
-    })
+    & $state.RemoteApplyInfo
+    & $state.RemoteShowRecent
 
     # ===== IP scanner (Remote Support page, second tab) =====
     $setRemoteTab = {
@@ -5205,17 +5661,12 @@ function Start-TechFlexGui {
         elseif ($ports -contains 80 -or $ports -contains 443) { Start-Process "$(if ($ports -contains 80) { 'http' } else { 'https' })://$($r.IP)/" }
         elseif ($ports -contains 445) { Start-Process 'explorer.exe' -ArgumentList "\\$($r.IP)" }
     })
-    $controls.BtnRemotePopOut.Add_Click({
-        if ($remote.Hwnd -eq [IntPtr]::Zero) { return }
-        & $releaseAnyDesk
-        $controls.TxtRemotePlaceholder.Text = $state.Strings.RemotePoppedOut
-        & $writeLog 'AnyDesk moved to its own window.' 'INFO'
-    })
     $controls.BtnRemoteQuickAssist.Add_Click({ if (-not (Start-QuickAssist)) { & $writeLog 'Quick Assist is not installed (get it from Microsoft Store).' 'WARN' } })
     $controls.BtnRemoteMstsc.Add_Click({ Start-Process 'mstsc.exe' })
     $controls.BtnRemoteRdpOn.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $true -LogCallback $logCb } })
     $controls.BtnRemoteRdpOff.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $false -LogCallback $logCb } })
-    $window.Add_Closing({ & $releaseAnyDesk -Minimize })
+    # A live session keeps running in its own window when TechFlex closes.
+    $window.Add_Closing({ $remoteWatch.Stop(); if ($remote.Mode -eq 'session') { & $releaseAnyDesk } })
 
     # ===== Pro Toolbox =====
     $state.ToolboxCat = 'all'

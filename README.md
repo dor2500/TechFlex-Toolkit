@@ -67,6 +67,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.9.0
+
+- **A new Remote Support screen, made by TechFlex.** AnyDesk now works in the background: no AnyDesk window, license banner or news on the page.
+  - **This computer:** your AnyDesk ID in large type with **Copy**, an online/offline status, alias and version, an alert while someone is connected to this PC, and **unattended access** (set an AnyDesk password, needs admin).
+  - **Connect:** ID (or LAN IP) + optional password, **Connect** or **File transfer**, and an **Open in full screen** option. If the connection fails, you get AnyDesk's reason on the page.
+  - **Recent connections:** every device you connected to or that connected to you, with address-book names, direction, count and time. Click to fill the ID, double-click to connect.
+  - **During a session** the page shows only the remote screen, with TechFlex's own bar: a session timer, **Full screen**, **Hide AnyDesk bar**, **Pop Out** and **End session**.
+- [docs/MENU.md](docs/MENU.md) covers every button on the new screen.
+
+| Remote Support | Connecting |
+|---|---|
+| ![Remote Support](docs/screenshots/en-remote.png) | ![Session](docs/screenshots/en-remote-session.png) |
+
 ## 🆕 What's New in v1.8.0
 
 - **All of winstall.app inside TechFlex.** The **winstall - all apps** tab is now built like the site:
@@ -89,20 +102,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 - If an AnyDesk window can't be embedded (for example, it runs as administrator while TechFlex doesn't), TechFlex now starts its own copy instead of showing an empty area.
 - **[docs/MENU.md](docs/MENU.md)**: a detailed Hebrew guide to every page, button and option in the menu.
 
-## 🆕 What's New in v1.7.2
-
-- **AnyDesk no longer starts by itself.** Opening Remote Support (or switching back to its AnyDesk tab) just shows a **Start AnyDesk** button. AnyDesk starts only when you press it, press Connect, or pick a device in the IP scanner.
-- **No more piles of AnyDesk windows:** TechFlex reuses an AnyDesk window that is already open or minimized instead of starting another copy each time. When TechFlex closes, AnyDesk is minimized to the taskbar instead of popping up on screen.
-
-## 🆕 What's New in v1.7.1
-
-- **AnyDesk is now part of the window:** the embedded AnyDesk loses its own title bar (logo, minimize/maximize/close) and red frame, and fills the whole area. **Show AnyDesk tabs** brings its tab bar back when you need to switch between sessions. **Pop Out** still gives you the full AnyDesk window.
-- **More room for AnyDesk:** the AnyDesk / IP Scanner switch sits next to the page title, and Quick Assist, mstsc and Enable/Disable RDP moved into a **More** menu, so the toolbar fits on one line.
-- **IP Scanner (`modules/netscan.ps1`)**, in the second tab of Remote Support. It finds your network automatically and scans a /24 in about 7–10 seconds. It shows every device with its name, MAC address, ping and open ports (SSH, HTTP/S, SMB, RDP, VNC, AnyDesk, printer), plus a plain guess at what it is (router, computer, printer, phone with a private MAC…).
-  - Devices that block ping are still found through the ARP table.
-  - Accepted ranges: `192.168.1.0/24`, `192.168.1.1-254`, `10.0.0.5-10.0.1.20` or a single address.
-  - Actions: Remote Desktop, Connect with AnyDesk (direct LAN connection), open shared folders, open in browser, copy IP, export to CSV. Double-click a device to open the most useful one.
-
 ## 🆕 What's New in v1.7.0: a completely new look
 
 - **New window design:** the Windows title bar is replaced by the app's own. The sidebar now runs the full height of the window with the logo on top. The pages sit on a rounded workspace sheet, and the title bar shows where you are (for example "Maintenance > Drivers & Hardware").
@@ -119,7 +118,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 - Building an ISO without admin rights now stops immediately with an explanation instead of after a 4 GB download.
 ## 🆕 What's New in v1.6.0 / מה חדש
 
-- **🖥️ Remote Support with AnyDesk embedded in the app (`modules/remote.ps1`)**: AnyDesk opens *inside* the TechFlex window, with no browser and no manual download. Your AnyDesk ID is shown big with a copy button; type the customer's ID and press **Connect**. If AnyDesk isn't installed, the official portable build is fetched once from `download.anydesk.com` and its Authenticode signature is verified before use. Also: Quick Assist, mstsc, and Enable/Disable RDP (NLA + firewall rule). **Pop Out** / **Reload** move it between its own window and the app; closing TechFlex hands the window back instead of killing a live session.
+- **🖥️ Remote Support with AnyDesk embedded in the app (`modules/remote.ps1`)**: TechFlex has its own remote-support screen and AnyDesk works in the background: your ID, online status, unattended-access password, connect (with optional password or file transfer) and recent connections. A session opens as a clean AnyDesk session window (`--plain`) that TechFlex hosts inside the page, with Full screen / Hide AnyDesk bar / Pop Out / End session. If AnyDesk isn't installed, the official portable build is fetched once from `download.anydesk.com` and its Authenticode signature is verified before use. Also: Quick Assist, mstsc, and Enable/Disable RDP (NLA + firewall rule). **Pop Out** moves a session to its own window; closing TechFlex hands a live session back instead of killing it.
 - **🧰 Pro Toolbox (`modules/toolbox.ps1`)**: 84 one-click tools in 8 searchable categories:
   - **Quick Fixes:** Explorer restart, icon cache, print spooler, time sync, Store/WinGet repair, search index, WMI, Start/Settings re-register, Office quick repair.
   - **Windows Tweaks:** classic context menu, file extensions, Bing/Copilot/Recall off, End Task, power plans, Fast Startup/hibernation, NumLock.
