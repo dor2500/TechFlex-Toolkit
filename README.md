@@ -63,6 +63,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.7.0: a completely new look
+
+- **New window design:** the Windows title bar is replaced by the app's own. The sidebar now runs the full height of the window with the logo on top. The pages sit on a rounded workspace sheet, and the title bar shows where you are (for example "Maintenance > Drivers & Hardware").
+- **New colours:** a violet accent on a deep charcoal background in dark mode, and a soft off-white in light mode. The log panel stays dark in both, so it is always easy to read.
+- **Restyled controls:** buttons, text and password fields, dropdowns, check boxes, tables, scrollbars and tooltips all have new rounded styles with clear hover and focus states. The active page is marked with an accent bar in the sidebar.
+- **Info cards** for computer name, IP, MAC and Windows version, each with an icon, plus a tooltip for the full Windows version.
+- **Layout fixes:** the Diagnostics buttons get their own row, so the description is no longer cut off. In Hebrew, English program names in the software list keep their brackets the right way round.
+
 ## 🆕 What's New in v1.6.1
 
 - **Any Windows release:** the ISO page now offers every Windows 11 (21H2–24H2) and Windows 10 (1703–22H2) release, straight from Microsoft's official Media Creation Tool catalogs (SHA1-verified, Hebrew included).

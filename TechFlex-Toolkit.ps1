@@ -118,28 +118,43 @@ $script:MainWindowXaml = @'
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Name="MainWin"
         Title="TechFlex Toolkit"
-        Width="1220" Height="820"
-        MinWidth="1060" MinHeight="700"
+        Width="1300" Height="860"
+        MinWidth="1100" MinHeight="720"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource BgPrimary}"
+        Background="{DynamicResource BgSidebar}"
         Foreground="{DynamicResource TextPrimary}"
-        FontFamily="Segoe UI">
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        TextOptions.TextFormattingMode="Display">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <SolidColorBrush x:Key="BgPrimary" Color="#0F172A"/>
-        <SolidColorBrush x:Key="BgHeader" Color="#162032"/>
-        <SolidColorBrush x:Key="BgSurface" Color="#1E293B"/>
-        <SolidColorBrush x:Key="BgSurfaceAlt" Color="#162032"/>
-        <SolidColorBrush x:Key="BgInput" Color="#0F172A"/>
-        <SolidColorBrush x:Key="BgConsole" Color="#0B1220"/>
-        <SolidColorBrush x:Key="BgConsoleInner" Color="#060B14"/>
-        <SolidColorBrush x:Key="BorderBrushSubtle" Color="#334155"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#38BDF8"/>
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#0EA5E9"/>
-        <SolidColorBrush x:Key="TextPrimary" Color="#F8FAFC"/>
-        <SolidColorBrush x:Key="TextMuted" Color="#94A3B8"/>
-        <SolidColorBrush x:Key="NavText" Color="#CBD5E1"/>
+        <!-- ===== Palette (dark defaults; $applyTheme swaps these at runtime) ===== -->
+        <SolidColorBrush x:Key="BgSidebar" Color="#0A0B10"/>
+        <SolidColorBrush x:Key="BgPrimary" Color="#111319"/>
+        <SolidColorBrush x:Key="BgHeader" Color="#111319"/>
+        <SolidColorBrush x:Key="BgSurface" Color="#181B23"/>
+        <SolidColorBrush x:Key="BgSurfaceAlt" Color="#14161D"/>
+        <SolidColorBrush x:Key="BgSurfaceHover" Color="#20242F"/>
+        <SolidColorBrush x:Key="BgInput" Color="#0D0F14"/>
+        <SolidColorBrush x:Key="BgConsole" Color="#0A0B10"/>
+        <SolidColorBrush x:Key="BgConsoleInner" Color="#07080C"/>
+        <SolidColorBrush x:Key="BorderBrushSubtle" Color="#262A36"/>
+        <SolidColorBrush x:Key="BorderStrong" Color="#353A49"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#9D8CFF"/>
+        <SolidColorBrush x:Key="AccentStrong" Color="#6D5BF5"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#7F6EFF"/>
+        <SolidColorBrush x:Key="AccentPressed" Color="#5A48E0"/>
+        <SolidColorBrush x:Key="AccentSoft" Color="#2A9D8CFF"/>
+        <SolidColorBrush x:Key="AccentOnText" Color="#E9E5FF"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#ECEEF4"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#8A90A2"/>
+        <SolidColorBrush x:Key="NavText" Color="#A9AEBD"/>
+        <SolidColorBrush x:Key="ScrollThumb" Color="#3A3F4E"/>
 
+        <!-- ===== Buttons ===== -->
         <Style x:Key="FluentButton" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
@@ -149,22 +164,26 @@ $script:MainWindowXaml = @'
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                CornerRadius="10" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#334155"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#38BDF8"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#0F172A"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -173,26 +192,29 @@ $script:MainWindowXaml = @'
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
         </Style>
 
         <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource FluentButton}">
-            <Setter Property="Background" Value="#0284C7"/>
-            <Setter Property="BorderBrush" Value="#38BDF8"/>
+            <Setter Property="Background" Value="{DynamicResource AccentStrong}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentStrong}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                CornerRadius="10" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#0EA5E9"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#0369A1"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentPressed}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -204,20 +226,23 @@ $script:MainWindowXaml = @'
         </Style>
 
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource FluentButton}">
-            <Setter Property="Background" Value="#991B1B"/>
-            <Setter Property="BorderBrush" Value="#EF4444"/>
+            <Setter Property="Background" Value="#3A1518"/>
+            <Setter Property="Foreground" Value="#FCA5A5"/>
+            <Setter Property="BorderBrush" Value="#6B2228"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                CornerRadius="10" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#DC2626"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#DC2626"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -230,22 +255,24 @@ $script:MainWindowXaml = @'
 
         <Style x:Key="MiniIconButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="6,4"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#334155"/>
-                                <Setter Property="Foreground" Value="#38BDF8"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -253,26 +280,89 @@ $script:MainWindowXaml = @'
             </Setter>
         </Style>
 
-        <Style x:Key="NavButton" TargetType="Button">
+        <!-- Top-bar pill buttons (theme / language) -->
+        <Style x:Key="PillButton" TargetType="Button" BasedOn="{StaticResource FluentButton}">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#CBD5E1"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Margin" Value="0,0,0,3"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Window caption buttons -->
+        <Style x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#273549"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CaptionCloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E5484D"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Sidebar navigation: Tag="active" marks the current page (set from code) -->
+        <Style x:Key="NavButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource NavText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="Bar" Width="3" Height="18" CornerRadius="2" HorizontalAlignment="Left" Margin="0,0,0,0" Background="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="active">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -282,22 +372,96 @@ $script:MainWindowXaml = @'
 
         <Style x:Key="NavGroupHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="10.5"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
-            <Setter Property="Opacity" Value="0.85"/>
+            <Setter Property="Opacity" Value="0.75"/>
         </Style>
+        <Style x:Key="NavIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Cards inside pages -->
         <Style x:Key="CardBorder" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="14"/>
+        </Style>
+        <!-- Pages sit directly on the workspace sheet: no box around them -->
+        <Style x:Key="PageSurface" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="26,20,26,14"/>
+        </Style>
+        <Style x:Key="InfoChip" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="12,8,8,8"/>
+        </Style>
+
+        <!-- ===== Inputs ===== -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource BgInput}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentStrong}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderStrong}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="PasswordBox">
+            <Setter Property="Background" Value="{DynamicResource BgInput}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#0F172A"/>
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="Background" Value="{DynamicResource BgInput}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="FontSize" Value="13"/>
@@ -307,29 +471,37 @@ $script:MainWindowXaml = @'
                         <Grid>
                             <ToggleButton x:Name="ToggleButton"
                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                          Focusable="False" ClickMode="Press"
-                                          Background="#0F172A" BorderBrush="#334155" BorderThickness="1">
+                                          Focusable="False" ClickMode="Press" Cursor="Hand"
+                                          Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
+                                        <Border x:Name="TBd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="28"/>
+                                                    <ColumnDefinition Width="32"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0 Z" Fill="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="TBd" Property="BorderBrush" Value="{DynamicResource BorderStrong}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="TBd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </ToggleButton.Template>
                             </ToggleButton>
                             <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
                                               Content="{TemplateBinding SelectionBoxItem}"
                                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                              Margin="12,8,30,8" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                            <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                                <Grid MinWidth="{TemplateBinding ActualWidth}" MaxHeight="260">
-                                    <Border Background="#1E293B" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0">
+                                              Margin="12,8,34,8" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Grid MinWidth="{TemplateBinding ActualWidth}" MaxHeight="300">
+                                    <Border Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" CornerRadius="10" Margin="0,6,0,0" Padding="4">
                                         <ScrollViewer SnapsToDevicePixels="True">
                                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
                                         </ScrollViewer>
@@ -343,290 +515,450 @@ $script:MainWindowXaml = @'
         </Style>
 
         <Style TargetType="ComboBoxItem">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="Padding" Value="10,7"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="5" BorderThickness="1.5"
+                                    BorderBrush="{DynamicResource BorderStrong}" Background="{DynamicResource BgInput}" VerticalAlignment="Center">
+                                <TextBlock x:Name="Mark" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentStrong}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentStrong}"/>
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
-            <Setter Property="Foreground" Value="#0284C7"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Padding" Value="10,6"/>
+        <!-- ===== Tables ===== -->
+        <Style TargetType="DataGrid">
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
-            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="FontSize" Value="12.5"/>
         </Style>
-
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource BgSurfaceAlt}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
         <Style TargetType="DataGridCell">
             <Setter Property="FlowDirection" Value="LeftToRight"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ===== Slim scrollbars ===== -->
+        <Style x:Key="ScrollThumbStyle" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="T" Background="{DynamicResource ScrollThumb}" CornerRadius="4"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="T" Property="Background" Value="{DynamicResource TextMuted}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent" Margin="2">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ScrollThumbStyle}" MinHeight="28"/>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height" Value="10"/>
+                    <Setter Property="MinHeight" Value="10"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="Transparent" Margin="2">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ScrollThumbStyle}" MinWidth="28"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="FontSize" Value="12"/>
         </Style>
     </Window.Resources>
 
-    <Border x:Name="OuterHost" Background="{DynamicResource BgPrimary}" FlowDirection="LeftToRight">
-    <Grid x:Name="RootGrid" Background="{DynamicResource BgPrimary}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition x:Name="ConsoleRow" Height="250"/>
-        </Grid.RowDefinitions>
+    <Border x:Name="OuterHost" Background="{DynamicResource BgSidebar}" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" FlowDirection="LeftToRight">
+    <Grid x:Name="RootGrid" Background="{DynamicResource BgSidebar}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- TOP HEADER -->
-        <Border Grid.Row="0" Background="{DynamicResource BgHeader}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Padding="18,12">
-            <Grid>
+        <!-- ===== SIDEBAR (full height) ===== -->
+        <Grid Grid.Column="0" Margin="14,0,10,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Brand (also the window drag area) -->
+            <Grid Grid.Row="0" Margin="4,14,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="40" Height="40" CornerRadius="11" ClipToBounds="True" Background="{DynamicResource AccentStrong}" VerticalAlignment="Top">
+                    <Image x:Name="ImgHeaderLogo" Stretch="UniformToFill"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="TxtAppTitle" Text="TechFlex Toolkit" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <Border Background="{DynamicResource AccentSoft}" CornerRadius="6" Padding="6,1" Margin="7,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtVersionBadge" Text="v1.6" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="TxtAppSubtitle" Text="IT Technician &amp; System Deployment Suite" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,4,0">
+                    <TextBlock x:Name="TxtNavGrpMain" Text="MAIN" Style="{StaticResource NavGroupHeader}" Margin="10,0,0,6"/>
+                    <Button x:Name="NavBtnNetwork" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE774;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavNetwork" Text="Dashboard &amp; Network" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnDiagnostics" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D9;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavDiagnostics" Text="Deep Diagnostics (BSOD)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnRemote" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8AF;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavRemote" Text="Remote Support (AnyDesk)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnToolbox" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE90F;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavToolbox" Text="Pro Toolbox" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="TxtNavGrpDeploy" Text="INSTALL &amp; DEPLOY" Style="{StaticResource NavGroupHeader}" Margin="10,16,0,6"/>
+                    <Button x:Name="NavBtnSoftware" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71D;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavSoftware" Text="Software &amp; Store" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnOffice" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A5;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavOffice" Text="Microsoft Office" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnIso" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE958;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavIso" Text="Windows ISO &amp; USB" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B7;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavOffline" Text="Offline Repository" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="TxtNavGrpMaint" Text="MAINTENANCE" Style="{StaticResource NavGroupHeader}" Margin="10,16,0,6"/>
+                    <Button x:Name="NavBtnSysTools" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavSysTools" Text="System Tools" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnDrivers" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7F4;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavDrivers" Text="Drivers &amp; Hardware" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnSecurity" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72E;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavSecurity" Text="Security &amp; Startup" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnBackup" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74E;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavBackup" Text="Backup &amp; Migration" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnCmdHub" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE756;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavCmdHub" Text="CMD &amp; PowerShell Hub" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" CornerRadius="12" ClipToBounds="True" Height="54" Margin="0,10,0,0">
+                <Grid>
+                    <Image x:Name="ImgSidebarAccent" Stretch="UniformToFill" Opacity="0.55"/>
+                    <Border Background="#99000000"/>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="TechFlex Suite" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxtSidebarFooter" Text="150+ Tools | AnyDesk + AI" FontSize="10.5" Foreground="#D6D0FF" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== MAIN COLUMN ===== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Title bar: breadcrumb + status + window buttons (WindowChrome caption area) -->
+            <Grid Grid.Row="0" Margin="6,0,6,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#0284C7" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0" ClipToBounds="True">
-                        <Image x:Name="ImgHeaderLogo" Stretch="UniformToFill"/>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock x:Name="TxtAppTitle" Text="TechFlex Toolkit" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
-                            <Border Background="{DynamicResource BgSurface}" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="6" Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtVersionBadge" Text="v1.5.1" FontSize="11" Foreground="#0284C7" FontWeight="SemiBold"/>
-                            </Border>
-                        </StackPanel>
-                        <TextBlock x:Name="TxtAppSubtitle" Text="IT Technician &amp; System Deployment Suite" FontSize="12" Foreground="{DynamicResource TextMuted}"/>
-                    </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+                    <TextBlock x:Name="TxtPageGroup" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtPageSep" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="{DynamicResource TextMuted}" Margin="8,1,8,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtPageTitle" Text="" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border x:Name="BadgeAdmin" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Padding="10,5" Margin="0,0,8,0">
+                    <Border x:Name="BadgeAdmin" Background="Transparent" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="13" Padding="10,4" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE7EF;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#0284C7" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtAdminBadge" Text="Administrator" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE7EF;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtAdminBadge" Text="Administrator" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-
-                    <Border x:Name="BadgeNetwork" Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="14" Padding="10,5" Margin="0,0,10,0">
+                    <Border x:Name="BadgeNetwork" Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="13" Padding="10,4" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="DotNetwork" Width="8" Height="8" Fill="#22C55E" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtNetworkBadge" Text="ONLINE" FontSize="12" FontWeight="Bold" Foreground="#DCFCE7" VerticalAlignment="Center"/>
+                            <Ellipse x:Name="DotNetwork" Width="7" Height="7" Fill="#22C55E" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtNetworkBadge" Text="ONLINE" FontSize="11.5" FontWeight="SemiBold" Foreground="#DCFCE7" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-
-                    <Button x:Name="BtnThemeToggle" Style="{StaticResource FluentButton}" Padding="10,6" Margin="0,0,8,0">
+                    <Button x:Name="BtnThemeToggle" Style="{StaticResource PillButton}" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="IconThemeToggle" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="IconThemeToggle" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtThemeToggle" Text="Light" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Button>
-
-                    <Button x:Name="BtnLangToggle" Style="{StaticResource AccentButton}" Padding="12,6">
+                    <Button x:Name="BtnLangToggle" Style="{StaticResource PillButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE775;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtLangToggle" Text="HE / EN" FontSize="12.5" FontWeight="Bold"/>
+                            <TextBlock Text="&#xE775;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtLangToggle" Text="HE / EN" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Button x:Name="BtnWinMin" Style="{StaticResource CaptionButton}" Content="&#xE921;"/>
+                    <Button x:Name="BtnWinMax" Style="{StaticResource CaptionButton}" Content="&#xE922;"/>
+                    <Button x:Name="BtnWinClose" Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;"/>
+                </StackPanel>
             </Grid>
-        </Border>
 
-        <!-- SYSTEM INFO DASHBOARD -->
-        <UniformGrid Grid.Row="1" Columns="4" Margin="16,12,16,8">
-            <!-- Computer Name -->
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0" Padding="12,10">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid Grid.Row="0">
-                        <TextBlock x:Name="LblComputerName" Text="Computer Name" FontSize="11.5" Foreground="#94A3B8" FontWeight="SemiBold"/>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button x:Name="BtnCopyComputerName" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" ToolTip="Copy"/>
-                            <Button x:Name="BtnRefreshAll1" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock x:Name="ValComputerName" FlowDirection="LeftToRight" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
-                </Grid>
-            </Border>
+            <!-- Workspace sheet -->
+            <Border Grid.Row="1" Background="{DynamicResource BgPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1,1,0,0" CornerRadius="16,0,0,0">
+            <Grid x:Name="SheetGrid">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition x:Name="ConsoleRow" Height="250"/>
+                </Grid.RowDefinitions>
 
-            <!-- IPv4 -->
-            <Border Style="{StaticResource CardBorder}" Margin="4,0,4,0" Padding="12,10">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid Grid.Row="0">
-                        <TextBlock x:Name="LblIPv4" Text="IPv4 Address" FontSize="11.5" Foreground="#94A3B8" FontWeight="SemiBold"/>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button x:Name="BtnCopyIPv4" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" ToolTip="Copy"/>
-                            <Button x:Name="BtnRefreshAll2" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock x:Name="ValIPv4" FlowDirection="LeftToRight" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
-                </Grid>
-            </Border>
-
-            <!-- MAC -->
-            <Border Style="{StaticResource CardBorder}" Margin="4,0,4,0" Padding="12,10">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid Grid.Row="0">
-                        <TextBlock x:Name="LblMAC" Text="MAC Address" FontSize="11.5" Foreground="#94A3B8" FontWeight="SemiBold"/>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button x:Name="BtnCopyMAC" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" ToolTip="Copy"/>
-                            <Button x:Name="BtnRefreshAll3" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock x:Name="ValMAC" FlowDirection="LeftToRight" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
-                </Grid>
-            </Border>
-
-            <!-- Windows Version -->
-            <Border Style="{StaticResource CardBorder}" Margin="8,0,0,0" Padding="12,10">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid Grid.Row="0">
-                        <TextBlock x:Name="LblWindows" Text="Windows Version" FontSize="11.5" Foreground="#94A3B8" FontWeight="SemiBold"/>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button x:Name="BtnCopyWindows" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" ToolTip="Copy"/>
-                            <Button x:Name="BtnRefreshAll4" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock x:Name="ValWindows" FlowDirection="LeftToRight" Grid.Row="1" Text="..." FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
-                </Grid>
-            </Border>
-        </UniformGrid>
-
-        <!-- MAIN WORKSPACE: SIDEBAR + TAB CONTENT -->
-        <Grid Grid.Row="2" Margin="16,4,16,8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="255"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- SIDEBAR -->
-            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="10" Margin="0,0,12,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <TextBlock x:Name="TxtNavGrpMain" Text="MAIN" Style="{StaticResource NavGroupHeader}" Margin="6,2,0,4"/>
-                        <Button x:Name="NavBtnNetwork" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavNetwork" Text="Dashboard &amp; Network" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnDiagnostics" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavDiagnostics" Text="Deep Diagnostics (BSOD)" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnRemote" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#F87171" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavRemote" Text="Remote Support (AnyDesk)" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnToolbox" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#FBBF24" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavToolbox" Text="Pro Toolbox" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <TextBlock x:Name="TxtNavGrpDeploy" Text="INSTALL &amp; DEPLOY" Style="{StaticResource NavGroupHeader}" Margin="6,10,0,4"/>
-                        <Button x:Name="NavBtnSoftware" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavSoftware" Text="Software &amp; Store" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnOffice" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavOffice" Text="Microsoft Office" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnIso" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE958;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavIso" Text="Windows ISO &amp; USB" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavOffline" Text="Offline Repository" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <TextBlock x:Name="TxtNavGrpMaint" Text="MAINTENANCE" Style="{StaticResource NavGroupHeader}" Margin="6,10,0,4"/>
-                        <Button x:Name="NavBtnSysTools" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavSysTools" Text="System Tools" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnDrivers" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavDrivers" Text="Drivers &amp; Hardware" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnSecurity" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavSecurity" Text="Security &amp; Startup" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnBackup" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavBackup" Text="Backup &amp; Migration" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnCmdHub" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE756;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavCmdHub" Text="CMD &amp; PowerShell Hub" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                    </ScrollViewer>
-                    <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" Height="50" Margin="0,6,0,0" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+                <!-- This PC at a glance -->
+                <UniformGrid Grid.Row="0" Columns="4" Margin="18,16,18,0">
+                    <Border Style="{StaticResource InfoChip}" Margin="0,0,6,0">
                         <Grid>
-                            <Image x:Name="ImgSidebarAccent" Stretch="UniformToFill"/>
-                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <TextBlock Text="TechFlex Suite" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center"/>
-                                <TextBlock x:Name="TxtSidebarFooter" Text="150+ Tools | AnyDesk + AI" FontSize="10.5" Foreground="#BAE6FD" HorizontalAlignment="Center"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="LblComputerName" Text="Computer Name" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock x:Name="ValComputerName" FlowDirection="LeftToRight" Text="..." FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnCopyComputerName" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" ToolTip="Copy"/>
+                                <Button x:Name="BtnRefreshAll1" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
                             </StackPanel>
                         </Grid>
                     </Border>
-                </Grid>
-            </Border>
+                    <Border Style="{StaticResource InfoChip}" Margin="3,0,3,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE968;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="LblIPv4" Text="IPv4 Address" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock x:Name="ValIPv4" FlowDirection="LeftToRight" Text="..." FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnCopyIPv4" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" ToolTip="Copy"/>
+                                <Button x:Name="BtnRefreshAll2" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource InfoChip}" Margin="3,0,3,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE839;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="LblMAC" Text="MAC Address" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock x:Name="ValMAC" FlowDirection="LeftToRight" Text="..." FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnCopyMAC" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" ToolTip="Copy"/>
+                                <Button x:Name="BtnRefreshAll3" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource InfoChip}" Margin="6,0,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE770;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="LblWindows" Text="Windows Version" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                <TextBlock x:Name="ValWindows" FlowDirection="LeftToRight" Text="..." FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnCopyWindows" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" ToolTip="Copy"/>
+                                <Button x:Name="BtnRefreshAll4" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </UniformGrid>
 
-            <!-- CONTENT PAGES -->
-            <Grid Grid.Column="1" TextElement.Foreground="{DynamicResource TextPrimary}">
+                <!-- CONTENT PAGES -->
+                <Grid Grid.Row="1" TextElement.Foreground="{DynamicResource TextPrimary}">
                 <!-- PAGE 0: NETWORK -->
-                <Border x:Name="PageNetwork" Style="{StaticResource CardBorder}" Padding="18" Visibility="Visible">
+                <Border x:Name="PageNetwork" Style="{StaticResource PageSurface}" Visibility="Visible">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -636,59 +968,59 @@ $script:MainWindowXaml = @'
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Margin="0,0,0,14">
-                                <TextBlock x:Name="TxtNetHeader" Text="Network Repair &amp; Diagnostics" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtNetSubheader" Text="Quickly reset network stack..." FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="TxtNetHeader" Text="Network Repair &amp; Diagnostics" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtNetSubheader" Text="Quickly reset network stack..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                             </StackPanel>
 
                             <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,14">
                                 <Button x:Name="BtnNetRelease" Style="{StaticResource FluentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
                                     <StackPanel>
                                         <TextBlock x:Name="TxtNetReleaseIP" Text="Release IP" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetReleaseIPDesc" Text="ipconfig /release" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="TxtNetReleaseIPDesc" Text="ipconfig /release" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="BtnNetRenew" Style="{StaticResource FluentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
                                     <StackPanel>
                                         <TextBlock x:Name="TxtNetRenewIP" Text="Renew IP" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetRenewIPDesc" Text="ipconfig /renew" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="TxtNetRenewIPDesc" Text="ipconfig /renew" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="BtnNetFlush" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
                                     <StackPanel>
                                         <TextBlock x:Name="TxtNetFlushDNS" Text="Flush DNS" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetFlushDNSDesc" Text="ipconfig /flushdns" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="TxtNetFlushDNSDesc" Text="ipconfig /flushdns" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="BtnNetFullReset" Style="{StaticResource AccentButton}" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
                                     <StackPanel>
                                         <TextBlock x:Name="TxtNetFullReset" Text="Full Network Reset" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetFullResetDesc" Text="Release + Renew + Flush + Winsock" FontSize="11" Foreground="#E0F2FE" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="TxtNetFullResetDesc" Text="Release + Renew + Flush + Winsock" FontSize="11" Foreground="{DynamicResource AccentOnText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="BtnNetPing" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
                                     <StackPanel>
                                         <TextBlock x:Name="TxtNetPingTest" Text="Quick Ping Test" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetPingTestDesc" Text="8.8.8.8, 1.1.1.1, Gateway" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="TxtNetPingTestDesc" Text="8.8.8.8, 1.1.1.1, Gateway" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="BtnNetAdapters" Style="{StaticResource FluentButton}" Margin="8,0,0,0" HorizontalContentAlignment="Stretch" Padding="12">
                                     <StackPanel>
                                         <TextBlock x:Name="TxtNetOpenAdapters" Text="Network Connections" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetOpenAdaptersDesc" Text="ncpa.cpl" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="TxtNetOpenAdaptersDesc" Text="ncpa.cpl" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Button>
                             </UniformGrid>
 
-                            <TextBlock x:Name="TxtNetAdaptersTitle" Grid.Row="2" Text="Active Network Adapters" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,6"/>
+                            <TextBlock x:Name="TxtNetAdaptersTitle" Grid.Row="2" Text="Active Network Adapters" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,6"/>
                             <DataGrid x:Name="GridAdapters" Grid.Row="3" AutoGenerateColumns="True" IsReadOnly="True"
                                       Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                      BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                      BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
                                       HeadersVisibility="Column" ColumnHeaderHeight="32" RowHeight="28"/>
                         </Grid>
                 </Border>
 
                 <!-- PAGE 1: SOFTWARE & STORE -->
-                <Border x:Name="PageSoftware" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                <Border x:Name="PageSoftware" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -697,8 +1029,8 @@ $script:MainWindowXaml = @'
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                                <TextBlock x:Name="TxtAppsHeader" Text="Software &amp; Microsoft Store" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtAppsSubheader" Text="Hybrid engine..." FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="TxtAppsHeader" Text="Software &amp; Microsoft Store" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtAppsSubheader" Text="Hybrid engine..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Margin="0,0,0,10">
@@ -709,7 +1041,7 @@ $script:MainWindowXaml = @'
                                     <Button x:Name="BtnAppsInstall" Style="{StaticResource AccentButton}" Content="Install Selected" Margin="0,0,6,0" Padding="10,6"/>
                                     <Button x:Name="BtnAppsDownloadOffline" Style="{StaticResource FluentButton}" Content="Download for Offline" Margin="0,0,10,0" Padding="10,6"/>
                                     <TextBox x:Name="TxtAppsSearch" Width="150" Height="28" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,4" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock x:Name="TxtAppsSelectedCount" Text="Selected: 0" FontSize="12" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtAppsSelectedCount" Text="Selected: 0" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="BtnAppsWinstallOpen" Style="{StaticResource FluentButton}" Content="Browse winstall.app" Padding="10,5" FontSize="12" Margin="0,0,6,0"/>
@@ -720,17 +1052,17 @@ $script:MainWindowXaml = @'
 
                             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                                 <StackPanel>
-                                    <TextBlock x:Name="TxtAppsSysinternalsGroup" Text="Sysinternals &amp; BSOD Forensics" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <TextBlock x:Name="TxtAppsSysinternalsGroup" Text="Sysinternals &amp; BSOD Forensics" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelSysinternalsApps" Margin="0,0,0,14"/>
-                                    <TextBlock x:Name="TxtAppsHardwareGroup" Text="Hardware, SMART &amp; Stress Testing" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <TextBlock x:Name="TxtAppsHardwareGroup" Text="Hardware, SMART &amp; Stress Testing" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelHardwareApps" Margin="0,0,0,14"/>
-                                    <TextBlock x:Name="TxtAppsNetBootGroup" Text="Network, Remote &amp; Boot USB" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <TextBlock x:Name="TxtAppsNetBootGroup" Text="Network, Remote &amp; Boot USB" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelNetBootApps" Margin="0,0,0,14"/>
-                                    <TextBlock x:Name="TxtAppsGitHubGroup" Text="GitHub Open-Source IT Suite" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <TextBlock x:Name="TxtAppsGitHubGroup" Text="GitHub Open-Source IT Suite" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelGitHubApps" Margin="0,0,0,14"/>
-                                    <TextBlock x:Name="TxtAppsStoreGroup" Text="Microsoft Store Apps" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <TextBlock x:Name="TxtAppsStoreGroup" Text="Microsoft Store Apps" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelStoreApps" Margin="0,0,0,14"/>
-                                    <TextBlock x:Name="TxtAppsFreewareGroup" Text="Essential Freeware &amp; Cleanup" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                    <TextBlock x:Name="TxtAppsFreewareGroup" Text="Essential Freeware &amp; Cleanup" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelFreewareApps"/>
                                 </StackPanel>
                             </ScrollViewer>
@@ -738,7 +1070,7 @@ $script:MainWindowXaml = @'
                 </Border>
 
                 <!-- PAGE 2: MICROSOFT OFFICE -->
-                <Border x:Name="PageOffice" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                <Border x:Name="PageOffice" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -747,8 +1079,8 @@ $script:MainWindowXaml = @'
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                                <TextBlock x:Name="TxtOfficeHeader" Text="Microsoft Office Deployment" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtOfficeSubheader" Text="Powered by ODT..." FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="TxtOfficeHeader" Text="Microsoft Office Deployment" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtOfficeSubheader" Text="Powered by ODT..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                             </StackPanel>
 
                             <Grid Grid.Row="1">
@@ -758,25 +1090,25 @@ $script:MainWindowXaml = @'
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                                    <TextBlock x:Name="LblOfficeVersion" Text="Office Version" FontSize="12.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="LblOfficeVersion" Text="Office Version" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
                                     <ComboBox x:Name="CmbOfficeVersion" Margin="0,0,0,12"/>
 
-                                    <TextBlock x:Name="LblOfficeEdition" Text="Edition" FontSize="12.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="LblOfficeEdition" Text="Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
                                     <ComboBox x:Name="CmbOfficeEdition" Margin="0,0,0,12"/>
 
-                                    <TextBlock x:Name="LblOfficeLanguage" Text="Language" FontSize="12.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="LblOfficeLanguage" Text="Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
                                     <ComboBox x:Name="CmbOfficeLanguage" Margin="0,0,0,12"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="14,0,0,0">
-                                    <TextBlock x:Name="LblOfficeArch" Text="Architecture" FontSize="12.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="LblOfficeArch" Text="Architecture" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
                                     <ComboBox x:Name="CmbOfficeArch" Margin="0,0,0,12"/>
 
-                                    <TextBlock x:Name="LblOfficeMode" Text="Deployment Mode" FontSize="12.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="LblOfficeMode" Text="Deployment Mode" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
                                     <ComboBox x:Name="CmbOfficeMode" Margin="0,0,0,12"/>
 
-                                    <TextBlock x:Name="LblOfficeProductKey" Text="Product Key (Optional)" FontSize="12.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                    <TextBox x:Name="TxtOfficeProductKey" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="13" FontFamily="Consolas" CharacterCasing="Upper" FlowDirection="LeftToRight" ToolTip="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"/>
+                                    <TextBlock x:Name="LblOfficeProductKey" Text="Product Key (Optional)" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="TxtOfficeProductKey" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="13" FontFamily="Consolas" CharacterCasing="Upper" FlowDirection="LeftToRight" ToolTip="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"/>
                                 </StackPanel>
                             </Grid>
 
@@ -789,7 +1121,7 @@ $script:MainWindowXaml = @'
                 </Border>
 
                 <!-- PAGE 3: OFFLINE REPOSITORY -->
-                <Border x:Name="PageOffline" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                <Border x:Name="PageOffline" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -799,27 +1131,27 @@ $script:MainWindowXaml = @'
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                                <TextBlock x:Name="TxtOfflineHeader" Text="Offline Repository &amp; USB Mode" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtOfflineSubheader" Text="Manage local installers..." FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="TxtOfflineHeader" Text="Offline Repository &amp; USB Mode" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtOfflineSubheader" Text="Manage local installers..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                             </StackPanel>
 
                             <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,12">
-                                <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,8,0">
+                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,8,0">
                                     <StackPanel>
-                                        <TextBlock x:Name="LblOfflinePath" Text="Local Repository Path" FontSize="11" Foreground="#94A3B8"/>
-                                        <TextBlock x:Name="ValOfflinePath" Text=".\OfflineApps" FontSize="12.5" FontWeight="SemiBold" Foreground="#38BDF8" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="LblOfflinePath" Text="Local Repository Path" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValOfflinePath" Text=".\OfflineApps" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Border>
-                                <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10" Margin="4,0,4,0">
+                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="4,0,4,0">
                                     <StackPanel>
-                                        <TextBlock x:Name="LblOfflineCount" Text="Cached App Packages" FontSize="11" Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="LblOfflineCount" Text="Cached App Packages" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
                                         <TextBlock x:Name="ValOfflineCount" Text="0" FontSize="15" FontWeight="Bold" Foreground="#22C55E" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </Border>
-                                <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10" Margin="8,0,0,0">
+                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="8,0,0,0">
                                     <StackPanel>
-                                        <TextBlock x:Name="LblOfflineOfficeCache" Text="Offline Office Cache" FontSize="11" Foreground="#94A3B8"/>
-                                        <TextBlock x:Name="ValOfflineOfficeCache" Text="0 MB" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,3,0,0"/>
+                                        <TextBlock x:Name="LblOfflineOfficeCache" Text="Offline Office Cache" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValOfflineOfficeCache" Text="0 MB" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </UniformGrid>
@@ -835,72 +1167,72 @@ $script:MainWindowXaml = @'
 
                             <DataGrid x:Name="GridOfflineFiles" Grid.Row="3" AutoGenerateColumns="True" IsReadOnly="True"
                                       Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                      BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                      BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
                                       HeadersVisibility="Column" ColumnHeaderHeight="32" RowHeight="28"/>
                         </Grid>
                 </Border>
 
                 <!-- PAGE 4: SYSTEM TOOLS -->
-                <Border x:Name="PageSysTools" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                <Border x:Name="PageSysTools" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel>
-                                <TextBlock x:Name="TxtSysHeader" Text="Quick System Tools &amp; Repair" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtSysSubheader" Text="System integrity repair..." FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,14"/>
+                                <TextBlock x:Name="TxtSysHeader" Text="Quick System Tools &amp; Repair" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtSysSubheader" Text="System integrity repair..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,14"/>
 
-                                <TextBlock x:Name="TxtSysRepairGroup" Text="Windows Integrity &amp; Repair" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="TxtSysRepairGroup" Text="Windows Integrity &amp; Repair" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                 <UniformGrid Columns="3" Margin="0,0,0,14">
                                     <Button x:Name="BtnSysSfc" Style="{StaticResource AccentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysSfc" Text="Run SFC Scan" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysSfcDesc" Text="sfc /scannow" FontSize="11" Foreground="#E0F2FE" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysSfcDesc" Text="sfc /scannow" FontSize="11" Foreground="{DynamicResource AccentOnText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysDism" Style="{StaticResource AccentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysDism" Text="Run DISM RestoreHealth" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysDismDesc" Text="DISM /RestoreHealth" FontSize="11" Foreground="#E0F2FE" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysDismDesc" Text="DISM /RestoreHealth" FontSize="11" Foreground="{DynamicResource AccentOnText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysDismClean" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysDismClean" Text="DISM Cleanup" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysDismCleanDesc" Text="StartComponentCleanup" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysDismCleanDesc" Text="StartComponentCleanup" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysWinUpdateReset" Style="{StaticResource FluentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysWinUpdateReset" Text="Reset Windows Update" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysWinUpdateResetDesc" Text="SoftwareDistribution &amp; catroot2" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysWinUpdateResetDesc" Text="SoftwareDistribution &amp; catroot2" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysChkdsk" Style="{StaticResource FluentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysChkdsk" Text="Check Disk (Scan)" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysChkdskDesc" Text="chkdsk /scan" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysChkdskDesc" Text="chkdsk /scan" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysClearTemp" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysClearTemp" Text="Clear Temp Cache" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysClearTempDesc" Text="Clean %TEMP% &amp; Windows\Temp" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysClearTempDesc" Text="Clean %TEMP% &amp; Windows\Temp" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysBatteryReport" Style="{StaticResource FluentButton}" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysBatteryReport" Text="Battery Report" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysBatteryReportDesc" Text="powercfg /batteryreport" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysBatteryReportDesc" Text="powercfg /batteryreport" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysUpdate" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysUpdate" Text="Windows Update" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysUpdateDesc" Text="ms-settings:windowsupdate" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysUpdateDesc" Text="ms-settings:windowsupdate" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysWinUtil" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysWinUtil" Text="Chris Titus WinUtil" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysWinUtilDesc" Text="GitHub open-source Windows utility" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysWinUtilDesc" Text="GitHub open-source Windows utility" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysDebloatAll" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
@@ -912,12 +1244,12 @@ $script:MainWindowXaml = @'
                                     <Button x:Name="BtnSysDebloatTweaks" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSysDebloatTweaks" Text="Privacy &amp; Classic Explorer" FontWeight="Bold"/>
-                                            <TextBlock x:Name="TxtSysDebloatTweaksDesc" Text="Telemetry/Ads + Classic right-click" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtSysDebloatTweaksDesc" Text="Telemetry/Ads + Classic right-click" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                 </UniformGrid>
 
-                                <TextBlock x:Name="TxtSysConsolesGroup" Text="Administrative Consoles" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="TxtSysConsolesGroup" Text="Administrative Consoles" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                 <WrapPanel Margin="0,0,0,14">
                                     <Button x:Name="BtnSysTaskMgr" Style="{StaticResource FluentButton}" Content="Task Manager" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysDevMgmt" Style="{StaticResource FluentButton}" Content="Device Manager" Margin="0,0,8,8"/>
@@ -935,8 +1267,8 @@ $script:MainWindowXaml = @'
                                     <Button x:Name="BtnSysAppWiz" Style="{StaticResource FluentButton}" Content="Programs &amp; Features" Margin="0,0,8,8"/>
                                 </WrapPanel>
 
-                                <TextBlock x:Name="TxtSysUpdatesGroup" Text="Windows &amp; App Update Control" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,12,0,6"/>
-                                <TextBlock x:Name="TxtWuStatusBadge" Text="Active" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="TxtSysUpdatesGroup" Text="Windows &amp; App Update Control" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,12,0,6"/>
+                                <TextBlock x:Name="TxtWuStatusBadge" Text="Active" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
                                 <WrapPanel Margin="0,0,0,14">
                                     <Button x:Name="BtnSysWuPause" Style="{StaticResource FluentButton}" Content="Pause WU (35 Days)" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysWuResume" Style="{StaticResource FluentButton}" Content="Resume WU" Margin="0,0,8,8"/>
@@ -958,7 +1290,7 @@ $script:MainWindowXaml = @'
                 </Border>
 
                 <!-- PAGE 5: DEEP DIAGNOSTICS (BSOD & SYSTEM INTERNALS) -->
-                <Border x:Name="PageDiagnostics" Style="{StaticResource CardBorder}" Padding="16" Visibility="Collapsed">
+                <Border x:Name="PageDiagnostics" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -972,11 +1304,15 @@ $script:MainWindowXaml = @'
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock x:Name="TxtDiagHeader" Text="Deep System &amp; BSOD Diagnostics" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtDiagSubheader" Text="Single-screen health analysis..." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.ColumnSpan="2">
+                                <TextBlock x:Name="TxtDiagHeader" Text="Deep System &amp; BSOD Diagnostics" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtDiagSubheader" Text="Single-screen health analysis..." FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
                                 <Button x:Name="BtnDiagScan" Style="{StaticResource AccentButton}" Content="Run Full Deep Scan" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnDiagAutoFix" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Scan &amp; Auto-Fix" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnDiagExport" Style="{StaticResource FluentButton}" Content="Export Report (.txt)" Margin="0,0,8,0"/>
@@ -986,40 +1322,40 @@ $script:MainWindowXaml = @'
 
                         <!-- 5 KPI CARDS -->
                         <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,10">
-                            <Border x:Name="CardDiagHealth" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
+                            <Border x:Name="CardDiagHealth" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
                                 <StackPanel>
-                                    <TextBlock x:Name="LblDiagHealth" Text="Health Score" FontSize="11" Foreground="#94A3B8"/>
-                                    <TextBlock x:Name="ValDiagHealth" Text="-- / 100" FontSize="15" FontWeight="Bold" Foreground="#38BDF8" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="LblDiagHealth" Text="Health Score" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDiagHealth" Text="-- / 100" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
-                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
                                 <StackPanel>
-                                    <TextBlock x:Name="LblDiagBsod" Text="BSOD &amp; Crashes" FontSize="11" Foreground="#94A3B8"/>
-                                    <TextBlock x:Name="ValDiagBsod" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="LblDiagBsod" Text="BSOD &amp; Crashes" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDiagBsod" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Border>
-                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
                                 <StackPanel>
-                                    <TextBlock x:Name="LblDiagHardware" Text="Storage &amp; Devices" FontSize="11" Foreground="#94A3B8"/>
-                                    <TextBlock x:Name="ValDiagHardware" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="LblDiagHardware" Text="Storage &amp; Devices" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDiagHardware" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Border>
-                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
                                 <StackPanel>
-                                    <TextBlock x:Name="LblDiagResources" Text="CPU &amp; RAM" FontSize="11" Foreground="#94A3B8"/>
-                                    <TextBlock x:Name="ValDiagResources" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="LblDiagResources" Text="CPU &amp; RAM" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDiagResources" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Border>
-                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="6,0,0,0">
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="6,0,0,0">
                                 <StackPanel>
-                                    <TextBlock x:Name="LblDiagServices" Text="Services &amp; Reboot" FontSize="11" Foreground="#94A3B8"/>
-                                    <TextBlock x:Name="ValDiagServices" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="LblDiagServices" Text="Services &amp; Reboot" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDiagServices" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
 
                         <!-- AI DIAGNOSTIC AGENT BANNER (ROW 2) -->
-                        <Border Grid.Row="2" Background="#0B172A" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                        <Border Grid.Row="2" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="12" Padding="14,10" Margin="0,0,0,10">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -1027,17 +1363,17 @@ $script:MainWindowXaml = @'
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,12,0">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                        <TextBlock Text="&#xE99A;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="#38BDF8" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtAiPanelTitle" Text="AI Diagnostic Agent (Offline / Zero API Required)" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtAiModeBadge" Text="" FontSize="11" Foreground="#94A3B8" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE99A;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtAiPanelTitle" Text="AI Diagnostic Agent (Offline / Zero API Required)" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtAiModeBadge" Text="" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                                        <TextBox x:Name="TxtAiPrompt" Width="390" Height="28" Background="#0F172A" Foreground="#F8FAFC" CaretBrush="#38BDF8" BorderBrush="#334155" BorderThickness="1" Padding="8,4" FontSize="12" Margin="0,0,6,0" ToolTip="Describe issue (e.g. PC is running slow)..."/>
+                                        <TextBox x:Name="TxtAiPrompt" Width="390" Height="28" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,4" FontSize="12" Margin="0,0,6,0" ToolTip="Describe issue (e.g. PC is running slow)..."/>
                                         <Button x:Name="BtnAiAnalyze" Style="{StaticResource AccentButton}" Content="Ask AI &amp; Run Checks" Padding="10,5" Margin="0,0,6,0"/>
                                         <Button x:Name="BtnAiMarkWorked" Style="{StaticResource FluentButton}" Content="Mark Fix Worked" Padding="10,5" Margin="0,0,6,0"/>
-                                        <PasswordBox x:Name="TxtGeminiApiKey" Width="110" Height="28" Background="#0F172A" Foreground="#F8FAFC" BorderBrush="#334155" Padding="6,4" ToolTip="Optional Gemini Key (Not Required)"/>
+                                        <PasswordBox x:Name="TxtGeminiApiKey" Width="110" Height="28" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" Padding="6,4" ToolTip="Optional Gemini Key (Not Required)"/>
                                     </StackPanel>
-                                    <TextBlock x:Name="TxtAiSummary" Text="Type a symptom (e.g. 'PC is running slow')..." FontSize="11.5" Foreground="#E2E8F0" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="TxtAiSummary" Text="Type a symptom (e.g. 'PC is running slow')..." FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -1062,7 +1398,7 @@ $script:MainWindowXaml = @'
                                 <TextBlock x:Name="TxtDiagSecAlerts" Text="Alerts &amp; Recommended Actions" FontSize="12.5" FontWeight="Bold" Foreground="#FBBF24" Margin="0,0,0,4"/>
                                 <DataGrid x:Name="GridDiagAlerts" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                          BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
                                           HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24">
                                     <DataGrid.RowStyle>
                                         <Style TargetType="DataGridRow">
@@ -1094,7 +1430,7 @@ $script:MainWindowXaml = @'
                                 <TextBlock x:Name="TxtDiagSecCrashes" Text="BSOD Minidumps, BugCheck &amp; Crash Events" FontSize="12.5" FontWeight="Bold" Foreground="#F87171" Margin="0,0,0,4"/>
                                 <DataGrid x:Name="GridDiagCrashes" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                          BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
                                           HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
                             </Grid>
 
@@ -1104,10 +1440,10 @@ $script:MainWindowXaml = @'
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock x:Name="TxtDiagSecHardware" Text="Hardware, SMART Storage &amp; Device Faults" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="TxtDiagSecHardware" Text="Hardware, SMART Storage &amp; Device Faults" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
                                 <DataGrid x:Name="GridDiagHardware" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                          BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
                                           HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
                             </Grid>
 
@@ -1120,14 +1456,14 @@ $script:MainWindowXaml = @'
                                 <TextBlock x:Name="TxtDiagSecProcesses" Text="Top Resource-Consuming Processes" FontSize="12.5" FontWeight="Bold" Foreground="#4ADE80" Margin="0,0,0,4"/>
                                 <DataGrid x:Name="GridDiagProcesses" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                          BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
                                           HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
                             </Grid>
                         </Grid>
                     </Grid>
                 </Border>
                 <!-- PAGE 6: WINDOWS ISO & USB -->
-                <Border x:Name="PageIso" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                <Border x:Name="PageIso" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -1136,8 +1472,8 @@ $script:MainWindowXaml = @'
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                            <TextBlock x:Name="TxtIsoHeader" Text="Windows &amp; Server ISO Downloader + USB Creator" FontSize="18" FontWeight="Bold"/>
-                            <TextBlock x:Name="TxtIsoSubheader" Text="Download official Windows 8.1, 10, 11 &amp; Windows Server ISOs..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                            <TextBlock x:Name="TxtIsoHeader" Text="Windows &amp; Server ISO Downloader + USB Creator" FontSize="23" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TxtIsoSubheader" Text="Download official Windows 8.1, 10, 11 &amp; Windows Server ISOs..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                         </StackPanel>
 
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -1187,7 +1523,7 @@ $script:MainWindowXaml = @'
 
                             <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,2,0,0">
                                 <StackPanel>
-                                    <TextBlock x:Name="TxtIsoCustomGroup" Text="Custom Unattended ISO / USB Options (autounattend.xml)" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="TxtIsoCustomGroup" Text="Custom Unattended ISO / USB Options (autounattend.xml)" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
                                     <UniformGrid Columns="2" Margin="0,0,0,6">
                                         <CheckBox x:Name="ChkIsoBypassWin11" Content="Bypass Win11 TPM / SecureBoot / RAM / CPU" IsChecked="True" Margin="0,0,8,4" FontSize="12"/>
                                         <CheckBox x:Name="ChkIsoSkipOobe" Content="Skip OOBE &amp; Microsoft Account (BypassNRO)" IsChecked="True" Margin="0,0,0,4" FontSize="12"/>
@@ -1228,7 +1564,7 @@ $script:MainWindowXaml = @'
                 </Border>
 
                 <!-- PAGE 7: DRIVERS & HARDWARE -->
-                <Border x:Name="PageDrivers" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                <Border x:Name="PageDrivers" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -1236,8 +1572,8 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, BIOS &amp; Hardware Inventory" FontSize="18" FontWeight="Bold"/>
-                            <TextBlock x:Name="TxtDrvSubheader" Text="Export all 3rd-party drivers..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, BIOS &amp; Hardware Inventory" FontSize="23" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TxtDrvSubheader" Text="Export all 3rd-party drivers..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
                             <Button x:Name="BtnDrvBackup" Style="{StaticResource AccentButton}" Content="Backup All Drivers" Margin="0,0,8,0"/>
@@ -1247,13 +1583,13 @@ $script:MainWindowXaml = @'
                         </StackPanel>
                         <DataGrid x:Name="GridDriversHw" Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True"
                                   Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                  BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
+                                  BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
                                   HeadersVisibility="Column" ColumnHeaderHeight="30" RowHeight="26"/>
                     </Grid>
                 </Border>
 
                 <!-- PAGE 8: SECURITY, STARTUP & USERS -->
-                <Border x:Name="PageSecurity" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                <Border x:Name="PageSecurity" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -1262,8 +1598,8 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtSecHeader" Text="Security, Startup &amp; Local Users" FontSize="18" FontWeight="Bold"/>
-                            <TextBlock x:Name="TxtSecSubheader" Text="Manage Defender, Firewall..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="TxtSecHeader" Text="Security, Startup &amp; Local Users" FontSize="23" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TxtSecSubheader" Text="Manage Defender, Firewall..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
                         </StackPanel>
                         <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
                             <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
@@ -1275,7 +1611,7 @@ $script:MainWindowXaml = @'
                             <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
                                 <StackPanel>
                                     <TextBlock Text="Windows Firewall" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBlock x:Name="ValSecFirewall" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="ValSecFirewall" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
                             <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="6,0,0,0">
@@ -1299,27 +1635,27 @@ $script:MainWindowXaml = @'
                             </Grid.ColumnDefinitions>
                             <Grid Grid.Column="0" Margin="0,0,6,0">
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                <TextBlock x:Name="TxtSecGrpStartup" Text="Startup Programs" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="TxtSecGrpStartup" Text="Startup Programs" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
                                 <DataGrid x:Name="GridSecStartup" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True" SelectionMode="Single"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155" HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
+                                          BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}" HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
                             </Grid>
                             <Grid Grid.Column="1" Margin="6,0,0,0">
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                <TextBlock x:Name="TxtSecGrpUsers" Text="Local Users" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="TxtSecGrpUsers" Text="Local Users" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
                                 <DataGrid x:Name="GridSecUsers" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                          BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155" HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
+                                          BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}" HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
                             </Grid>
                         </Grid>
                     </Grid>
                 </Border>
 
                 <!-- PAGE 9: BACKUP & MIGRATION -->
-                <Border x:Name="PageBackup" Style="{StaticResource CardBorder}" Padding="18" Visibility="Collapsed">
+                <Border x:Name="PageBackup" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <StackPanel>
-                        <TextBlock x:Name="TxtBkpHeader" Text="Backup, Restore Point &amp; Migration" FontSize="18" FontWeight="Bold"/>
-                        <TextBlock x:Name="TxtBkpSubheader" Text="Back up Desktop/Documents..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,16"/>
+                        <TextBlock x:Name="TxtBkpHeader" Text="Backup, Restore Point &amp; Migration" FontSize="23" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TxtBkpSubheader" Text="Back up Desktop/Documents..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,16"/>
                         <UniformGrid Columns="2">
                             <Button x:Name="BtnBkpProfile" Style="{StaticResource AccentButton}" Content="Backup User Profile" Margin="0,0,8,10" Padding="14,12"/>
                             <Button x:Name="BtnBkpRestorePt" Style="{StaticResource FluentButton}" Content="Create Restore Point" Margin="8,0,0,10" Padding="14,12"/>
@@ -1330,7 +1666,7 @@ $script:MainWindowXaml = @'
                 </Border>
 
                 <!-- PAGE 10: CMD & POWERSHELL HUB -->
-                <Border x:Name="PageCmdHub" Style="{StaticResource CardBorder}" Padding="16" Visibility="Collapsed">
+                <Border x:Name="PageCmdHub" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -1344,14 +1680,14 @@ $script:MainWindowXaml = @'
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock x:Name="TxtCmdHeader" Text="CMD &amp; PowerShell Technician Hub" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtCmdSubheader" Text="Browse categorized Windows CMD &amp; PowerShell commands..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="TxtCmdHeader" Text="CMD &amp; PowerShell Technician Hub" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtCmdSubheader" Text="Browse categorized Windows CMD &amp; PowerShell commands..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox x:Name="TxtCmdSearch" Width="230" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                                <Border Background="#0C4A6E" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
-                                    <TextBlock x:Name="TxtCmdCount" Text="72" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox x:Name="TxtCmdSearch" Width="230" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,5" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtCmdCount" Text="72" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                                 </Border>
                             </StackPanel>
                         </Grid>
@@ -1367,8 +1703,8 @@ $script:MainWindowXaml = @'
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="&gt;_" FontFamily="Consolas" FontWeight="Bold" FontSize="13" Foreground="#38BDF8" VerticalAlignment="Center" Margin="4,0,8,0"/>
-                                <TextBox x:Name="TxtCmdCustom" Grid.Column="1" Height="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontFamily="Consolas" FontSize="12" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="0" Text="&gt;_" FontFamily="Consolas" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="4,0,8,0"/>
+                                <TextBox x:Name="TxtCmdCustom" Grid.Column="1" Height="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontFamily="Consolas" FontSize="12" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnCmdRunCustomPs" Grid.Column="2" Style="{StaticResource AccentButton}" Content="Run PowerShell" Padding="12,6" Margin="0,0,6,0"/>
                                 <Button x:Name="BtnCmdRunCustomCmd" Grid.Column="3" Style="{StaticResource FluentButton}" Content="Run CMD" Padding="12,6"/>
                             </Grid>
@@ -1377,7 +1713,7 @@ $script:MainWindowXaml = @'
                 </Border>
 
                 <!-- PAGE 11: REMOTE SUPPORT (AnyDesk embedded in this window) -->
-                <Border x:Name="PageRemote" Style="{StaticResource CardBorder}" Padding="14" Visibility="Collapsed">
+                <Border x:Name="PageRemote" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -1390,8 +1726,8 @@ $script:MainWindowXaml = @'
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtRemoteHeader" Text="Remote Support (AnyDesk)" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtRemoteSubheader" Text="AnyDesk runs right here inside TechFlex." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtRemoteHeader" Text="Remote Support (AnyDesk)" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtRemoteSubheader" Text="AnyDesk runs right here inside TechFlex." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <Border Grid.Column="1" Background="#7F1D1D" BorderBrush="#F87171" BorderThickness="1" CornerRadius="10" Padding="14,6" Margin="12,0,0,0">
                                 <StackPanel Orientation="Horizontal">
@@ -1404,7 +1740,7 @@ $script:MainWindowXaml = @'
                             </Border>
                         </Grid>
                         <WrapPanel Grid.Row="1" Margin="0,0,0,10">
-                            <TextBox x:Name="TxtRemoteConnectId" Width="200" Height="34" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="14" FontFamily="Consolas" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,6"/>
+                            <TextBox x:Name="TxtRemoteConnectId" Width="200" Height="34" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="14" FontFamily="Consolas" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,6"/>
                             <Button x:Name="BtnRemoteConnect" Style="{StaticResource AccentButton}" Content="Connect" Padding="14,7" Margin="0,0,8,6"/>
                             <Button x:Name="BtnRemoteReload" Style="{StaticResource FluentButton}" Content="Reload AnyDesk" Padding="12,7" Margin="0,0,8,6"/>
                             <Button x:Name="BtnRemotePopOut" Style="{StaticResource FluentButton}" Content="Pop Out" Padding="12,7" Margin="0,0,8,6"/>
@@ -1413,14 +1749,14 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnRemoteRdpOn" Style="{StaticResource FluentButton}" Content="Enable RDP" Padding="12,7" Margin="0,0,8,6"/>
                             <Button x:Name="BtnRemoteRdpOff" Style="{StaticResource FluentButton}" Content="Disable RDP" Padding="12,7" Margin="0,0,0,6"/>
                         </WrapPanel>
-                        <Border x:Name="BorderRemoteHost" Grid.Row="2" Background="#0B1220" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" FlowDirection="LeftToRight" ClipToBounds="True">
-                            <TextBlock x:Name="TxtRemotePlaceholder" Text="Loading AnyDesk..." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20"/>
+                        <Border x:Name="BorderRemoteHost" Grid.Row="2" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" FlowDirection="LeftToRight" ClipToBounds="True">
+                            <TextBlock x:Name="TxtRemotePlaceholder" Text="Loading AnyDesk..." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20"/>
                         </Border>
                     </Grid>
                 </Border>
 
                 <!-- PAGE 12: PRO TOOLBOX (catalog-driven cards from modules/toolbox.ps1) -->
-                <Border x:Name="PageToolbox" Style="{StaticResource CardBorder}" Padding="16" Visibility="Collapsed">
+                <Border x:Name="PageToolbox" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -1433,14 +1769,14 @@ $script:MainWindowXaml = @'
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock x:Name="TxtToolboxHeader" Text="Pro Toolbox" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="TxtToolboxSubheader" Text="One-click fixes, tweaks and tests." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtToolboxHeader" Text="Pro Toolbox" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtToolboxSubheader" Text="One-click fixes, tweaks and tests." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox x:Name="TxtToolboxSearch" Width="220" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                                <Border Background="#0C4A6E" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
-                                    <TextBlock x:Name="TxtToolboxCount" Text="0" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox x:Name="TxtToolboxSearch" Width="220" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,5" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtToolboxCount" Text="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                                 </Border>
                             </StackPanel>
                         </Grid>
@@ -1451,10 +1787,19 @@ $script:MainWindowXaml = @'
                     </Grid>
                 </Border>
             </Grid>
-        </Grid>
 
         <!-- LIVE CONSOLE / LOG PANEL -->
-        <Border Grid.Row="3" Background="#0B1220" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Margin="16,0,16,14" Padding="12">
+        <Border Grid.Row="2" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Margin="18,2,18,16" Padding="14,12">
+            <Border.Resources>
+                <SolidColorBrush x:Key="TextMuted" Color="#8A90A2"/>
+                <SolidColorBrush x:Key="TextPrimary" Color="#ECEEF4"/>
+                <SolidColorBrush x:Key="AccentBrush" Color="#A99CFF"/>
+                <SolidColorBrush x:Key="AccentSoft" Color="#2A9D8CFF"/>
+                <SolidColorBrush x:Key="BgSurfaceHover" Color="#20242F"/>
+                <SolidColorBrush x:Key="BorderBrushSubtle" Color="#262A36"/>
+                <SolidColorBrush x:Key="BgSurface" Color="#181B23"/>
+                <SolidColorBrush x:Key="BgConsoleInner" Color="#07080C"/>
+            </Border.Resources>
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -1464,7 +1809,7 @@ $script:MainWindowXaml = @'
                 </Grid.RowDefinitions>
 
                 <!-- Friendly task card: what is happening now, in plain words, with a big progress bar -->
-                <Border x:Name="TaskCard" Grid.Row="1" Background="#0F1B2D" BorderBrush="#1E3A5F" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8" Visibility="Collapsed">
+                <Border x:Name="TaskCard" Grid.Row="1" Background="#13121C" BorderBrush="#2C2946" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8" Visibility="Collapsed">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -1476,18 +1821,18 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="TxtTaskStep" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                        <TextBlock x:Name="TxtTaskStep" Text="" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                         <TextBlock x:Name="TxtTaskTitle" Grid.Row="1" Text="" FontSize="16" FontWeight="Bold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
-                        <TextBlock x:Name="TxtTaskPct" FlowDirection="LeftToRight" Grid.Column="1" Grid.RowSpan="2" Text="" FontSize="26" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <TextBlock x:Name="TxtTaskPct" FlowDirection="LeftToRight" Grid.Column="1" Grid.RowSpan="2" Text="" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="16,0,0,0"/>
                         <ProgressBar x:Name="TaskBigProgress" Grid.Row="2" Grid.ColumnSpan="2" Height="14" Minimum="0" Maximum="100" Value="0" Margin="0,8,0,6"
-                                     Background="#1E293B" Foreground="#38BDF8" BorderThickness="0"/>
-                        <TextBlock x:Name="TxtTaskDetail" Grid.Row="3" Grid.ColumnSpan="2" Text="" FontSize="12.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                                     Background="{DynamicResource BgSurface}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/>
+                        <TextBlock x:Name="TxtTaskDetail" Grid.Row="3" Grid.ColumnSpan="2" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
                     </Grid>
                 </Border>
 
                 <Grid Grid.Row="0" Margin="0,0,0,6">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtLogHeader" Text="Live Execution Console" FontSize="12.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtLogHeader" Text="Live Execution Console" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtTaskTimer" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#4ADE80" Margin="10,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -1498,7 +1843,7 @@ $script:MainWindowXaml = @'
                 </Grid>
 
                 <RichTextBox x:Name="TxtConsole" Grid.Row="2" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
-                             Background="#060B14" Foreground="#E2E8F0" BorderBrush="#1E293B" BorderThickness="1"
+                             Background="#07080C" Foreground="#E2E8F0" BorderBrush="{DynamicResource BgSurface}" BorderThickness="1"
                              FontFamily="Consolas" FontSize="13" Padding="8" FlowDirection="LeftToRight">
                     <FlowDocument LineHeight="18"/>
                 </RichTextBox>
@@ -1508,12 +1853,15 @@ $script:MainWindowXaml = @'
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="240"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="TxtStatus" Text="Ready" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtStatus" Text="Ready" FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
                     <ProgressBar x:Name="TaskProgress" Grid.Column="1" Height="10" Minimum="0" Maximum="100" Value="0"
-                                 Background="#1E293B" Foreground="#38BDF8" BorderThickness="0"/>
+                                 Background="{DynamicResource BgSurface}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/>
                 </Grid>
             </Grid>
         </Border>
+            </Grid>
+            </Border>
+        </Grid>
     </Grid>
     </Border>
 </Window>
@@ -1529,7 +1877,7 @@ function Start-TechFlexGui {
 
     $controls = @{}
     foreach ($name in @(
-        'OuterHost', 'RootGrid', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
+        'OuterHost', 'RootGrid', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle',
         'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
@@ -1642,20 +1990,20 @@ function Start-TechFlexGui {
         $state.ActivePage = $Index
         # AnyDesk needs room: shrink the log panel on the Remote Support page unless the user expanded it.
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 140 } else { 250 })) }
-        $inactiveFg = if ($state.Theme -eq 'Light') { '#334155' } else { '#CBD5E1' }
+
         $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox)
         $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
-            if ($i -eq $Index) {
-                $navBtns[$i].Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#0284C7')
-                $navBtns[$i].Foreground = [System.Windows.Media.Brushes]::White
-                $pages[$i].Visibility = 'Visible'
-            }
-            else {
-                $navBtns[$i].Background = [System.Windows.Media.Brushes]::Transparent
-                $navBtns[$i].Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($inactiveFg)
-                $pages[$i].Visibility = 'Collapsed'
-            }
+            $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
+            $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
+        }
+        # Breadcrumb: "<group> > <page>" in the title bar
+        $grp = if ($Index -in 0, 1, 11, 12) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
+        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavRemote, $controls.TxtNavToolbox)
+        if ($controls.TxtPageTitle) {
+            $g = "$($grp.Text)"
+            $controls.TxtPageGroup.Text = if ($g.Length -gt 1) { $g.Substring(0, 1) + $g.Substring(1).ToLowerInvariant() } else { $g }
+            $controls.TxtPageTitle.Text = $navTxt[$Index].Text
         }
     }
 
@@ -1667,6 +2015,7 @@ function Start-TechFlexGui {
         $controls.ValIPv4.Text = $info.IPv4
         $controls.ValMAC.Text = $info.MAC
         $controls.ValWindows.Text = $info.WindowsVersion
+        $controls.ValWindows.ToolTip = $info.WindowsVersion
 
         $s = $state.Strings
         if ($s) {
@@ -1730,9 +2079,9 @@ function Start-TechFlexGui {
             $state.SelectedAppIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
         }
         $s = $state.Strings
-        $cardBg = if ($state.Theme -eq 'Light') { '#F8FAFC' } else { '#0F172A' }
-        $cardBd = if ($state.Theme -eq 'Light') { '#CBD5E1' } else { '#334155' }
-        $txtMut = if ($state.Theme -eq 'Light') { '#475569' } else { '#94A3B8' }
+        $cardBg = if ($state.Theme -eq 'Light') { '#FFFFFF' } else { '#14161D' }
+        $cardBd = if ($state.Theme -eq 'Light') { '#E1E2EA' } else { '#262A36' }
+        $txtMut = if ($state.Theme -eq 'Light') { '#626879' } else { '#8A90A2' }
 
         foreach ($app in (Get-TechFlexAppCatalog)) {
             if ($filter -and ($app.Name.ToLowerInvariant() -notlike "*$filter*") -and ($app.WingetId.ToLowerInvariant() -notlike "*$filter*")) {
@@ -1745,14 +2094,18 @@ function Start-TechFlexGui {
             $card.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString($cardBg)
             $card.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString($cardBd)
             $card.BorderThickness = [System.Windows.Thickness]::new(1)
-            $card.CornerRadius = [System.Windows.CornerRadius]::new(8)
+            $card.CornerRadius = [System.Windows.CornerRadius]::new(12)
             $card.Padding = [System.Windows.Thickness]::new(10, 8, 10, 8)
             $card.Margin = [System.Windows.Thickness]::new(0, 0, 10, 10)
             $card.Width = 275
 
             $sp = [System.Windows.Controls.StackPanel]::new()
             $chk = [System.Windows.Controls.CheckBox]::new()
-            $chk.Content = $app.Name
+            $nameTb = [System.Windows.Controls.TextBlock]::new()
+            $nameTb.Text = $app.Name
+            $nameTb.FlowDirection = 'LeftToRight'
+            $nameTb.TextTrimming = 'CharacterEllipsis'
+            $chk.Content = $nameTb
             $chk.FontWeight = 'SemiBold'
             $chk.Tag = $app
             $chk.IsChecked = $state.SelectedAppIds.Contains($app.Id)
@@ -1774,6 +2127,9 @@ function Start-TechFlexGui {
             $idTxt = [System.Windows.Controls.TextBlock]::new()
             $idTxt.Text = $app.WingetId
             $idTxt.FontSize = 11
+            $idTxt.MaxWidth = 140
+            $idTxt.TextTrimming = 'CharacterEllipsis'
+            $idTxt.ToolTip = $app.WingetId
             $idTxt.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($txtMut)
             $idTxt.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0)
 
@@ -1781,7 +2137,7 @@ function Start-TechFlexGui {
             $badge.Text = if ($isLocal) { $s.AppsOfflineReady } else { $s.AppsOnlineOnly }
             $badge.FontSize = 10.5
             $badge.FontWeight = 'Bold'
-            $badge.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($(if ($isLocal) { '#16A34A' } else { '#0284C7' }))
+            $badge.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($(if ($isLocal) { '#16A34A' } else { '#8B7CF6' }))
 
             $meta.Children.Add($idTxt) | Out-Null
             $meta.Children.Add($badge) | Out-Null
@@ -1851,31 +2207,51 @@ function Start-TechFlexGui {
         $bc = [System.Windows.Media.BrushConverter]::new()
         $palette = if ($Theme -eq 'Light') {
             @{
-                BgPrimary         = '#F1F5F9'
-                BgHeader          = '#FFFFFF'
+                BgSidebar         = '#ECEDF2'
+                BgPrimary         = '#F8F8FB'
+                BgHeader          = '#F8F8FB'
                 BgSurface         = '#FFFFFF'
-                BgSurfaceAlt      = '#F8FAFC'
-                BgInput           = '#F8FAFC'
-                BgConsole         = '#0F172A'
-                BgConsoleInner    = '#0B1220'
-                BorderBrushSubtle = '#CBD5E1'
-                TextPrimary       = '#0F172A'
-                TextMuted         = '#475569'
-                NavText           = '#334155'
+                BgSurfaceAlt      = '#F3F3F7'
+                BgSurfaceHover    = '#EFEDFB'
+                BgInput           = '#FFFFFF'
+                BgConsole         = '#16171F'
+                BgConsoleInner    = '#0E0F15'
+                BorderBrushSubtle = '#E1E2EA'
+                BorderStrong      = '#C9CBD6'
+                AccentBrush       = '#5B47E8'
+                AccentStrong      = '#5B47E8'
+                AccentHoverBrush  = '#4C38DB'
+                AccentPressed     = '#3F2DC4'
+                AccentSoft        = '#1F5B47E8'
+                AccentOnText      = '#EDEAFF'
+                TextPrimary       = '#1A1C24'
+                TextMuted         = '#626879'
+                NavText           = '#4A4F5E'
+                ScrollThumb       = '#C9CBD6'
             }
         } else {
             @{
-                BgPrimary         = '#0F172A'
-                BgHeader          = '#162032'
-                BgSurface         = '#1E293B'
-                BgSurfaceAlt      = '#162032'
-                BgInput           = '#0F172A'
-                BgConsole         = '#0B1220'
-                BgConsoleInner    = '#060B14'
-                BorderBrushSubtle = '#334155'
-                TextPrimary       = '#F8FAFC'
-                TextMuted         = '#94A3B8'
-                NavText           = '#CBD5E1'
+                BgSidebar         = '#0A0B10'
+                BgPrimary         = '#111319'
+                BgHeader          = '#111319'
+                BgSurface         = '#181B23'
+                BgSurfaceAlt      = '#14161D'
+                BgSurfaceHover    = '#20242F'
+                BgInput           = '#0D0F14'
+                BgConsole         = '#0A0B10'
+                BgConsoleInner    = '#07080C'
+                BorderBrushSubtle = '#262A36'
+                BorderStrong      = '#353A49'
+                AccentBrush       = '#9D8CFF'
+                AccentStrong      = '#6D5BF5'
+                AccentHoverBrush  = '#7F6EFF'
+                AccentPressed     = '#5A48E0'
+                AccentSoft        = '#2A9D8CFF'
+                AccentOnText      = '#E9E5FF'
+                TextPrimary       = '#ECEEF4'
+                TextMuted         = '#8A90A2'
+                NavText           = '#A9AEBD'
+                ScrollThumb       = '#3A3F4E'
             }
         }
         foreach ($k in $palette.Keys) {
@@ -1930,6 +2306,7 @@ function Start-TechFlexGui {
         $controls.TxtNavGrpMain.Text = $s.NavGrpMain
         $controls.TxtNavGrpDeploy.Text = $s.NavGrpDeploy
         $controls.TxtNavGrpMaint.Text = $s.NavGrpMaint
+        if ($null -ne $state.ActivePage) { & $setNavHighlight $state.ActivePage }
         $controls.TxtSidebarFooter.Text = $s.SidebarFooter
         $controls.TxtRemoteHeader.Text = $s.RemoteHeader
         $controls.TxtRemoteSubheader.Text = $s.RemoteSubheader
@@ -2176,7 +2553,7 @@ function Start-TechFlexGui {
         $state.ProgSample = $null
         $controls.TaskCard.Visibility = 'Visible'
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow.Height.Value -lt 250) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new(250) }
-        $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#1E3A5F')
+        $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#2C2946')
         $controls.TxtTaskStep.Text = ''
         $controls.TxtTaskTitle.Text = $state.Strings.TaskWorking
         $controls.TxtTaskPct.Text = ''
@@ -2226,7 +2603,7 @@ function Start-TechFlexGui {
                 'OK'   = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
                 'WARN' = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#FBBF24')
                 'ERR'  = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F87171')
-                'INFO' = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#CBD5E1')
+                'INFO' = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#C3C7D4')
             }
             foreach ($b in $logBrushes.Values) { if ($b.CanFreeze) { $b.Freeze() } }
 
@@ -2537,14 +2914,15 @@ function Start-TechFlexGui {
         foreach ($cName in $cats) {
             $isAct = ($state.CmdCategory -eq $cName)
             $pill = [System.Windows.Controls.Button]::new()
+            $pill.Style = $window.FindResource('FluentButton')
             $pill.Content = $cName
             $pill.Padding = [System.Windows.Thickness]::new(10, 4, 10, 4)
             $pill.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
             $pill.FontSize = 11.5
             $pill.FontWeight = if ($isAct) { 'Bold' } else { 'SemiBold' }
-            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { '#FFFFFF' } elseif ($state.Theme -eq 'Light') { '#334155' } else { '#CBD5E1' }))
-            $pill.Background = $bc.ConvertFromString($(if ($isAct) { '#0284C7' } elseif ($state.Theme -eq 'Light') { '#E2E8F0' } else { '#1E293B' }))
-            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { '#38BDF8' } else { '#334155' }))
+            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { '#FFFFFF' } elseif ($state.Theme -eq 'Light') { '#4A4F5E' } else { '#A9AEBD' }))
+            $pill.Background = $bc.ConvertFromString($(if ($isAct) { '#6D5BF5' } elseif ($state.Theme -eq 'Light') { '#ECEDF2' } else { '#181B23' }))
+            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { '#6D5BF5' } else { '#262A36' }))
             $pill.BorderThickness = [System.Windows.Thickness]::new(1)
             $pill.Cursor = [System.Windows.Input.Cursors]::Hand
             $pill.Tag = $cName
@@ -2564,17 +2942,17 @@ function Start-TechFlexGui {
         $controls.TxtCmdCount.Text = "$($filtered.Count) / $($all.Count)"
         $controls.PanelCmdCards.Children.Clear()
 
-        $cardBg = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#F8FAFC' } else { '#0F172A' }))
-        $cardBd = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#CBD5E1' } else { '#334155' }))
-        $txtPri = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#0F172A' } else { '#F8FAFC' }))
-        $txtMut = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#475569' } else { '#94A3B8' }))
+        $cardBg = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#FFFFFF' } else { '#14161D' }))
+        $cardBd = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#E1E2EA' } else { '#262A36' }))
+        $txtPri = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#1A1C24' } else { '#ECEEF4' }))
+        $txtMut = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#626879' } else { '#8A90A2' }))
 
         foreach ($item in $filtered) {
             $card = [System.Windows.Controls.Border]::new()
             $card.Background = $cardBg
             $card.BorderBrush = $cardBd
             $card.BorderThickness = [System.Windows.Thickness]::new(1)
-            $card.CornerRadius = [System.Windows.CornerRadius]::new(8)
+            $card.CornerRadius = [System.Windows.CornerRadius]::new(12)
             $card.Padding = [System.Windows.Thickness]::new(12, 10, 12, 10)
             $card.Margin = [System.Windows.Thickness]::new(0, 0, 10, 10)
             $card.Width = 420
@@ -2614,13 +2992,14 @@ function Start-TechFlexGui {
             $actPanel = [System.Windows.Controls.StackPanel]::new()
             $actPanel.Orientation = 'Horizontal'
             $btnRun = [System.Windows.Controls.Button]::new()
+            $btnRun.Style = $window.FindResource('FluentButton')
             $btnRun.Content = 'Run'
             $btnRun.Padding = [System.Windows.Thickness]::new(10, 3, 10, 3)
             $btnRun.Margin = [System.Windows.Thickness]::new(0, 0, 6, 0)
             $btnRun.FontSize = 11
             $btnRun.FontWeight = 'SemiBold'
             $btnRun.Foreground = $bc.ConvertFromString('#FFFFFF')
-            $btnRun.Background = $bc.ConvertFromString('#0284C7')
+            $btnRun.Background = $bc.ConvertFromString('#6D5BF5')
             $btnRun.BorderThickness = [System.Windows.Thickness]::new(0)
             $btnRun.Cursor = [System.Windows.Input.Cursors]::Hand
             $btnRun.Tag = $item
@@ -2631,11 +3010,12 @@ function Start-TechFlexGui {
             })
 
             $btnCopy = [System.Windows.Controls.Button]::new()
+            $btnCopy.Style = $window.FindResource('FluentButton')
             $btnCopy.Content = 'Copy'
             $btnCopy.Padding = [System.Windows.Thickness]::new(8, 3, 8, 3)
             $btnCopy.FontSize = 11
             $btnCopy.Foreground = $txtPri
-            $btnCopy.Background = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#E2E8F0' } else { '#1E293B' }))
+            $btnCopy.Background = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#ECEDF2' } else { '#181B23' }))
             $btnCopy.BorderBrush = $cardBd
             $btnCopy.BorderThickness = [System.Windows.Thickness]::new(1)
             $btnCopy.Cursor = [System.Windows.Input.Cursors]::Hand
@@ -2682,8 +3062,8 @@ function Start-TechFlexGui {
         $isLight = ($state.Theme -eq 'Light')
         $wBg = if ($isLight) { '#F1F5F9' } else { '#0F172A' }
         $wSurf = if ($isLight) { '#FFFFFF' } else { '#1E293B' }
-        $wTxt = if ($isLight) { '#0F172A' } else { '#F8FAFC' }
-        $wBrd = if ($isLight) { '#CBD5E1' } else { '#334155' }
+        $wTxt = if ($isLight) { '#1A1C24' } else { '#ECEEF4' }
+        $wBrd = if ($isLight) { '#E1E2EA' } else { '#262A36' }
         $badgeBg = if ($ShellType -eq 'PowerShell') { '#0C4A6E' } else { '#451A03' }
         $badgeFg = if ($ShellType -eq 'PowerShell') { '#38BDF8' } else { '#FBBF24' }
         $escCmd = [System.Security.SecurityElement]::Escape($CommandText)
@@ -2730,7 +3110,7 @@ function Start-TechFlexGui {
         </Grid>
         <TextBox x:Name="PopOut" Grid.Row="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                 FontFamily="Consolas" FontSize="12.5" Background="#060B14" Foreground="#E2E8F0"
+                 FontFamily="Consolas" FontSize="12.5" Background="#07080C" Foreground="#E2E8F0"
                  BorderBrush="$wBrd" BorderThickness="1" Padding="10"/>
     </Grid>
 </Window>
@@ -3551,6 +3931,7 @@ function Start-TechFlexGui {
             $isAct = ($state.ToolboxCat -eq $c.Id)
             $n = if ($c.Id -eq 'all') { $all.Count } else { @($all | Where-Object { $_.Cat -eq $c.Id }).Count }
             $pill = [System.Windows.Controls.Button]::new()
+            $pill.Style = $window.FindResource('FluentButton')
             $pillSp = [System.Windows.Controls.StackPanel]::new()
             $pillSp.Orientation = 'Horizontal'
             $pillName = [System.Windows.Controls.TextBlock]::new()
@@ -3566,9 +3947,9 @@ function Start-TechFlexGui {
             $pill.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
             $pill.FontSize = 11.5
             $pill.FontWeight = if ($isAct) { 'Bold' } else { 'SemiBold' }
-            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { '#FFFFFF' } elseif ($light) { '#334155' } else { '#CBD5E1' }))
-            $pill.Background = $bc.ConvertFromString($(if ($isAct) { '#0284C7' } elseif ($light) { '#E2E8F0' } else { '#1E293B' }))
-            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { '#38BDF8' } elseif ($catColors.ContainsKey($c.Id)) { $catColors[$c.Id] } else { '#334155' }))
+            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { '#FFFFFF' } elseif ($light) { '#4A4F5E' } else { '#A9AEBD' }))
+            $pill.Background = $bc.ConvertFromString($(if ($isAct) { '#6D5BF5' } elseif ($light) { '#ECEDF2' } else { '#181B23' }))
+            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { '#6D5BF5' } elseif ($catColors.ContainsKey($c.Id)) { $catColors[$c.Id] } else { '#262A36' }))
             $pill.BorderThickness = [System.Windows.Thickness]::new(1)
             $pill.Cursor = [System.Windows.Input.Cursors]::Hand
             $pill.Tag = $c.Id
@@ -3583,10 +3964,10 @@ function Start-TechFlexGui {
         })
         $controls.TxtToolboxCount.Text = "$($filtered.Count) / $($all.Count)"
         $controls.PanelToolboxCards.Children.Clear()
-        $cardBg = $bc.ConvertFromString($(if ($light) { '#F8FAFC' } else { '#0F172A' }))
-        $cardBd = $bc.ConvertFromString($(if ($light) { '#CBD5E1' } else { '#334155' }))
-        $txtPri = $bc.ConvertFromString($(if ($light) { '#0F172A' } else { '#F8FAFC' }))
-        $txtMut = $bc.ConvertFromString($(if ($light) { '#475569' } else { '#94A3B8' }))
+        $cardBg = $bc.ConvertFromString($(if ($light) { '#FFFFFF' } else { '#14161D' }))
+        $cardBd = $bc.ConvertFromString($(if ($light) { '#E1E2EA' } else { '#262A36' }))
+        $txtPri = $bc.ConvertFromString($(if ($light) { '#1A1C24' } else { '#ECEEF4' }))
+        $txtMut = $bc.ConvertFromString($(if ($light) { '#626879' } else { '#8A90A2' }))
         foreach ($it in $filtered) {
             $accent = $bc.ConvertFromString($catColors[$it.Cat])
             $btn = [System.Windows.Controls.Button]::new()
@@ -3636,6 +4017,17 @@ function Start-TechFlexGui {
     }
     $controls.NavBtnToolbox.Add_Click({ & $setNavHighlight 12; & $refreshToolbox })
     $controls.TxtToolboxSearch.Add_TextChanged({ & $refreshToolbox })
+
+    $controls.BtnWinMin.Add_Click({ $window.WindowState = 'Minimized' })
+    $controls.BtnWinMax.Add_Click({ $window.WindowState = if ($window.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' } })
+    $controls.BtnWinClose.Add_Click({ $window.Close() })
+    $window.Add_StateChanged({
+        # A chromeless window spills past the screen edge when maximised; pad it back in.
+        $max = $window.WindowState -eq 'Maximized'
+        $controls.OuterHost.Padding = if ($max) { [System.Windows.Thickness]::new(7) } else { [System.Windows.Thickness]::new(0) }
+        $controls.OuterHost.BorderThickness = if ($max) { [System.Windows.Thickness]::new(0) } else { [System.Windows.Thickness]::new(1) }
+        $controls.BtnWinMax.Content = if ($max) { [string][char]0xE923 } else { [string][char]0xE922 }
+    })
 
     $window.Add_Loaded({
         $logoFile = Join-Path $script:AppRoot 'assets\logo.png'
