@@ -13,6 +13,7 @@ function Test-IsAdmin {
 }
 
 function Test-InternetOnline {
+    $ping = $null
     try {
         $ping = [System.Net.NetworkInformation.Ping]::new()
         $reply = $ping.Send('1.1.1.1', 1200)
@@ -21,19 +22,24 @@ function Test-InternetOnline {
         }
     }
     catch { }
+    finally {
+        if ($ping) { $ping.Dispose() }
+    }
 
+    $tcp = $null
     try {
         $tcp = [System.Net.Sockets.TcpClient]::new()
         $iar = $tcp.BeginConnect('8.8.8.8', 53, $null, $null)
         $wait = $iar.AsyncWaitHandle.WaitOne(1200, $false)
         if ($wait -and $tcp.Connected) {
             $tcp.EndConnect($iar)
-            $tcp.Close()
             return $true
         }
-        $tcp.Close()
     }
     catch { }
+    finally {
+        if ($tcp) { try { $tcp.Close() } catch { }; $tcp.Dispose() }
+    }
 
     return $false
 }

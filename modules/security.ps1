@@ -29,7 +29,26 @@ function Remove-StartupEntry {
     }
 
     try {
-        if ($Entry.Location -match '^HKU\\|^HKCU') {
+        if ($Entry.Location -match '^Startup$|^Common Startup$') {
+            $baseDir = if ($Entry.Location -eq 'Common Startup') { [Environment]::GetFolderPath('CommonStartup') } else { [Environment]::GetFolderPath('Startup') }
+            $deleted = $false
+            if ($baseDir -and (Test-Path -LiteralPath $baseDir)) {
+                Get-ChildItem -LiteralPath $baseDir -File -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -eq $Entry.Name -or $_.Name -eq $Entry.Name } | ForEach-Object {
+                    Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop
+                    $deleted = $true
+                }
+            }
+            if ($deleted) {
+                & $log "Removed startup shortcut '$($Entry.Name)' from $baseDir" 'OK'
+                return $true
+            }
+        }
+        elseif ($Entry.Location -match '^HKU\\|^HKCU') {
+            $mySid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+            if ($Entry.Location -match '^HKU\\([^\\]+)\\' -and $Matches[1] -ne $mySid) {
+                & $log "Cannot remove startup item for different user SID ($($Matches[1]))." 'WARN'
+                return $false
+            }
             $regPath = $Entry.Location -replace '^HKU\\[^\\]+\\', 'HKCU:\' -replace '^HKCU\\', 'HKCU:\'
             if (Test-Path -LiteralPath $regPath) {
                 Remove-ItemProperty -Path $regPath -Name $Entry.Name -ErrorAction Stop
@@ -86,12 +105,18 @@ function New-TechFlexLocalAdmin {
     }
 
     try {
+        $existingUser = Get-LocalUser -Name $Username -ErrorAction SilentlyContinue
+        if ($existingUser) {
+            Add-LocalGroupMember -Group 'Administrators' -Member $Username -ErrorAction SilentlyContinue
+            & $log "User '$Username' already exists; ensured Administrators membership." 'OK'
+            return $true
+        }
         if ([string]::IsNullOrWhiteSpace($Password)) {
-            New-LocalUser -Name $Username -NoPassword -AccountNeverExpires -ErrorAction Stop | Out-Null
+            New-LocalUser -Name $Username -NoPassword -AccountNeverExpires -PasswordNeverExpires -ErrorAction Stop | Out-Null
         }
         else {
             $sec = ConvertTo-SecureString $Password -AsPlainText -Force
-            New-LocalUser -Name $Username -Password $sec -AccountNeverExpires -ErrorAction Stop | Out-Null
+            New-LocalUser -Name $Username -Password $sec -AccountNeverExpires -PasswordNeverExpires -ErrorAction Stop | Out-Null
         }
         Add-LocalGroupMember -Group 'Administrators' -Member $Username -ErrorAction Stop
         & $log "Created local Administrator account: $Username" 'OK'
@@ -124,9 +149,11 @@ function Get-SecurityStatusSummary {
     catch { }
 
     try {
-        $bl = Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction SilentlyContinue
-        if ($bl) {
-            $bitStatus = "$($bl.ProtectionStatus) ($($bl.EncryptionPercentage)%)"
+        if (Get-Command Get-BitLockerVolume -ErrorAction SilentlyContinue) {
+            $bl = Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction SilentlyContinue
+            if ($bl) {
+                $bitStatus = "$($bl.ProtectionStatus) ($($bl.EncryptionPercentage)%)"
+            }
         }
     }
     catch { }

@@ -32,8 +32,20 @@ $script:OfflineAppsDir = Join-Path $script:AppRoot 'OfflineApps'
 $script:OfflineOfficeDir = Join-Path $script:AppRoot 'OfflineOffice'
 $script:OfflineIsoDir = Join-Path $script:AppRoot 'OfflineISOs'
 
-if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
-    New-Item -ItemType Directory -Path $script:OfflineAppsDir -Force | Out-Null
+try {
+    if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
+        New-Item -ItemType Directory -Path $script:OfflineAppsDir -Force -ErrorAction Stop | Out-Null
+    }
+    $probeFile = Join-Path $script:OfflineAppsDir '.write_probe'
+    [System.IO.File]::WriteAllText($probeFile, 'ok')
+    Remove-Item -LiteralPath $probeFile -Force -ErrorAction SilentlyContinue
+}
+catch {
+    $localFallback = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit'
+    $script:OfflineAppsDir = Join-Path $localFallback 'OfflineApps'
+    $script:OfflineOfficeDir = Join-Path $localFallback 'OfflineOffice'
+    $script:OfflineIsoDir = Join-Path $localFallback 'OfflineISOs'
+    New-Item -ItemType Directory -Path $script:OfflineAppsDir -Force -ErrorAction SilentlyContinue | Out-Null
 }
 
 # Load modules
@@ -64,7 +76,8 @@ if (-not $SkipElevation -and -not (Test-IsAdmin)) {
         else {
             $scriptFile = $MyInvocation.MyCommand.Path
             if (-not $scriptFile) { $scriptFile = Join-Path $script:AppRoot 'TechFlex-Toolkit.ps1' }
-            Start-Process -FilePath $currentProc -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$scriptFile`"" -Verb RunAs
+            $langArg = if ($InitialLanguage) { " -InitialLanguage $InitialLanguage" } else { '' }
+            Start-Process -FilePath $currentProc -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$scriptFile`"$langArg" -Verb RunAs
         }
         return
     }
@@ -78,8 +91,9 @@ if ([System.Threading.Thread]::CurrentThread.ApartmentState -ne 'STA') {
     $currentProc = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
     $scriptFile = $MyInvocation.MyCommand.Path
     if (-not $scriptFile) { $scriptFile = Join-Path $script:AppRoot 'TechFlex-Toolkit.ps1' }
-    $extra = if ($SkipElevation) { '-SkipElevation' } else { '' }
-    Start-Process -FilePath $currentProc -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$scriptFile`" $extra"
+    $extra = if ($SkipElevation) { ' -SkipElevation' } else { '' }
+    $langArg = if ($InitialLanguage) { " -InitialLanguage $InitialLanguage" } else { '' }
+    Start-Process -FilePath $currentProc -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$scriptFile`"$extra$langArg"
     return
 }
 
@@ -1571,6 +1585,9 @@ function Start-TechFlexGui {
         $controls.PanelStoreApps.Children.Clear()
         $controls.PanelFreewareApps.Children.Clear()
         $state.AppChecks = @()
+        if (-not $state.ContainsKey('SelectedAppIds')) {
+            $state.SelectedAppIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        }
         $s = $state.Strings
         $cardBg = if ($state.Theme -eq 'Light') { '#F8FAFC' } else { '#0F172A' }
         $cardBd = if ($state.Theme -eq 'Light') { '#CBD5E1' } else { '#334155' }
@@ -1597,8 +1614,17 @@ function Start-TechFlexGui {
             $chk.Content = $app.Name
             $chk.FontWeight = 'SemiBold'
             $chk.Tag = $app
-            $chk.Add_Checked($updateAppsSelectedCount)
-            $chk.Add_Unchecked($updateAppsSelectedCount)
+            $chk.IsChecked = $state.SelectedAppIds.Contains($app.Id)
+            $chk.Add_Checked({
+                param($sender, $e)
+                if ($sender.Tag -and $sender.Tag.Id) { [void]$state.SelectedAppIds.Add($sender.Tag.Id) }
+                & $updateAppsSelectedCount
+            })
+            $chk.Add_Unchecked({
+                param($sender, $e)
+                if ($sender.Tag -and $sender.Tag.Id) { [void]$state.SelectedAppIds.Remove($sender.Tag.Id) }
+                & $updateAppsSelectedCount
+            })
 
             $meta = [System.Windows.Controls.StackPanel]::new()
             $meta.Orientation = 'Horizontal'
@@ -2022,26 +2048,33 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'updates.ps1')
             . (Join-Path $ModulesDir 'cmdhub.ps1')
 
+            $logBrushes = @{
+                'OK'   = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
+                'WARN' = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#FBBF24')
+                'ERR'  = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F87171')
+                'INFO' = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#CBD5E1')
+            }
+            foreach ($b in $logBrushes.Values) { if ($b.CanFreeze) { $b.Freeze() } }
+
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
+                if ($SyncWindow.Dispatcher.HasShutdownStarted) { return }
                 $SyncWindow.Dispatcher.Invoke([action]{
                     $ts = (Get-Date).ToString('HH:mm:ss')
-                    $color = switch ($Lvl) {
-                        'OK'   { '#4ADE80' }
-                        'WARN' { '#FBBF24' }
-                        'ERR'  { '#F87171' }
-                        default { '#CBD5E1' }
-                    }
+                    $brush = if ($logBrushes.ContainsKey($Lvl)) { $logBrushes[$Lvl] } else { $logBrushes['INFO'] }
                     $p = [System.Windows.Documents.Paragraph]::new()
                     $p.Margin = [System.Windows.Thickness]::new(0, 1, 0, 1)
                     $r1 = [System.Windows.Documents.Run]::new("[$ts][$Lvl] ")
-                    $r1.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($color)
+                    $r1.Foreground = $brush
                     $r1.FontWeight = 'Bold'
                     $r2 = [System.Windows.Documents.Run]::new($Msg)
-                    $r2.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($color)
+                    $r2.Foreground = $brush
                     $p.Inlines.Add($r1)
                     $p.Inlines.Add($r2)
                     $SyncControls.TxtConsole.Document.Blocks.Add($p)
+                    while ($SyncControls.TxtConsole.Document.Blocks.Count -gt 1500) {
+                        $SyncControls.TxtConsole.Document.Blocks.Remove($SyncControls.TxtConsole.Document.Blocks.FirstBlock)
+                    }
                     $SyncControls.TxtConsole.ScrollToEnd()
                     $SyncControls.TxtStatus.Text = $Msg.Trim()
                 })
@@ -2054,12 +2087,14 @@ function Start-TechFlexGui {
                 & $logCb "Unhandled error: $($_.Exception.Message)" 'ERR'
             }
             finally {
-                $SyncWindow.Dispatcher.Invoke([action]{
-                    $SyncState.IsRunning = $false
-                    $SyncControls.TaskProgress.IsIndeterminate = $false
-                    $SyncControls.TaskProgress.Value = 0
-                    $SyncControls.TxtStatus.Text = $SyncState.Strings.StatusReady
-                })
+                if (-not $SyncWindow.Dispatcher.HasShutdownStarted) {
+                    $SyncWindow.Dispatcher.Invoke([action]{
+                        $SyncState.IsRunning = $false
+                        $SyncControls.TaskProgress.IsIndeterminate = $false
+                        $SyncControls.TaskProgress.Value = 0
+                        $SyncControls.TxtStatus.Text = $SyncState.Strings.StatusReady
+                    })
+                }
             }
         }
 
@@ -2185,8 +2220,8 @@ function Start-TechFlexGui {
     $controls.NavBtnSoftware.Add_Click({ & $setNavHighlight 2 })
     $controls.NavBtnOffice.Add_Click({ & $setNavHighlight 3 })
     $controls.NavBtnIso.Add_Click({ & $setNavHighlight 4; & $refreshUsbList })
-    $controls.NavBtnDrivers.Add_Click({ & $setNavHighlight 5; & $refreshDriversHw })
-    $controls.NavBtnSecurity.Add_Click({ & $setNavHighlight 6; & $refreshSecurityTab })
+    $controls.NavBtnDrivers.Add_Click({ & $setNavHighlight 5; if (-not $state.DriversLoaded) { $state.DriversLoaded = $true; & $refreshDriversHw } })
+    $controls.NavBtnSecurity.Add_Click({ & $setNavHighlight 6; if (-not $state.SecurityLoaded) { $state.SecurityLoaded = $true; & $refreshSecurityTab } })
     $refreshCmdGrid = {
         $cat = "$($controls.CmbCmdCategory.SelectedItem)"
         $q = if ($controls.TxtCmdSearch.Text) { $controls.TxtCmdSearch.Text.Trim().ToLowerInvariant() } else { '' }
@@ -2321,8 +2356,12 @@ function Start-TechFlexGui {
 
     # Windows ISO & USB Events
     $controls.BtnIsoFetchBuilds.Add_Click({
+        if ($controls.CmbIsoOs.SelectedIndex -lt 0) { return }
         $os = $state.IsoCatalog[$controls.CmbIsoOs.SelectedIndex]
-        if ($os.Engine -ne 'Fido') { return }
+        if ($os.Engine -ne 'Fido') {
+            & $writeLog "Live build lookup applies to Windows 8.1/10/11 only (Server uses Evaluation Center)." 'INFO'
+            return
+        }
         & $startAsyncTask {
             $rels = @(Get-FidoLiveReleases -FidoWin $TaskParams.FidoWin -WorkDir $OfflineIsoDir -LogCallback $logCb)
             $SyncWindow.Dispatcher.Invoke([action]{
@@ -2332,6 +2371,7 @@ function Start-TechFlexGui {
     })
     $controls.BtnIsoRefreshUsb.Add_Click({ & $refreshUsbList; & $writeLog "USB list refreshed ($($state.UsbDrives.Count) drive(s))." 'INFO' })
     $controls.BtnIsoDownload.Add_Click({
+        if ($controls.CmbIsoOs.SelectedIndex -lt 0) { return }
         $osItem = $state.IsoCatalog[$controls.CmbIsoOs.SelectedIndex]
         $relVal = "$($controls.CmbIsoRelease.SelectedItem)"
         $edVal = "$($controls.CmbIsoEdition.SelectedItem)"
@@ -2367,10 +2407,14 @@ function Start-TechFlexGui {
             return
         }
         $dlg = [System.Windows.Forms.OpenFileDialog]::new()
-        $dlg.Filter = 'ISO Images (*.iso)|*.iso'
-        if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+        try {
+            if (Test-Path -LiteralPath $script:OfflineIsoDir) { $dlg.InitialDirectory = $script:OfflineIsoDir }
+            $dlg.Filter = 'ISO Images (*.iso)|*.iso'
+            if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+            $isoFile = $dlg.FileName
+        }
+        finally { $dlg.Dispose() }
         if ([System.Windows.MessageBox]::Show($state.Strings.IsoEraseConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
-        $isoFile = $dlg.FileName
         $diskNum = $state.UsbDrives[$controls.CmbIsoUsb.SelectedIndex].DiskNumber
         $customOpts = & $getCustomIsoOptions
         & $startAsyncTask {
@@ -2379,16 +2423,28 @@ function Start-TechFlexGui {
     })
     $controls.BtnIsoBuildCustom.Add_Click({
         $srcDlg = [System.Windows.Forms.OpenFileDialog]::new()
-        $srcDlg.Filter = 'Source Windows ISO (*.iso)|*.iso'
-        if ($srcDlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
         $saveDlg = [System.Windows.Forms.SaveFileDialog]::new()
-        $saveDlg.Filter = 'Custom Windows ISO (*.iso)|*.iso'
-        $saveDlg.FileName = 'TechFlex-Custom-Windows.iso'
-        if ($saveDlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+        try {
+            if (Test-Path -LiteralPath $script:OfflineIsoDir) {
+                $srcDlg.InitialDirectory = $script:OfflineIsoDir
+                $saveDlg.InitialDirectory = $script:OfflineIsoDir
+            }
+            $srcDlg.Filter = 'Source Windows ISO (*.iso)|*.iso'
+            if ($srcDlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+            $saveDlg.Filter = 'Custom Windows ISO (*.iso)|*.iso'
+            $saveDlg.FileName = 'TechFlex-Custom-Windows.iso'
+            if ($saveDlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+            $srcFile = $srcDlg.FileName
+            $dstFile = $saveDlg.FileName
+        }
+        finally {
+            $srcDlg.Dispose()
+            $saveDlg.Dispose()
+        }
         $customOpts = & $getCustomIsoOptions
         & $startAsyncTask {
             New-CustomWindowsIso -SourceIsoPath $TaskParams.Src -OutputIsoPath $TaskParams.Dst -CustomOptions $TaskParams.CustomOpts -LogCallback $logCb
-        } @{ Src = $srcDlg.FileName; Dst = $saveDlg.FileName; CustomOpts = $customOpts }
+        } @{ Src = $srcFile; Dst = $dstFile; CustomOpts = $customOpts }
     })
 
     # Diagnostics Events
@@ -2479,15 +2535,23 @@ function Start-TechFlexGui {
     foreach ($b in @($controls.BtnRefreshAll1, $controls.BtnRefreshAll2, $controls.BtnRefreshAll3, $controls.BtnRefreshAll4)) {
         $b.Add_Click({ & $refreshSysInfo; & $writeLog 'System info refreshed.' 'INFO' })
     }
-    $controls.BtnCopyComputerName.Add_Click({ [System.Windows.Clipboard]::SetText($controls.ValComputerName.Text); & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValComputerName.Text)" 'OK' })
-    $controls.BtnCopyIPv4.Add_Click({ [System.Windows.Clipboard]::SetText($controls.ValIPv4.Text); & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValIPv4.Text)" 'OK' })
-    $controls.BtnCopyMAC.Add_Click({ [System.Windows.Clipboard]::SetText($controls.ValMAC.Text); & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValMAC.Text)" 'OK' })
-    $controls.BtnCopyWindows.Add_Click({ [System.Windows.Clipboard]::SetText($controls.ValWindows.Text); & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValWindows.Text)" 'OK' })
+    $setClipboardSafe = {
+        param([string]$Text)
+        if ([string]::IsNullOrEmpty($Text)) { return $false }
+        try { [System.Windows.Clipboard]::SetDataObject($Text, $true); return $true }
+        catch {
+            try { Start-Sleep -Milliseconds 60; [System.Windows.Clipboard]::SetText($Text); return $true }
+            catch { & $writeLog "Clipboard busy: $($_.Exception.Message)" 'WARN'; return $false }
+        }
+    }
+    $controls.BtnCopyComputerName.Add_Click({ if (& $setClipboardSafe $controls.ValComputerName.Text) { & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValComputerName.Text)" 'OK' } })
+    $controls.BtnCopyIPv4.Add_Click({ if (& $setClipboardSafe $controls.ValIPv4.Text) { & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValIPv4.Text)" 'OK' } })
+    $controls.BtnCopyMAC.Add_Click({ if (& $setClipboardSafe $controls.ValMAC.Text) { & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValMAC.Text)" 'OK' } })
+    $controls.BtnCopyWindows.Add_Click({ if (& $setClipboardSafe $controls.ValWindows.Text) { & $writeLog "$($state.Strings.CopiedMsg): $($controls.ValWindows.Text)" 'OK' } })
     $controls.BtnClearLog.Add_Click({ $controls.TxtConsole.Document.Blocks.Clear() })
     $controls.BtnCopyLog.Add_Click({
         $tr = [System.Windows.Documents.TextRange]::new($controls.TxtConsole.Document.ContentStart, $controls.TxtConsole.Document.ContentEnd)
-        [System.Windows.Clipboard]::SetText($tr.Text)
-        & $writeLog $state.Strings.LogCopied 'OK'
+        if (& $setClipboardSafe $tr.Text) { & $writeLog $state.Strings.LogCopied 'OK' }
     })
     $controls.BtnExpandLog.Add_Click({
         $state.ConsoleExpanded = -not $state.ConsoleExpanded
@@ -2559,8 +2623,10 @@ function Start-TechFlexGui {
 
     # Office Events
     $getSelectedOfficeParams = {
-        $ver = $state.OfficeCatalog[$controls.CmbOfficeVersion.SelectedIndex]
-        $ed = $ver.Editions[$controls.CmbOfficeEdition.SelectedIndex]
+        $vIdx = [math]::Max(0, $controls.CmbOfficeVersion.SelectedIndex)
+        $ver = $state.OfficeCatalog[$vIdx]
+        $eIdx = [math]::Max(0, $controls.CmbOfficeEdition.SelectedIndex)
+        $ed = $ver.Editions[$eIdx]
         $langs = switch ($controls.CmbOfficeLanguage.SelectedIndex) {
             0 { @('he-il') }
             1 { @('en-us') }
@@ -2570,15 +2636,16 @@ function Start-TechFlexGui {
         $modeIdx = $controls.CmbOfficeMode.SelectedIndex
         $mode = if ($modeIdx -eq 1) { 'Download' } else { 'Configure' }
         $srcPath = if ($modeIdx -ge 1) { $script:OfflineOfficeDir } else { '' }
+        $rawKey = $controls.TxtOfficeProductKey.Text.Trim().ToUpperInvariant()
         return @{
-            VersionId = $ver.Id
-            ProductId = $ed.ProductId
-            Channel   = $ed.Channel
-            Languages = $langs
-            Arch      = $arch
-            Mode      = $mode
+            VersionId  = $ver.Id
+            ProductId  = $ed.ProductId
+            Channel    = $ed.Channel
+            Languages  = $langs
+            Arch       = $arch
+            Mode       = $mode
             SourcePath = $srcPath
-            ProductKey = $controls.TxtOfficeProductKey.Text.Trim()
+            ProductKey = $rawKey
         }
     }
 
@@ -2590,14 +2657,24 @@ function Start-TechFlexGui {
 
     $controls.BtnOfficeDeploy.Add_Click({
         $p = & $getSelectedOfficeParams
+        if ($p.ProductKey -and ($p.ProductKey -notmatch '^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$')) {
+            if ([System.Windows.MessageBox]::Show("Product key '$($p.ProductKey)' does not match standard 25-character XXXXX-XXXXX-XXXXX-XXXXX-XXXXX format. Continue anyway?", $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
+        }
+        if ($controls.CmbOfficeMode.SelectedIndex -eq 2 -and -not (Test-Path -LiteralPath (Join-Path $script:OfflineOfficeDir 'Office\Data'))) {
+            & $writeLog "Offline Office package not found in $($script:OfflineOfficeDir)\Office\Data. Download it first or switch to Online mode." 'ERR'
+            return
+        }
         $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -SourcePath $p.SourcePath -ProductKey $p.ProductKey
         $engine = if ($p.VersionId -eq '2013') { 'ODT2013' } else { 'ODT' }
         & $startAsyncTask {
             $workDir = if ($TaskParams.Mode -eq 'Download' -or $TaskParams.SourcePath) { $OfflineOfficeDir } else { Join-Path $env:TEMP 'TechFlexOffice' }
-            Invoke-OfficeDeployment -Engine $TaskParams.Engine -XmlContent $TaskParams.Xml -Mode $TaskParams.Mode -WorkDir $workDir -LogCallback {
+            $code = Invoke-OfficeDeployment -Engine $TaskParams.Engine -XmlContent $TaskParams.Xml -Mode $TaskParams.Mode -WorkDir $workDir -LogCallback {
                 param($m)
                 & $logCb $m 'INFO'
-            } | Out-Null
+            }
+            if ($code -eq 0) { & $logCb 'Office deployment completed successfully.' 'OK' }
+            elseif ($code -eq 3010) { & $logCb 'Office deployment completed (reboot required).' 'WARN' }
+            else { & $logCb "Office deployment finished with exit code $code." 'WARN' }
         } @{ Engine = $engine; Xml = $xml; Mode = $p.Mode; SourcePath = $p.SourcePath }
     })
 
@@ -2632,6 +2709,10 @@ function Start-TechFlexGui {
     $controls.BtnSysBatteryReport.Add_Click({ & $startAsyncTask { Invoke-BatteryReport -LogCallback $logCb } })
     $controls.BtnSysUpdate.Add_Click({ Start-SysTool 'ms-settings:windowsupdate' })
     $controls.BtnSysWinUtil.Add_Click({
+        if (-not $state.IsOnline -or $state.ForceOffline) {
+            & $writeLog 'Chris Titus WinUtil requires an active internet connection.' 'WARN'
+            return
+        }
         Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "irm https://christitus.com/win | iex"' -Verb RunAs
     })
     $controls.BtnSysDebloatAll.Add_Click({

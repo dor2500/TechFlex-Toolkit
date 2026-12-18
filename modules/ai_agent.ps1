@@ -1,12 +1,23 @@
-# ai_agent.ps1
+﻿# ai_agent.ps1
 # AI Diagnostic Agent with persistent learning memory (./AiMemory/) + optional Gemini API reasoning.
 # Works 100% offline via correlation & historical trend analysis, and optionally enhances with Gemini when online.
 
 function Get-AiMemoryPaths {
     param([Parameter(Mandatory)][string]$AppRoot)
     $dir = Join-Path $AppRoot 'AiMemory'
-    if (-not (Test-Path -LiteralPath $dir)) {
-        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    try {
+        if (-not (Test-Path -LiteralPath $dir)) {
+            New-Item -ItemType Directory -Path $dir -Force -ErrorAction Stop | Out-Null
+        }
+        $probe = Join-Path $dir '.write_test'
+        [System.IO.File]::WriteAllText($probe, 'ok')
+        Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue
+    }
+    catch {
+        $dir = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\AiMemory'
+        if (-not (Test-Path -LiteralPath $dir)) {
+            New-Item -ItemType Directory -Path $dir -Force -ErrorAction SilentlyContinue | Out-Null
+        }
     }
     return [PSCustomObject]@{
         Dir       = $dir

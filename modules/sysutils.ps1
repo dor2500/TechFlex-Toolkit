@@ -24,12 +24,13 @@ function Invoke-SystemCommandStreamed {
         $psi.CreateNoWindow = $true
 
         $proc = [System.Diagnostics.Process]::Start($psi)
+        $stderrTask = $proc.StandardError.ReadToEndAsync()
         while (-not $proc.StandardOutput.EndOfStream) {
             $line = $proc.StandardOutput.ReadLine()
             $clean = ($line -replace "`0", '').Trim()
             if ($clean) { & $log "  $clean" 'INFO' }
         }
-        $errOut = $proc.StandardError.ReadToEnd()
+        $errOut = $stderrTask.GetAwaiter().GetResult()
         $proc.WaitForExit()
         foreach ($line in ($errOut -split "`r?`n")) {
             $clean = ($line -replace "`0", '').Trim()
@@ -124,29 +125,68 @@ function Invoke-ClearTempCache {
     & $log "Temp cleanup complete ($removed items removed)." 'OK'
 }
 
+function Invoke-ResetPrintSpooler {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log 'Stopping Print Spooler and clearing stuck print jobs...' 'INFO'
+    try {
+        Stop-Service -Name 'Spooler' -Force -ErrorAction SilentlyContinue
+        $spoolDir = Join-Path $env:SystemRoot 'System32\spool\PRINTERS'
+        if (Test-Path -LiteralPath $spoolDir) {
+            Get-ChildItem -LiteralPath $spoolDir -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        }
+        Start-Service -Name 'Spooler' -ErrorAction Stop
+        & $log 'Print Spooler cleared and restarted.' 'OK'
+    }
+    catch {
+        & $log "Print Spooler reset error: $($_.Exception.Message)" 'ERR'
+    }
+}
+
 function Invoke-BatteryReport {
     param([scriptblock]$LogCallback)
     $out = Join-Path $env:TEMP 'battery-report.html'
+    if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force -ErrorAction SilentlyContinue }
     $code = Invoke-SystemCommandStreamed -FilePath 'powercfg.exe' -Arguments "/batteryreport /output `"$out`"" -LogCallback $LogCallback
-    if (Test-Path -LiteralPath $out) {
+    if ($code -eq 0 -and (Test-Path -LiteralPath $out)) {
         Start-Process -FilePath $out
+    }
+    elseif ($LogCallback) {
+        & $LogCallback 'Battery report unavailable (desktop PC or no battery detected).' 'WARN'
     }
     return $code
 }
 
 function Start-SysTool {
-    param([Parameter(Mandatory)][string]$Target)
-    Start-Process -FilePath $Target
+    param([Parameter(Mandatory)][string]$Target, [scriptblock]$LogCallback)
+    try {
+        if ($Target -eq 'gpedit.msc' -and -not (Test-Path (Join-Path $env:SystemRoot 'System32\gpedit.msc'))) {
+            if ($LogCallback) { & $LogCallback 'gpedit.msc is not available on Windows Home editions.' 'WARN' }
+            return $false
+        }
+        Start-Process -FilePath $Target -ErrorAction Stop
+        return $true
+    }
+    catch {
+        if ($LogCallback) { & $LogCallback "Failed to launch ${Target}: $($_.Exception.Message)" 'WARN' }
+        return $false
+    }
 }
 
 function Invoke-PowerAction {
     param(
-        [Parameter(Mandatory)][ValidateSet('Restart', 'Shutdown', 'UEFI', 'AdvancedStartup')][string]$Action
+        [Parameter(Mandatory)][ValidateSet('Restart', 'Shutdown', 'UEFI', 'AdvancedStartup')][string]$Action,
+        [scriptblock]$LogCallback
     )
     switch ($Action) {
         'Restart'         { Start-Process -FilePath 'shutdown.exe' -ArgumentList '/r /t 5' -NoNewWindow }
         'Shutdown'        { Start-Process -FilePath 'shutdown.exe' -ArgumentList '/s /t 5' -NoNewWindow }
-        'UEFI'            { Start-Process -FilePath 'shutdown.exe' -ArgumentList '/r /fw /t 0' -NoNewWindow }
+        'UEFI'            {
+            $p = Start-Process -FilePath 'shutdown.exe' -ArgumentList '/r /fw /t 0' -NoNewWindow -PassThru -Wait
+            if ($p.ExitCode -ne 0 -and $LogCallback) {
+                & $LogCallback 'UEFI Firmware reboot is unsupported on Legacy BIOS systems.' 'WARN'
+            }
+        }
         'AdvancedStartup' { Start-Process -FilePath 'shutdown.exe' -ArgumentList '/r /o /t 0' -NoNewWindow }
     }
 }

@@ -13,7 +13,13 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'ProcessExplorer'; Name = 'Process Explorer'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.ProcessExplorer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*procexp*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Autoruns'; Name = 'Autoruns'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.Autoruns'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*autoruns*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'TCPView'; Name = 'TCPView'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.TCPView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*tcpview*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'RAMMap'; Name = 'RAMMap (Memory Map)'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.RAMMap'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*rammap*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Sysmon'; Name = 'Sysinternals Sysmon'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.Sysmon'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*sysmon*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'BlueScreenView'; Name = 'NirSoft BlueScreenView'; Category = 'Sysinternals'; WingetId = 'NirSoft.BlueScreenView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*bluescreenview*'; TechPack = $true },
+        [PSCustomObject]@{ Id = 'WifiInfoView'; Name = 'NirSoft WifiInfoView'; Category = 'Sysinternals'; WingetId = 'NirSoft.WifiInfoView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*wifiinfoview*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'CurrPorts'; Name = 'NirSoft CurrPorts'; Category = 'Sysinternals'; WingetId = 'NirSoft.CurrPorts'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*cports*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'USBDeview'; Name = 'NirSoft USBDeview'; Category = 'Sysinternals'; WingetId = 'NirSoft.USBDeview'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*usbdeview*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'DriverStoreExplorer'; Name = 'DriverStore Explorer (RAPR)'; Category = 'Sysinternals'; WingetId = 'lostindark.DriverStoreExplorer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DriverStoreExplorer*|*Rapr*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'DDU'; Name = 'Display Driver Uninstaller (DDU)'; Category = 'Sysinternals'; WingetId = 'Wagnardsoft.DisplayDriverUninstaller'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DDU*'; TechPack = $true },
 
         # === Hardware, SMART & Stress Testing ===
@@ -33,6 +39,7 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'AngryIP'; Name = 'Angry IP Scanner'; Category = 'NetBoot'; WingetId = 'angryziber.AngryIPScanner'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ipscan*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'WinSCP'; Name = 'WinSCP'; Category = 'NetBoot'; WingetId = 'WinSCP.WinSCP'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*WinSCP*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'PuTTY'; Name = 'PuTTY'; Category = 'NetBoot'; WingetId = 'PuTTY.PuTTY'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*putty*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'MobaXterm'; Name = 'MobaXterm'; Category = 'NetBoot'; WingetId = 'Mobatek.MobaXterm'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*MobaXterm*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'AnyDesk'; Name = 'AnyDesk'; Category = 'NetBoot'; WingetId = 'AnyDeskSoftwareGmbH.AnyDesk'; Source = 'winget'; SilentArgs = '--install "C:\Program Files (x86)\AnyDesk" --start-with-win --silent'; FilePattern = '*AnyDesk*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'RustDesk'; Name = 'RustDesk'; Category = 'NetBoot'; WingetId = 'RustDesk.RustDesk'; Source = 'winget'; SilentArgs = '--silent-install'; FilePattern = '*rustdesk*'; TechPack = $true },
         [PSCustomObject]@{ Id = 'TeamViewer'; Name = 'TeamViewer'; Category = 'NetBoot'; WingetId = 'TeamViewer.TeamViewer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeamViewer*'; TechPack = $false },
@@ -67,6 +74,7 @@ function Get-TechFlexAppCatalog {
 
         # === Essential Freeware & Cleanup ===
         [PSCustomObject]@{ Id = 'Chrome'; Name = 'Google Chrome'; Category = 'Freeware'; WingetId = 'Google.Chrome'; Source = 'winget'; SilentArgs = '/silent /install'; FilePattern = '*Chrome*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Firefox'; Name = 'Mozilla Firefox'; Category = 'Freeware'; WingetId = 'Mozilla.Firefox'; Source = 'winget'; SilentArgs = '-ms'; FilePattern = '*Firefox*'; TechPack = $false },
         [PSCustomObject]@{ Id = '7Zip'; Name = '7-Zip'; Category = 'Freeware'; WingetId = '7zip.7zip'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*7z*'; TechPack = $true },
         [PSCustomObject]@{ Id = 'WinRAR'; Name = 'WinRAR'; Category = 'Freeware'; WingetId = 'RARLab.WinRAR'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*winrar*|*wrar*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'VLC'; Name = 'VLC Media Player'; Category = 'Freeware'; WingetId = 'VideoLAN.VLC'; Source = 'winget'; SilentArgs = '/L=1033 /S'; FilePattern = '*vlc*'; TechPack = $false },
@@ -88,7 +96,7 @@ function Find-OfflineInstaller {
 
     if (-not (Test-Path -LiteralPath $OfflineDir)) { return $null }
 
-    $extensions = @('.msi', '.exe', '.msix', '.appx', '.msixbundle', '.appxbundle')
+    $extensions = @('.msi', '.exe', '.msix', '.appx', '.msixbundle', '.appxbundle', '.zip')
 
     foreach ($sub in @($App.Id, $App.WingetId)) {
         $subPath = Join-Path $OfflineDir $sub
@@ -119,7 +127,7 @@ function Get-OfflineRepositorySummary {
         New-Item -ItemType Directory -Path $OfflineDir -Force | Out-Null
     }
 
-    $extensions = @('.msi', '.exe', '.msix', '.appx', '.msixbundle', '.appxbundle')
+    $extensions = @('.msi', '.exe', '.msix', '.appx', '.msixbundle', '.appxbundle', '.zip')
     $files = Get-ChildItem -LiteralPath $OfflineDir -File -Recurse -ErrorAction SilentlyContinue |
         Where-Object { $extensions -contains $_.Extension.ToLowerInvariant() }
 
@@ -170,9 +178,26 @@ function Install-ToolkitApp {
                 & $log "MSI exited with code $($proc.ExitCode) for $($App.Name)" 'WARN'
                 return $false
             }
+            elseif ($ext -eq '.zip') {
+                $portableDest = Join-Path (Join-Path $env:ProgramFiles 'TechFlexPortable') $App.Id
+                if (-not (Test-Path -LiteralPath $portableDest)) {
+                    New-Item -ItemType Directory -Path $portableDest -Force | Out-Null
+                }
+                Expand-Archive -LiteralPath $localInstaller -DestinationPath $portableDest -Force
+                $setupInZip = Get-ChildItem -LiteralPath $portableDest -Filter '*setup*.exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($setupInZip) {
+                    $installArgs = if ($App.SilentArgs) { $App.SilentArgs } else { '/S' }
+                    $proc = Start-Process -FilePath $setupInZip.FullName -ArgumentList $installArgs -Wait -PassThru
+                    & $log "Extracted and ran $($setupInZip.Name) for $($App.Name) (ExitCode: $($proc.ExitCode))." 'OK'
+                }
+                else {
+                    & $log "Extracted portable tool $($App.Name) to $portableDest" 'OK'
+                }
+                return $true
+            }
             else {
-                $args = if ($App.SilentArgs) { $App.SilentArgs } else { '/S' }
-                $proc = Start-Process -FilePath $localInstaller -ArgumentList $args -Wait -PassThru
+                $installArgs = if ($App.SilentArgs) { $App.SilentArgs } else { '/S' }
+                $proc = Start-Process -FilePath $localInstaller -ArgumentList $installArgs -Wait -PassThru
                 if ($proc.ExitCode -in 0, 3010) {
                     & $log "Installed EXE: $($App.Name) (ExitCode: $($proc.ExitCode))" 'OK'
                     return $true
@@ -249,7 +274,7 @@ function Save-ToolkitAppOffline {
 
     $wgArgs = @('download', '--id', $App.WingetId, '--exact', '-d', $targetDir, '--accept-package-agreements', '--accept-source-agreements')
     if ($App.Source -eq 'msstore') {
-        $wgArgs += @('--source', 'msstore')
+        $wgArgs += @('--source', 'msstore', '--skip-license')
     }
 
     & $log "Downloading $($App.Name): winget $($wgArgs -join ' ')" 'INFO'
@@ -280,15 +305,24 @@ function Resolve-WinstallPackageIds {
     $trimmed = $InputText.Trim()
     if (-not $trimmed) { return @() }
 
-    # 1. If JSON (winstall.app export)
+    # 1. If JSON (winstall.app export OR winget export)
     if ($trimmed.StartsWith('{') -or $trimmed.StartsWith('[')) {
         try {
             $json = $trimmed | ConvertFrom-Json
-            $appsNode = if ($json.apps) { $json.apps } elseif ($json -is [System.Array]) { $json } else { @() }
-            foreach ($item in $appsNode) {
-                if ($item._id) { $ids.Add([string]$item._id) }
-                elseif ($item.id) { $ids.Add([string]$item.id) }
-                elseif ($item -is [string]) { $ids.Add($item) }
+            if ($json.Sources) {
+                foreach ($src in $json.Sources) {
+                    foreach ($pkg in $src.Packages) {
+                        if ($pkg.PackageIdentifier) { $ids.Add([string]$pkg.PackageIdentifier) }
+                    }
+                }
+            }
+            if ($ids.Count -eq 0) {
+                $appsNode = if ($json.apps) { $json.apps } elseif ($json -is [System.Array]) { $json } else { @() }
+                foreach ($item in $appsNode) {
+                    if ($item._id) { $ids.Add([string]$item._id) }
+                    elseif ($item.id) { $ids.Add([string]$item.id) }
+                    elseif ($item -is [string]) { $ids.Add($item) }
+                }
             }
         }
         catch { }
@@ -331,17 +365,17 @@ function Install-WinstallBundle {
     & $log "winstall parser detected $($pkgIds.Count) package(s): $($pkgIds -join ', ')" 'OK'
     $catalog = Get-TechFlexAppCatalog
     $installed = 0
-    foreach ($pid in $pkgIds) {
-        $match = $catalog | Where-Object { $_.WingetId -eq $pid } | Select-Object -First 1
+    foreach ($pkgId in $pkgIds) {
+        $match = $catalog | Where-Object { $_.WingetId -eq $pkgId } | Select-Object -First 1
         if (-not $match) {
             $match = [PSCustomObject]@{
-                Id          = ($pid -replace '[^A-Za-z0-9]', '')
-                Name        = $pid
+                Id          = ($pkgId -replace '[^A-Za-z0-9]', '')
+                Name        = $pkgId
                 Category    = 'Winstall'
-                WingetId    = $pid
-                Source      = if ($pid -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' }
+                WingetId    = $pkgId
+                Source      = if ($pkgId -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' }
                 SilentArgs  = '/S'
-                FilePattern = "*$pid*"
+                FilePattern = "*$pkgId*"
                 TechPack    = $false
             }
         }
@@ -350,4 +384,36 @@ function Install-WinstallBundle {
         }
     }
     return $installed
+}
+
+function Repair-WinGetEnvironment {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log 'Checking / repairing Windows Package Manager (winget)...' 'INFO'
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        if (Get-Command Repair-WinGetPackageManager -ErrorAction SilentlyContinue) {
+            Repair-WinGetPackageManager -AllUsers -Force -ErrorAction Stop | Out-Null
+            & $log 'WinGet repaired via Microsoft.WinGet.Client.' 'OK'
+            return $true
+        }
+        $wg = Get-Command winget.exe -ErrorAction SilentlyContinue
+        if ($wg) {
+            & $wg.Source source reset --force 2>&1 | Out-Null
+            & $wg.Source source update --disable-interactivity 2>&1 | Out-Null
+            & $log 'WinGet sources reset and updated.' 'OK'
+            return $true
+        }
+        $msixPath = Join-Path $env:TEMP 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle'
+        & $log 'Downloading latest Microsoft.DesktopAppInstaller from GitHub...' 'INFO'
+        Invoke-WebRequest -Uri 'https://github.com/microsoft/winget-cli/releases/latest/download/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle' -OutFile $msixPath -UseBasicParsing
+        Add-AppxPackage -Path $msixPath -ForceApplicationShutdown -ErrorAction Stop
+        Remove-Item -LiteralPath $msixPath -Force -ErrorAction SilentlyContinue
+        & $log 'WinGet installed/repaired successfully.' 'OK'
+        return $true
+    }
+    catch {
+        & $log "WinGet repair failed: $($_.Exception.Message)" 'ERR'
+        return $false
+    }
 }

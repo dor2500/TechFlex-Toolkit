@@ -10,7 +10,15 @@ function Get-WindowsUpdateControlStatus {
     try {
         $ux = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -ErrorAction SilentlyContinue
         if ($ux -and $ux.PauseUpdatesExpiryTime) {
-            $pausedUntil = "Paused until $($ux.PauseUpdatesExpiryTime.Substring(0, [math]::Min(10, $ux.PauseUpdatesExpiryTime.Length)))"
+            $parsedExp = [datetime]::MinValue
+            if ([datetime]::TryParse($ux.PauseUpdatesExpiryTime, [ref]$parsedExp)) {
+                if ($parsedExp.ToUniversalTime() -gt [datetime]::UtcNow) {
+                    $pausedUntil = "Paused until $($parsedExp.ToUniversalTime().ToString('yyyy-MM-dd'))"
+                }
+            }
+            else {
+                $pausedUntil = "Paused until $($ux.PauseUpdatesExpiryTime.Substring(0, [math]::Min(10, $ux.PauseUpdatesExpiryTime.Length)))"
+            }
         }
         $wuPol = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -ErrorAction SilentlyContinue
         if ($wuPol -and $wuPol.ExcludeWUDriversInQualityUpdate -eq 1) { $driversBlocked = $true }
@@ -82,6 +90,30 @@ function Set-NoAutoRebootPolicy {
     & $log $(if ($DisableReboot) { 'Disabled automatic Windows Update reboots (Notify mode enabled).' } else { 'Restored default Windows Update reboot behavior.' }) 'OK'
 }
 
+function Set-TargetReleaseVersionPolicy {
+    param(
+        [string]$TargetRelease = '24H2',
+        [string]$ProductVersion = 'Windows 11',
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+    if ([string]::IsNullOrWhiteSpace($TargetRelease)) {
+        if (Test-Path -LiteralPath $path) {
+            foreach ($n in @('TargetReleaseVersion', 'TargetReleaseVersionInfo', 'ProductVersion')) {
+                Remove-ItemProperty -Path $path -Name $n -ErrorAction SilentlyContinue
+            }
+        }
+        & $log 'Cleared TargetReleaseVersion feature update pin.' 'OK'
+        return
+    }
+    if (-not (Test-Path -LiteralPath $path)) { New-Item -Path $path -Force | Out-Null }
+    Set-ItemProperty -Path $path -Name 'ProductVersion' -Value $ProductVersion -Type String -Force
+    Set-ItemProperty -Path $path -Name 'TargetReleaseVersion' -Value 1 -Type DWord -Force
+    Set-ItemProperty -Path $path -Name 'TargetReleaseVersionInfo' -Value $TargetRelease.Trim() -Type String -Force
+    & $log "Pinned feature updates to $ProductVersion $TargetRelease." 'OK'
+}
+
 function Invoke-WingetUpgradeAll {
     param([scriptblock]$LogCallback)
     $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
@@ -90,10 +122,33 @@ function Invoke-WingetUpgradeAll {
         & $log 'winget.exe not found on this system.' 'ERR'
         return
     }
-    & $log 'Running: winget upgrade --all --accept-package-agreements --accept-source-agreements --silent' 'INFO'
-    & $wg.Source upgrade --all --accept-package-agreements --accept-source-agreements --silent 2>&1 | ForEach-Object {
-        $t = "$_".Trim()
-        if ($t -and $t -notmatch '^[\-\|\\\/\s]+$') { & $log "  $t" 'INFO' }
+    $wgArgs = 'upgrade --all --accept-package-agreements --accept-source-agreements --silent'
+    & $log "Running: winget $wgArgs" 'INFO'
+    try {
+        $psi = [System.Diagnostics.ProcessStartInfo]::new()
+        $psi.FileName = $wg.Source
+        $psi.Arguments = $wgArgs
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+        $psi.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $proc = [System.Diagnostics.Process]::Start($psi)
+        $errTask = $proc.StandardError.ReadToEndAsync()
+        while (-not $proc.StandardOutput.EndOfStream) {
+            $t = ($proc.StandardOutput.ReadLine() -replace "`0", '').Trim()
+            if ($t -and $t -notmatch '^[\-\|\\\/\s]+$') { & $log "  $t" 'INFO' }
+        }
+        $err = $errTask.GetAwaiter().GetResult()
+        $proc.WaitForExit()
+        foreach ($e in ($err -split "`r?`n")) {
+            $et = $e.Trim()
+            if ($et) { & $log "  $et" 'WARN' }
+        }
+        & $log "winget upgrade --all finished (ExitCode: $($proc.ExitCode))." $(if ($proc.ExitCode -eq 0) { 'OK' } else { 'WARN' })
     }
-    & $log 'winget upgrade --all finished.' 'OK'
+    catch {
+        & $log "winget upgrade failed: $($_.Exception.Message)" 'ERR'
+    }
 }

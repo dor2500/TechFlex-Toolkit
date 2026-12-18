@@ -2832,7 +2832,7 @@ dependencies = [
 
 [[package]]
 name = "techflex-toolkit-rust"
-version = "1.5.11"
+version = "1.5.14"
 dependencies = [
  "eframe",
  "serde_json",

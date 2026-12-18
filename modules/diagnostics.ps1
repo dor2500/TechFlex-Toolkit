@@ -47,6 +47,8 @@ function Invoke-DeepSystemDiagnostics {
     $processes = [System.Collections.Generic.List[psobject]]::new()
     $score = 100
 
+    $diagState = @{ Penalty = 0 }
+
     $addAlert = {
         param([string]$Severity, [string]$Category, [string]$Title, [string]$Detail, [int]$Penalty = 0)
         $alerts.Add([PSCustomObject]@{
@@ -55,9 +57,8 @@ function Invoke-DeepSystemDiagnostics {
             Issue    = $Title
             Action   = $Detail
         })
-        $script:diagScorePenalty += $Penalty
+        $diagState.Penalty += $Penalty
     }
-    $script:diagScorePenalty = 0
 
     # 1. Minidump & MEMORY.DMP scan
     & $log 'Scanning Minidump & crash dump files...' 'INFO'
@@ -275,10 +276,32 @@ function Invoke-DeepSystemDiagnostics {
 
     $rebootPending = $false
     try {
-        if ((Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or
+        $sm = Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name 'PendingFileRenameOperations' -ErrorAction SilentlyContinue
+        $hasRename = ($sm -and $sm.PendingFileRenameOperations -and @($sm.PendingFileRenameOperations).Count -gt 0)
+        if ($hasRename -or
+            (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or
             (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')) {
             $rebootPending = $true
-            & $addAlert 'WARN' 'Windows' 'System restart is pending (Updates / Servicing)' 'Reboot the PC to complete pending OS/driver changes.' 5
+            & $addAlert 'WARN' 'Windows' 'System restart is pending (Updates / Servicing / FileRename)' 'Reboot the PC to complete pending OS/driver changes.' 5
+        }
+    }
+    catch { }
+
+    # 6b. Security Posture: SMBv1 & Secure Boot
+    try {
+        if (Get-Command Get-SmbServerConfiguration -ErrorAction SilentlyContinue) {
+            $smb = Get-SmbServerConfiguration -ErrorAction SilentlyContinue
+            if ($smb -and $smb.EnableSMB1Protocol) {
+                & $addAlert 'WARN' 'Security' 'Legacy SMBv1 protocol is ENABLED' 'Disable SMBv1 via Disable-WindowsOptionalFeature -FeatureName SMB1Protocol for ransomware defense.' 8
+            }
+        }
+        if (Get-Command Confirm-SecureBootUEFI -ErrorAction SilentlyContinue) {
+            try {
+                if (-not (Confirm-SecureBootUEFI -ErrorAction Stop)) {
+                    & $addAlert 'INFO' 'Security' 'UEFI Secure Boot is disabled' 'Enable Secure Boot in UEFI firmware for stronger boot integrity.' 0
+                }
+            }
+            catch { }
         }
     }
     catch { }
@@ -305,7 +328,7 @@ function Invoke-DeepSystemDiagnostics {
         & $addAlert 'OK' 'System' 'No critical BSOD, hardware, or storage faults detected' 'All monitored diagnostics passed cleanly.' 0
     }
 
-    $finalScore = [math]::Max(0, [math]::Min(100, (100 - $script:diagScorePenalty)))
+    $finalScore = [math]::Max(0, [math]::Min(100, (100 - $diagState.Penalty)))
     $verdict = if ($finalScore -ge 85) { 'HEALTHY' } elseif ($finalScore -ge 60) { 'WARNING' } else { 'CRITICAL' }
 
     & $log "Deep Diagnostics completed: Score $finalScore/100 ($verdict), $($crashes.Count) crash records, $devFaults device faults." $(if ($verdict -eq 'HEALTHY') { 'OK' } elseif ($verdict -eq 'WARNING') { 'WARN' } else { 'ERR' })

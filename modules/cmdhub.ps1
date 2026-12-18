@@ -77,6 +77,9 @@ function Get-TechFlexCommandCatalog {
         [PSCustomObject]@{ Category = 'Security & Firewall'; Type = 'PowerShell'; Command = 'Get-MpThreatDetection | Format-Table -AutoSize'; Description = 'Recent Windows Defender threat detections' },
         [PSCustomObject]@{ Category = 'Security & Firewall'; Type = 'PowerShell'; Command = 'Get-LocalUser | Format-Table Name,Enabled,LastLogon -AutoSize'; Description = 'List local users and last logon times' },
         [PSCustomObject]@{ Category = 'Security & Firewall'; Type = 'PowerShell'; Command = 'Get-NetFirewallProfile | Format-Table Name,Enabled,DefaultInboundAction,DefaultOutboundAction -AutoSize'; Description = 'Firewall profile rules summary' },
+        [PSCustomObject]@{ Category = 'Security & Firewall'; Type = 'PowerShell'; Command = 'Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol,EnableSecuritySignature | Format-List'; Description = 'Check SMBv1 status and SMB server signing' },
+        [PSCustomObject]@{ Category = 'Security & Firewall'; Type = 'PowerShell'; Command = 'Confirm-SecureBootUEFI; Get-Tpm | Select-Object TpmPresent,TpmReady,ManufacturerVersionTxt'; Description = 'Check UEFI Secure Boot and TPM 2.0 readiness' },
+        [PSCustomObject]@{ Category = 'Repair & Disk'; Type = 'PowerShell'; Command = 'Stop-Service Spooler -Force; Remove-Item "$env:SystemRoot\System32\spool\PRINTERS\*" -Force -EA SilentlyContinue; Start-Service Spooler'; Description = 'Clear stuck print jobs and restart Print Spooler' },
 
         # === 7. Packages & PowerShell ===
         [PSCustomObject]@{ Category = 'Packages & PowerShell'; Type = 'CMD'; Command = 'winget list'; Description = 'List all installed packages known to winget' },
@@ -111,11 +114,12 @@ function Invoke-TechFlexCustomCommand {
             $psi.UseShellExecute = $false
             $psi.CreateNoWindow = $true
             $proc = [System.Diagnostics.Process]::Start($psi)
+            $stderrTask = $proc.StandardError.ReadToEndAsync()
             while (-not $proc.StandardOutput.EndOfStream) {
                 $line = ($proc.StandardOutput.ReadLine() -replace "`0", '').TrimEnd()
                 if ($line) { & $log "  $line" 'INFO' }
             }
-            $err = $proc.StandardError.ReadToEnd()
+            $err = $stderrTask.GetAwaiter().GetResult()
             $proc.WaitForExit()
             foreach ($eLine in ($err -split "`r?`n")) {
                 $t = $eLine.Trim()
@@ -125,11 +129,25 @@ function Invoke-TechFlexCustomCommand {
         }
         else {
             $sb = [scriptblock]::Create($CommandText)
-            & $sb 2>&1 | Out-String -Stream | ForEach-Object {
-                $t = "$_".TrimEnd()
-                if ($t) { & $log "  $t" 'INFO' }
+            $errCount = 0
+            & $sb 2>&1 | ForEach-Object {
+                if ($_ -is [System.Management.Automation.ErrorRecord]) {
+                    $errCount++
+                    & $log "  $($_.Exception.Message)" 'ERR'
+                }
+                else {
+                    ($_ | Out-String -Stream) | ForEach-Object {
+                        $t = "$_".TrimEnd()
+                        if ($t) { & $log "  $t" 'INFO' }
+                    }
+                }
             }
-            & $log 'PowerShell command completed.' 'OK'
+            if ($errCount -gt 0) {
+                & $log "PowerShell command finished with $errCount error(s)." 'WARN'
+            }
+            else {
+                & $log 'PowerShell command completed.' 'OK'
+            }
         }
     }
     catch {

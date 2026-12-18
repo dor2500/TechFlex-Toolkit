@@ -20,8 +20,13 @@ enum Tab {
     Drivers,
     Security,
     Backup,
+    CmdHub,
     Offline,
     SystemUpdates,
+}
+
+fn ps_quote(s: &str) -> String {
+    s.replace('\'', "''")
 }
 
 struct SharedState {
@@ -32,9 +37,12 @@ struct SharedState {
     ipv4: String,
     mac: String,
     windows_ver: String,
+    is_online: bool,
+    is_admin: bool,
 }
 
 struct TechFlexRustApp {
+    ctx: egui::Context,
     app_root: PathBuf,
     lang_he: bool,
     dark_mode: bool,
@@ -54,11 +62,18 @@ struct TechFlexRustApp {
     iso_os: usize,
     iso_rel: usize,
     iso_lang: usize,
+    iso_arch: usize,
     iso_user: String,
     iso_pass: String,
+    iso_src_path: String,
+    iso_out_path: String,
+    iso_disk_num: String,
     iso_bypass: bool,
     iso_oobe: bool,
     iso_debloat: bool,
+    // CmdHub
+    cmd_custom: String,
+    cmd_is_ps: bool,
 }
 
 impl TechFlexRustApp {
@@ -74,20 +89,38 @@ impl TechFlexRustApp {
                 .entry(egui::FontFamily::Proportional)
                 .or_default()
                 .insert(0, "segoe_ui".to_owned());
+            fonts
+                .families
+                .entry(egui::FontFamily::Monospace)
+                .or_default()
+                .push("segoe_ui".to_owned());
+        }
+        if let Ok(cour_bytes) = std::fs::read(r"C:\Windows\Fonts\cour.ttf") {
+            fonts
+                .font_data
+                .insert("courier_new".to_owned(), egui::FontData::from_owned(cour_bytes));
+            fonts
+                .families
+                .entry(egui::FontFamily::Monospace)
+                .or_default()
+                .insert(0, "courier_new".to_owned());
         }
         cc.egui_ctx.set_fonts(fonts);
 
         let shared = Arc::new(Mutex::new(SharedState {
-            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.5.12) | Root: {}", app_root.display())],
+            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.5.14) | Root: {}", app_root.display())],
             is_running: false,
             status: "Ready".to_string(),
             computer_name: std::env::var("COMPUTERNAME").unwrap_or_else(|_| "WORKSTATION".into()),
             ipv4: "...".to_string(),
             mac: "...".to_string(),
             windows_ver: "Windows 10/11".to_string(),
+            is_online: true,
+            is_admin: false,
         }));
 
         let app = Self {
+            ctx: cc.egui_ctx.clone(),
             app_root,
             lang_he: false,
             dark_mode: true,
@@ -102,11 +135,17 @@ impl TechFlexRustApp {
             iso_os: 0,
             iso_rel: 0,
             iso_lang: 0,
+            iso_arch: 0,
             iso_user: "Admin".to_string(),
             iso_pass: String::new(),
+            iso_src_path: String::new(),
+            iso_out_path: String::new(),
+            iso_disk_num: "1".to_string(),
             iso_bypass: true,
             iso_oobe: true,
             iso_debloat: true,
+            cmd_custom: "ipconfig /all".to_string(),
+            cmd_is_ps: false,
         };
         app.refresh_sysinfo();
         app
@@ -115,6 +154,7 @@ impl TechFlexRustApp {
     fn run_ps(&self, label: &str, ps_body: String) {
         let shared = Arc::clone(&self.shared);
         let root = self.app_root.clone();
+        let ctx = self.ctx.clone();
         let lbl = label.to_string();
 
         {
@@ -127,24 +167,21 @@ impl TechFlexRustApp {
             st.status = format!("Running: {}", lbl);
             st.logs.push(format!("[INFO] >>> {}", lbl));
         }
+        ctx.request_repaint();
 
         thread::spawn(move || {
-            let modules_dir = root.join("modules");
+            let modules_dir = ps_quote(&root.join("modules").display().to_string());
             let full_script = format!(
                 "$ErrorActionPreference='Continue'; \
-                . '{}\\sysinfo.ps1'; . '{}\\network.ps1'; . '{}\\apps.ps1'; \
-                . '{}\\office.ps1'; . '{}\\sysutils.ps1'; . '{}\\diagnostics.ps1'; \
-                . '{}\\ai_agent.ps1'; . '{}\\autorepair.ps1'; . '{}\\iso.ps1'; \
-                . '{}\\debloat.ps1'; . '{}\\drivers.ps1'; . '{}\\security.ps1'; \
-                . '{}\\backup.ps1'; . '{}\\updates.ps1'; \
+                . '{m}\\sysinfo.ps1'; . '{m}\\network.ps1'; . '{m}\\apps.ps1'; \
+                . '{m}\\office.ps1'; . '{m}\\sysutils.ps1'; . '{m}\\diagnostics.ps1'; \
+                . '{m}\\ai_agent.ps1'; . '{m}\\autorepair.ps1'; . '{m}\\iso.ps1'; \
+                . '{m}\\debloat.ps1'; . '{m}\\drivers.ps1'; . '{m}\\security.ps1'; \
+                . '{m}\\backup.ps1'; . '{m}\\updates.ps1'; . '{m}\\cmdhub.ps1'; \
                 $logCb = {{ param($m,$l='INFO') Write-Host \"[$l] $m\" }}; \
-                {}",
-                modules_dir.display(), modules_dir.display(), modules_dir.display(),
-                modules_dir.display(), modules_dir.display(), modules_dir.display(),
-                modules_dir.display(), modules_dir.display(), modules_dir.display(),
-                modules_dir.display(), modules_dir.display(), modules_dir.display(),
-                modules_dir.display(), modules_dir.display(),
-                ps_body
+                {body}",
+                m = modules_dir,
+                body = ps_body
             );
 
             let child = Command::new("powershell.exe")
@@ -156,25 +193,52 @@ impl TechFlexRustApp {
 
             match child {
                 Ok(mut proc) => {
+                    let stderr_handle = proc.stderr.take().map(|stderr| {
+                        let sh_err = Arc::clone(&shared);
+                        let ctx_err = ctx.clone();
+                        thread::spawn(move || {
+                            let reader = BufReader::new(stderr);
+                            for line in reader.lines().flatten() {
+                                let t = line.trim().to_string();
+                                if !t.is_empty() {
+                                    let mut st = sh_err.lock().unwrap();
+                                    st.logs.push(format!("[ERR] {}", t));
+                                    if st.logs.len() > 2000 { st.logs.drain(0..400); }
+                                    ctx_err.request_repaint();
+                                }
+                            }
+                        })
+                    });
+
                     if let Some(stdout) = proc.stdout.take() {
                         let reader = BufReader::new(stdout);
                         for line in reader.lines().flatten() {
                             let mut st = shared.lock().unwrap();
                             st.status = line.clone();
                             st.logs.push(line);
+                            if st.logs.len() > 2000 { st.logs.drain(0..400); }
+                            ctx.request_repaint();
                         }
                     }
-                    let _ = proc.wait();
+                    if let Some(h) = stderr_handle { let _ = h.join(); }
+                    let exit_ok = proc.wait().map(|s| s.success()).unwrap_or(false);
                     let mut st = shared.lock().unwrap();
-                    st.logs.push(format!("[OK] Finished: {}", lbl));
-                    st.status = "Ready".to_string();
+                    if exit_ok {
+                        st.logs.push(format!("[OK] Finished: {}", lbl));
+                        st.status = "Ready".to_string();
+                    } else {
+                        st.logs.push(format!("[WARN] Finished with non-zero exit status: {}", lbl));
+                        st.status = "Finished (Warnings)".to_string();
+                    }
                     st.is_running = false;
+                    ctx.request_repaint();
                 }
                 Err(e) => {
                     let mut st = shared.lock().unwrap();
                     st.logs.push(format!("[ERR] Failed to launch PowerShell: {}", e));
                     st.status = "Error".to_string();
                     st.is_running = false;
+                    ctx.request_repaint();
                 }
             }
         });
@@ -183,10 +247,11 @@ impl TechFlexRustApp {
     fn refresh_sysinfo(&self) {
         let shared = Arc::clone(&self.shared);
         let root = self.app_root.clone();
+        let ctx = self.ctx.clone();
         thread::spawn(move || {
             let cmd = format!(
                 ". '{}\\modules\\sysinfo.ps1'; Get-SystemDashboardInfo | ConvertTo-Json -Compress",
-                root.display()
+                ps_quote(&root.display().to_string())
             );
             if let Ok(out) = Command::new("powershell.exe")
                 .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &cmd])
@@ -200,6 +265,9 @@ impl TechFlexRustApp {
                         if let Some(s) = val.get("IPv4").and_then(|v| v.as_str()) { st.ipv4 = s.to_string(); }
                         if let Some(s) = val.get("MAC").and_then(|v| v.as_str()) { st.mac = s.to_string(); }
                         if let Some(s) = val.get("WindowsVersion").and_then(|v| v.as_str()) { st.windows_ver = s.to_string(); }
+                        if let Some(b) = val.get("IsOnline").and_then(|v| v.as_bool()) { st.is_online = b; }
+                        if let Some(b) = val.get("IsAdmin").and_then(|v| v.as_bool()) { st.is_admin = b; }
+                        ctx.request_repaint();
                     }
                 }
             }
@@ -222,7 +290,7 @@ impl eframe::App for TechFlexRustApp {
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.heading(egui::RichText::new("TechFlex Toolkit v1.5.12 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
+                ui.heading(egui::RichText::new("TechFlex Toolkit v1.5.14 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button(if he { "English / EN" } else { "עברית / HE" }).clicked() {
                         self.lang_he = !self.lang_he;
@@ -245,6 +313,13 @@ impl eframe::App for TechFlexRustApp {
                 ui.label(format!("MAC: {}", st.mac));
                 ui.separator();
                 ui.label(format!("OS: {}", st.windows_ver));
+                ui.separator();
+                let net_txt = if st.is_online { if he { "מחובר" } else { "Online" } } else { if he { "אופליין" } else { "Offline" } };
+                let net_col = if st.is_online { egui::Color32::from_rgb(74, 222, 128) } else { egui::Color32::from_rgb(251, 191, 36) };
+                ui.label(egui::RichText::new(net_txt).strong().color(net_col));
+                ui.separator();
+                let adm_txt = if st.is_admin { "Admin" } else { "User" };
+                ui.label(egui::RichText::new(adm_txt).color(if st.is_admin { egui::Color32::from_rgb(56, 189, 248) } else { egui::Color32::from_rgb(248, 113, 113) }));
             });
             ui.add_space(4.0);
         });
@@ -262,6 +337,9 @@ impl eframe::App for TechFlexRustApp {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button(if he { "נקה לוג" } else { "Clear" }).clicked() {
                         self.shared.lock().unwrap().logs.clear();
+                    }
+                    if ui.button(if he { "העתק לוג" } else { "Copy Log" }).clicked() {
+                        ctx.copy_text(logs.join("\n"));
                     }
                 });
             });
@@ -293,6 +371,7 @@ impl eframe::App for TechFlexRustApp {
                 (Tab::Drivers, if he { "דרייברים וחומרה" } else { "Drivers & Hardware" }),
                 (Tab::Security, if he { "אבטחה ו-Startup" } else { "Security & Startup" }),
                 (Tab::Backup, if he { "גיבוי והעברה" } else { "Backup & Migration" }),
+                (Tab::CmdHub, if he { "פקודות CMD / PS" } else { "CMD & PowerShell Hub" }),
                 (Tab::Offline, if he { "תיקיית אופליין" } else { "Offline Repository" }),
                 (Tab::SystemUpdates, if he { "מערכת, עדכונים ודיבלוט" } else { "System, Updates & Debloat" }),
             ];
@@ -324,7 +403,7 @@ impl eframe::App for TechFlexRustApp {
                         ui.add_space(8.0);
                         ui.horizontal(|ui| {
                             if ui.button(if he { "הרץ סריקת עומק" } else { "Run Full Deep Scan" }).clicked() {
-                                let root = self.app_root.display().to_string();
+                                let root = ps_quote(&self.app_root.display().to_string());
                                 let lang = if he { "he" } else { "en" };
                                 self.run_ps("Deep Scan + AI", format!("$r = Invoke-DeepSystemDiagnostics -LogCallback $logCb; $a = Invoke-AiDiagnosticAgent -AppRoot '{}' -Report $r -Lang '{}' -LogCallback $logCb; Write-Host $a.SummaryText", root, lang));
                             }
@@ -337,9 +416,9 @@ impl eframe::App for TechFlexRustApp {
                             ui.label(if he { "תאר תקלה ל-AI (ללא API):" } else { "Ask AI (Zero API):" });
                             ui.text_edit_singleline(&mut self.ai_prompt);
                             if ui.button(if he { "שלח ל-AI" } else { "Ask AI" }).clicked() {
-                                let root = self.app_root.display().to_string();
+                                let root = ps_quote(&self.app_root.display().to_string());
                                 let lang = if he { "he" } else { "en" };
-                                let q = self.ai_prompt.replace('\'', "''");
+                                let q = ps_quote(&self.ai_prompt);
                                 self.run_ps("AI Symptom Check", format!("$res = Invoke-LocalAiSymptomCheck -AppRoot '{}' -UserPrompt '{}' -Lang '{}' -LogCallback $logCb; Write-Host $res.AiResult.SummaryText", root, q, lang));
                             }
                         });
@@ -347,17 +426,22 @@ impl eframe::App for TechFlexRustApp {
                     Tab::Software => {
                         ui.heading(if he { "התקנות תוכנה, חבילת טכנאי ו-winstall" } else { "Software, Tech Pack & winstall.app" });
                         ui.add_space(8.0);
-                        if ui.button(if he { "התקן חבילת טכנאי (Sysinternals, DDU, BlueScreenView, CrystalDiskInfo, WizTree, 7zip...)" } else { "Install Core Tech Pack (Sysinternals, DDU, BlueScreenView, CrystalDiskInfo, WizTree, 7zip...)" }).clicked() {
-                            let off = self.app_root.join("OfflineApps").display().to_string();
-                            self.run_ps("Install Tech Pack", format!("foreach ($a in (Get-TechFlexAppCatalog | Where-Object {{ $_.TechPack }})) {{ Install-ToolkitApp -App $a -OfflineDir '{}' -LogCallback $logCb | Out-Null }}", off));
-                        }
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.button(if he { "התקן חבילת טכנאי (Sysinternals, DDU, BlueScreenView, CrystalDiskInfo, WizTree, 7zip...)" } else { "Install Core Tech Pack (Sysinternals, DDU, BlueScreenView, CrystalDiskInfo, WizTree, 7zip...)" }).clicked() {
+                                let off = ps_quote(&self.app_root.join("OfflineApps").display().to_string());
+                                self.run_ps("Install Tech Pack", format!("foreach ($a in (Get-TechFlexAppCatalog | Where-Object {{ $_.TechPack }})) {{ Install-ToolkitApp -App $a -OfflineDir '{}' -LogCallback $logCb | Out-Null }}", off));
+                            }
+                            if ui.button(if he { "תקן / התקן WinGet" } else { "Repair WinGet" }).clicked() {
+                                self.run_ps("Repair WinGet", "Repair-WinGetEnvironment -LogCallback $logCb | Out-Null".into());
+                            }
+                        });
                         ui.add_space(8.0);
                         ui.horizontal(|ui| {
                             ui.label("winstall.app:");
                             ui.text_edit_singleline(&mut self.winstall_cmd);
                             if ui.button(if he { "הרץ winstall" } else { "Run winstall" }).clicked() {
-                                let off = self.app_root.join("OfflineApps").display().to_string();
-                                let txt = self.winstall_cmd.replace('\'', "''");
+                                let off = ps_quote(&self.app_root.join("OfflineApps").display().to_string());
+                                let txt = ps_quote(&self.winstall_cmd);
                                 self.run_ps("winstall Bundle", format!("Install-WinstallBundle -InputText '{}' -OfflineDir '{}' -LogCallback $logCb | Out-Null", txt, off));
                             }
                         });
@@ -366,8 +450,16 @@ impl eframe::App for TechFlexRustApp {
                         ui.heading("Microsoft Office Deployment (2013–2024 / M365)");
                         ui.add_space(8.0);
                         let vers = ["M365 (O365ProPlusRetail)", "2024 (ProPlus2024Volume)", "2021 (ProPlus2021Volume)", "2019 (ProPlus2019Volume)", "2016 (ProPlusRetail)", "2013 (ProPlusRetail)"];
+                        let o_langs = ["Hebrew (he-il)", "English (en-us)", "Both (he-il + en-us)"];
+                        let o_archs = ["64-bit", "32-bit"];
                         egui::ComboBox::from_label("Version").selected_text(vers[self.office_ver]).show_ui(ui, |ui| {
                             for (i, v) in vers.iter().enumerate() { ui.selectable_value(&mut self.office_ver, i, *v); }
+                        });
+                        egui::ComboBox::from_label("Language").selected_text(o_langs[self.office_lang]).show_ui(ui, |ui| {
+                            for (i, l) in o_langs.iter().enumerate() { ui.selectable_value(&mut self.office_lang, i, *l); }
+                        });
+                        egui::ComboBox::from_label("Architecture").selected_text(o_archs[self.office_arch]).show_ui(ui, |ui| {
+                            for (i, a) in o_archs.iter().enumerate() { ui.selectable_value(&mut self.office_arch, i, *a); }
                         });
                         ui.horizontal(|ui| {
                             ui.label("Product Key:");
@@ -375,16 +467,22 @@ impl eframe::App for TechFlexRustApp {
                         });
                         ui.horizontal(|ui| {
                             if ui.button("Install Office").clicked() {
-                                let key = self.office_key.replace('\'', "''");
-                                let (vid, pid, ch) = match self.office_ver {
-                                    0 => ("M365", "O365ProPlusRetail", "Current"),
-                                    1 => ("2024", "ProPlus2024Volume", "PerpetualVL2024"),
-                                    2 => ("2021", "ProPlus2021Volume", "PerpetualVL2021"),
-                                    3 => ("2019", "ProPlus2019Volume", "PerpetualVL2019"),
-                                    4 => ("2016", "ProPlusRetail", "Broad"),
-                                    _ => ("2013", "ProPlusRetail", "Current"),
+                                let key = ps_quote(self.office_key.trim());
+                                let (vid, pid, ch, eng) = match self.office_ver {
+                                    0 => ("M365", "O365ProPlusRetail", "Current", "ODT"),
+                                    1 => ("2024", "ProPlus2024Volume", "PerpetualVL2024", "ODT"),
+                                    2 => ("2021", "ProPlus2021Volume", "PerpetualVL2021", "ODT"),
+                                    3 => ("2019", "ProPlus2019Volume", "PerpetualVL2019", "ODT"),
+                                    4 => ("2016", "ProPlusRetail", "Broad", "ODT"),
+                                    _ => ("2013", "ProPlusRetail", "Current", "ODT2013"),
                                 };
-                                self.run_ps("Deploy Office", format!("$xml = New-TechFlexOfficeXml -VersionId '{}' -ProductId '{}' -Channel '{}' -ProductKey '{}'; Invoke-OfficeDeployment -Engine 'ODT' -XmlContent $xml -Mode 'Configure' -LogCallback {{ param($m) Write-Host $m }}", vid, pid, ch, key));
+                                let lang_arr = match self.office_lang {
+                                    0 => "@('he-il')",
+                                    1 => "@('en-us')",
+                                    _ => "@('he-il','en-us')",
+                                };
+                                let arch = if self.office_arch == 1 { "32" } else { "64" };
+                                self.run_ps("Deploy Office", format!("$xml = New-TechFlexOfficeXml -VersionId '{}' -ProductId '{}' -Channel '{}' -Architecture '{}' -Languages {} -ProductKey '{}'; Invoke-OfficeDeployment -Engine '{}' -XmlContent $xml -Mode 'Configure' -LogCallback {{ param($m) Write-Host \"[INFO] $m\" }}", vid, pid, ch, arch, lang_arr, key, eng));
                             }
                             if ui.button("Scrub Existing Office").clicked() {
                                 self.run_ps("Scrub Office", "Invoke-TechFlexOfficeScrub -WorkDir (Join-Path $env:TEMP 'TechFlexOffice') -LogCallback $logCb".into());
@@ -397,6 +495,7 @@ impl eframe::App for TechFlexRustApp {
                         let os_list = ["Win11", "Win10", "Win81", "Srv2025", "Srv2022", "Srv2019"];
                         let rels = ["Latest", "26H2", "25H2", "24H2", "23H2", "22H2", "21H2"];
                         let langs = ["English", "Hebrew"];
+                        let archs = ["x64", "x86", "arm64"];
                         egui::ComboBox::from_label("OS").selected_text(os_list[self.iso_os]).show_ui(ui, |ui| {
                             for (i, o) in os_list.iter().enumerate() { ui.selectable_value(&mut self.iso_os, i, *o); }
                         });
@@ -405,6 +504,9 @@ impl eframe::App for TechFlexRustApp {
                         });
                         egui::ComboBox::from_label("Language").selected_text(langs[self.iso_lang]).show_ui(ui, |ui| {
                             for (i, l) in langs.iter().enumerate() { ui.selectable_value(&mut self.iso_lang, i, *l); }
+                        });
+                        egui::ComboBox::from_label("Arch").selected_text(archs[self.iso_arch]).show_ui(ui, |ui| {
+                            for (i, a) in archs.iter().enumerate() { ui.selectable_value(&mut self.iso_arch, i, *a); }
                         });
                         ui.checkbox(&mut self.iso_bypass, "Bypass Win11 TPM / SecureBoot / RAM / CPU");
                         ui.checkbox(&mut self.iso_oobe, "Skip OOBE & Microsoft Account (BypassNRO)");
@@ -415,43 +517,115 @@ impl eframe::App for TechFlexRustApp {
                             ui.label("Password:");
                             ui.text_edit_singleline(&mut self.iso_pass);
                         });
-                        if ui.button("Download ISO").clicked() {
-                            let os_id = os_list[self.iso_os];
-                            let rel = rels[self.iso_rel];
-                            let lng = langs[self.iso_lang];
-                            let out = self.app_root.join("OfflineISOs").display().to_string();
-                            self.run_ps("Download ISO", format!("$item = Get-WindowsIsoCatalog | Where-Object {{ $_.Id -eq '{}' }} | Select-Object -First 1; Invoke-DownloadWindowsIso -CatalogItem $item -Release '{}' -Language '{}' -OutDir '{}' -LogCallback $logCb", os_id, rel, lng, out));
-                        }
+                        ui.horizontal(|ui| {
+                            ui.label("Source ISO:");
+                            ui.text_edit_singleline(&mut self.iso_src_path);
+                            ui.label("USB Disk #:");
+                            ui.text_edit_singleline(&mut self.iso_disk_num);
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label("Custom Output ISO:");
+                            ui.text_edit_singleline(&mut self.iso_out_path);
+                        });
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.button("Download ISO").clicked() {
+                                let os_id = os_list[self.iso_os];
+                                let rel = rels[self.iso_rel];
+                                let lng = langs[self.iso_lang];
+                                let arch = archs[self.iso_arch];
+                                let out = ps_quote(&self.app_root.join("OfflineISOs").display().to_string());
+                                self.run_ps("Download ISO", format!("$item = Get-WindowsIsoCatalog | Where-Object {{ $_.Id -eq '{}' }} | Select-Object -First 1; Invoke-DownloadWindowsIso -CatalogItem $item -Release '{}' -Language '{}' -Architecture '{}' -OutDir '{}' -LogCallback $logCb", os_id, rel, lng, arch, out));
+                            }
+                            if ui.button("Build Custom .ISO").clicked() {
+                                let src = ps_quote(self.iso_src_path.trim());
+                                let dst = if self.iso_out_path.trim().is_empty() {
+                                    ps_quote(&self.app_root.join("OfflineISOs\\TechFlex-Custom.iso").display().to_string())
+                                } else {
+                                    ps_quote(self.iso_out_path.trim())
+                                };
+                                let off = ps_quote(&self.app_root.join("OfflineApps").display().to_string());
+                                let arch = if archs[self.iso_arch] == "x86" { "x86" } else if archs[self.iso_arch] == "arm64" { "arm64" } else { "amd64" };
+                                self.run_ps("Build Custom ISO", format!("$opts = @{{ BypassWin11=${}; SkipOobe=${}; AutoDebloat=${}; LocalUsername='{}'; LocalPassword='{}'; Architecture='{}'; OfflineAppsDir='{}'; AutoLogon=$true }}; New-CustomWindowsIso -SourceIsoPath '{}' -OutputIsoPath '{}' -CustomOptions $opts -LogCallback $logCb", self.iso_bypass, self.iso_oobe, self.iso_debloat, ps_quote(self.iso_user.trim()), ps_quote(&self.iso_pass), arch, off, src, dst));
+                            }
+                            if ui.button("Burn Local ISO to USB").clicked() {
+                                let src = ps_quote(self.iso_src_path.trim());
+                                let dnum: u32 = self.iso_disk_num.trim().parse().unwrap_or(1);
+                                let off = ps_quote(&self.app_root.join("OfflineApps").display().to_string());
+                                let arch = if archs[self.iso_arch] == "x86" { "x86" } else if archs[self.iso_arch] == "arm64" { "arm64" } else { "amd64" };
+                                self.run_ps("Burn ISO to USB", format!("$opts = @{{ BypassWin11=${}; SkipOobe=${}; AutoDebloat=${}; LocalUsername='{}'; LocalPassword='{}'; Architecture='{}'; OfflineAppsDir='{}'; AutoLogon=$true }}; Write-IsoToUsb -IsoPath '{}' -DiskNumber {} -CustomOptions $opts -LogCallback $logCb", self.iso_bypass, self.iso_oobe, self.iso_debloat, ps_quote(self.iso_user.trim()), ps_quote(&self.iso_pass), arch, off, src, dnum));
+                            }
+                        });
                     }
                     Tab::Drivers => {
                         ui.heading(if he { "דרייברים, BIOS וזיהוי חומרה" } else { "Drivers, BIOS & Hardware Inventory" });
-                        if ui.button("Show Full Hardware & License Inventory").clicked() {
-                            self.run_ps("Hardware Inventory", "Get-FullHardwareInventory | ForEach-Object { Write-Host \"[$($_.Category)] $($_.Component): $($_.Value)\" }".into());
-                        }
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.button("Show Full Hardware & License Inventory").clicked() {
+                                self.run_ps("Hardware Inventory", "Get-FullHardwareInventory | ForEach-Object { Write-Host \"[$($_.Category)] $($_.Component): $($_.Value)\" }".into());
+                            }
+                            if ui.button("Backup All Drivers").clicked() {
+                                let dst = ps_quote(&self.app_root.join("DriverBackup").display().to_string());
+                                self.run_ps("Backup Drivers", format!("Invoke-BackupAllDrivers -DestinationDir '{}' -LogCallback $logCb", dst));
+                            }
+                        });
                     }
                     Tab::Security => {
                         ui.heading(if he { "אבטחה, תוכניות הפעלה ומשתמשים" } else { "Security, Startup & Local Users" });
                         ui.horizontal(|ui| {
                             if ui.button("Defender Quick Scan").clicked() { self.run_ps("Defender Scan", "Invoke-DefenderQuickScan -LogCallback $logCb".into()); }
                             if ui.button("Enable All Firewalls").clicked() { self.run_ps("Enable Firewalls", "Enable-AllFirewallProfiles -LogCallback $logCb".into()); }
+                            if ui.button("Security Summary").clicked() { self.run_ps("Security Summary", "$s = Get-SecurityStatusSummary; Write-Host \"Defender: $($s.Defender) | Firewall: $($s.Firewall) | BitLocker: $($s.BitLocker)\"".into()); }
                         });
                     }
                     Tab::Backup => {
                         ui.heading(if he { "גיבוי, נקודת שחזור והעברה" } else { "Backup, Restore Point & Migration" });
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if ui.button("Create Restore Point").clicked() { self.run_ps("Restore Point", "Invoke-CreateRestorePoint -LogCallback $logCb".into()); }
                             if ui.button("Export Wi-Fi Profiles").clicked() {
-                                let out = self.app_root.join("WifiProfiles.txt").display().to_string();
+                                let out = ps_quote(&self.app_root.join("WifiProfiles.txt").display().to_string());
                                 self.run_ps("Export Wi-Fi", format!("Export-WifiProfilesBackup -OutTxtPath '{}' -LogCallback $logCb", out));
+                            }
+                            if ui.button("Export Installed Apps CSV").clicked() {
+                                let out = ps_quote(&self.app_root.join("InstalledApps.csv").display().to_string());
+                                self.run_ps("Export Apps", format!("Export-InstalledAppsList -OutCsvPath '{}' -LogCallback $logCb", out));
                             }
                         });
                     }
+                    Tab::CmdHub => {
+                        ui.heading(if he { "מרכז פקודות CMD ו-PowerShell" } else { "CMD & PowerShell Command Hub" });
+                        ui.add_space(6.0);
+                        ui.horizontal(|ui| {
+                            ui.checkbox(&mut self.cmd_is_ps, "PowerShell");
+                            ui.text_edit_singleline(&mut self.cmd_custom);
+                            if ui.button(if he { "הרץ פקודה" } else { "Run Command" }).clicked() {
+                                let shell = if self.cmd_is_ps { "PowerShell" } else { "CMD" };
+                                let cmd_txt = ps_quote(self.cmd_custom.trim());
+                                self.run_ps("Custom Command", format!("Invoke-TechFlexCustomCommand -CommandText '{}' -ShellType '{}' -LogCallback $logCb", cmd_txt, shell));
+                            }
+                        });
+                        ui.add_space(6.0);
+                        if ui.button(if he { "הצג קטלוג פקודות (75+)" } else { "List All 75+ Categorized Commands" }).clicked() {
+                            self.run_ps("Command Catalog", "Get-TechFlexCommandCatalog | ForEach-Object { Write-Host \"[$($_.Category) | $($_.Type)] $($_.Command) -- $($_.Description)\" }".into());
+                        }
+                    }
                     Tab::Offline => {
                         ui.heading(if he { "מאגר אופליין" } else { "Offline Repository" });
-                        if ui.button("Open OfflineApps Folder").clicked() {
-                            let p = self.app_root.join("OfflineApps").display().to_string();
-                            let _ = Command::new("explorer.exe").arg(p).spawn();
-                        }
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.button("Open OfflineApps Folder").clicked() {
+                                let p = self.app_root.join("OfflineApps");
+                                let _ = std::fs::create_dir_all(&p);
+                                let _ = Command::new("explorer.exe").arg(p).spawn();
+                            }
+                            if ui.button("Open OfflineOffice Folder").clicked() {
+                                let p = self.app_root.join("OfflineOffice");
+                                let _ = std::fs::create_dir_all(&p);
+                                let _ = Command::new("explorer.exe").arg(p).spawn();
+                            }
+                            if ui.button("Open OfflineISOs Folder").clicked() {
+                                let p = self.app_root.join("OfflineISOs");
+                                let _ = std::fs::create_dir_all(&p);
+                                let _ = Command::new("explorer.exe").arg(p).spawn();
+                            }
+                        });
                     }
                     Tab::SystemUpdates => {
                         ui.heading(if he { "כלי מערכת, עדכונים ודיבלוט" } else { "System Tools, Update Control & Debloat" });
@@ -464,6 +638,7 @@ impl eframe::App for TechFlexRustApp {
                             if ui.button("Block Driver Updates").clicked() { self.run_ps("Block Driver WU", "Set-DriverUpdatesBlocked -Block $true -LogCallback $logCb".into()); }
                             if ui.button("Disable Auto-Reboot").clicked() { self.run_ps("Disable Auto-Reboot", "Set-NoAutoRebootPolicy -DisableReboot $true -LogCallback $logCb".into()); }
                             if ui.button("Update All Apps (winget)").clicked() { self.run_ps("winget upgrade --all", "Invoke-WingetUpgradeAll -LogCallback $logCb".into()); }
+                            if ui.button("Clear Temp Cache").clicked() { self.run_ps("Clear Temp", "Invoke-ClearTempCache -LogCallback $logCb".into()); }
                             if ui.button("Safe Windows Debloat").clicked() { self.run_ps("Debloat", "Invoke-WindowsDebloat -LogCallback $logCb".into()); }
                         });
                     }
@@ -478,6 +653,11 @@ fn resolve_app_root() -> PathBuf {
         if let Some(dir) = exe.parent() {
             if dir.join("modules").exists() {
                 return dir.to_path_buf();
+            }
+            if let Some(parent1) = dir.parent() {
+                if parent1.join("modules").exists() {
+                    return parent1.to_path_buf();
+                }
             }
             if let Some(p1) = dir.parent().and_then(|d| d.parent()).and_then(|d| d.parent()) {
                 if p1.join("modules").exists() {

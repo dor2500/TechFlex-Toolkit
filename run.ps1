@@ -39,7 +39,14 @@ $extractTemp = Join-Path $env:TEMP 'TechFlex-Toolkit-Extract'
 $zipUrl = 'https://github.com/dor2500/TechFlex-Toolkit/archive/refs/heads/main.zip'
 
 Write-Host 'Downloading TechFlex-Toolkit from GitHub...' -ForegroundColor Cyan
-Invoke-WebRequest -Uri $zipUrl -OutFile $zipPath -UseBasicParsing
+$prevProg = $ProgressPreference
+$ProgressPreference = 'SilentlyContinue'
+try {
+    Invoke-WebRequest -Uri $zipUrl -OutFile $zipPath -UseBasicParsing
+}
+finally {
+    $ProgressPreference = $prevProg
+}
 
 if (Test-Path -LiteralPath $extractTemp) { Remove-Item -LiteralPath $extractTemp -Recurse -Force }
 Expand-Archive -Path $zipPath -DestinationPath $extractTemp -Force
@@ -61,9 +68,11 @@ foreach ($item in @('TechFlex-Toolkit.ps1', 'run.ps1', 'modules', 'languages', '
     }
 }
 
-$offlineApps = Join-Path $installRoot 'OfflineApps'
-if (-not (Test-Path -LiteralPath $offlineApps)) {
-    New-Item -ItemType Directory -Path $offlineApps -Force | Out-Null
+foreach ($dirName in @('OfflineApps', 'OfflineOffice', 'OfflineISOs', 'AiMemory')) {
+    $d = Join-Path $installRoot $dirName
+    if (-not (Test-Path -LiteralPath $d)) {
+        New-Item -ItemType Directory -Path $d -Force | Out-Null
+    }
 }
 
 Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue

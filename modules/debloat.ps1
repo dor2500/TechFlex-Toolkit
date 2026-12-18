@@ -7,6 +7,7 @@ function Invoke-WindowsDebloat {
         [bool]$DisableTelemetry = $true,
         [bool]$DisableBingAndAds = $true,
         [bool]$ClassicContextAndExtensions = $true,
+        [bool]$DisableCopilotAndAi = $false,
         [scriptblock]$LogCallback
     )
 
@@ -99,5 +100,47 @@ function Invoke-WindowsDebloat {
         & $log 'Explorer UX tweaks applied (take effect on Explorer restart / next sign-in).' 'OK'
     }
 
+    if ($DisableCopilotAndAi) {
+        & $log 'Disabling Windows Copilot & Windows Recall / AI Data Analysis policies...' 'INFO'
+        $aiRegs = @(
+            @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot'; Name = 'TurnOffWindowsCopilot'; Value = 1 },
+            @{ Path = 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot'; Name = 'TurnOffWindowsCopilot'; Value = 1 },
+            @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'; Name = 'DisableAIDataAnalysis'; Value = 1 }
+        )
+        foreach ($r in $aiRegs) {
+            if (-not (Test-Path -LiteralPath $r.Path)) { New-Item -Path $r.Path -Force | Out-Null }
+            Set-ItemProperty -Path $r.Path -Name $r.Name -Value $r.Value -Type DWord -Force -ErrorAction SilentlyContinue
+        }
+        & $log 'Copilot & Windows AI Recall policies disabled.' 'OK'
+    }
+
     & $log '=== Windows Debloat & Optimization Complete ===' 'OK'
+}
+
+function Restore-WindowsDebloatDefaults {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log 'Restoring Windows Debloat & Explorer defaults...' 'INFO'
+
+    $removeProps = @(
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; Name = 'AllowTelemetry' },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'EnableActivityFeed' },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'PublishUserActivities' },
+        @{ Path = 'HKCU:\Software\Policies\Microsoft\Windows\Explorer'; Name = 'DisableSearchBoxSuggestions' },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent'; Name = 'DisableWindowsConsumerFeatures' },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot'; Name = 'TurnOffWindowsCopilot' },
+        @{ Path = 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot'; Name = 'TurnOffWindowsCopilot' },
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'; Name = 'DisableAIDataAnalysis' }
+    )
+    foreach ($item in $removeProps) {
+        if (Test-Path -LiteralPath $item.Path) {
+            Remove-ItemProperty -Path $item.Path -Name $item.Name -ErrorAction SilentlyContinue
+        }
+    }
+
+    $clsidRoot = 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}'
+    if (Test-Path -LiteralPath $clsidRoot) {
+        Remove-Item -LiteralPath $clsidRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    & $log 'Windows UI & policy defaults restored (restart Explorer or sign out to see modern context menu).' 'OK'
 }

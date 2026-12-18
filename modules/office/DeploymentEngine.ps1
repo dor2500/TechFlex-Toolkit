@@ -229,7 +229,16 @@ function Invoke-OfficeDeployment {
     $doing = if ($Mode -eq 'Download') { 'downloading' } else { 'downloading and installing' }
     & $log "Microsoft's setup is $doing Office. This can take a while."
 
-    $proc = Start-Process -FilePath $setupExe -ArgumentList "$odtArg `"$configXmlPath`"" -Wait -PassThru
+    $proc = Start-Process -FilePath $setupExe -ArgumentList "$odtArg `"$configXmlPath`"" -PassThru
+    $elapsed = 0
+    while (-not $proc.HasExited) {
+        Start-Sleep -Seconds 5
+        $elapsed += 5
+        if ($elapsed % 15 -eq 0) {
+            & $log "  Microsoft Office $doing in progress... (${elapsed}s elapsed)"
+        }
+    }
+    $proc.WaitForExit()
     & $log "Office setup exited with code: $($proc.ExitCode)"
     return $proc.ExitCode
 }

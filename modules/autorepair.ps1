@@ -1,4 +1,4 @@
-# autorepair.ps1
+﻿# autorepair.ps1
 # Interactive Scan & Auto-Fix engine: detects fixable Windows, service, network, Defender, temp, and integrity issues,
 # presents a clear list to the user, and repairs approved items automatically.
 
@@ -83,30 +83,42 @@ function Get-FixableSystemIssues {
     }
     catch { }
 
-    # 5. DNS Resolution / Network Flush
+    # 5. DNS Resolution / Network Flush (avoid false positive on air-gapped LANs)
     try {
         $upAdapter = Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | Select-Object -First 1
         if ($upAdapter) {
-            $dnsOk = $false
+            $extReachable = $false
             try {
-                [System.Net.Dns]::GetHostAddresses('www.microsoft.com') | Out-Null
-                $dnsOk = $true
+                $p = [System.Net.NetworkInformation.Ping]::new()
+                try {
+                    if ($p.Send('1.1.1.1', 900).Status -eq [System.Net.NetworkInformation.IPStatus]::Success) { $extReachable = $true }
+                }
+                finally { $p.Dispose() }
             }
             catch { }
-            if (-not $dnsOk) {
-                $fixes.Add([PSCustomObject]@{
-                    Id      = 'RepairDnsNet'
-                    TitleEn = 'Flush DNS cache & reset Winsock (DNS resolution failed)'
-                    TitleHe = 'ניקוי מטמון DNS ואיפוס Winsock (זוהה כשל בפענוח כתובות)'
-                    Targets = @()
-                })
+
+            if ($extReachable) {
+                $dnsOk = $false
+                try {
+                    [System.Net.Dns]::GetHostAddresses('www.microsoft.com') | Out-Null
+                    $dnsOk = $true
+                }
+                catch { }
+                if (-not $dnsOk) {
+                    $fixes.Add([PSCustomObject]@{
+                        Id      = 'RepairDnsNet'
+                        TitleEn = 'Flush DNS cache & reset Winsock (DNS resolution failed)'
+                        TitleHe = 'ניקוי מטמון DNS ואיפוס Winsock (זוהה כשל בפענוח כתובות)'
+                        Targets = @()
+                    })
+                }
             }
         }
     }
     catch { }
 
     # 6. System Integrity Repair (if BSODs or multiple AppCrashes detected)
-    if ($DiagReport -and ($DiagReport.BugCheckCount -gt 0 -or $DiagReport.DumpCount -gt 0 -or $DiagReport.Alerts | Where-Object { $_.Category -eq 'Software' })) {
+    if ($DiagReport -and ($DiagReport.BugCheckCount -gt 0 -or $DiagReport.DumpCount -gt 0 -or @($DiagReport.Alerts | Where-Object { $_.Category -eq 'Software' }).Count -gt 0)) {
         $fixes.Add([PSCustomObject]@{
             Id      = 'RepairSystemFiles'
             TitleEn = 'Run DISM /RestoreHealth + SFC /scannow (BSOD/Crash integrity repair)'
@@ -131,6 +143,9 @@ function Invoke-AutoFixPlan {
     }
 
     & $log "=== Starting Guided Auto-Fix ($($Fixes.Count) task(s)) ===" 'INFO'
+    if (Get-Command Invoke-CreateRestorePoint -ErrorAction SilentlyContinue) {
+        Invoke-CreateRestorePoint -Description 'TechFlex Pre-AutoFix' -LogCallback $LogCallback
+    }
     foreach ($fix in $Fixes) {
         & $log "Applying fix: $($fix.TitleEn)" 'INFO'
         switch ($fix.Id) {

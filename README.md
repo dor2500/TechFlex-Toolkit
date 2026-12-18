@@ -80,7 +80,7 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - **Network Connections** shortcut (`ncpa.cpl`) + live active adapters table.
 
 ### 📦 Hybrid Software & Microsoft Store Engine (`modules/apps.ps1`)
-1. Checks local `./OfflineApps/` first (supports `.exe`, `.msi`, `.msix`, `.appx`).
+1. Checks local `./OfflineApps/` first (supports `.exe`, `.msi`, `.msix`, `.appx`, and portable `.zip` archives).
 2. Falls back to `winget` (`--silent --accept-package-agreements --accept-source-agreements`) when online.
 3. Includes **Download for Offline** to pre-stage packages onto a USB drive.
 - **Store Apps:** Company Portal (`9WZDNCRFJ3PZ`), Adobe Acrobat Reader DC
@@ -107,21 +107,21 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 
 ### 🚗 Drivers, BIOS & Hardware Inventory (`modules/drivers.ps1`)
 - **Backup & Restore All 3rd-Party Drivers:** 1-click `pnputil /export-driver *` before formatting and `pnputil /add-driver *.inf /subdirs /install` after clean install.
-- **Full Hardware & License Inspector:** Motherboard, BIOS Version & Serial, CPU, GPU VRAM/Driver, RAM DIMM slots/speeds, Windows Activation status, and UEFI/BIOS embedded OA3 key.
+- **Full Hardware & License Inspector:** Motherboard, BIOS Version & Serial, CPU, 64-bit GPU VRAM/Driver, Laptop Battery Health `%`, RAM DIMM slots/speeds, Windows Activation status, and UEFI/BIOS embedded OA3 key.
 
 ### 🔐 Security, Startup & Local Users (`modules/security.ps1`)
 - **Defender, Firewall & BitLocker Dashboard:** 1-click **Defender Quick Scan** and **Enable All Firewalls**.
 - **Startup Manager & Local Users:** Inspect and remove unwanted Startup items, view local users/admins, and create new local Administrator accounts.
 
 ### 💾 Backup, Restore Point & Migration (`modules/backup.ps1`)
-- **Multi-Threaded User Profile Backup (`robocopy /MT:8`):** Backs up Desktop, Documents, Downloads, Pictures, and Chrome Bookmarks.
-- **System Restore Point, Installed Apps CSV & Saved Wi-Fi Profiles Export:** 1-click migration prep before OS reinstalls.
+- **Multi-Threaded User Profile Backup (`robocopy /MT:8`):** Backs up Desktop, Documents, Downloads, Pictures, and Chrome / Microsoft Edge / Firefox bookmarks.
+- **System Restore Point, BitLocker Recovery Keys, `winget export` JSON, Installed Apps CSV & Saved Wi-Fi Profiles Export:** 1-click migration prep before OS reinstalls.
 
 ### 🔄 Windows & App Update Control (`modules/updates.ps1`)
-- **Pause Windows Updates (35 Days) / Resume**, **Block / Allow Automatic Driver Updates**, **Disable Automatic Reboots**, and **1-Click `winget upgrade --all`**.
+- **Pause Windows Updates (35 Days) / Resume**, **Block / Allow Automatic Driver Updates**, **Disable Automatic Reboots**, **Pin `TargetReleaseVersion` (`24H2`/`25H2`)**, and **1-Click `winget upgrade --all`**.
 
 ### 🦀 Native Rust Desktop UI (`rust-ui/`)
-- Includes a native **Rust (`eframe` / `egui`)** desktop GUI (`TechFlex-Toolkit-Rust.exe`) alongside the PowerShell WPF GUI, streaming all `modules/*.ps1` actions in real time.
+- Includes a native **Rust (`eframe` / `egui`)** desktop GUI (`TechFlex-Toolkit-Rust.exe`) alongside the PowerShell WPF GUI, with full Hebrew font support, live `request_repaint()` console + `Copy Log`, `CmdHub`, `Custom ISO / USB` builder, `Office` (`ODT2013` + Lang/Arch), and streaming of all `modules/*.ps1` actions.
 
 ### ⌨️ CMD & PowerShell Technician Hub (`modules/cmdhub.ps1`)
 - **69+ Categorized Windows CMD & PowerShell Commands:** Filter by 7 categories (`Network & DNS`, `System & Hardware`, `Repair & Disk`, `Processes & Services`, `Event Logs & Updates`, `Security & Firewall`, `Packages & PowerShell`) or search by keyword, run in 1 click with live output, or execute any custom CMD/PowerShell command.

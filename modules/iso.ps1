@@ -154,8 +154,8 @@ function Invoke-DownloadWindowsIso {
         $stdout = $proc.StandardOutput.ReadToEnd()
         $stderr = $proc.StandardError.ReadToEnd()
         $proc.WaitForExit()
-        $found = ($stdout -split "`r?`n" | Where-Object { $_ -match '^https?://' } | Select-Object -Last 1)
-        return @{ Url = $found; Stderr = $stderr }
+        $errLines = @($stdout -split "`r?`n" | Where-Object { $_ -and $_ -notmatch '^https?://' } | Select-Object -Last 3) -join ' | '
+        return @{ Url = $found; Stderr = $(if ($stderr.Trim()) { $stderr.Trim() } else { $errLines }) }
     }
 
     $res = & $runFidoUrl "$relArg$edArg -Lang `"$Language`" -Arch $Architecture"
@@ -174,6 +174,7 @@ function Invoke-DownloadWindowsIso {
     & $log "Resolved Microsoft CDN URL: $($url.Substring(0, [math]::Min(90, $url.Length)))..." 'OK'
     $fileName = "$($CatalogItem.Id)-$Release-$Language-$Architecture.iso" -replace '[^A-Za-z0-9\.\-_]', '_'
     $isoPath = Join-Path $OutDir $fileName
+    $partialIso = "$isoPath.partial"
     & $log "Downloading ISO to $isoPath (this may take several minutes)..." 'INFO'
 
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -181,7 +182,9 @@ function Invoke-DownloadWindowsIso {
     $resp = $req.GetResponse()
     $totalBytes = $resp.ContentLength
     $inStream = $resp.GetResponseStream()
-    $outStream = [System.IO.File]::Create($isoPath)
+    if (Test-Path -LiteralPath $partialIso) { Remove-Item -LiteralPath $partialIso -Force -ErrorAction SilentlyContinue }
+    $outStream = [System.IO.File]::Create($partialIso)
+    $downloadOk = $false
     try {
         $buf = New-Object byte[] 65536
         $readTotal = 0L
@@ -201,12 +204,17 @@ function Invoke-DownloadWindowsIso {
                 $lastReport = Get-Date
             }
         }
+        $downloadOk = $true
     }
     finally {
         $outStream.Close()
         $inStream.Close()
         $resp.Close()
+        if (-not $downloadOk -and (Test-Path -LiteralPath $partialIso)) {
+            Remove-Item -LiteralPath $partialIso -Force -ErrorAction SilentlyContinue
+        }
     }
+    Move-Item -LiteralPath $partialIso -Destination $isoPath -Force
 
     & $log "ISO downloaded successfully: $isoPath" 'OK'
     return $isoPath
@@ -216,6 +224,7 @@ function Write-IsoToUsb {
     param(
         [Parameter(Mandatory)][string]$IsoPath,
         [Parameter(Mandatory)][int]$DiskNumber,
+        [hashtable]$CustomOptions = $null,
         [scriptblock]$LogCallback
     )
 
@@ -236,7 +245,15 @@ function Write-IsoToUsb {
     & $log "Preparing USB Disk #$DiskNumber ($($disk.FriendlyName))..." 'INFO'
     Clear-Disk -Number $DiskNumber -RemoveData -RemoveOEM -Confirm:$false -ErrorAction Stop
     Initialize-Disk -Number $DiskNumber -PartitionStyle GPT -ErrorAction Stop
-    $part = New-Partition -DiskNumber $DiskNumber -UseMaximumSize -AssignDriveLetter -ErrorAction Stop
+    # Windows refuses to format FAT32 partitions larger than 32 GB
+    $maxFat32 = [int64](31.9GB)
+    if ($disk.Size -gt $maxFat32) {
+        & $log 'USB drive exceeds 32 GB; creating a 31.9 GB FAT32 UEFI boot partition...' 'INFO'
+        $part = New-Partition -DiskNumber $DiskNumber -Size $maxFat32 -AssignDriveLetter -ErrorAction Stop
+    }
+    else {
+        $part = New-Partition -DiskNumber $DiskNumber -UseMaximumSize -AssignDriveLetter -ErrorAction Stop
+    }
     $usbLetter = $part.DriveLetter
     & $log "Formatting ${usbLetter}: as FAT32 (UEFI compatible)..." 'INFO'
     Format-Volume -DriveLetter $usbLetter -FileSystem FAT32 -NewFileSystemLabel 'TECHFLEX_OS' -Confirm:$false -ErrorAction Stop | Out-Null
@@ -259,6 +276,7 @@ function Write-IsoToUsb {
         if ($needsSplit) {
             & $log 'install.wim exceeds 4GB FAT32 limit — copying base files and splitting WIM via DISM...' 'INFO'
             & robocopy.exe $srcRoot $dstRoot /E /XF install.wim /NFL /NDL /NJH /NJS | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy failed copying ISO files to USB (ExitCode: $LASTEXITCODE)." }
             $dstSources = Join-Path $dstRoot 'sources'
             if (-not (Test-Path -LiteralPath $dstSources)) { New-Item -ItemType Directory -Path $dstSources -Force | Out-Null }
             $swmOut = Join-Path $dstSources 'install.swm'
@@ -267,10 +285,12 @@ function Write-IsoToUsb {
                 $t = "$_".Trim()
                 if ($t) { & $log "  $t" 'INFO' }
             }
+            if ($LASTEXITCODE -ne 0) { throw "DISM /Split-Image failed with ExitCode $LASTEXITCODE." }
         }
         else {
             & $log "Copying ISO contents from $srcRoot to $dstRoot ..." 'INFO'
             & robocopy.exe $srcRoot $dstRoot /E /NFL /NDL /NJH /NJS | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy failed copying ISO files to USB (ExitCode: $LASTEXITCODE)." }
         }
 
         $bootsect = Join-Path $srcRoot 'boot\bootsect.exe'
@@ -329,26 +349,29 @@ function New-TechFlexAutounattendXml {
 
     $specBlock = ''
     if ($SkipOobe -or $compNameXml) {
-        $bypassRun = if ($SkipOobe) {
-@"
+        $specComponents = [System.Text.StringBuilder]::new()
+        if ($SkipOobe) {
+            [void]$specComponents.AppendLine(@"
+    <component name="Microsoft-Windows-Deployment" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
       <RunSynchronous>
         <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
       </RunSynchronous>
-"@
-        } else { '' }
-        $specBlock = @"
-  <settings pass="specialize">
-    <component name="Microsoft-Windows-Deployment" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-$bypassRun    </component>
+    </component>
+"@)
+        }
+        if ($compNameXml) {
+            [void]$specComponents.AppendLine(@"
     <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
 $compNameXml    </component>
-  </settings>
-"@
+"@)
+        }
+        $specBlock = "  <settings pass=`"specialize`">`r`n$($specComponents.ToString())  </settings>`r`n"
     }
 
     $userAccountsXml = ''
     $autoLogonXml = ''
-    if (-not [string]::IsNullOrWhiteSpace($LocalUsername)) {
+    $reservedUsers = @('administrator', 'guest', 'defaultaccount', 'wdagutilityaccount')
+    if (-not [string]::IsNullOrWhiteSpace($LocalUsername) -and ($reservedUsers -notcontains $LocalUsername.Trim().ToLowerInvariant())) {
         $escUser = [System.Security.SecurityElement]::Escape($LocalUsername.Trim())
         $escPass = [System.Security.SecurityElement]::Escape($LocalPassword)
         $userAccountsXml = @"
@@ -434,6 +457,7 @@ function Apply-CustomUnattendedToRoot {
     $hasDebloat = [bool]$CustomOptions.AutoDebloat
     $hasPost = ($hasApps -or $hasDebloat)
 
+    $archVal = if ([string]$CustomOptions.Architecture -eq 'x86') { 'x86' } elseif ([string]$CustomOptions.Architecture -eq 'arm64') { 'arm64' } else { 'amd64' }
     $xml = New-TechFlexAutounattendXml `
         -BypassWin11 ([bool]$CustomOptions.BypassWin11) `
         -SkipOobe ([bool]$CustomOptions.SkipOobe) `
@@ -441,7 +465,8 @@ function Apply-CustomUnattendedToRoot {
         -LocalUsername ([string]$CustomOptions.LocalUsername) `
         -LocalPassword ([string]$CustomOptions.LocalPassword) `
         -ComputerName ([string]$CustomOptions.ComputerName) `
-        -AutoLogon ([bool]$CustomOptions.AutoLogon)
+        -AutoLogon ([bool]$CustomOptions.AutoLogon) `
+        -Architecture $archVal
     $unattendPath = Join-Path $TargetRoot 'autounattend.xml'
     [System.IO.File]::WriteAllText($unattendPath, $xml, [System.Text.UTF8Encoding]::new($false))
     & $log "Injected autounattend.xml (BypassWin11=$($CustomOptions.BypassWin11), SkipOobe=$($CustomOptions.SkipOobe), PostInstall=$hasPost)." 'OK'
@@ -471,6 +496,8 @@ function Apply-CustomUnattendedToRoot {
 
         if ($hasApps) {
             [void]$sb.AppendLine('# === Post-Install Software (OfflineApps first, then winget) ===')
+            [void]$sb.AppendLine('if (Get-Command winget.exe -ErrorAction SilentlyContinue) { winget source update --disable-interactivity | Out-Null }')
+            $catalog = if (Get-Command Get-TechFlexAppCatalog -ErrorAction SilentlyContinue) { @(Get-TechFlexAppCatalog) } else { @() }
             $offlineSrc = [string]$CustomOptions.OfflineAppsDir
             $offlineDst = Join-Path $postDir 'OfflineApps'
             foreach ($wid in $CustomOptions.WingetIds) {
@@ -485,7 +512,10 @@ function Apply-CustomUnattendedToRoot {
                     }
                 }
                 if ($copiedLocal) {
-                    [void]$sb.AppendLine("Get-ChildItem -Path `"C:\TechFlexPostInstall\OfflineApps\$wid`" -File | Select-Object -First 1 | ForEach-Object { if (`$_.Extension -eq '.msi') { Start-Process msiexec.exe -ArgumentList `"/i `"`"`$(`$_.FullName)`"`" /qn /norestart`" -Wait } else { Start-Process `$_.FullName -ArgumentList '/S' -Wait } }")
+                    $catMatch = $catalog | Where-Object { $_.WingetId -eq $wid } | Select-Object -First 1
+                    $silentFlags = if ($catMatch -and $catMatch.SilentArgs) { $catMatch.SilentArgs } else { '/S' }
+                    $escapedFlags = $silentFlags -replace "'", "''"
+                    [void]$sb.AppendLine("Get-ChildItem -Path `"C:\TechFlexPostInstall\OfflineApps\$wid`" -File | Select-Object -First 1 | ForEach-Object { if (`$_.Extension -eq '.msi') { Start-Process msiexec.exe -ArgumentList `"/i `"`"`$(`$_.FullName)`"`" /qn /norestart`" -Wait } elseif (`$_.Extension -in @('.msix','.appx','.msixbundle','.appxbundle')) { Add-AppxPackage -Path `$_.FullName } else { Start-Process `$_.FullName -ArgumentList '$escapedFlags' -Wait } }")
                 }
                 else {
                     [void]$sb.AppendLine("winget install --id $wid --exact --silent --accept-package-agreements --accept-source-agreements")
@@ -524,6 +554,7 @@ function New-CustomWindowsIso {
         $srcRoot = "${isoLetter}:\"
         & $log "Extracting ISO contents to staging folder..." 'INFO'
         & robocopy.exe $srcRoot $stageDir /E /NFL /NDL /NJH /NJS | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "robocopy failed extracting source ISO (ExitCode: $LASTEXITCODE)." }
 
         # Clear read-only attributes from extracted ISO files
         Get-ChildItem -Path $stageDir -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
@@ -560,6 +591,7 @@ function New-CustomWindowsIso {
                 $bootOpts = New-Object -ComObject IMAPI2FS.BootOptions
                 $bootOpts.AssignBootImage($bootStream)
                 $bootOpts.PlatformId = if ($bootFile -eq $efiBoot) { 0xEF } else { 0 }
+                $bootOpts.Emulation = 0
                 $fsi.BootImageOptions = $bootOpts
             }
 
@@ -567,13 +599,22 @@ function New-CustomWindowsIso {
             $result = $fsi.CreateResultImage()
             $inStm = $result.ImageStream
             $outFs = [System.IO.File]::Create($OutputIsoPath)
-            $buf = New-Object byte[] 65536
-            while ($true) {
-                $bytesRead = $inStm.Read($buf, $buf.Length)
-                if ($bytesRead -le 0) { break }
-                $outFs.Write($buf, 0, $bytesRead)
+            $pcbRead = [System.Runtime.InteropServices.Marshal]::AllocCoTaskMem(4)
+            try {
+                $buf = New-Object byte[] 65536
+                while ($true) {
+                    $inStm.Read($buf, $buf.Length, $pcbRead)
+                    $bytesRead = [System.Runtime.InteropServices.Marshal]::ReadInt32($pcbRead)
+                    if ($bytesRead -le 0) { break }
+                    $outFs.Write($buf, 0, $bytesRead)
+                }
             }
-            $outFs.Close()
+            finally {
+                [System.Runtime.InteropServices.Marshal]::FreeCoTaskMem($pcbRead)
+                $outFs.Close()
+                if ($inStm) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($inStm) | Out-Null }
+                if ($bootStream) { try { $bootStream.Close() } catch { } }
+            }
         }
 
         & $log "Custom ISO created successfully: $OutputIsoPath" 'OK'

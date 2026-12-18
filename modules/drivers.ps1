@@ -23,8 +23,18 @@ function Get-FullHardwareInventory {
         if ($cpu) {
             $items.Add([PSCustomObject]@{ Category = 'CPU'; Component = 'Processor'; Value = "$($cpu.Name.Trim()) ($($cpu.NumberOfCores)C/$($cpu.NumberOfLogicalProcessors)T)" })
         }
+        $gpuVramMap = @{}
+        try {
+            Get-ItemProperty -Path 'HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0*' -ErrorAction SilentlyContinue | ForEach-Object {
+                if ($_.DriverDesc -and $_.'HardwareInformation.qwMemorySize') {
+                    $gpuVramMap[$_.DriverDesc] = [int64]$_.'HardwareInformation.qwMemorySize'
+                }
+            }
+        }
+        catch { }
         foreach ($g in $gpus) {
-            $vram = if ($g.AdapterRAM) { " ($([math]::Round($g.AdapterRAM / 1MB, 0)) MB)" } else { '' }
+            $rawVram = if ($gpuVramMap.ContainsKey($g.Name)) { $gpuVramMap[$g.Name] } elseif ($g.AdapterRAM) { [int64]$g.AdapterRAM } else { 0 }
+            $vram = if ($rawVram -gt 0) { " ($([math]::Round($rawVram / 1MB, 0)) MB)" } else { '' }
             $items.Add([PSCustomObject]@{ Category = 'GPU'; Component = 'Graphics'; Value = "$($g.Name)$vram | Driver: $($g.DriverVersion)" })
         }
         $slotIdx = 1
@@ -47,6 +57,16 @@ function Get-FullHardwareInventory {
         if ($oa3) {
             $items.Add([PSCustomObject]@{ Category = 'License'; Component = 'UEFI/BIOS Embedded Key'; Value = $oa3 })
         }
+
+        try {
+            $bStat = Get-CimInstance -Namespace 'root\wmi' -ClassName BatteryStaticData -ErrorAction SilentlyContinue | Select-Object -First 1
+            $bFull = Get-CimInstance -Namespace 'root\wmi' -ClassName BatteryFullChargedCapacity -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($bStat -and $bFull -and $bStat.DesignedCapacity -gt 0) {
+                $wearPct = [math]::Round(($bFull.FullChargedCapacity / $bStat.DesignedCapacity) * 100, 1)
+                $items.Add([PSCustomObject]@{ Category = 'Battery'; Component = 'Battery Health'; Value = "$wearPct% ($($bFull.FullChargedCapacity) / $($bStat.DesignedCapacity) mWh)" })
+            }
+        }
+        catch { }
     }
     catch { }
     return @($items)
@@ -72,8 +92,13 @@ function Invoke-BackupAllDrivers {
             $t = "$_".Trim()
             if ($t) { & $log "  $t" 'INFO' }
         }
+        $code = $LASTEXITCODE
         $count = @(Get-ChildItem -LiteralPath $DestinationDir -Filter '*.inf' -Recurse -ErrorAction SilentlyContinue).Count
-        & $log "Driver backup complete ($count driver .inf packages exported)." 'OK'
+        if ($code -eq 0) {
+            & $log "Driver backup complete ($count driver .inf packages exported)." 'OK'
+        } else {
+            & $log "pnputil driver export exited with code $code ($count .inf packages exported)." 'WARN'
+        }
     }
     catch {
         & $log "Driver export failed: $($_.Exception.Message)" 'ERR'
@@ -100,5 +125,9 @@ function Invoke-RestoreDriversFromFolder {
         $t = "$_".Trim()
         if ($t) { & $log "  $t" 'INFO' }
     }
-    & $log 'Driver import/install finished.' 'OK'
+    if ($LASTEXITCODE -in 0, 3010) {
+        & $log "Driver import/install finished (ExitCode: $LASTEXITCODE)." 'OK'
+    } else {
+        & $log "pnputil driver install finished with ExitCode: $LASTEXITCODE" 'WARN'
+    }
 }

@@ -36,7 +36,7 @@ $ps2exeParams = @{
     Company      = 'dor2500'
     Product      = 'TechFlex-Toolkit'
     Copyright    = 'Copyright (c) 2026 dor2500 (MIT License)'
-    Version      = '1.5.13.0'
+    Version      = '1.5.14.0'
     STA          = $true
 }
 
@@ -57,11 +57,17 @@ if (Test-Path -LiteralPath $portableStaging) { Remove-Item -LiteralPath $portabl
 New-Item -ItemType Directory -Path $portableStaging -Force | Out-Null
 
 Copy-Item -LiteralPath $outputExe -Destination (Join-Path $portableStaging 'TechFlex-Toolkit.exe') -Force
+$rustExe = Join-Path $distDir 'TechFlex-Toolkit-Rust.exe'
+if (Test-Path -LiteralPath $rustExe) {
+    Copy-Item -LiteralPath $rustExe -Destination (Join-Path $portableStaging 'TechFlex-Toolkit-Rust.exe') -Force
+}
 Copy-Item -LiteralPath (Join-Path $root 'modules') -Destination (Join-Path $portableStaging 'modules') -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $root 'languages') -Destination (Join-Path $portableStaging 'languages') -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $root 'assets') -Destination (Join-Path $portableStaging 'assets') -Recurse -Force
 New-Item -ItemType Directory -Path (Join-Path $portableStaging 'OfflineApps') -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $portableStaging 'OfflineOffice') -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $portableStaging 'OfflineISOs') -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $portableStaging 'AiMemory') -Force | Out-Null
 
 $portableZip = Join-Path $distDir 'TechFlex-Toolkit-Portable.zip'
 if (Test-Path -LiteralPath $portableZip) { Remove-Item -LiteralPath $portableZip -Force }
