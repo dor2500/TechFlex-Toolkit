@@ -1311,30 +1311,41 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtCmdHeader" Text="CMD &amp; PowerShell Technician Hub" FontSize="18" FontWeight="Bold"/>
-                            <TextBlock x:Name="TxtCmdSubheader" Text="Browse categorized Windows CMD &amp; PowerShell commands..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
-                        </StackPanel>
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-                            <ComboBox x:Name="CmbCmdCategory" Width="190" Margin="0,0,8,0"/>
-                            <TextBox x:Name="TxtCmdSearch" Width="210" Height="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnCmdRunSelected" Style="{StaticResource AccentButton}" Content="Run Selected" Padding="12,6" Margin="0,0,6,0"/>
-                            <Button x:Name="BtnCmdCopy" Style="{StaticResource FluentButton}" Content="Copy Command" Padding="10,6"/>
-                        </StackPanel>
-                        <DataGrid x:Name="GridCmdCatalog" Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True" SelectionMode="Single"
-                                  Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                  BorderBrush="#334155" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#334155"
-                                  HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
-                        <Grid Grid.Row="3" Margin="0,10,0,0">
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="TxtCmdCustom" Grid.Column="0" Height="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontFamily="Consolas" FontSize="12" FlowDirection="LeftToRight" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnCmdRunCustomPs" Grid.Column="1" Style="{StaticResource AccentButton}" Content="Run PowerShell" Padding="10,6" Margin="0,0,6,0"/>
-                            <Button x:Name="BtnCmdRunCustomCmd" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Run CMD" Padding="10,6"/>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="TxtCmdHeader" Text="CMD &amp; PowerShell Technician Hub" FontSize="18" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtCmdSubheader" Text="Browse categorized Windows CMD &amp; PowerShell commands..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox x:Name="TxtCmdSearch" Width="230" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Border Background="#0C4A6E" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtCmdCount" Text="72" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                                </Border>
+                            </StackPanel>
                         </Grid>
+                        <WrapPanel x:Name="PanelCmdCategories" Grid.Row="1" Margin="0,0,0,10"/>
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <WrapPanel x:Name="PanelCmdCards"/>
+                        </ScrollViewer>
+                        <Border Grid.Row="3" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="&gt;_" FontFamily="Consolas" FontWeight="Bold" FontSize="13" Foreground="#38BDF8" VerticalAlignment="Center" Margin="4,0,8,0"/>
+                                <TextBox x:Name="TxtCmdCustom" Grid.Column="1" Height="30" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontFamily="Consolas" FontSize="12" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnCmdRunCustomPs" Grid.Column="2" Style="{StaticResource AccentButton}" Content="Run PowerShell" Padding="12,6" Margin="0,0,6,0"/>
+                                <Button x:Name="BtnCmdRunCustomCmd" Grid.Column="3" Style="{StaticResource FluentButton}" Content="Run CMD" Padding="12,6"/>
+                            </Grid>
+                        </Border>
                     </Grid>
                 </Border>
             </Grid>
@@ -1403,7 +1414,7 @@ function Start-TechFlexGui {
         'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
-        'TxtCmdHeader', 'TxtCmdSubheader', 'CmbCmdCategory', 'TxtCmdSearch', 'BtnCmdRunSelected', 'BtnCmdCopy', 'GridCmdCatalog', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
+        'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
         'TxtDrvHeader', 'TxtDrvSubheader', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
@@ -1951,18 +1962,10 @@ function Start-TechFlexGui {
 
         $controls.TxtCmdHeader.Text = $s.CmdHeader
         $controls.TxtCmdSubheader.Text = $s.CmdSubheader
-        $controls.BtnCmdRunSelected.Content = $s.CmdBtnRunSelected
-        $controls.BtnCmdCopy.Content = $s.CmdBtnCopy
         $controls.BtnCmdRunCustomPs.Content = $s.CmdBtnRunCustomPs
         $controls.BtnCmdRunCustomCmd.Content = $s.CmdBtnRunCustomCmd
         $controls.TxtCmdCustom.ToolTip = $s.CmdCustomPlaceholder
-        if ($controls.CmbCmdCategory.Items.Count -eq 0) {
-            $controls.CmbCmdCategory.Items.Add('All') | Out-Null
-            foreach ($cat in (@(Get-TechFlexCommandCatalog | Select-Object -ExpandProperty Category -Unique))) {
-                $controls.CmbCmdCategory.Items.Add($cat) | Out-Null
-            }
-            $controls.CmbCmdCategory.SelectedIndex = 0
-        }
+        $controls.TxtCmdSearch.ToolTip = $s.AppsSearchPlaceholder
 
         $controls.TxtLogHeader.Text = $s.LogHeader
         $controls.BtnCopyLog.Content = $s.LogCopy
@@ -2222,31 +2225,156 @@ function Start-TechFlexGui {
     $controls.NavBtnIso.Add_Click({ & $setNavHighlight 4; & $refreshUsbList })
     $controls.NavBtnDrivers.Add_Click({ & $setNavHighlight 5; if (-not $state.DriversLoaded) { $state.DriversLoaded = $true; & $refreshDriversHw } })
     $controls.NavBtnSecurity.Add_Click({ & $setNavHighlight 6; if (-not $state.SecurityLoaded) { $state.SecurityLoaded = $true; & $refreshSecurityTab } })
+    $state.CmdCategory = 'All'
     $refreshCmdGrid = {
-        $cat = "$($controls.CmbCmdCategory.SelectedItem)"
-        $q = if ($controls.TxtCmdSearch.Text) { $controls.TxtCmdSearch.Text.Trim().ToLowerInvariant() } else { '' }
+        $bc = [System.Windows.Media.BrushConverter]::new()
         $all = @(Get-TechFlexCommandCatalog)
-        $filtered = $all | Where-Object {
-            ($cat -eq '' -or $cat -eq 'All' -or $_.Category -eq $cat) -and
-            (-not $q -or $_.Command.ToLowerInvariant().Contains($q) -or $_.Description.ToLowerInvariant().Contains($q) -or $_.Category.ToLowerInvariant().Contains($q))
+        $cats = @('All') + @($all | Select-Object -ExpandProperty Category -Unique)
+        $controls.PanelCmdCategories.Children.Clear()
+        foreach ($cName in $cats) {
+            $isAct = ($state.CmdCategory -eq $cName)
+            $pill = [System.Windows.Controls.Button]::new()
+            $pill.Content = $cName
+            $pill.Padding = [System.Windows.Thickness]::new(10, 4, 10, 4)
+            $pill.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
+            $pill.FontSize = 11.5
+            $pill.FontWeight = if ($isAct) { 'Bold' } else { 'SemiBold' }
+            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { '#FFFFFF' } elseif ($state.Theme -eq 'Light') { '#334155' } else { '#CBD5E1' }))
+            $pill.Background = $bc.ConvertFromString($(if ($isAct) { '#0284C7' } elseif ($state.Theme -eq 'Light') { '#E2E8F0' } else { '#1E293B' }))
+            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { '#38BDF8' } else { '#334155' }))
+            $pill.BorderThickness = [System.Windows.Thickness]::new(1)
+            $pill.Cursor = [System.Windows.Input.Cursors]::Hand
+            $pill.Tag = $cName
+            $pill.Add_Click({
+                param($sender, $e)
+                $state.CmdCategory = [string]$sender.Tag
+                & $refreshCmdGrid
+            })
+            $controls.PanelCmdCategories.Children.Add($pill) | Out-Null
         }
-        $controls.GridCmdCatalog.ItemsSource = @($filtered)
+
+        $q = if ($controls.TxtCmdSearch.Text) { $controls.TxtCmdSearch.Text.Trim().ToLowerInvariant() } else { '' }
+        $filtered = @($all | Where-Object {
+            ($state.CmdCategory -eq 'All' -or $_.Category -eq $state.CmdCategory) -and
+            (-not $q -or $_.Command.ToLowerInvariant().Contains($q) -or $_.Description.ToLowerInvariant().Contains($q) -or $_.Category.ToLowerInvariant().Contains($q))
+        })
+        $controls.TxtCmdCount.Text = "$($filtered.Count) / $($all.Count)"
+        $controls.PanelCmdCards.Children.Clear()
+
+        $cardBg = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#F8FAFC' } else { '#0F172A' }))
+        $cardBd = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#CBD5E1' } else { '#334155' }))
+        $txtPri = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#0F172A' } else { '#F8FAFC' }))
+        $txtMut = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#475569' } else { '#94A3B8' }))
+
+        foreach ($item in $filtered) {
+            $card = [System.Windows.Controls.Border]::new()
+            $card.Background = $cardBg
+            $card.BorderBrush = $cardBd
+            $card.BorderThickness = [System.Windows.Thickness]::new(1)
+            $card.CornerRadius = [System.Windows.CornerRadius]::new(8)
+            $card.Padding = [System.Windows.Thickness]::new(12, 10, 12, 10)
+            $card.Margin = [System.Windows.Thickness]::new(0, 0, 10, 10)
+            $card.Width = 420
+
+            $stack = [System.Windows.Controls.StackPanel]::new()
+            $topGrid = [System.Windows.Controls.Grid]::new()
+            $col0 = [System.Windows.Controls.ColumnDefinition]::new(); $col0.Width = [System.Windows.GridLength]::new(1, 'Star')
+            $col1 = [System.Windows.Controls.ColumnDefinition]::new(); $col1.Width = 'Auto'
+            $topGrid.ColumnDefinitions.Add($col0)
+            $topGrid.ColumnDefinitions.Add($col1)
+
+            $metaPanel = [System.Windows.Controls.StackPanel]::new()
+            $metaPanel.Orientation = 'Horizontal'
+            $metaPanel.VerticalAlignment = 'Center'
+            $badge = [System.Windows.Controls.Border]::new()
+            $isPs = ($item.Type -eq 'PowerShell')
+            $badge.Background = $bc.ConvertFromString($(if ($isPs) { '#0C4A6E' } else { '#451A03' }))
+            $badge.CornerRadius = [System.Windows.CornerRadius]::new(4)
+            $badge.Padding = [System.Windows.Thickness]::new(6, 2, 6, 2)
+            $badge.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0)
+            $bTxt = [System.Windows.Controls.TextBlock]::new()
+            $bTxt.Text = if ($isPs) { 'PS' } else { 'CMD' }
+            $bTxt.FontSize = 10
+            $bTxt.FontWeight = 'Bold'
+            $bTxt.Foreground = $bc.ConvertFromString($(if ($isPs) { '#38BDF8' } else { '#FBBF24' }))
+            $badge.Child = $bTxt
+
+            $catTxt = [System.Windows.Controls.TextBlock]::new()
+            $catTxt.Text = $item.Category
+            $catTxt.FontSize = 11
+            $catTxt.Foreground = $txtMut
+            $catTxt.VerticalAlignment = 'Center'
+            $metaPanel.Children.Add($badge) | Out-Null
+            $metaPanel.Children.Add($catTxt) | Out-Null
+            [System.Windows.Controls.Grid]::SetColumn($metaPanel, 0)
+
+            $actPanel = [System.Windows.Controls.StackPanel]::new()
+            $actPanel.Orientation = 'Horizontal'
+            $btnRun = [System.Windows.Controls.Button]::new()
+            $btnRun.Content = 'Run'
+            $btnRun.Padding = [System.Windows.Thickness]::new(10, 3, 10, 3)
+            $btnRun.Margin = [System.Windows.Thickness]::new(0, 0, 6, 0)
+            $btnRun.FontSize = 11
+            $btnRun.FontWeight = 'SemiBold'
+            $btnRun.Foreground = $bc.ConvertFromString('#FFFFFF')
+            $btnRun.Background = $bc.ConvertFromString('#0284C7')
+            $btnRun.BorderThickness = [System.Windows.Thickness]::new(0)
+            $btnRun.Cursor = [System.Windows.Input.Cursors]::Hand
+            $btnRun.Tag = $item
+            $btnRun.Add_Click({
+                param($sender, $e)
+                $it = $sender.Tag
+                & $startAsyncTask { Invoke-TechFlexCustomCommand -CommandText $TaskParams.Cmd -ShellType $TaskParams.Typ -LogCallback $logCb } @{ Cmd = $it.Command; Typ = $it.Type }
+            })
+
+            $btnCopy = [System.Windows.Controls.Button]::new()
+            $btnCopy.Content = 'Copy'
+            $btnCopy.Padding = [System.Windows.Thickness]::new(8, 3, 8, 3)
+            $btnCopy.FontSize = 11
+            $btnCopy.Foreground = $txtPri
+            $btnCopy.Background = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#E2E8F0' } else { '#1E293B' }))
+            $btnCopy.BorderBrush = $cardBd
+            $btnCopy.BorderThickness = [System.Windows.Thickness]::new(1)
+            $btnCopy.Cursor = [System.Windows.Input.Cursors]::Hand
+            $btnCopy.Tag = $item.Command
+            $btnCopy.Add_Click({
+                param($sender, $e)
+                $cmdStr = [string]$sender.Tag
+                $controls.TxtCmdCustom.Text = $cmdStr
+                if (& $setClipboardSafe $cmdStr) { & $writeLog "$($state.Strings.CopiedMsg): $cmdStr" 'OK' }
+            })
+            $actPanel.Children.Add($btnRun) | Out-Null
+            $actPanel.Children.Add($btnCopy) | Out-Null
+            [System.Windows.Controls.Grid]::SetColumn($actPanel, 1)
+
+            $topGrid.Children.Add($metaPanel) | Out-Null
+            $topGrid.Children.Add($actPanel) | Out-Null
+
+            $cmdTxt = [System.Windows.Controls.TextBlock]::new()
+            $cmdTxt.Text = $item.Command
+            $cmdTxt.FontFamily = [System.Windows.Media.FontFamily]::new('Consolas')
+            $cmdTxt.FontSize = 12.5
+            $cmdTxt.FontWeight = 'Bold'
+            $cmdTxt.Foreground = $txtPri
+            $cmdTxt.FlowDirection = 'LeftToRight'
+            $cmdTxt.TextWrapping = 'Wrap'
+            $cmdTxt.Margin = [System.Windows.Thickness]::new(0, 6, 0, 3)
+
+            $descTxt = [System.Windows.Controls.TextBlock]::new()
+            $descTxt.Text = $item.Description
+            $descTxt.FontSize = 11.5
+            $descTxt.Foreground = $txtMut
+            $descTxt.TextWrapping = 'Wrap'
+
+            $stack.Children.Add($topGrid) | Out-Null
+            $stack.Children.Add($cmdTxt) | Out-Null
+            $stack.Children.Add($descTxt) | Out-Null
+            $card.Child = $stack
+            $controls.PanelCmdCards.Children.Add($card) | Out-Null
+        }
     }
 
-    $controls.CmbCmdCategory.Add_SelectionChanged($refreshCmdGrid)
     $controls.TxtCmdSearch.Add_TextChanged($refreshCmdGrid)
-    $controls.BtnCmdCopy.Add_Click({
-        $sel = $controls.GridCmdCatalog.SelectedItem
-        if ($sel) {
-            [System.Windows.Clipboard]::SetText($sel.Command)
-            & $writeLog "$($state.Strings.CopiedMsg): $($sel.Command)" 'OK'
-        }
-    })
-    $controls.BtnCmdRunSelected.Add_Click({
-        $sel = $controls.GridCmdCatalog.SelectedItem
-        if (-not $sel) { return }
-        & $startAsyncTask { Invoke-TechFlexCustomCommand -CommandText $TaskParams.Cmd -ShellType $TaskParams.Typ -LogCallback $logCb } @{ Cmd = $sel.Command; Typ = $sel.Type }
-    })
     $controls.BtnCmdRunCustomPs.Add_Click({
         $txt = $controls.TxtCmdCustom.Text.Trim()
         if (-not $txt) { return }
