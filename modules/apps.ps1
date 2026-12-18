@@ -342,6 +342,75 @@ function Resolve-WinstallPackageIds {
     return @($ids | Select-Object -Unique)
 }
 
+# ===== winstall-style app picker: the whole winget catalog, searched from inside TechFlex =====
+
+function Get-WinstallPopularApps {
+    # Hand-picked popular winget packages shown before the first search (no network needed).
+    $list = @(
+        'Google Chrome|Google.Chrome', 'Mozilla Firefox|Mozilla.Firefox', 'Brave|Brave.Brave', 'Microsoft Edge|Microsoft.Edge',
+        '7-Zip|7zip.7zip', 'WinRAR|RARLab.WinRAR', 'NanaZip|M2Team.NanaZip',
+        'VLC media player|VideoLAN.VLC', 'K-Lite Codec Pack Standard|CodecGuide.K-LiteCodecPack.Standard', 'Spotify|Spotify.Spotify', 'Audacity|Audacity.Audacity', 'OBS Studio|OBSProject.OBSStudio', 'HandBrake|HandBrake.HandBrake',
+        'Notepad++|Notepad++.Notepad++', 'Visual Studio Code|Microsoft.VisualStudioCode', 'Git|Git.Git', 'Python 3.13|Python.Python.3.13', 'Node.js LTS|OpenJS.NodeJS.LTS', 'PowerShell 7|Microsoft.PowerShell', 'Windows Terminal|Microsoft.WindowsTerminal', 'PowerToys|Microsoft.PowerToys',
+        'Adobe Acrobat Reader|Adobe.Acrobat.Reader.64-bit', 'SumatraPDF|SumatraPDF.SumatraPDF', 'LibreOffice|TheDocumentFoundation.LibreOffice', 'Zoom|Zoom.Zoom', 'Microsoft Teams|Microsoft.Teams', 'WhatsApp|9NKSQGP7F2NH', 'Telegram|Telegram.TelegramDesktop', 'Discord|Discord.Discord',
+        'AnyDesk|AnyDesk.AnyDesk', 'TeamViewer|TeamViewer.TeamViewer', 'RustDesk|RustDesk.RustDesk', 'PuTTY|PuTTY.PuTTY', 'WinSCP|WinSCP.WinSCP', 'FileZilla|TimKosse.FileZilla.Client', 'Advanced IP Scanner|Famatech.AdvancedIPScanner', 'Wireshark|WiresharkFoundation.Wireshark',
+        'CPU-Z|CPUID.CPU-Z', 'HWiNFO|REALiX.HWiNFO', 'CrystalDiskInfo|CrystalDewWorld.CrystalDiskInfo', 'CrystalDiskMark|CrystalDewWorld.CrystalDiskMark', 'Rufus|Rufus.Rufus', 'Ventoy|Ventoy.Ventoy', 'Everything|voidtools.Everything', 'TreeSize Free|JAMSoftware.TreeSize.Free', 'WizTree|AntibodySoftware.WizTree',
+        'ShareX|ShareX.ShareX', 'Greenshot|Greenshot.Greenshot', 'qBittorrent|qBittorrent.qBittorrent', 'Steam|Valve.Steam', 'Malwarebytes|Malwarebytes.Malwarebytes', 'KeePassXC|KeePassXCTeam.KeePassXC', 'Bitwarden|Bitwarden.Bitwarden', 'Java Runtime (Temurin 21)|EclipseAdoptium.Temurin.21.JRE', '.NET Desktop Runtime 8|Microsoft.DotNet.DesktopRuntime.8', 'VC++ Redistributable 2015+ x64|Microsoft.VCRedist.2015+.x64'
+    )
+    foreach ($item in $list) {
+        $name, $id = $item -split '\|', 2
+        [PSCustomObject]@{ Name = $name; Id = $id; Version = ''; Source = $(if ($id -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' }) }
+    }
+}
+
+function ConvertFrom-WingetTable {
+    # Turns winget's fixed-width table (Name / Id / Version / [Match] / Source) into objects.
+    # Column starts come from the header line, so it works whatever language winget prints in.
+    param([string[]]$Lines)
+    # Progress spinners are redrawn with a bare CR: keep only what follows the last one.
+    $Lines = @($Lines | ForEach-Object { ($_.TrimEnd("`r") -split "`r")[-1] })
+    $dash = -1
+    for ($i = 1; $i -lt $Lines.Count; $i++) { if ($Lines[$i] -match '^-{10,}\s*$') { $dash = $i; break } }
+    if ($dash -lt 1) { return @() }
+    $header = $Lines[$dash - 1]
+    $starts = @([regex]::Matches($header, '\S+') | ForEach-Object { $_.Index })
+    if ($starts.Count -lt 3) { return @() }
+    $cols = $starts.Count
+    $rows = foreach ($line in $Lines[($dash + 1)..($Lines.Count - 1)]) {
+        if ($line.Trim().Length -eq 0 -or $line.Length -le $starts[1]) { continue }
+        $cell = { param($n) $a = $starts[$n]; if ($a -ge $line.Length) { return '' }; $b = if ($n + 1 -lt $cols) { [Math]::Min($starts[$n + 1], $line.Length) } else { $line.Length }; $line.Substring($a, $b - $a).Trim() }
+        $id = & $cell 1
+        if (-not $id -or $id -match '…' -or $id -match '\s') { continue }
+        [PSCustomObject]@{
+            Name    = (& $cell 0)
+            Id      = $id
+            Version = (& $cell 2)
+            Source  = $(if ($cols -ge 5) { & $cell ($cols - 1) } elseif ($id -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' })
+        }
+    }
+    return @($rows)
+}
+
+function Search-WingetCatalog {
+    # Searches every winget source (community repository + Microsoft Store), like winstall.app does.
+    param([Parameter(Mandatory)][string]$Query, [int]$Max = 150)
+    $wg = Get-Command winget.exe -ErrorAction SilentlyContinue
+    if (-not $wg) { throw 'winget.exe is not available on this PC.' }
+    $q = ($Query -replace '"', '').Trim()
+    $psi = [System.Diagnostics.ProcessStartInfo]::new($wg.Source, "search --query `"$q`" --accept-source-agreements --disable-interactivity --count $Max")
+    $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+    # winget sometimes returns nothing while another winget holds the source lock: try once more.
+    foreach ($try in 1, 2) {
+        $p = [System.Diagnostics.Process]::Start($psi)
+        $out = $p.StandardOutput.ReadToEnd(); $p.WaitForExit(60000) | Out-Null
+        $rows = @(ConvertFrom-WingetTable -Lines ($out -split "`n"))
+        if ($rows.Count -gt 0 -or $out -match '(?m)^-{10,}') { return $rows }
+        Start-Sleep -Milliseconds 1500
+    }
+    return @()
+}
+
 function Install-WinstallBundle {
     param(
         [Parameter(Mandatory)][string]$InputText,

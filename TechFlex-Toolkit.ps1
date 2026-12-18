@@ -1084,12 +1084,133 @@ $script:MainWindowXaml = @'
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                                <TextBlock x:Name="TxtAppsHeader" Text="Software &amp; Microsoft Store" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtAppsSubheader" Text="Hybrid engine..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
-                            </StackPanel>
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtAppsHeader" Text="Software &amp; Microsoft Store" FontSize="23" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="TxtAppsSubheader" Text="Hybrid engine..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <!-- Catalog / winstall switch -->
+                                <Border Grid.Column="1" VerticalAlignment="Center" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="11" Padding="3" Margin="16,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="BtnAppsTabCatalog" Style="{StaticResource SegButton}" Tag="active">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtAppsTabCatalog" Text="TechFlex catalog" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button x:Name="BtnAppsTabWinstall" Style="{StaticResource SegButton}" Margin="3,0,0,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE719;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtAppsTabWinstall" Text="winstall - all apps" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
 
-                            <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                            <!-- winstall: search the whole winget catalog and build an install pack -->
+                            <Grid x:Name="AppsWinstallPane" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="330"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid>
+                                        <TextBox x:Name="TxtWsSearch" Height="36" Padding="28,0,10,0" VerticalContentAlignment="Center" FontSize="13.5"/>
+                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
+                                        <TextBlock x:Name="TxtWsSearchHint" Text="Search any app (Chrome, Zoom, Python...)" Foreground="{DynamicResource TextMuted}" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="36,0,0,0" IsHitTestVisible="False"/>
+                                    </Grid>
+                                    <Button x:Name="BtnWsSearch" Grid.Column="1" Style="{StaticResource AccentButton}" Padding="16,7" Margin="8,0,0,0">
+                                        <TextBlock x:Name="TxtWsSearchBtn" Text="Search"/>
+                                    </Button>
+                                    <Button x:Name="BtnWsPopular" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Popular apps" Padding="12,7" Margin="8,0,0,0"/>
+                                    <Button x:Name="BtnWsUpgradeAll" Grid.Column="3" Style="{StaticResource FluentButton}" Content="Update all installed apps" Padding="12,7" Margin="8,0,0,0"/>
+                                </Grid>
+                                <Grid Grid.Row="1" Grid.Column="0" Margin="0,0,14,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock x:Name="TxtWsStatus" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="2,0,0,6"/>
+                                    <DataGrid x:Name="GridWinstall" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended" CanUserAddRows="False"
+                                              Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                              HeadersVisibility="Column" ColumnHeaderHeight="34" RowHeight="30">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="3*"/>
+                                            <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="3*"/>
+                                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110"/>
+                                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="80"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button x:Name="BtnWsAdd" Style="{StaticResource AccentButton}" Padding="14,7" Margin="0,0,8,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtWsAdd" Text="Add to my pack" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button x:Name="BtnWsInstallNow" Style="{StaticResource FluentButton}" Content="Install selected now" Padding="12,7" Margin="0,0,8,0"/>
+                                        <Button x:Name="BtnWsPage" Style="{StaticResource FluentButton}" Content="App page" Padding="12,7"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Margin="0,0,0,10">
+                                            <TextBlock x:Name="TxtWsPackTitle" Text="My pack (0)" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="TxtWsPackHint" Text="Add apps from the list, then install them all in one go." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <ListBox x:Name="LstWsPack" Grid.Row="1" Background="Transparent" BorderThickness="0" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="2,4">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Id}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <Button x:Name="BtnWsRemove" Style="{StaticResource FluentButton}" Content="Remove" Padding="10,6" Margin="0,0,6,0"/>
+                                                <Button x:Name="BtnWsClear" Style="{StaticResource FluentButton}" Content="Clear" Padding="10,6" Margin="0,0,6,0"/>
+                                                <Button x:Name="BtnWsImport" Style="{StaticResource FluentButton}" Content="Import" Padding="10,6"/>
+                                            </StackPanel>
+                                            <Button x:Name="BtnWsInstallPack" Style="{StaticResource AccentButton}" Padding="12,9" HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtWsInstallPack" Text="Install the whole pack" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="BtnWsExport" Style="{StaticResource FluentButton}" Content="Save as script" Padding="10,6" Margin="0,0,6,0"/>
+                                                <Button x:Name="BtnWsCopyCmd" Style="{StaticResource FluentButton}" Content="Copy command" Padding="10,6"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <StackPanel x:Name="AppsCatalogTop" Grid.Row="1" Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <Button x:Name="BtnAppsSelectAll" Style="{StaticResource FluentButton}" Content="Select All" Margin="0,0,6,0" Padding="10,6"/>
                                     <Button x:Name="BtnAppsTechPack" Style="{StaticResource FluentButton}" Content="Select Tech Pack" Margin="0,0,6,0" Padding="10,6"/>
@@ -1106,7 +1227,7 @@ $script:MainWindowXaml = @'
                                 </StackPanel>
                             </StackPanel>
 
-                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer x:Name="AppsCatalogScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
                                 <StackPanel>
                                     <TextBlock x:Name="TxtAppsSysinternalsGroup" Text="Sysinternals &amp; BSOD Forensics" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelSysinternalsApps" Margin="0,0,0,14"/>
@@ -1826,6 +1947,12 @@ $script:MainWindowXaml = @'
                                 <Button x:Name="BtnRemoteConnect" Style="{StaticResource AccentButton}" Content="Connect" Padding="14,7" Margin="0,0,8,6"/>
                                 <Button x:Name="BtnRemoteReload" Style="{StaticResource FluentButton}" Content="Reload AnyDesk" Padding="12,7" Margin="0,0,8,6"/>
                                 <Button x:Name="BtnRemoteTabs" Style="{StaticResource FluentButton}" Content="Show AnyDesk tabs" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnRemoteFull" Style="{StaticResource AccentButton}" Padding="12,7" Margin="0,0,8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE740;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtRemoteFull" Text="Full screen" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                                 <Button x:Name="BtnRemotePopOut" Style="{StaticResource FluentButton}" Content="Pop Out" Padding="12,7" Margin="0,0,8,6"/>
                                 <Button x:Name="BtnRemoteMore" Style="{StaticResource FluentButton}" Padding="12,7" Margin="0,0,0,6">
                                     <StackPanel Orientation="Horizontal">
@@ -2029,7 +2156,7 @@ function Start-TechFlexGui {
 
     $controls = @{}
     foreach ($name in @(
-        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'PanelRemoteIdle', 'BtnRemoteStart', 'TxtRemoteStart', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
+        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'BtnRemoteFull', 'TxtRemoteFull', 'PanelRemoteIdle', 'BtnRemoteStart', 'TxtRemoteStart', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle',
         'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
@@ -2059,7 +2186,7 @@ function Start-TechFlexGui {
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
-        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
+        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsTabCatalog', 'BtnAppsTabWinstall', 'TxtAppsTabCatalog', 'TxtAppsTabWinstall', 'AppsWinstallPane', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsPopular', 'BtnWsUpgradeAll', 'TxtWsStatus', 'GridWinstall', 'BtnWsAdd', 'TxtWsAdd', 'BtnWsInstallNow', 'BtnWsPage', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
         'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
@@ -2491,6 +2618,7 @@ function Start-TechFlexGui {
         $controls.BtnRemoteConnect.Content = $s.RemoteConnect
         $controls.BtnRemoteReload.Content = $s.RemoteReload
         $controls.BtnRemotePopOut.Content = $s.RemotePopOut
+        $controls.TxtRemoteFull.Text = $s.RemoteFull
         $controls.BtnRemoteQuickAssist.Content = $s.RemoteQuickAssist
         $controls.BtnRemoteMstsc.Content = $s.RemoteMstsc
         $controls.BtnRemoteRdpOn.Content = $s.RemoteRdpOn
@@ -2528,6 +2656,26 @@ function Start-TechFlexGui {
         $controls.BtnAppsInstall.Content = $s.AppsInstallSelected
         $controls.BtnAppsDownloadOffline.Content = $s.AppsDownloadOffline
         $controls.BtnAppsWinstallOpen.Content = $s.AppsWinstallOpen
+        $controls.TxtAppsTabCatalog.Text = $s.WsTabCatalog
+        $controls.TxtAppsTabWinstall.Text = $s.WsTabWinstall
+        $controls.TxtWsSearchHint.Text = $s.WsSearchHint
+        $controls.TxtWsSearchBtn.Text = $s.WsSearch
+        $controls.BtnWsPopular.Content = $s.WsPopular
+        $controls.BtnWsUpgradeAll.Content = $s.WsUpgradeAll
+        $controls.TxtWsAdd.Text = $s.WsAdd
+        $controls.BtnWsInstallNow.Content = $s.WsInstallNow
+        $controls.BtnWsPage.Content = $s.WsPage
+        $controls.TxtWsPackHint.Text = $s.WsPackHint
+        $controls.BtnWsRemove.Content = $s.WsRemove
+        $controls.BtnWsClear.Content = $s.WsClear
+        $controls.BtnWsImport.Content = $s.WsImport
+        $controls.TxtWsInstallPack.Text = $s.WsInstallPack
+        $controls.BtnWsExport.Content = $s.WsExport
+        $controls.BtnWsCopyCmd.Content = $s.WsCopyCmd
+        $wsCols = $controls.GridWinstall.Columns
+        $wsCols[0].Header = $s.WsColName; $wsCols[1].Header = $s.WsColId; $wsCols[2].Header = $s.WsColVersion; $wsCols[3].Header = $s.WsColSource
+        if ($state.WsRefreshPack) { & $state.WsRefreshPack }
+        if (-not $state.WsSearching -and $state.WsShowingPopular) { $controls.TxtWsStatus.Text = $s.WsPopularNote }
         $controls.BtnAppsWinstallImport.Content = $s.AppsWinstallImport
         $controls.BtnAppsWinstallExport.Content = $s.AppsWinstallExport
         $controls.TxtAppsSysinternalsGroup.Text = $s.AppsSysinternalsGroup
@@ -3780,7 +3928,150 @@ function Start-TechFlexGui {
             }
         } @{ SelectedApps = $selected }
     })
-    $controls.BtnAppsWinstallOpen.Add_Click({ Start-Process 'https://winstall.app/' })
+    $controls.BtnAppsWinstallOpen.Add_Click({ & $setAppsTab 'winstall' })
+
+    # ===== winstall tab: search the full winget catalog and build a pack =====
+    $state.WsPack = [System.Collections.ObjectModel.ObservableCollection[object]]::new()
+    $controls.LstWsPack.ItemsSource = $state.WsPack
+    $state.WsRefreshPack = {
+        $controls.TxtWsPackTitle.Text = $state.Strings.WsPackTitle -f $state.WsPack.Count
+        $has = $state.WsPack.Count -gt 0
+        foreach ($b in $controls.BtnWsInstallPack, $controls.BtnWsExport, $controls.BtnWsCopyCmd, $controls.BtnWsClear, $controls.BtnWsRemove) { $b.IsEnabled = $has }
+    }
+    & $state.WsRefreshPack
+    $showWsPopular = {
+        $controls.GridWinstall.ItemsSource = @(Get-WinstallPopularApps)
+        $state.WsShowingPopular = $true
+        $controls.TxtWsStatus.Text = $state.Strings.WsPopularNote
+    }
+    $setAppsTab = {
+        param([string]$Tab)
+        $ws = $Tab -eq 'winstall'
+        $controls.AppsWinstallPane.Visibility = if ($ws) { 'Visible' } else { 'Collapsed' }
+        $controls.AppsCatalogTop.Visibility = if ($ws) { 'Collapsed' } else { 'Visible' }
+        $controls.AppsCatalogScroll.Visibility = if ($ws) { 'Collapsed' } else { 'Visible' }
+        $controls.BtnAppsTabWinstall.Tag = if ($ws) { 'active' } else { $null }
+        $controls.BtnAppsTabCatalog.Tag = if ($ws) { $null } else { 'active' }
+        if ($ws -and -not $controls.GridWinstall.ItemsSource) { & $showWsPopular }
+        if ($ws) { $controls.TxtWsSearch.Focus() | Out-Null }
+    }
+    $controls.BtnAppsTabCatalog.Add_Click({ & $setAppsTab 'catalog' })
+    $controls.BtnAppsTabWinstall.Add_Click({ & $setAppsTab 'winstall' })
+    $controls.TxtWsSearch.Add_TextChanged({ $controls.TxtWsSearchHint.Visibility = if ($controls.TxtWsSearch.Text) { 'Collapsed' } else { 'Visible' } })
+    $controls.BtnWsPopular.Add_Click({ & $showWsPopular })
+
+    # winget search takes 2-5 s: run it in a background runspace so the window never freezes.
+    $runWsSearch = {
+        $q = $controls.TxtWsSearch.Text.Trim()
+        if (-not $q -or $state.WsSearching) { return }
+        $state.WsSearching = $true
+        $controls.BtnWsSearch.IsEnabled = $false
+        $controls.TxtWsStatus.Text = $state.Strings.WsSearching -f $q
+        $bg = [powershell]::Create()
+        $bg.AddScript({ param($m, $q) . (Join-Path $m 'apps.ps1'); try { @(Search-WingetCatalog -Query $q) } catch { "ERR:$($_.Exception.Message)" } }).AddArgument($script:ModulesDir).AddArgument($q) | Out-Null
+        $t = [System.Windows.Threading.DispatcherTimer]::new()
+        $t.Interval = [TimeSpan]::FromMilliseconds(200)
+        $t.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke(); Q = $q }
+        $t.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            if (-not $tg.Handle.IsCompleted) { return }
+            $sender.Stop()
+            $rows = @()
+            try { $rows = @($tg.PS.EndInvoke($tg.Handle)) } catch { }
+            $tg.PS.Dispose()
+            $state.WsSearching = $false
+            $controls.BtnWsSearch.IsEnabled = $true
+            $state.WsShowingPopular = $false
+            if ($rows.Count -eq 1 -and $rows[0] -is [string] -and $rows[0].StartsWith('ERR:')) {
+                $controls.GridWinstall.ItemsSource = @()
+                $controls.TxtWsStatus.Text = $rows[0].Substring(4)
+                & $writeLog "winget search failed: $($rows[0].Substring(4))" 'ERR'
+                return
+            }
+            foreach ($r in $rows) { if ($r.Version -eq 'Unknown') { $r.Version = '' } }
+            $controls.GridWinstall.ItemsSource = $rows
+            $controls.TxtWsStatus.Text = if ($rows.Count) { $state.Strings.WsFound -f $rows.Count, $tg.Q } else { $state.Strings.WsNothing -f $tg.Q }
+        })
+        $t.Start()
+    }
+    $controls.BtnWsSearch.Add_Click({ & $runWsSearch })
+    $controls.TxtWsSearch.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Return') { & $runWsSearch } })
+
+    $addToWsPack = {
+        $sel = @($controls.GridWinstall.SelectedItems)
+        if ($sel.Count -eq 0) { [System.Windows.MessageBox]::Show($state.Strings.WsPickFirst, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null; return }
+        foreach ($r in $sel) {
+            if (-not ($state.WsPack | Where-Object { $_.Id -eq $r.Id })) { $state.WsPack.Add([PSCustomObject]@{ Name = $r.Name; Id = $r.Id; Source = $r.Source }) }
+        }
+        & $state.WsRefreshPack
+    }
+    $controls.BtnWsAdd.Add_Click({ & $addToWsPack })
+    $controls.GridWinstall.Add_MouseDoubleClick({ & $addToWsPack })
+    $controls.BtnWsRemove.Add_Click({ foreach ($r in @($controls.LstWsPack.SelectedItems)) { $state.WsPack.Remove($r) | Out-Null }; & $state.WsRefreshPack })
+    $controls.BtnWsClear.Add_Click({ $state.WsPack.Clear(); & $state.WsRefreshPack })
+    $controls.BtnWsPage.Add_Click({
+        $r = $controls.GridWinstall.SelectedItem
+        if (-not $r) { return }
+        $url = if ($r.Source -eq 'msstore') { "https://apps.microsoft.com/detail/$($r.Id)" } else { "https://winstall.app/apps/$($r.Id)" }
+        Start-Process $url
+    })
+    $wsLines = {
+        param($items)
+        foreach ($a in $items) {
+            $src = if ($a.Source -eq 'msstore') { ' --source msstore' } else { ' --source winget' }
+            "winget install --id=$($a.Id) -e$src --accept-package-agreements --accept-source-agreements --silent"
+        }
+    }
+    $installWs = {
+        param($items)
+        $items = @($items)
+        if ($items.Count -eq 0) { return }
+        & $startAsyncTask {
+            Install-WinstallBundle -InputText $TaskParams.Text -OfflineDir $OfflineAppsDir -ForceOffline:$SyncState.ForceOffline -IsOnline:$SyncState.IsOnline -LogCallback $logCb | Out-Null
+        } @{ Text = ((& $wsLines $items) -join "`n") }
+    }
+    $controls.BtnWsInstallNow.Add_Click({
+        $sel = @($controls.GridWinstall.SelectedItems)
+        if ($sel.Count -eq 0) { [System.Windows.MessageBox]::Show($state.Strings.WsPickFirst, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null; return }
+        & $installWs $sel
+    })
+    $controls.BtnWsInstallPack.Add_Click({ & $installWs @($state.WsPack) })
+    $controls.BtnWsCopyCmd.Add_Click({
+        $cmd = (& $wsLines @($state.WsPack)) -join "`r`n"
+        if (& $setClipboardSafe $cmd) { & $writeLog $state.Strings.WsCopied 'OK' }
+    })
+    $controls.BtnWsExport.Add_Click({
+        $dlg = [Microsoft.Win32.SaveFileDialog]::new()
+        $dlg.Filter = 'PowerShell script (*.ps1)|*.ps1|winget JSON (*.json)|*.json'
+        $dlg.FileName = "techflex-pack-$(Get-Date -Format 'yyyyMMdd').ps1"
+        if (-not $dlg.ShowDialog($window)) { return }
+        $items = @($state.WsPack)
+        if ($dlg.FileName -like '*.json') {
+            # Same layout as "winget export", so "winget import -i file.json" installs it on any PC.
+            $byName = @{}
+            foreach ($a in $items) { $src = if ($a.Source -eq 'msstore') { 'msstore' } else { 'winget' }; if (-not $byName[$src]) { $byName[$src] = @() }; $byName[$src] += @{ PackageIdentifier = $a.Id } }
+            $srcInfo = @{ winget = @{ Name = 'winget'; Identifier = 'Microsoft.Winget.Source_8wekyb3d8bbwe'; Argument = 'https://cdn.winget.microsoft.com/cache'; Type = 'Microsoft.PreIndexed.Package' }; msstore = @{ Name = 'msstore'; Identifier = 'StoreEdgeFD'; Argument = 'https://storeedgefd.dsx.mp.microsoft.com/v9.0'; Type = 'Microsoft.Rest' } }
+            $doc = [ordered]@{ '$schema' = 'https://aka.ms/winget-packages.schema.2.0.json'; CreationDate = (Get-Date).ToString('o'); Sources = @(foreach ($k in $byName.Keys) { [ordered]@{ Packages = $byName[$k]; SourceDetails = $srcInfo[$k] } }); WinGetVersion = '1.0' }
+            $text = $doc | ConvertTo-Json -Depth 6
+        } else {
+            $text = (@('# TechFlex Toolkit app pack (winstall style). Run in PowerShell.') + @(& $wsLines $items)) -join "`r`n"
+        }
+        [System.IO.File]::WriteAllText($dlg.FileName, $text, [System.Text.UTF8Encoding]::new($false))
+        & $writeLog "$($state.Strings.AppsWinstallExported): $($dlg.FileName)" 'OK'
+    })
+    $controls.BtnWsImport.Add_Click({
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        $raw = [Microsoft.VisualBasic.Interaction]::InputBox($state.Strings.AppsWinstallPromptMsg, $state.Strings.AppsWinstallPromptTitle, '')
+        if ([string]::IsNullOrWhiteSpace($raw)) { return }
+        foreach ($id in @(Resolve-WinstallPackageIds -InputText $raw)) {
+            if (-not ($state.WsPack | Where-Object { $_.Id -eq $id })) {
+                $state.WsPack.Add([PSCustomObject]@{ Name = $id; Id = $id; Source = $(if ($id -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' }) })
+            }
+        }
+        & $state.WsRefreshPack
+    })
+    $controls.BtnWsUpgradeAll.Add_Click({ & $startAsyncTask { Invoke-WingetUpgradeAll -LogCallback $logCb | Out-Null } })
     $controls.BtnAppsWinstallImport.Add_Click({
         Add-Type -AssemblyName Microsoft.VisualBasic
         $rawWinstall = [Microsoft.VisualBasic.Interaction]::InputBox($state.Strings.AppsWinstallPromptMsg, $state.Strings.AppsWinstallPromptTitle, '')
@@ -3970,12 +4261,14 @@ function Start-TechFlexGui {
     # look like part of TechFlex. "Show AnyDesk tabs" brings the bar back (session tabs live there).
     $fitAnyDesk = {
         if ($remote.Hwnd -eq [IntPtr]::Zero -or -not $remote.Panel -or -not [TechFlexWin32]::IsWindow($remote.Hwnd)) { return }
+        # In TechFlex full screen the session lives in the full-screen form's panel instead of the page.
+        $hostPanel = if ($remote.FullPanel) { $remote.FullPanel } else { $remote.Panel }
         if (-not $remote.Dpi) {
             $g = [System.Drawing.Graphics]::FromHwnd($remote.Panel.Handle)
             $remote.Dpi = $g.DpiX; $g.Dispose()
         }
         $bar = if ($state.AnyDeskShowBar) { 0 } else { [int][Math]::Round(32 * $remote.Dpi / 96) }
-        [TechFlexWin32]::MoveWindow($remote.Hwnd, -1, -1 - $bar, $remote.Panel.Width + 2, $remote.Panel.Height + $bar + 2, $true) | Out-Null
+        [TechFlexWin32]::MoveWindow($remote.Hwnd, -1, -1 - $bar, $hostPanel.Width + 2, $hostPanel.Height + $bar + 2, $true) | Out-Null
     }
 
     $ensureRemoteHost = {
@@ -3995,8 +4288,65 @@ function Start-TechFlexGui {
         $window.UpdateLayout()
     }
 
+    # ===== TechFlex full screen: the AnyDesk session moves into a borderless form that covers the
+    # monitor TechFlex is on, with TechFlex's own thin bar on top (not AnyDesk's full-screen mode). =====
+    $exitRemoteFull = {
+        $f = $remote.FullForm
+        if (-not $f) { return }
+        $remote.FullForm = $null; $remote.FullPanel = $null
+        if ($remote.Hwnd -ne [IntPtr]::Zero -and [TechFlexWin32]::IsWindow($remote.Hwnd)) {
+            [TechFlexWin32]::SetParent($remote.Hwnd, $remote.Panel.Handle) | Out-Null
+            & $fitAnyDesk
+        }
+        try { $f.Close(); $f.Dispose() } catch { }
+        $window.Activate() | Out-Null
+    }
+    $enterRemoteFull = {
+        if ($remote.FullForm) { & $exitRemoteFull; return }
+        if ($remote.Hwnd -eq [IntPtr]::Zero -or -not [TechFlexWin32]::IsWindow($remote.Hwnd)) {
+            [System.Windows.MessageBox]::Show($state.Strings.RemoteFullNeedSession, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
+            return
+        }
+        $s = $state.Strings
+        $scale = $remote.Dpi / 96; if (-not $scale) { $scale = 1 }
+        $wih = [System.Windows.Interop.WindowInteropHelper]::new($window)
+        $screen = [System.Windows.Forms.Screen]::FromHandle($wih.Handle)
+        $form = [System.Windows.Forms.Form]::new()
+        $form.FormBorderStyle = 'None'; $form.StartPosition = 'Manual'; $form.Bounds = $screen.Bounds
+        $form.BackColor = [System.Drawing.Color]::FromArgb(17, 19, 25); $form.ShowInTaskbar = $true
+        $form.Text = 'TechFlex - AnyDesk'; $form.KeyPreview = $true
+        $bar = [System.Windows.Forms.Panel]::new()
+        $bar.Dock = 'Top'; $bar.Height = [int](40 * $scale); $bar.BackColor = [System.Drawing.Color]::FromArgb(24, 26, 34)
+        $title = [System.Windows.Forms.Label]::new()
+        $title.Text = 'TechFlex  |  AnyDesk'; $title.ForeColor = [System.Drawing.Color]::FromArgb(157, 140, 255)
+        $title.Font = [System.Drawing.Font]::new('Segoe UI Semibold', 10); $title.AutoSize = $true
+        $title.Location = [System.Drawing.Point]::new([int](14 * $scale), [int](11 * $scale))
+        $exit = [System.Windows.Forms.Button]::new()
+        $exit.Text = $s.RemoteFullExit; $exit.FlatStyle = 'Flat'; $exit.FlatAppearance.BorderSize = 0
+        $exit.BackColor = [System.Drawing.Color]::FromArgb(109, 91, 245); $exit.ForeColor = [System.Drawing.Color]::White
+        $exit.Font = [System.Drawing.Font]::new('Segoe UI Semibold', 9.5); $exit.AutoSize = $true; $exit.AutoSizeMode = 'GrowAndShrink'
+        $exit.Padding = [System.Windows.Forms.Padding]::new([int](10 * $scale), [int](2 * $scale), [int](10 * $scale), [int](2 * $scale))
+        $exit.Anchor = 'Top, Right'; $exit.Cursor = [System.Windows.Forms.Cursors]::Hand
+        $exit.Add_Click({ & $exitRemoteFull })
+        $bar.Controls.Add($title); $bar.Controls.Add($exit)
+        $bar.Add_Resize({ param($b) $btn = $b.Controls[1]; $btn.Location = [System.Drawing.Point]::new($b.Width - $btn.Width - [int](12 * $scale), [int](($b.Height - $btn.Height) / 2)) })
+        $panel = [System.Windows.Forms.Panel]::new()
+        $panel.Dock = 'Fill'; $panel.BackColor = [System.Drawing.Color]::FromArgb(30, 30, 30)
+        $panel.Add_Resize({ & $fitAnyDesk })
+        $form.Controls.Add($panel); $form.Controls.Add($bar)
+        $form.Add_KeyDown({ param($f, $e) if ($e.KeyCode -eq 'Escape') { & $exitRemoteFull } })
+        $form.Add_FormClosing({ if ($remote.FullForm) { & $exitRemoteFull } })
+        $remote.FullForm = $form; $remote.FullPanel = $panel
+        $form.Show()
+        $exit.Location = [System.Drawing.Point]::new($bar.Width - $exit.Width - [int](12 * $scale), [int](($bar.Height - $exit.Height) / 2))
+        [TechFlexWin32]::SetParent($remote.Hwnd, $panel.Handle) | Out-Null
+        & $fitAnyDesk
+        [TechFlexWin32]::SetForegroundWindow($remote.Hwnd) | Out-Null
+    }
+
     $releaseAnyDesk = {
         param([switch]$Minimize)
+        if ($remote.FullForm) { & $exitRemoteFull }
         if ($remote.Timer) { $remote.Timer.Stop(); $remote.Timer = $null }
         if ($remote.Hwnd -ne [IntPtr]::Zero) {
             try {
@@ -4039,7 +4389,8 @@ function Start-TechFlexGui {
         $existing = [IntPtr]::Zero
         if (-not $isLive) {
             $adPids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-            if ($adPids.Count -gt 0) { $existing = [TechFlexWin32]::FindMainWindow([int[]]$adPids) }
+            if (-not $remote.Skip) { $remote.Skip = [System.Collections.Generic.List[long]]::new() }
+            if ($adPids.Count -gt 0) { $existing = [TechFlexWin32]::FindMainWindow([int[]]$adPids, [long[]]$remote.Skip.ToArray()) }
         }
         $argLine = ($ConnectTo -replace '\s', '')
         if ($argLine) {
@@ -4055,18 +4406,29 @@ function Start-TechFlexGui {
         if ($remote.Timer) { $remote.Timer.Stop() }
         $timer = [System.Windows.Threading.DispatcherTimer]::new()
         $timer.Interval = [TimeSpan]::FromMilliseconds(400)
-        $timer.Tag = @{ Ticks = 0 }
+        $timer.Tag = @{ Ticks = 0; Exe = $exe }
         $timer.Add_Tick({
             param($sender, $e)
             $sender.Tag.Ticks++
             $pids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-            $h = if ($pids.Count -gt 0) { [TechFlexWin32]::FindMainWindow([int[]]$pids) } else { [IntPtr]::Zero }
+            $h = if ($pids.Count -gt 0) { [TechFlexWin32]::FindMainWindow([int[]]$pids, [long[]]$remote.Skip.ToArray()) } else { [IntPtr]::Zero }
             if ($h -ne [IntPtr]::Zero) {
-                $sender.Stop(); $remote.Timer = $null
-                $remote.Hwnd = $h
                 $remote.Host.Visibility = 'Visible'
                 $window.UpdateLayout()
-                $remote.OldStyle = [TechFlexWin32]::Embed($h, $remote.Panel.Handle, $remote.Panel.Width, $remote.Panel.Height)
+                $old = [TechFlexWin32]::Embed($h, $remote.Panel.Handle, $remote.Panel.Width, $remote.Panel.Height)
+                if ([TechFlexWin32]::GetParent($h) -ne $remote.Panel.Handle) {
+                    # Windows refused (an AnyDesk running as administrator while TechFlex is not):
+                    # leave that window alone and start our own copy instead.
+                    try { [TechFlexWin32]::Release($h, $old) } catch { }
+                    $remote.Skip.Add($h.ToInt64())
+                    $remote.Host.Visibility = 'Collapsed'
+                    & $writeLog 'That AnyDesk window runs with higher rights; starting a separate AnyDesk.' 'WARN'
+                    Start-Process -FilePath $sender.Tag.Exe
+                    return
+                }
+                $sender.Stop(); $remote.Timer = $null
+                $remote.Hwnd = $h
+                $remote.OldStyle = $old
                 & $fitAnyDesk
                 $controls.TxtRemotePlaceholder.Text = ''
                 & $refreshAnyDeskId
@@ -4103,6 +4465,7 @@ function Start-TechFlexGui {
     foreach ($mb in @($controls.BtnRemoteQuickAssist, $controls.BtnRemoteMstsc, $controls.BtnRemoteRdpOn, $controls.BtnRemoteRdpOff)) {
         $mb.Add_Click({ $controls.PopRemoteMore.IsOpen = $false })
     }
+    $controls.BtnRemoteFull.Add_Click({ & $enterRemoteFull })
     $controls.BtnRemoteTabs.Add_Click({
         $state.AnyDeskShowBar = -not $state.AnyDeskShowBar
         $controls.BtnRemoteTabs.Content = if ($state.AnyDeskShowBar) { $state.Strings.RemoteHideTabs } else { $state.Strings.RemoteShowTabs }

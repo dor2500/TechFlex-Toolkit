@@ -38,14 +38,18 @@ public static class TechFlexWin32
                       WS_MAXIMIZE = 0x01000000L, WS_MINIMIZE = 0x20000000L;
 
     // Largest visible, unowned top-level window that belongs to one of the given process ids.
-    public static IntPtr FindMainWindow(int[] pids)
+    public static IntPtr FindMainWindow(int[] pids) { return FindMainWindow(pids, new long[0]); }
+
+    // Same, skipping windows already known to be unusable (e.g. owned by an elevated AnyDesk).
+    public static IntPtr FindMainWindow(int[] pids, long[] skip)
     {
         IntPtr best = IntPtr.Zero; long bestArea = 0;
+        var skipSet = new HashSet<long>(skip);
         var set = new HashSet<uint>();
         foreach (int p in pids) set.Add((uint)p);
         EnumWindows(delegate (IntPtr h, IntPtr l) {
             uint pid; GetWindowThreadProcessId(h, out pid);
-            if (!set.Contains(pid) || !IsWindowVisible(h)) return true;
+            if (!set.Contains(pid) || !IsWindowVisible(h) || skipSet.Contains(h.ToInt64())) return true;
             if (GetWindow(h, 4 /*GW_OWNER*/) != IntPtr.Zero) return true;
             // A minimized AnyDesk (parked there when TechFlex closed) is only a tiny strip: still reuse it,
             // but prefer a normal window if there is one.

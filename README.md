@@ -67,6 +67,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.7.3
+
+- **winstall inside TechFlex:** Software & Store has a new **winstall - all apps** tab. Search the whole winget catalog and the Microsoft Store (tens of thousands of apps), start from 56 popular apps, build a pack and install it all at once. You can also save the pack as a `.ps1` or a `winget import` JSON, copy the commands, import a winstall.app pack, or update every installed app.
+- **TechFlex full screen for AnyDesk:** the **Full screen** button moves the session into a full-screen TechFlex window (not AnyDesk's own full screen), with a thin bar and **Exit full screen (Esc)**.
+- If an AnyDesk window can't be embedded (for example, it runs as administrator while TechFlex doesn't), TechFlex now starts its own copy instead of showing an empty area.
+- **[docs/MENU.md](docs/MENU.md)**: a detailed Hebrew guide to every page, button and option in the menu.
+
+![winstall tab](docs/screenshots/en-winstall.png)
+
 ## 🆕 What's New in v1.7.2
 
 - **AnyDesk no longer starts by itself.** Opening Remote Support (or switching back to its AnyDesk tab) just shows a **Start AnyDesk** button. AnyDesk starts only when you press it, press Connect, or pick a device in the IP scanner.

@@ -88,6 +88,16 @@ Assert-True ((Get-ScanDeviceKind -Ip '1.1.1.1' -Gateway '1.1.1.1') -eq 'router' 
 $heKeys = (Get-Content (Join-Path $root 'languages\he.json') -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties.Name
 Assert-True (@('self', 'router', 'printer', 'linux', 'pc', 'anydesk', 'web', 'privatemac', 'device' | Where-Object { $heKeys -notcontains ('ScanKind' + (Get-Culture).TextInfo.ToTitleCase($_)) }).Count -eq 0) 'IP scanner: every device type has a translation'
 
+# winstall tab: parsing winget's search table (any language, CR spinner noise, truncated IDs dropped)
+. (Join-Path $root 'modules\apps.ps1')
+$wgSample = @("   - `r   \ `rName                Id                 Version  Match        Source", '-----------------------------------------------------------------------',
+    'VLC media player    VideoLAN.VLC       3.0.24   Moniker: vlc winget', 'WhatsApp            9NKSQGP7F2NH       Unknown               msstore',
+    'Some Long App       Vendor.Very.Long…  1.0                   winget')
+$wgRows = @(ConvertFrom-WingetTable -Lines $wgSample)
+Assert-True ($wgRows.Count -eq 2 -and $wgRows[0].Id -eq 'VideoLAN.VLC' -and $wgRows[0].Version -eq '3.0.24' -and $wgRows[0].Source -eq 'winget' -and $wgRows[1].Source -eq 'msstore') 'winstall: winget search table parses into packages'
+$heWs = @(Get-WinstallPopularApps)
+Assert-True ($heWs.Count -ge 40 -and @($heWs | Where-Object { $_.Id -notmatch '^[A-Za-z0-9][\w\.\-\+]*\.[\w\.\-\+]+$|^[A-Z0-9]{12}$' }).Count -eq 0) 'winstall: popular list has valid package IDs'
+
 # Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
 # run.ps1 is the exception: it is fetched with `irm ... | iex`, which keeps a BOM as a stray character and fails.
 $noBom = @(Get-ChildItem -Path $root -Filter '*.ps1' -Recurse | Where-Object { $_.Name -ne 'run.ps1' } | Where-Object {
