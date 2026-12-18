@@ -1094,27 +1094,10 @@ $script:MainWindowXaml = @'
                                     <TextBlock x:Name="TxtAppsHeader" Text="Software &amp; Microsoft Store" FontSize="23" FontWeight="SemiBold"/>
                                     <TextBlock x:Name="TxtAppsSubheader" Text="Hybrid engine..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <!-- Catalog / winstall switch -->
-                                <Border Grid.Column="1" VerticalAlignment="Center" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="11" Padding="3" Margin="16,0,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button x:Name="BtnAppsTabCatalog" Style="{StaticResource SegButton}" Tag="active">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="TxtAppsTabCatalog" Text="TechFlex catalog" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="BtnAppsTabWinstall" Style="{StaticResource SegButton}" Margin="3,0,0,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE719;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="TxtAppsTabWinstall" Text="winstall - all apps" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                    </StackPanel>
-                                </Border>
                             </Grid>
 
                             <!-- winstall.app inside TechFlex: the site's catalog with icons, categories, app pages and community packs -->
-                            <Grid x:Name="AppsWinstallPane" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
+                            <Grid x:Name="AppsWinstallPane" Grid.Row="1" Grid.RowSpan="2">
                                 <Grid.Resources>
                                     <sys:Double x:Key="WsCardW">268</sys:Double>
                                     <Style x:Key="WsCardItem" TargetType="ListBoxItem">
@@ -1509,7 +1492,7 @@ $script:MainWindowXaml = @'
                                 </Border>
                             </Grid>
 
-                            <StackPanel x:Name="AppsCatalogTop" Grid.Row="1" Margin="0,0,0,10">
+                            <StackPanel x:Name="AppsCatalogTop" Grid.Row="1" Margin="0,0,0,10" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <Button x:Name="BtnAppsSelectAll" Style="{StaticResource FluentButton}" Content="Select All" Margin="0,0,6,0" Padding="10,6"/>
                                     <Button x:Name="BtnAppsTechPack" Style="{StaticResource FluentButton}" Content="Select Tech Pack" Margin="0,0,6,0" Padding="10,6"/>
@@ -1526,7 +1509,7 @@ $script:MainWindowXaml = @'
                                 </StackPanel>
                             </StackPanel>
 
-                            <ScrollViewer x:Name="AppsCatalogScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer x:Name="AppsCatalogScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                                 <StackPanel>
                                     <TextBlock x:Name="TxtAppsSysinternalsGroup" Text="Sysinternals &amp; BSOD Forensics" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                                     <WrapPanel x:Name="PanelSysinternalsApps" Margin="0,0,0,14"/>
@@ -2690,7 +2673,7 @@ function Start-TechFlexGui {
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
-        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsTabCatalog', 'BtnAppsTabWinstall', 'TxtAppsTabCatalog', 'TxtAppsTabWinstall', 'AppsWinstallPane', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
+        'TxtAppsHeader', 'TxtAppsSubheader', 'AppsWinstallPane', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
         'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
@@ -3177,8 +3160,6 @@ function Start-TechFlexGui {
         $controls.BtnAppsInstall.Content = $s.AppsInstallSelected
         $controls.BtnAppsDownloadOffline.Content = $s.AppsDownloadOffline
         $controls.BtnAppsWinstallOpen.Content = $s.AppsWinstallOpen
-        $controls.TxtAppsTabCatalog.Text = $s.WsTabCatalog
-        $controls.TxtAppsTabWinstall.Text = $s.WsTabWinstall
         $controls.TxtWsSearchHint.Text = $s.WsSearchHint
         $controls.TxtWsSearchBtn.Text = $s.WsSearch
         $controls.BtnWsStore.Content = $s.WsStore
@@ -3767,7 +3748,7 @@ function Start-TechFlexGui {
     # Navigation Events
     $controls.NavBtnNetwork.Add_Click({ & $setNavHighlight 0 })
     $controls.NavBtnDiagnostics.Add_Click({ & $setNavHighlight 1 })
-    $controls.NavBtnSoftware.Add_Click({ & $setNavHighlight 2 })
+    $controls.NavBtnSoftware.Add_Click({ & $setNavHighlight 2; & $setAppsTab })
     $controls.NavBtnOffice.Add_Click({ & $setNavHighlight 3 })
     $controls.NavBtnIso.Add_Click({ & $setNavHighlight 4; & $refreshUsbList })
     $controls.NavBtnDrivers.Add_Click({ & $setNavHighlight 5; if (-not $state.DriversLoaded) { $state.DriversLoaded = $true; & $refreshDriversHw } })
@@ -4854,19 +4835,12 @@ function Start-TechFlexGui {
     $controls.LstWsPacks.Add_SelectionChanged({ $it = $controls.LstWsPacks.SelectedItem; if ($it) { $controls.LstWsPacks.SelectedIndex = -1; & $wsOpenPack $it } })
     $controls.LstWsPack.Add_MouseDoubleClick({ $it = $controls.LstWsPack.SelectedItem; if ($it) { & $wsOpenApp $it 'browse' } })
 
+    # The Software page is winstall.app only (the old TechFlex catalog tab was removed in v1.9.2).
     $setAppsTab = {
-        param([string]$Tab)
-        $ws = $Tab -eq 'winstall'
-        $controls.AppsWinstallPane.Visibility = if ($ws) { 'Visible' } else { 'Collapsed' }
-        $controls.AppsCatalogTop.Visibility = if ($ws) { 'Collapsed' } else { 'Visible' }
-        $controls.AppsCatalogScroll.Visibility = if ($ws) { 'Collapsed' } else { 'Visible' }
-        $controls.BtnAppsTabWinstall.Tag = if ($ws) { 'active' } else { $null }
-        $controls.BtnAppsTabCatalog.Tag = if ($ws) { $null } else { 'active' }
-        if ($ws -and -not $state.WsView.Kind) { $controls.LstWsNav.SelectedIndex = 0 }
-        if ($ws) { $controls.TxtWsSearch.Focus() | Out-Null }
+        param([string]$Tab = 'winstall')
+        if (-not $state.WsView.Kind) { $controls.LstWsNav.SelectedIndex = 0 }
+        $controls.TxtWsSearch.Focus() | Out-Null
     }
-    $controls.BtnAppsTabCatalog.Add_Click({ & $setAppsTab 'catalog' })
-    $controls.BtnAppsTabWinstall.Add_Click({ & $setAppsTab 'winstall' })
 
     # ----- My pack -----
     $controls.BtnWsRemove.Add_Click({ foreach ($r in @($controls.LstWsPack.SelectedItems)) { $state.WsPack.Remove($r) | Out-Null }; & $state.WsRefreshPack })

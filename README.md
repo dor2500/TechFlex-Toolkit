@@ -67,6 +67,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.9.2
+
+- Software & Store opens straight on **winstall - all apps**; the separate "TechFlex catalog" tab was removed.
+
 ## 🆕 What's New in v1.9.1
 
 - **RustDesk on the same screen.** Remote Support now has an **AnyDesk | RustDesk | IP Scanner** switch. RustDesk gets the same page: your ID, status, connect with optional password or file transfer, recent connections (with host name, user and OS), unattended password, and its session shown inside TechFlex without its tab bar.

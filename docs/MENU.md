@@ -2,7 +2,7 @@
 
 # 📋 TechFlex Toolkit – מדריך מלא לכל התפריטים
 
-המסמך מתאר **כל עמוד, כל כפתור וכל אפשרות** שיש בתוכנה, לפי הסדר שבתפריט הצד (גרסה 1.9.1).
+המסמך מתאר **כל עמוד, כל כפתור וכל אפשרות** שיש בתוכנה, לפי הסדר שבתפריט הצד (גרסה 1.9.2).
 ליד כל דבר כתוב מה הוא עושה בפועל, ואם הוא משנה משהו במחשב או רק מציג מידע.
 
 > **סימנים במסמך:**
@@ -277,32 +277,9 @@
 <a id="software"></a>
 ## 5. 📦 התקנות תוכנה וחנות
 
-בראש העמוד יש מתג עם שתי לשוניות: **הקטלוג של TechFlex** ו-**winstall - כל האפליקציות**.
+העמוד מציג ישר את **winstall - כל האפליקציות** (הלשונית "הקטלוג של TechFlex" הוסרה בגרסה 1.9.2).
 
-### לשונית "הקטלוג של TechFlex"
-כ-70 תוכנות שנבחרו לטכנאים, בכרטיסים עם תיבת סימון.
-כל תוכנה מותקנת קודם **מקובץ מקומי** בתיקיית OfflineApps אם יש כזה, ואם אין, דרך winget.
-
-| כפתור | מה קורה |
-|---|---|
-| **בחר הכל** / **נקה בחירה** | מסמן את כל התוכנות או מבטל את כל הסימונים. |
-| **בחר חבילת טכנאי** | מסמן את התוכנות המסומנות ⭐ ברשימה למטה. |
-| **התקן נבחרים** | מתקין את כל המסומנות, אחת אחרי השנייה, בשקט (בלי חלונות "הבא, הבא"). |
-| **הורד לשימוש אופליין** | מוריד את קובצי ההתקנה לתיקיית OfflineApps, להתקנה במחשבים בלי אינטרנט. |
-| **חיפוש** | מסנן את הכרטיסים לפי שם. |
-| **חיפוש בכל האפליקציות (winstall)** | עובר ללשונית winstall. |
-| **הרץ פקודת/JSON של winstall** | מדביקים פקודות `winget install` או קובץ JSON (מ-winstall.app או מ-`winget export`), והתוכנה מתקינה את כל מה שבפנים. |
-| **ייצא סקריפט winstall** | שומר את התוכנות המסומנות כסקריפט `.ps1` שמתקין אותן בכל מחשב. |
-
-**הרשימה המלאה בקטלוג:**
-- **Sysinternals וניתוח BSOD:** Microsoft Sysinternals Suite ⭐, Process Explorer, Autoruns, TCPView, RAMMap, Sysmon, NirSoft BlueScreenView ⭐, WifiInfoView, CurrPorts, USBDeview, DriverStore Explorer, Display Driver Uninstaller (DDU) ⭐.
-- **חומרה, SMART ובדיקות מאמץ:** CrystalDiskInfo ⭐, HWiNFO ⭐, CPU-Z, GPU-Z, OCCT, WizTree ⭐, TreeSize Free.
-- **רשת, השתלטות ודיסקי אתחול:** Rufus ⭐, Ventoy, Wireshark, Nmap, Angry IP Scanner, WinSCP, PuTTY, MobaXterm, AnyDesk, RustDesk ⭐, TeamViewer, Tailscale, WireGuard, OpenVPN Connect, iPerf3.
-- **חבילת קוד פתוח מ-GitHub:** PowerToys, Windows Terminal, PowerShell 7, UniGetUI, Optimizer, Win11Debloat, FanControl, LibreHardwareMonitor, Bulk Crap Uninstaller ⭐, NanaZip, LocalSend, ShareX, VeraCrypt, KeePassXC, Bitwarden, OpenHashTab, Git, Visual Studio Code, SumatraPDF, ImageGlass, EarTrumpet, Twinkle Tray.
-- **אפליקציות Microsoft Store:** Company Portal, Adobe Acrobat Reader DC.
-- **תוכנות חובה וניקוי מערכת:** Google Chrome, Mozilla Firefox, 7-Zip ⭐, WinRAR, VLC, Notepad++ ⭐, Foxit PDF Reader, Everything ⭐, Greenshot, BleachBit, Revo Uninstaller, TeraCopy ⭐.
-
-### לשונית "winstall - כל האפליקציות" 🆕
+### winstall - כל האפליקציות
 האתר winstall.app כולו בתוך התוכנה: אותה רשימה של **17,455 אפליקציות** עם **האייקונים**, התיאורים, הקטגוריות, דף לכל אפליקציה ו-**698 חבילות של הקהילה**. המידע נטען ישירות מ-winstall.app (מה-API הציבורי שהאתר עצמו משתמש בו), ברקע, כך שהחלון לא נתקע. ההתקנה עצמה נעשית עם winget.
 
 **שורה עליונה:**

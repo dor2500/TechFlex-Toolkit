@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.9.1",
+  "VersionBadge": "v1.9.2",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -324,8 +324,6 @@
   "RemoteFull": "מסך מלא",
   "RemoteFullExit": "יציאה ממסך מלא (Esc)",
   "RemoteFullNeedSession": "קודם התחבר למישהו, ואז לחץ על מסך מלא.",
-  "WsTabCatalog": "הקטלוג של TechFlex",
-  "WsTabWinstall": "winstall - כל האפליקציות",
   "WsSearchHint": "חיפוש בכל 17,000+ האפליקציות של winstall.app: Chrome, Zoom, Python...",
   "WsSearch": "חפש",
   "WsUpgradeAll": "עדכן את כל התוכנות המותקנות",

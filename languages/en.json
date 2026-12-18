@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.9.1",
+  "VersionBadge": "v1.9.2",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -324,8 +324,6 @@
   "RemoteFull": "Full screen",
   "RemoteFullExit": "Exit full screen (Esc)",
   "RemoteFullNeedSession": "Connect to someone first, then press Full screen.",
-  "WsTabCatalog": "TechFlex catalog",
-  "WsTabWinstall": "winstall - all apps",
   "WsSearchHint": "Search all 17,000+ apps on winstall.app: Chrome, Zoom, Python...",
   "WsSearch": "Search",
   "WsUpgradeAll": "Update all installed apps",
