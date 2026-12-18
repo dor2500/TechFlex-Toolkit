@@ -67,14 +67,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.8.0
+
+- **All of winstall.app inside TechFlex.** The **winstall - all apps** tab is now built like the site:
+  - All **17,455 apps** with their icons and descriptions, as cards, 60 at a time with **Load more**.
+  - The site's menu: All apps, Trending, 14 categories (Browsers, AI, Development, Games...) and **698 community packs**.
+  - **A page for every app:** full description, publisher, license, tags, website, the install command, and a **version picker** with every version winget has.
+  - **A page for every community pack:** all its apps, **Add all to my pack** or **Install this pack now**.
+  - **+** on any card adds it to **My pack** (now with icons). The pack installs in one click, each app at the version you picked.
+  - **Search Microsoft Store too** finds Store apps as well, and **Import** also accepts a winstall.app pack link.
+- [docs/MENU.md](docs/MENU.md) covers all the new buttons.
+
+| All apps | App page | Community packs |
+|---|---|---|
+| ![winstall](docs/screenshots/en-winstall.png) | ![App page](docs/screenshots/en-winstall-app.png) | ![Packs](docs/screenshots/en-winstall-packs.png) |
+
 ## 🆕 What's New in v1.7.3
 
-- **winstall inside TechFlex:** Software & Store has a new **winstall - all apps** tab. Search the whole winget catalog and the Microsoft Store (tens of thousands of apps), start from 56 popular apps, build a pack and install it all at once. You can also save the pack as a `.ps1` or a `winget import` JSON, copy the commands, import a winstall.app pack, or update every installed app.
+- **winstall inside TechFlex:** Software & Store got a **winstall - all apps** tab: search, build a pack and install it all at once, save it as a `.ps1` or a `winget import` JSON, or update every installed app.
 - **TechFlex full screen for AnyDesk:** the **Full screen** button moves the session into a full-screen TechFlex window (not AnyDesk's own full screen), with a thin bar and **Exit full screen (Esc)**.
 - If an AnyDesk window can't be embedded (for example, it runs as administrator while TechFlex doesn't), TechFlex now starts its own copy instead of showing an empty area.
 - **[docs/MENU.md](docs/MENU.md)**: a detailed Hebrew guide to every page, button and option in the menu.
-
-![winstall tab](docs/screenshots/en-winstall.png)
 
 ## 🆕 What's New in v1.7.2
 

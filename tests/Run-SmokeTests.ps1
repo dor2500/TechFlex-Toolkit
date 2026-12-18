@@ -97,6 +97,18 @@ $wgRows = @(ConvertFrom-WingetTable -Lines $wgSample)
 Assert-True ($wgRows.Count -eq 2 -and $wgRows[0].Id -eq 'VideoLAN.VLC' -and $wgRows[0].Version -eq '3.0.24' -and $wgRows[0].Source -eq 'winget' -and $wgRows[1].Source -eq 'msstore') 'winstall: winget search table parses into packages'
 $heWs = @(Get-WinstallPopularApps)
 Assert-True ($heWs.Count -ge 40 -and @($heWs | Where-Object { $_.Id -notmatch '^[A-Za-z0-9][\w\.\-\+]*\.[\w\.\-\+]+$|^[A-Z0-9]{12}$' }).Count -eq 0) 'winstall: popular list has valid package IDs'
+$wsSample = '{"total":2,"data":[{"_id":"VideoLAN.VLC","name":"VLC media player","icon":"VideoLAN.VLC.png","publisher":"VideoLAN","desc":"Plays  everything.","latestVersion":"3.0.24","tags":["video"]},{"_id":"Some.NoIcon","name":"no icon app","publisher":"X"}]}' | ConvertFrom-Json
+$wsCards = @(foreach ($a in $wsSample.data) { ConvertTo-WinstallApp $a })
+Assert-True ($wsCards[0].IconUrl -eq 'https://api.winstall.app/icons/VideoLAN.VLC.png' -and $wsCards[0].LetterVis -eq 'Collapsed' -and $wsCards[0].Desc -eq 'Plays everything.' -and $wsCards[1].IconUrl -eq $null -and $wsCards[1].Letter -eq 'N' -and $wsCards[1].LetterVis -eq 'Visible') 'winstall.app: API apps become cards with icons or letter tiles'
+$wsPackObj = ConvertTo-WinstallPack ('{"_id":"abc","name":"Essentials","description":"d","appCount":14,"apps":[{"_id":"Google.Chrome","name":"Chrome","icon":"Google.Chrome.png"},{"_id":"7zip.7zip","name":"7-Zip"}]}' | ConvertFrom-Json)
+Assert-True ($wsPackObj.AppCount -eq 14 -and @($wsPackObj.Apps).Count -eq 2 -and @($wsPackObj.Icons).Count -eq 1) 'winstall.app: community packs keep their apps and icons'
+$wsPin = $wsCards[0].PSObject.Copy(); $wsPin | Add-Member PinVersion '3.0.20'
+$wsLine = Get-WinstallInstallLine -App $wsPin
+Assert-True ($wsLine -match '--id=VideoLAN\.VLC -e -v "3\.0\.20" --source winget' -and (Get-WinstallInstallLine -App $wsCards[0]) -notmatch ' -v ' -and @(Resolve-WinstallPackageIds -InputText $wsLine) -contains 'VideoLAN.VLC') 'winstall.app: install lines pin a chosen version and still parse'
+$wsEn = Get-Content (Join-Path $root 'languages\en.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$wsHe = Get-Content (Join-Path $root 'languages\he.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$wsKeys = @('all', 'trending', 'packs', 'packs_trending') + @(Get-WinstallCategoryList)
+Assert-True (@($wsKeys | Where-Object { -not $wsEn."WsNav_$_" -or -not $wsHe."WsNav_$_" }).Count -eq 0) 'winstall.app: every menu section and category has a translation'
 
 # Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
 # run.ps1 is the exception: it is fetched with `irm ... | iex`, which keeps a BOM as a stray character and fails.

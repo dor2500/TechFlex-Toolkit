@@ -117,6 +117,7 @@ function Get-LocalizationStrings {
 $script:MainWindowXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         x:Name="MainWin"
         Title="TechFlex Toolkit"
         Width="1300" Height="860"
@@ -1112,17 +1113,131 @@ $script:MainWindowXaml = @'
                                 </Border>
                             </Grid>
 
-                            <!-- winstall: search the whole winget catalog and build an install pack -->
+                            <!-- winstall.app inside TechFlex: the site's catalog with icons, categories, app pages and community packs -->
                             <Grid x:Name="AppsWinstallPane" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
+                                <Grid.Resources>
+                                    <sys:Double x:Key="WsCardW">268</sys:Double>
+                                    <Style x:Key="WsCardItem" TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <ContentPresenter/>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                    <Style x:Key="WsCardBorder" TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Setter Property="CornerRadius" Value="12"/>
+                                        <Setter Property="Cursor" Value="Hand"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                <Setter Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                    <Style x:Key="WsNavItem" TargetType="ListBoxItem">
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <Setter Property="Cursor" Value="Hand"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource NavText}"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="10,7" Margin="0,0,0,2">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                    <!-- App card, like the tiles on winstall.app: icon, name, publisher, description, add button -->
+                                    <DataTemplate x:Key="WsAppCard">
+                                        <Border Style="{StaticResource WsCardBorder}" Width="{DynamicResource WsCardW}" Height="98" Margin="0,0,10,10" Padding="12,10,8,10">
+                                            <Grid FlowDirection="LeftToRight">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="44"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid Width="42" Height="42" VerticalAlignment="Top">
+                                                    <Border CornerRadius="10" Background="{DynamicResource AccentSoft}" Visibility="{Binding LetterVis}">
+                                                        <TextBlock Text="{Binding Letter}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="18" Foreground="{DynamicResource AccentBrush}"/>
+                                                    </Border>
+                                                    <Image Source="{Binding IconUrl}" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Grid>
+                                                <StackPanel Grid.Column="1" Margin="11,0,4,0">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Publisher}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                                    <TextBlock Text="{Binding Desc}" FontSize="11.5" Foreground="{DynamicResource NavText}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="31" Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="2" Tag="add" Style="{StaticResource MiniIconButton}" Content="{Binding AddGlyph}" FontSize="14" Padding="8,6" VerticalAlignment="Top"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                    <!-- Community pack card: name, description, the first app icons and the app count -->
+                                    <DataTemplate x:Key="WsPackCard">
+                                        <Border Style="{StaticResource WsCardBorder}" Width="{DynamicResource WsCardW}" Height="146" Margin="0,0,10,10" Padding="14,12">
+                                            <Grid FlowDirection="LeftToRight">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Row="1" Text="{Binding Desc}" FontSize="11.5" Foreground="{DynamicResource NavText}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,4,0,6"/>
+                                                <Grid Grid.Row="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ItemsControl ItemsSource="{Binding Icons}" HorizontalAlignment="Left" ClipToBounds="True">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Image Source="{Binding}" Width="24" Height="24" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Border Grid.Column="1" Margin="6,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="8,2">
+                                                        <TextBlock Text="{Binding CountText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </Grid.Resources>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="190"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="330"/>
+                                    <ColumnDefinition Width="280"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,10">
+
+                                <!-- Search row -->
+                                <Grid Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -1130,45 +1245,217 @@ $script:MainWindowXaml = @'
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid>
-                                        <TextBox x:Name="TxtWsSearch" Height="36" Padding="28,0,10,0" VerticalContentAlignment="Center" FontSize="13.5"/>
+                                        <TextBox x:Name="TxtWsSearch" Height="38" Padding="30,0,10,0" VerticalContentAlignment="Center" FontSize="13.5"/>
                                         <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
-                                        <TextBlock x:Name="TxtWsSearchHint" Text="Search any app (Chrome, Zoom, Python...)" Foreground="{DynamicResource TextMuted}" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="36,0,0,0" IsHitTestVisible="False"/>
+                                        <TextBlock x:Name="TxtWsSearchHint" Text="Search 17,000+ apps..." Foreground="{DynamicResource TextMuted}" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="38,0,0,0" IsHitTestVisible="False"/>
                                     </Grid>
                                     <Button x:Name="BtnWsSearch" Grid.Column="1" Style="{StaticResource AccentButton}" Padding="16,7" Margin="8,0,0,0">
                                         <TextBlock x:Name="TxtWsSearchBtn" Text="Search"/>
                                     </Button>
-                                    <Button x:Name="BtnWsPopular" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Popular apps" Padding="12,7" Margin="8,0,0,0"/>
+                                    <Button x:Name="BtnWsStore" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Search Microsoft Store too" Padding="12,7" Margin="8,0,0,0"/>
                                     <Button x:Name="BtnWsUpgradeAll" Grid.Column="3" Style="{StaticResource FluentButton}" Content="Update all installed apps" Padding="12,7" Margin="8,0,0,0"/>
                                 </Grid>
-                                <Grid Grid.Row="1" Grid.Column="0" Margin="0,0,14,0">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <TextBlock x:Name="TxtWsStatus" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="2,0,0,6"/>
-                                    <DataGrid x:Name="GridWinstall" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended" CanUserAddRows="False"
-                                              Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                              HeadersVisibility="Column" ColumnHeaderHeight="34" RowHeight="30">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="3*"/>
-                                            <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="3*"/>
-                                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110"/>
-                                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="80"/>
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
-                                        <Button x:Name="BtnWsAdd" Style="{StaticResource AccentButton}" Padding="14,7" Margin="0,0,8,0">
+
+                                <!-- Left: sections and categories, like the winstall.app menu -->
+                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardBorder}" Padding="6,8" Margin="0,0,12,0">
+                                    <ListBox x:Name="LstWsNav" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource WsNavItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="20" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Label}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Border>
+
+                                <!-- Middle: app / pack cards, or the page of one app or pack -->
+                                <Grid x:Name="WsMiddle" Grid.Row="1" Grid.Column="1" Margin="0,0,12,0">
+                                    <Grid x:Name="WsBrowse">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Margin="2,0,0,10">
+                                            <TextBlock x:Name="TxtWsTitle" Text="All apps" FontSize="18" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="TxtWsStatus" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ListBox x:Name="LstWsApps" Grid.Row="1" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource WsAppCard}" ItemContainerStyle="{StaticResource WsCardItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ListBox.ItemsPanel>
+                                        </ListBox>
+                                        <ListBox x:Name="LstWsPacks" Grid.Row="1" Visibility="Collapsed" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource WsPackCard}" ItemContainerStyle="{StaticResource WsCardItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ListBox.ItemsPanel>
+                                        </ListBox>
+                                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                            <Button x:Name="BtnWsMore" Style="{StaticResource FluentButton}" Padding="18,7" Visibility="Collapsed">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtWsMore" Text="Load more" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- One app's page -->
+                                    <Grid x:Name="WsAppView" Visibility="Collapsed">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Button x:Name="BtnWsBack" Style="{StaticResource FluentButton}" Padding="12,6" HorizontalAlignment="Left" Margin="0,0,0,10">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="TxtWsAdd" Text="Add to my pack" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="GlyphWsBack" Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtWsBack" Text="Back" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
-                                        <Button x:Name="BtnWsInstallNow" Style="{StaticResource FluentButton}" Content="Install selected now" Padding="12,7" Margin="0,0,8,0"/>
-                                        <Button x:Name="BtnWsPage" Style="{StaticResource FluentButton}" Content="App page" Padding="12,7"/>
-                                    </StackPanel>
+                                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <StackPanel>
+                                                <Border Style="{StaticResource CardBorder}" Padding="18">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid Width="76" Height="76" VerticalAlignment="Top" FlowDirection="LeftToRight">
+                                                            <Border x:Name="WsDetLetterBox" CornerRadius="16" Background="{DynamicResource AccentSoft}">
+                                                                <TextBlock x:Name="TxtWsDetLetter" Text="" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="32" Foreground="{DynamicResource AccentBrush}"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgWsDetIcon" Width="76" Height="76" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <StackPanel Grid.Column="1" Margin="18,0,0,0">
+                                                            <TextBlock x:Name="TxtWsDetName" Text="" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                                            <TextBlock x:Name="TxtWsDetPublisher" Text="" FontSize="13" Foreground="{DynamicResource TextMuted}" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,2,0,0"/>
+                                                            <TextBlock x:Name="TxtWsDetDesc" Text="" FontSize="13" TextWrapping="Wrap" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                                            <WrapPanel Margin="0,14,0,0">
+                                                                <Button x:Name="BtnWsDetAdd" Style="{StaticResource AccentButton}" Padding="14,8" Margin="0,0,8,8">
+                                                                    <StackPanel Orientation="Horizontal">
+                                                                        <TextBlock x:Name="GlyphWsDetAdd" Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                                        <TextBlock x:Name="TxtWsDetAdd" Text="Add to my pack" VerticalAlignment="Center"/>
+                                                                    </StackPanel>
+                                                                </Button>
+                                                                <Button x:Name="BtnWsDetInstall" Style="{StaticResource FluentButton}" Content="Install now" Padding="14,8" Margin="0,0,8,8"/>
+                                                                <Button x:Name="BtnWsDetHome" Style="{StaticResource FluentButton}" Content="Website" Padding="14,8" Margin="0,0,8,8"/>
+                                                                <Button x:Name="BtnWsDetSite" Style="{StaticResource FluentButton}" Content="Open on winstall.app" Padding="14,8" Margin="0,0,8,8"/>
+                                                            </WrapPanel>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <Border Style="{StaticResource CardBorder}" Padding="18" Margin="0,12,0,0">
+                                                    <StackPanel>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock x:Name="TxtWsDetVersionLbl" Text="Version" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                            <ComboBox x:Name="CmbWsDetVersion" Grid.Column="1" Width="220" HorizontalAlignment="Left" Height="32" FlowDirection="LeftToRight"/>
+                                                        </Grid>
+                                                        <TextBlock x:Name="TxtWsDetCmdLbl" Text="Install command" FontWeight="SemiBold" Margin="0,14,0,6"/>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBox x:Name="TxtWsDetCmd" IsReadOnly="True" FontFamily="Consolas" FontSize="12" Padding="8,6" TextWrapping="Wrap" FlowDirection="LeftToRight"/>
+                                                            <Button x:Name="BtnWsDetCopy" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Copy" Padding="12,6" Margin="8,0,0,0" VerticalAlignment="Top"/>
+                                                        </Grid>
+                                                        <Grid Margin="0,16,0,0">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="150"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <Grid.RowDefinitions>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                            </Grid.RowDefinitions>
+                                                            <TextBlock x:Name="TxtWsDetIdLbl" Text="Package ID" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                                                            <TextBlock x:Name="TxtWsDetId" Grid.Column="1" Text="" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,0,0,6"/>
+                                                            <TextBlock x:Name="TxtWsDetLicenseLbl" Grid.Row="1" Text="License" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                                                            <TextBlock x:Name="TxtWsDetLicense" Grid.Row="1" Grid.Column="1" Text="" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,0,0,6"/>
+                                                            <TextBlock x:Name="TxtWsDetMinOsLbl" Grid.Row="2" Text="Minimum Windows" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                                                            <TextBlock x:Name="TxtWsDetMinOs" Grid.Row="2" Grid.Column="1" Text="" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,0,0,6"/>
+                                                            <TextBlock x:Name="TxtWsDetTagsLbl" Grid.Row="3" Text="Tags" Foreground="{DynamicResource TextMuted}"/>
+                                                            <ItemsControl x:Name="LstWsDetTags" Grid.Row="3" Grid.Column="1" FlowDirection="LeftToRight">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel/>
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Border Background="{DynamicResource BgSurfaceHover}" CornerRadius="9" Padding="9,3" Margin="0,0,6,6">
+                                                                            <TextBlock Text="{Binding}" FontSize="11.5" Foreground="{DynamicResource NavText}"/>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="WsDetAboutCard" Style="{StaticResource CardBorder}" Padding="18" Margin="0,12,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="TxtWsDetAboutLbl" Text="About" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                                        <TextBlock x:Name="TxtWsDetAbout" Text="" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource NavText}" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </Grid>
+
+                                    <!-- One community pack's page -->
+                                    <Grid x:Name="WsPackView" Visibility="Collapsed">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Button x:Name="BtnWsPackBack" Style="{StaticResource FluentButton}" Padding="12,6" HorizontalAlignment="Left" Margin="0,0,0,10">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="GlyphWsPackBack" Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtWsPackBack" Text="Back" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="18" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock x:Name="TxtWsPvName" Text="" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                                                <TextBlock x:Name="TxtWsPvDesc" Text="" FontSize="13" Foreground="{DynamicResource NavText}" TextWrapping="Wrap" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                                                <TextBlock x:Name="TxtWsPvCount" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,6,0,0"/>
+                                                <WrapPanel Margin="0,12,0,0">
+                                                    <Button x:Name="BtnWsPvAddAll" Style="{StaticResource AccentButton}" Padding="14,8" Margin="0,0,8,0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                            <TextBlock x:Name="TxtWsPvAddAll" Text="Add all to my pack" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button x:Name="BtnWsPvInstall" Style="{StaticResource FluentButton}" Content="Install this pack now" Padding="14,8" Margin="0,0,8,0"/>
+                                                    <Button x:Name="BtnWsPvSite" Style="{StaticResource FluentButton}" Content="Open on winstall.app" Padding="14,8"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <ListBox x:Name="LstWsPackApps" Grid.Row="2" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource WsAppCard}" ItemContainerStyle="{StaticResource WsCardItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ListBox.ItemsPanel>
+                                        </ListBox>
+                                    </Grid>
                                 </Grid>
-                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+
+                                <!-- Right: my pack -->
+                                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardBorder}" Padding="14">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -1177,15 +1464,27 @@ $script:MainWindowXaml = @'
                                         </Grid.RowDefinitions>
                                         <StackPanel Margin="0,0,0,10">
                                             <TextBlock x:Name="TxtWsPackTitle" Text="My pack (0)" FontSize="15" FontWeight="SemiBold"/>
-                                            <TextBlock x:Name="TxtWsPackHint" Text="Add apps from the list, then install them all in one go." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtWsPackHint" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
-                                        <ListBox x:Name="LstWsPack" Grid.Row="1" Background="Transparent" BorderThickness="0" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox x:Name="LstWsPack" Grid.Row="1" Background="Transparent" BorderThickness="0" SelectionMode="Extended" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate>
-                                                    <StackPanel Margin="2,4">
-                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
-                                                        <TextBlock Text="{Binding Id}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
-                                                    </StackPanel>
+                                                    <Grid Margin="0,3" FlowDirection="LeftToRight">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="30"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid Width="26" Height="26" VerticalAlignment="Center">
+                                                            <Border CornerRadius="6" Background="{DynamicResource AccentSoft}" Visibility="{Binding LetterVis}">
+                                                                <TextBlock Text="{Binding Letter}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBrush}"/>
+                                                            </Border>
+                                                            <Image Source="{Binding IconUrl}" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding SubLine}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                                                        </StackPanel>
+                                                    </Grid>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
@@ -2186,7 +2485,7 @@ function Start-TechFlexGui {
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
-        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsTabCatalog', 'BtnAppsTabWinstall', 'TxtAppsTabCatalog', 'TxtAppsTabWinstall', 'AppsWinstallPane', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsPopular', 'BtnWsUpgradeAll', 'TxtWsStatus', 'GridWinstall', 'BtnWsAdd', 'TxtWsAdd', 'BtnWsInstallNow', 'BtnWsPage', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
+        'TxtAppsHeader', 'TxtAppsSubheader', 'BtnAppsTabCatalog', 'BtnAppsTabWinstall', 'TxtAppsTabCatalog', 'TxtAppsTabWinstall', 'AppsWinstallPane', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
         'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
@@ -2660,11 +2959,8 @@ function Start-TechFlexGui {
         $controls.TxtAppsTabWinstall.Text = $s.WsTabWinstall
         $controls.TxtWsSearchHint.Text = $s.WsSearchHint
         $controls.TxtWsSearchBtn.Text = $s.WsSearch
-        $controls.BtnWsPopular.Content = $s.WsPopular
+        $controls.BtnWsStore.Content = $s.WsStore
         $controls.BtnWsUpgradeAll.Content = $s.WsUpgradeAll
-        $controls.TxtWsAdd.Text = $s.WsAdd
-        $controls.BtnWsInstallNow.Content = $s.WsInstallNow
-        $controls.BtnWsPage.Content = $s.WsPage
         $controls.TxtWsPackHint.Text = $s.WsPackHint
         $controls.BtnWsRemove.Content = $s.WsRemove
         $controls.BtnWsClear.Content = $s.WsClear
@@ -2672,10 +2968,27 @@ function Start-TechFlexGui {
         $controls.TxtWsInstallPack.Text = $s.WsInstallPack
         $controls.BtnWsExport.Content = $s.WsExport
         $controls.BtnWsCopyCmd.Content = $s.WsCopyCmd
-        $wsCols = $controls.GridWinstall.Columns
-        $wsCols[0].Header = $s.WsColName; $wsCols[1].Header = $s.WsColId; $wsCols[2].Header = $s.WsColVersion; $wsCols[3].Header = $s.WsColSource
+        $controls.TxtWsMore.Text = $s.WsLoadMore
+        $controls.TxtWsBack.Text = $s.WsBack
+        $controls.TxtWsPackBack.Text = $s.WsBack
+        $backGlyph = if ($Lang -eq 'he') { [string][char]0xE72A } else { [string][char]0xE72B }
+        $controls.GlyphWsBack.Text = $backGlyph; $controls.GlyphWsPackBack.Text = $backGlyph
+        $controls.BtnWsDetInstall.Content = $s.WsInstallNow
+        $controls.BtnWsDetHome.Content = $s.WsHomepage
+        $controls.BtnWsDetSite.Content = $s.WsOpenSite
+        $controls.BtnWsPvSite.Content = $s.WsOpenSite
+        $controls.TxtWsDetVersionLbl.Text = $s.WsVersion
+        $controls.TxtWsDetCmdLbl.Text = $s.WsCommand
+        $controls.BtnWsDetCopy.Content = $s.WsCopy
+        $controls.TxtWsDetIdLbl.Text = $s.WsPackageId
+        $controls.TxtWsDetLicenseLbl.Text = $s.WsLicense
+        $controls.TxtWsDetMinOsLbl.Text = $s.WsMinOs
+        $controls.TxtWsDetTagsLbl.Text = $s.WsTags
+        $controls.TxtWsDetAboutLbl.Text = $s.WsAbout
+        $controls.TxtWsPvAddAll.Text = $s.WsAddAll
+        $controls.BtnWsPvInstall.Content = $s.WsInstallThisPack
         if ($state.WsRefreshPack) { & $state.WsRefreshPack }
-        if (-not $state.WsSearching -and $state.WsShowingPopular) { $controls.TxtWsStatus.Text = $s.WsPopularNote }
+        if ($state.WsLangChanged) { & $state.WsLangChanged }
         $controls.BtnAppsWinstallImport.Content = $s.AppsWinstallImport
         $controls.BtnAppsWinstallExport.Content = $s.AppsWinstallExport
         $controls.TxtAppsSysinternalsGroup.Text = $s.AppsSysinternalsGroup
@@ -3930,20 +4243,395 @@ function Start-TechFlexGui {
     })
     $controls.BtnAppsWinstallOpen.Add_Click({ & $setAppsTab 'winstall' })
 
-    # ===== winstall tab: search the full winget catalog and build a pack =====
+    # ===== winstall.app inside TechFlex: the full catalog with icons, categories, app pages and packs =====
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $glyphAdd = [string][char]0xE710
+    $glyphInPack = [string][char]0xE73E
+    $state.WsApps = [System.Collections.ObjectModel.ObservableCollection[object]]::new()
+    $state.WsPacks = [System.Collections.ObjectModel.ObservableCollection[object]]::new()
+    $state.WsPackApps = [System.Collections.ObjectModel.ObservableCollection[object]]::new()
     $state.WsPack = [System.Collections.ObjectModel.ObservableCollection[object]]::new()
+    $controls.LstWsApps.ItemsSource = $state.WsApps
+    $controls.LstWsPacks.ItemsSource = $state.WsPacks
+    $controls.LstWsPackApps.ItemsSource = $state.WsPackApps
     $controls.LstWsPack.ItemsSource = $state.WsPack
+    $state.WsView = @{ Kind = ''; Query = ''; Total = 0; Offset = 0 }
+    $state.WsSeq = 0
+    # Cards share the row evenly (at least 240 px each), so the grid fills the page at any window size.
+    $controls.WsMiddle.Add_SizeChanged({
+        $w = $controls.WsMiddle.ActualWidth - 36
+        if ($w -lt 100) { return }
+        $cols = [Math]::Max(1, [Math]::Floor(($w + 10) / 250))
+        $controls.AppsWinstallPane.Resources['WsCardW'] = [double]([Math]::Floor(($w + 10) / $cols) - 10)
+    })
+
+    # Runs one API call in a background runspace (the window never waits on the network),
+    # then hands the result to OnDone on the UI thread. Work gets one hashtable argument.
+    $wsFetch = {
+        param([scriptblock]$Work, [hashtable]$WorkArgs, [scriptblock]$OnDone, [hashtable]$Ctx = @{})
+        $bg = [powershell]::Create()
+        $bg.AddScript({
+            param($m, $work, $a)
+            . (Join-Path $m 'apps.ps1')
+            try { & ([scriptblock]::Create($work)) $a } catch { [PSCustomObject]@{ WsError = $_.Exception.Message } }
+        }).AddArgument($script:ModulesDir).AddArgument($Work.ToString()).AddArgument($WorkArgs) | Out-Null
+        $t = [System.Windows.Threading.DispatcherTimer]::new()
+        $t.Interval = [TimeSpan]::FromMilliseconds(120)
+        $t.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke(); OnDone = $OnDone; Ctx = $Ctx }
+        $t.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            if (-not $tg.Handle.IsCompleted) { return }
+            $sender.Stop()
+            $res = $null
+            try { $res = @($tg.PS.EndInvoke($tg.Handle)) | Select-Object -Last 1 } catch { $res = [PSCustomObject]@{ WsError = $_.Exception.Message } }
+            $tg.PS.Dispose()
+            if ($null -eq $res) { $res = [PSCustomObject]@{ WsError = 'no data' } }
+            try { & $tg.OnDone $res $tg.Ctx } catch { & $writeLog "winstall: $($_.Exception.Message)" 'ERR' }
+        })
+        $t.Start()
+    }
+
+    $wsInPack = { param([string]$Id) foreach ($p in $state.WsPack) { if ($p.Id -eq $Id) { return $true } }; return $false }
+    # A card for an app that came from winget itself (Store search, offline list): no icon, so a letter tile.
+    $wsCardFromRow = {
+        param($r)
+        $n = if ($r.Name) { [string]$r.Name } else { [string]$r.Id }
+        [PSCustomObject]@{
+            Id = [string]$r.Id; Name = $n; Publisher = $(if ($r.Source -eq 'msstore') { 'Microsoft Store' } else { 'winget' })
+            Desc = [string]$r.Id; FullDesc = ''; Version = $(if ($r.Version -and $r.Version -ne 'Unknown') { [string]$r.Version } else { '' })
+            IconUrl = $null; Letter = $n.Trim().Substring(0, 1).ToUpper(); LetterVis = 'Visible'; Source = $(if ($r.Source -eq 'msstore') { 'msstore' } else { 'winget' })
+            Downloads = 0; Tags = @(); AddGlyph = $glyphAdd
+        }
+    }
+    # Keeps the +/check on every visible card in step with "My pack".
+    $wsSyncGlyphs = {
+        foreach ($coll in $state.WsApps, $state.WsPackApps) {
+            for ($i = 0; $i -lt $coll.Count; $i++) {
+                $it = $coll[$i]
+                $want = if (& $wsInPack $it.Id) { $glyphInPack } else { $glyphAdd }
+                if ($it.AddGlyph -ne $want) { $c = $it.PSObject.Copy(); $c.AddGlyph = $want; $coll[$i] = $c }
+            }
+        }
+        if ($state.WsDet) {
+            $in = & $wsInPack $state.WsDet.Id
+            $controls.TxtWsDetAdd.Text = if ($in) { $state.Strings.WsInPack } else { $state.Strings.WsAdd }
+            $controls.GlyphWsDetAdd.Text = if ($in) { $glyphInPack } else { $glyphAdd }
+        }
+    }
     $state.WsRefreshPack = {
         $controls.TxtWsPackTitle.Text = $state.Strings.WsPackTitle -f $state.WsPack.Count
         $has = $state.WsPack.Count -gt 0
         foreach ($b in $controls.BtnWsInstallPack, $controls.BtnWsExport, $controls.BtnWsCopyCmd, $controls.BtnWsClear, $controls.BtnWsRemove) { $b.IsEnabled = $has }
+        & $wsSyncGlyphs
     }
-    & $state.WsRefreshPack
-    $showWsPopular = {
-        $controls.GridWinstall.ItemsSource = @(Get-WinstallPopularApps)
-        $state.WsShowingPopular = $true
-        $controls.TxtWsStatus.Text = $state.Strings.WsPopularNote
+    $wsPackItem = {
+        param($a, [string]$Pin = '')
+        $o = $a.PSObject.Copy()
+        $sub = if ($Pin) { "$($a.Id)  ·  v$Pin" } else { [string]$a.Id }
+        $o | Add-Member -NotePropertyMembers @{ PinVersion = $Pin; SubLine = $sub } -Force
+        return $o
     }
+    $wsAdd = {
+        param($a, [string]$Pin = '')
+        if (-not (& $wsInPack $a.Id)) { $state.WsPack.Add((& $wsPackItem $a $Pin)) }
+    }
+    $wsRemove = {
+        param([string]$Id)
+        foreach ($p in @($state.WsPack)) { if ($p.Id -eq $Id) { $state.WsPack.Remove($p) | Out-Null } }
+    }
+    $wsToggle = {
+        param($a)
+        if (& $wsInPack $a.Id) { & $wsRemove $a.Id } else { & $wsAdd $a }
+        & $state.WsRefreshPack
+    }
+
+    # ----- titles and status lines (rebuilt when the language changes) -----
+    $wsTitle = {
+        $v = $state.WsView; $s = $state.Strings
+        switch ($v.Kind) {
+            'search'   { $s.WsSearchTitle -f $v.Query }
+            'store'    { $s.WsStoreTitle -f $v.Query }
+            'category' { $s."WsNav_$($v.Query)" }
+            'offline'  { $s.WsNav_all }
+            default    { $s."WsNav_$($v.Kind -replace '-', '_')" }
+        }
+    }
+    $wsStatus = {
+        $v = $state.WsView; $s = $state.Strings
+        $shown = if ($v.Kind -like 'packs*') { $state.WsPacks.Count } else { $state.WsApps.Count }
+        if ($v.Error) { return ($s.WsApiError -f $v.Error) }
+        if ($v.Kind -eq 'offline') { return $s.WsOfflineNote }
+        if ($shown -eq 0) { return $(if ($v.Kind -in 'search', 'store') { $s.WsNothing -f $v.Query } else { '' }) }
+        if ($v.Kind -like 'packs*') { return ($s.WsShowingPacks -f $shown, $v.Total) }
+        if ($v.Kind -in 'search', 'store') { return ($s.WsFound -f $v.Total, $v.Query) }
+        return ($s.WsShowing -f $shown, $v.Total)
+    }
+    $wsShow = {
+        param([string]$View)
+        $controls.WsBrowse.Visibility = if ($View -eq 'browse') { 'Visible' } else { 'Collapsed' }
+        $controls.WsAppView.Visibility = if ($View -eq 'app') { 'Visible' } else { 'Collapsed' }
+        $controls.WsPackView.Visibility = if ($View -eq 'pack') { 'Visible' } else { 'Collapsed' }
+        if ($View -ne 'app') { $state.WsDet = $null }
+    }
+
+    # ----- lists: all apps, trending, a category, search results, packs -----
+    $wsLoaded = {
+        param($res, $ctx)
+        if ($ctx.Seq -ne $state.WsSeq) { return }
+        $v = $state.WsView
+        $controls.BtnWsMore.IsEnabled = $true
+        $controls.BtnWsSearch.IsEnabled = $true
+        if ($res.WsError) {
+            & $writeLog "winstall.app: $($res.WsError)" 'WARN'
+            if ($v.Kind -eq 'search') { & $wsStoreSearch $v.Query; return }
+            if ($v.Kind -eq 'all' -and $state.WsApps.Count -eq 0) {
+                # No internet / site down: still show the hand-picked list so the page is never empty.
+                $v.Kind = 'offline'
+                foreach ($r in @(Get-WinstallPopularApps)) { $state.WsApps.Add((& $wsCardFromRow $r)) }
+                $controls.BtnWsMore.Visibility = 'Collapsed'
+                & $wsSyncGlyphs
+                $controls.TxtWsStatus.Text = & $wsStatus
+                return
+            }
+            $v.Error = $res.WsError
+            $controls.BtnWsMore.Visibility = 'Collapsed'
+            $controls.TxtWsStatus.Text = & $wsStatus
+            return
+        }
+        $isPacks = $v.Kind -like 'packs*'
+        foreach ($it in @($res.Items)) {
+            if ($isPacks) {
+                $it | Add-Member -NotePropertyName CountText -NotePropertyValue ($state.Strings.WsAppsCount -f $it.AppCount) -Force
+                $state.WsPacks.Add($it)
+            } else {
+                if (& $wsInPack $it.Id) { $it.AddGlyph = $glyphInPack }
+                $state.WsApps.Add($it)
+            }
+        }
+        $v.Total = [int]$res.Total
+        $v.Offset = [int]$v.Offset + @($res.Items).Count
+        $shown = if ($isPacks) { $state.WsPacks.Count } else { $state.WsApps.Count }
+        $more = ($v.Kind -notin 'trending', 'packs-trending') -and $shown -lt $v.Total -and @($res.Items).Count -gt 0
+        $controls.BtnWsMore.Visibility = if ($more) { 'Visible' } else { 'Collapsed' }
+        $controls.TxtWsStatus.Text = & $wsStatus
+    }
+    $wsLoad = {
+        param([string]$Kind, [string]$Query = '', [switch]$Append)
+        if (-not $Append) {
+            $state.WsView = @{ Kind = $Kind; Query = $Query; Total = 0; Offset = 0; Error = $null }
+            $state.WsApps.Clear(); $state.WsPacks.Clear()
+            $controls.BtnWsMore.Visibility = 'Collapsed'
+        }
+        $v = $state.WsView
+        $isPacks = $v.Kind -like 'packs*'
+        $controls.LstWsApps.Visibility = if ($isPacks) { 'Collapsed' } else { 'Visible' }
+        $controls.LstWsPacks.Visibility = if ($isPacks) { 'Visible' } else { 'Collapsed' }
+        & $wsShow 'browse'
+        $controls.TxtWsTitle.Text = & $wsTitle
+        $controls.TxtWsStatus.Text = $state.Strings.WsLoading
+        $controls.BtnWsMore.IsEnabled = $false
+        $state.WsSeq++
+        & $wsFetch {
+            param($a)
+            switch ($a.Kind) {
+                'packs'          { Get-WinstallPacks -Offset $a.Offset -Limit 40 }
+                'packs-trending' { Get-WinstallPacks -Trending }
+                default          { Get-WinstallApps -Kind $a.Kind -Query $a.Query -Offset $a.Offset -Limit 60 }
+            }
+        } @{ Kind = $v.Kind; Query = $v.Query; Offset = $v.Offset } $wsLoaded @{ Seq = $state.WsSeq }
+    }
+    # winstall lists the winget repository; Microsoft Store apps (WhatsApp, Netflix...) come from winget's own search.
+    $wsStoreSearch = {
+        param([string]$Query)
+        if (-not $Query) { return }
+        $state.WsView = @{ Kind = 'store'; Query = $Query; Total = 0; Offset = 0; Error = $null }
+        $state.WsApps.Clear(); $state.WsPacks.Clear()
+        $controls.LstWsApps.Visibility = 'Visible'; $controls.LstWsPacks.Visibility = 'Collapsed'
+        $controls.BtnWsMore.Visibility = 'Collapsed'
+        & $wsShow 'browse'
+        $controls.TxtWsTitle.Text = & $wsTitle
+        $controls.TxtWsStatus.Text = $state.Strings.WsSearching -f $Query
+        $state.WsSeq++
+        & $wsFetch { param($a) [PSCustomObject]@{ Rows = @(Search-WingetCatalog -Query $a.Q) } } @{ Q = $Query } {
+            param($res, $ctx)
+            if ($ctx.Seq -ne $state.WsSeq) { return }
+            if ($res.WsError) { $state.WsView.Error = $res.WsError; $controls.TxtWsStatus.Text = & $wsStatus; return }
+            foreach ($r in @($res.Rows)) { $state.WsApps.Add((& $wsCardFromRow $r)) }
+            $state.WsView.Total = $state.WsApps.Count
+            & $wsSyncGlyphs
+            $controls.TxtWsStatus.Text = & $wsStatus
+        } @{ Seq = $state.WsSeq }
+    }
+
+    # ----- left menu -----
+    $wsNavDefs = @(
+        @{ K = 'all'; G = 0xE71D }, @{ K = 'trending'; G = 0xE734 }, @{ K = 'packs'; G = 0xE7B8 }, @{ K = 'packs-trending'; G = 0xE728 },
+        @{ K = 'browser'; G = 0xE774 }, @{ K = 'ai'; G = 0xE945 }, @{ K = 'communication'; G = 0xE8BD }, @{ K = 'collaboration'; G = 0xE716 },
+        @{ K = 'development'; G = 0xE943 }, @{ K = 'documents'; G = 0xE8A5 }, @{ K = 'entertainment'; G = 0xE714 }, @{ K = 'game'; G = 0xE7FC },
+        @{ K = 'photo'; G = 0xEB9F }, @{ K = 'productivity'; G = 0xE9D5 }, @{ K = 'cloud_storage'; G = 0xE753 }, @{ K = 'screenshots'; G = 0xE722 },
+        @{ K = 'security'; G = 0xE72E }, @{ K = 'utilities'; G = 0xE90F }
+    )
+    $state.WsBuildNav = {
+        $sel = if ($controls.LstWsNav.SelectedItem) { $controls.LstWsNav.SelectedItem.Key } else { $null }
+        $state.WsNavSuppress = $true
+        $items = @(foreach ($d in $wsNavDefs) { [PSCustomObject]@{ Key = $d.K; Glyph = [string][char]$d.G; Label = $state.Strings."WsNav_$($d.K -replace '-', '_')" } })
+        $controls.LstWsNav.ItemsSource = $items
+        if ($sel) { $controls.LstWsNav.SelectedItem = ($items | Where-Object { $_.Key -eq $sel } | Select-Object -First 1) }
+        $state.WsNavSuppress = $false
+    }
+    & $state.WsBuildNav
+    $controls.LstWsNav.Add_SelectionChanged({
+        if ($state.WsNavSuppress) { return }
+        $it = $controls.LstWsNav.SelectedItem
+        if (-not $it) { return }
+        $controls.TxtWsSearch.Text = ''
+        if ($it.Key -in 'all', 'trending', 'packs', 'packs-trending') { & $wsLoad $it.Key } else { & $wsLoad 'category' $it.Key }
+    })
+    $controls.BtnWsMore.Add_Click({ & $wsLoad $state.WsView.Kind $state.WsView.Query -Append })
+    $state.WsLangChanged = {
+        & $state.WsBuildNav
+        if ($state.WsView.Kind) { $controls.TxtWsTitle.Text = & $wsTitle; if ($controls.BtnWsMore.IsEnabled) { $controls.TxtWsStatus.Text = & $wsStatus } }
+        & $wsSyncGlyphs
+    }
+
+    # ----- search -----
+    $runWsSearch = {
+        $q = $controls.TxtWsSearch.Text.Trim()
+        $state.WsNavSuppress = $true; $controls.LstWsNav.SelectedIndex = -1; $state.WsNavSuppress = $false
+        if (-not $q) { $controls.LstWsNav.SelectedIndex = 0; return }
+        & $wsLoad 'search' $q
+    }
+    $controls.BtnWsSearch.Add_Click({ & $runWsSearch })
+    $controls.TxtWsSearch.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Return') { & $runWsSearch } })
+    $controls.TxtWsSearch.Add_TextChanged({ $controls.TxtWsSearchHint.Visibility = if ($controls.TxtWsSearch.Text) { 'Collapsed' } else { 'Visible' } })
+    $controls.BtnWsStore.Add_Click({
+        $q = $controls.TxtWsSearch.Text.Trim()
+        if (-not $q) { [System.Windows.MessageBox]::Show($state.Strings.WsStoreNeedQuery, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null; $controls.TxtWsSearch.Focus() | Out-Null; return }
+        $state.WsNavSuppress = $true; $controls.LstWsNav.SelectedIndex = -1; $state.WsNavSuppress = $false
+        & $wsStoreSearch $q
+    })
+
+    # ----- one app's page -----
+    $wsSetDetIcon = {
+        param($a)
+        $controls.ImgWsDetIcon.Source = $null
+        if ($a.IconUrl) { try { $controls.ImgWsDetIcon.Source = [System.Windows.Media.Imaging.BitmapImage]::new([uri]$a.IconUrl) } catch { } }
+        $controls.TxtWsDetLetter.Text = $a.Letter
+        $controls.WsDetLetterBox.Visibility = if ($a.IconUrl) { 'Collapsed' } else { 'Visible' }
+    }
+    $wsDetPin = { $ci = $controls.CmbWsDetVersion.SelectedItem; if ($ci -and $ci.Tag) { [string]$ci.Tag } else { '' } }
+    $wsDetCmd = {
+        if (-not $state.WsDet) { return }
+        $o = $state.WsDet.PSObject.Copy()
+        $o | Add-Member -NotePropertyName PinVersion -NotePropertyValue (& $wsDetPin) -Force
+        $controls.TxtWsDetCmd.Text = Get-WinstallInstallLine -App $o
+    }
+    $wsFillVersions = {
+        param($a, [string[]]$Versions)
+        $controls.CmbWsDetVersion.Items.Clear()
+        $latest = [System.Windows.Controls.ComboBoxItem]::new()
+        $latest.Content = if ($a.Version) { $state.Strings.WsLatest -f $a.Version } else { $state.Strings.WsLatest -f '' }
+        $latest.Tag = ''
+        $controls.CmbWsDetVersion.Items.Add($latest) | Out-Null
+        foreach ($ver in @($Versions)) { $ci = [System.Windows.Controls.ComboBoxItem]::new(); $ci.Content = $ver; $ci.Tag = $ver; $controls.CmbWsDetVersion.Items.Add($ci) | Out-Null }
+        $controls.CmbWsDetVersion.SelectedIndex = 0
+    }
+    $wsOpenApp = {
+        param($a, [string]$From = 'browse')
+        if (-not $a) { return }
+        $state.WsBackTo = $From
+        & $wsShow 'app'
+        $state.WsDet = $a
+        & $wsSetDetIcon $a
+        $controls.TxtWsDetName.Text = $a.Name
+        $controls.TxtWsDetPublisher.Text = $a.Publisher
+        $controls.TxtWsDetDesc.Text = $a.Desc
+        $controls.TxtWsDetAbout.Text = $a.FullDesc
+        $controls.WsDetAboutCard.Visibility = if ($a.FullDesc -and $a.FullDesc -ne $a.Desc) { 'Visible' } else { 'Collapsed' }
+        $controls.TxtWsDetId.Text = $a.Id
+        $controls.TxtWsDetLicense.Text = '...'
+        $controls.TxtWsDetMinOs.Text = '...'
+        $controls.LstWsDetTags.ItemsSource = @($a.Tags)
+        $controls.BtnWsDetHome.IsEnabled = $false
+        $controls.BtnWsDetSite.IsEnabled = $a.Source -ne 'msstore'
+        & $wsFillVersions $a @()
+        & $wsDetCmd
+        & $wsSyncGlyphs
+        if ($a.Source -eq 'msstore') { $controls.TxtWsDetLicense.Text = '-'; $controls.TxtWsDetMinOs.Text = '-'; return }
+        & $wsFetch { param($x) Get-WinstallAppDetails -Id $x.Id } @{ Id = $a.Id } {
+            param($d, $ctx)
+            if (-not $state.WsDet -or $state.WsDet.Id -ne $ctx.Id) { return }
+            if ($d.WsError) { $controls.TxtWsDetLicense.Text = '-'; $controls.TxtWsDetMinOs.Text = '-'; return }
+            $state.WsDet = $d
+            $controls.TxtWsDetName.Text = $d.Name
+            $controls.TxtWsDetPublisher.Text = $d.Publisher
+            if ($d.Desc) { $controls.TxtWsDetDesc.Text = $d.Desc }
+            if ($d.FullDesc) { $controls.TxtWsDetAbout.Text = $d.FullDesc }
+            $controls.WsDetAboutCard.Visibility = if ($controls.TxtWsDetAbout.Text -and $controls.TxtWsDetAbout.Text -ne $controls.TxtWsDetDesc.Text) { 'Visible' } else { 'Collapsed' }
+            $controls.TxtWsDetLicense.Text = if ($d.License) { $d.License } else { '-' }
+            $controls.TxtWsDetMinOs.Text = if ($d.MinOS) { $d.MinOS } else { '-' }
+            $controls.LstWsDetTags.ItemsSource = @($d.Tags)
+            $controls.BtnWsDetHome.IsEnabled = [bool]($d.Homepage -match '^https?://')
+            & $wsFillVersions $d $d.Versions
+            & $wsDetCmd
+        } @{ Id = $a.Id }
+    }
+    $controls.CmbWsDetVersion.Add_SelectionChanged({ & $wsDetCmd })
+    $controls.BtnWsDetAdd.Add_Click({
+        $a = $state.WsDet; if (-not $a) { return }
+        if (& $wsInPack $a.Id) { & $wsRemove $a.Id } else { & $wsAdd $a (& $wsDetPin) }
+        & $state.WsRefreshPack
+    })
+    $controls.BtnWsDetInstall.Add_Click({ $a = $state.WsDet; if ($a) { & $installWs @(& $wsPackItem $a (& $wsDetPin)) } })
+    $controls.BtnWsDetHome.Add_Click({ $a = $state.WsDet; if ($a -and $a.PSObject.Properties['Homepage'] -and $a.Homepage -match '^https?://') { Start-Process $a.Homepage } })
+    $controls.BtnWsDetSite.Add_Click({ $a = $state.WsDet; if ($a) { Start-Process "https://winstall.app/apps/$([uri]::EscapeDataString($a.Id))" } })
+    $controls.BtnWsDetCopy.Add_Click({ if (& $setClipboardSafe $controls.TxtWsDetCmd.Text) { & $writeLog $state.Strings.WsCopied 'OK' } })
+    $controls.BtnWsBack.Add_Click({ & $wsShow $(if ($state.WsBackTo -eq 'pack') { 'pack' } else { 'browse' }) })
+
+    # ----- one community pack's page -----
+    $wsOpenPack = {
+        param($p)
+        if (-not $p) { return }
+        $state.WsCurPack = $p
+        & $wsShow 'pack'
+        $controls.TxtWsPvName.Text = $p.Name
+        $controls.TxtWsPvDesc.Text = $p.Desc
+        $controls.TxtWsPvCount.Text = $state.Strings.WsAppsCount -f $p.AppCount
+        $state.WsPackApps.Clear()
+        foreach ($a in @($p.Apps)) { $state.WsPackApps.Add($a) }
+        & $wsSyncGlyphs
+        if ($p.Id) {
+            & $wsFetch { param($x) Get-WinstallPack -Id $x.Id } @{ Id = $p.Id } {
+                param($full, $ctx)
+                if (-not $state.WsCurPack -or $state.WsCurPack.Id -ne $ctx.Id -or $full.WsError) { return }
+                $state.WsCurPack = $full
+                $controls.TxtWsPvName.Text = $full.Name
+                $controls.TxtWsPvDesc.Text = $full.Desc
+                $controls.TxtWsPvCount.Text = $state.Strings.WsAppsCount -f @($full.Apps).Count
+                $state.WsPackApps.Clear()
+                foreach ($a in @($full.Apps)) { $state.WsPackApps.Add($a) }
+                & $wsSyncGlyphs
+            } @{ Id = $p.Id }
+        }
+    }
+    $controls.BtnWsPackBack.Add_Click({ & $wsShow 'browse' })
+    $controls.BtnWsPvAddAll.Add_Click({ foreach ($a in @($state.WsPackApps)) { & $wsAdd $a }; & $state.WsRefreshPack })
+    $controls.BtnWsPvInstall.Add_Click({ & $installWs @($state.WsPackApps) })
+    $controls.BtnWsPvSite.Add_Click({ $p = $state.WsCurPack; if ($p -and $p.Id) { Start-Process "https://winstall.app/packs/$([uri]::EscapeDataString($p.Id))" } })
+
+    # Card clicks: the card opens its page, the small button on it adds/removes it from "My pack".
+    $wsCardButton = [System.Windows.RoutedEventHandler]{
+        param($sender, $e)
+        $b = $e.OriginalSource
+        if ($b -is [System.Windows.Controls.Button] -and $b.Tag -eq 'add' -and $b.DataContext) { & $wsToggle $b.DataContext; $e.Handled = $true }
+    }
+    foreach ($lb in $controls.LstWsApps, $controls.LstWsPackApps) { $lb.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, $wsCardButton) }
+    $controls.LstWsApps.Add_SelectionChanged({ $it = $controls.LstWsApps.SelectedItem; if ($it) { $controls.LstWsApps.SelectedIndex = -1; & $wsOpenApp $it 'browse' } })
+    $controls.LstWsPackApps.Add_SelectionChanged({ $it = $controls.LstWsPackApps.SelectedItem; if ($it) { $controls.LstWsPackApps.SelectedIndex = -1; & $wsOpenApp $it 'pack' } })
+    $controls.LstWsPacks.Add_SelectionChanged({ $it = $controls.LstWsPacks.SelectedItem; if ($it) { $controls.LstWsPacks.SelectedIndex = -1; & $wsOpenPack $it } })
+    $controls.LstWsPack.Add_MouseDoubleClick({ $it = $controls.LstWsPack.SelectedItem; if ($it) { & $wsOpenApp $it 'browse' } })
+
     $setAppsTab = {
         param([string]$Tab)
         $ws = $Tab -eq 'winstall'
@@ -3952,90 +4640,26 @@ function Start-TechFlexGui {
         $controls.AppsCatalogScroll.Visibility = if ($ws) { 'Collapsed' } else { 'Visible' }
         $controls.BtnAppsTabWinstall.Tag = if ($ws) { 'active' } else { $null }
         $controls.BtnAppsTabCatalog.Tag = if ($ws) { $null } else { 'active' }
-        if ($ws -and -not $controls.GridWinstall.ItemsSource) { & $showWsPopular }
+        if ($ws -and -not $state.WsView.Kind) { $controls.LstWsNav.SelectedIndex = 0 }
         if ($ws) { $controls.TxtWsSearch.Focus() | Out-Null }
     }
     $controls.BtnAppsTabCatalog.Add_Click({ & $setAppsTab 'catalog' })
     $controls.BtnAppsTabWinstall.Add_Click({ & $setAppsTab 'winstall' })
-    $controls.TxtWsSearch.Add_TextChanged({ $controls.TxtWsSearchHint.Visibility = if ($controls.TxtWsSearch.Text) { 'Collapsed' } else { 'Visible' } })
-    $controls.BtnWsPopular.Add_Click({ & $showWsPopular })
 
-    # winget search takes 2-5 s: run it in a background runspace so the window never freezes.
-    $runWsSearch = {
-        $q = $controls.TxtWsSearch.Text.Trim()
-        if (-not $q -or $state.WsSearching) { return }
-        $state.WsSearching = $true
-        $controls.BtnWsSearch.IsEnabled = $false
-        $controls.TxtWsStatus.Text = $state.Strings.WsSearching -f $q
-        $bg = [powershell]::Create()
-        $bg.AddScript({ param($m, $q) . (Join-Path $m 'apps.ps1'); try { @(Search-WingetCatalog -Query $q) } catch { "ERR:$($_.Exception.Message)" } }).AddArgument($script:ModulesDir).AddArgument($q) | Out-Null
-        $t = [System.Windows.Threading.DispatcherTimer]::new()
-        $t.Interval = [TimeSpan]::FromMilliseconds(200)
-        $t.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke(); Q = $q }
-        $t.Add_Tick({
-            param($sender, $e)
-            $tg = $sender.Tag
-            if (-not $tg.Handle.IsCompleted) { return }
-            $sender.Stop()
-            $rows = @()
-            try { $rows = @($tg.PS.EndInvoke($tg.Handle)) } catch { }
-            $tg.PS.Dispose()
-            $state.WsSearching = $false
-            $controls.BtnWsSearch.IsEnabled = $true
-            $state.WsShowingPopular = $false
-            if ($rows.Count -eq 1 -and $rows[0] -is [string] -and $rows[0].StartsWith('ERR:')) {
-                $controls.GridWinstall.ItemsSource = @()
-                $controls.TxtWsStatus.Text = $rows[0].Substring(4)
-                & $writeLog "winget search failed: $($rows[0].Substring(4))" 'ERR'
-                return
-            }
-            foreach ($r in $rows) { if ($r.Version -eq 'Unknown') { $r.Version = '' } }
-            $controls.GridWinstall.ItemsSource = $rows
-            $controls.TxtWsStatus.Text = if ($rows.Count) { $state.Strings.WsFound -f $rows.Count, $tg.Q } else { $state.Strings.WsNothing -f $tg.Q }
-        })
-        $t.Start()
-    }
-    $controls.BtnWsSearch.Add_Click({ & $runWsSearch })
-    $controls.TxtWsSearch.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Return') { & $runWsSearch } })
-
-    $addToWsPack = {
-        $sel = @($controls.GridWinstall.SelectedItems)
-        if ($sel.Count -eq 0) { [System.Windows.MessageBox]::Show($state.Strings.WsPickFirst, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null; return }
-        foreach ($r in $sel) {
-            if (-not ($state.WsPack | Where-Object { $_.Id -eq $r.Id })) { $state.WsPack.Add([PSCustomObject]@{ Name = $r.Name; Id = $r.Id; Source = $r.Source }) }
-        }
-        & $state.WsRefreshPack
-    }
-    $controls.BtnWsAdd.Add_Click({ & $addToWsPack })
-    $controls.GridWinstall.Add_MouseDoubleClick({ & $addToWsPack })
+    # ----- My pack -----
     $controls.BtnWsRemove.Add_Click({ foreach ($r in @($controls.LstWsPack.SelectedItems)) { $state.WsPack.Remove($r) | Out-Null }; & $state.WsRefreshPack })
     $controls.BtnWsClear.Add_Click({ $state.WsPack.Clear(); & $state.WsRefreshPack })
-    $controls.BtnWsPage.Add_Click({
-        $r = $controls.GridWinstall.SelectedItem
-        if (-not $r) { return }
-        $url = if ($r.Source -eq 'msstore') { "https://apps.microsoft.com/detail/$($r.Id)" } else { "https://winstall.app/apps/$($r.Id)" }
-        Start-Process $url
-    })
-    $wsLines = {
-        param($items)
-        foreach ($a in $items) {
-            $src = if ($a.Source -eq 'msstore') { ' --source msstore' } else { ' --source winget' }
-            "winget install --id=$($a.Id) -e$src --accept-package-agreements --accept-source-agreements --silent"
-        }
-    }
+    $wsLines = { param($items) foreach ($a in @($items)) { Get-WinstallInstallLine -App $a } }
     $installWs = {
         param($items)
         $items = @($items)
         if ($items.Count -eq 0) { return }
+        $vers = @{}
+        foreach ($a in $items) { if ($a.PSObject.Properties['PinVersion'] -and $a.PinVersion) { $vers[$a.Id] = [string]$a.PinVersion } }
         & $startAsyncTask {
-            Install-WinstallBundle -InputText $TaskParams.Text -OfflineDir $OfflineAppsDir -ForceOffline:$SyncState.ForceOffline -IsOnline:$SyncState.IsOnline -LogCallback $logCb | Out-Null
-        } @{ Text = ((& $wsLines $items) -join "`n") }
+            Install-WinstallBundle -InputText $TaskParams.Text -Versions $TaskParams.Versions -OfflineDir $OfflineAppsDir -ForceOffline:$SyncState.ForceOffline -IsOnline:$SyncState.IsOnline -LogCallback $logCb | Out-Null
+        } @{ Text = ((& $wsLines $items) -join "`n"); Versions = $vers }
     }
-    $controls.BtnWsInstallNow.Add_Click({
-        $sel = @($controls.GridWinstall.SelectedItems)
-        if ($sel.Count -eq 0) { [System.Windows.MessageBox]::Show($state.Strings.WsPickFirst, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null; return }
-        & $installWs $sel
-    })
     $controls.BtnWsInstallPack.Add_Click({ & $installWs @($state.WsPack) })
     $controls.BtnWsCopyCmd.Add_Click({
         $cmd = (& $wsLines @($state.WsPack)) -join "`r`n"
@@ -4050,7 +4674,13 @@ function Start-TechFlexGui {
         if ($dlg.FileName -like '*.json') {
             # Same layout as "winget export", so "winget import -i file.json" installs it on any PC.
             $byName = @{}
-            foreach ($a in $items) { $src = if ($a.Source -eq 'msstore') { 'msstore' } else { 'winget' }; if (-not $byName[$src]) { $byName[$src] = @() }; $byName[$src] += @{ PackageIdentifier = $a.Id } }
+            foreach ($a in $items) {
+                $src = if ($a.Source -eq 'msstore') { 'msstore' } else { 'winget' }
+                if (-not $byName[$src]) { $byName[$src] = @() }
+                $pkg = [ordered]@{ PackageIdentifier = $a.Id }
+                if ($a.PSObject.Properties['PinVersion'] -and $a.PinVersion) { $pkg.Version = $a.PinVersion }
+                $byName[$src] += $pkg
+            }
             $srcInfo = @{ winget = @{ Name = 'winget'; Identifier = 'Microsoft.Winget.Source_8wekyb3d8bbwe'; Argument = 'https://cdn.winget.microsoft.com/cache'; Type = 'Microsoft.PreIndexed.Package' }; msstore = @{ Name = 'msstore'; Identifier = 'StoreEdgeFD'; Argument = 'https://storeedgefd.dsx.mp.microsoft.com/v9.0'; Type = 'Microsoft.Rest' } }
             $doc = [ordered]@{ '$schema' = 'https://aka.ms/winget-packages.schema.2.0.json'; CreationDate = (Get-Date).ToString('o'); Sources = @(foreach ($k in $byName.Keys) { [ordered]@{ Packages = $byName[$k]; SourceDetails = $srcInfo[$k] } }); WinGetVersion = '1.0' }
             $text = $doc | ConvertTo-Json -Depth 6
@@ -4062,15 +4692,32 @@ function Start-TechFlexGui {
     })
     $controls.BtnWsImport.Add_Click({
         Add-Type -AssemblyName Microsoft.VisualBasic
-        $raw = [Microsoft.VisualBasic.Interaction]::InputBox($state.Strings.AppsWinstallPromptMsg, $state.Strings.AppsWinstallPromptTitle, '')
+        $raw = [Microsoft.VisualBasic.Interaction]::InputBox($state.Strings.WsImportPrompt, $state.Strings.AppsWinstallPromptTitle, '')
         if ([string]::IsNullOrWhiteSpace($raw)) { return }
-        foreach ($id in @(Resolve-WinstallPackageIds -InputText $raw)) {
-            if (-not ($state.WsPack | Where-Object { $_.Id -eq $id })) {
-                $state.WsPack.Add([PSCustomObject]@{ Name = $id; Id = $id; Source = $(if ($id -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' }) })
+        # A winstall.app pack link opens that pack's page.
+        if ($raw -match 'winstall\.app/packs/([A-Za-z0-9_\-]+)') {
+            & $setAppsTab 'winstall'
+            & $wsOpenPack ([PSCustomObject]@{ Id = $Matches[1]; Name = ''; Desc = ''; AppCount = 0; Apps = @() })
+            return
+        }
+        $ids = @(Resolve-WinstallPackageIds -InputText $raw)
+        foreach ($id in $ids) { & $wsAdd (& $wsCardFromRow ([PSCustomObject]@{ Id = $id; Name = $id; Source = $(if ($id -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' }) })) }
+        & $state.WsRefreshPack
+        # Fill in real names and icons from winstall.app in the background.
+        $wingetIds = @($ids | Where-Object { $_ -notmatch '^[A-Z0-9]{12}$' })
+        if ($wingetIds.Count) {
+            & $wsFetch { param($x) [PSCustomObject]@{ Apps = @(foreach ($i in $x.Ids) { try { Get-WinstallAppDetails -Id $i } catch { } }) } } @{ Ids = $wingetIds } {
+                param($res, $ctx)
+                foreach ($d in @($res.Apps)) {
+                    for ($i = 0; $i -lt $state.WsPack.Count; $i++) {
+                        $p = $state.WsPack[$i]
+                        if ($p.Id -eq $d.Id -and -not $p.IconUrl) { $state.WsPack[$i] = (& $wsPackItem $d $p.PinVersion) }
+                    }
+                }
             }
         }
-        & $state.WsRefreshPack
     })
+    & $state.WsRefreshPack
     $controls.BtnWsUpgradeAll.Add_Click({ & $startAsyncTask { Invoke-WingetUpgradeAll -LogCallback $logCb | Out-Null } })
     $controls.BtnAppsWinstallImport.Add_Click({
         Add-Type -AssemblyName Microsoft.VisualBasic

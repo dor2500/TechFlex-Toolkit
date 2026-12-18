@@ -227,6 +227,9 @@ function Install-ToolkitApp {
     if ($App.Source -eq 'msstore') {
         $wgArgs += @('--source', 'msstore')
     }
+    if ($App.PSObject.Properties['PinVersion'] -and $App.PinVersion) {
+        $wgArgs += @('--version', [string]$App.PinVersion)
+    }
 
     & $log "Running: winget $($wgArgs -join ' ')" 'INFO'
     try {
@@ -411,12 +414,138 @@ function Search-WingetCatalog {
     return @()
 }
 
+# ===== winstall.app inside TechFlex: the site's own catalog, icons, categories and community packs =====
+# winstall.app is built on a public JSON API (api.winstall.app). TechFlex reads the same data,
+# so every app the site lists (17k+), with its icon, description, versions and packs, shows in the app.
+
+$script:WinstallApi = 'https://api.winstall.app'
+$script:WinstallCategories = @('browser', 'ai', 'communication', 'collaboration', 'development', 'documents', 'entertainment', 'game', 'photo', 'productivity', 'cloud_storage', 'screenshots', 'security', 'utilities')
+
+function Get-WinstallCategoryList { return $script:WinstallCategories }
+
+function Invoke-WinstallApi {
+    param([Parameter(Mandatory)][string]$Path)
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $wc = New-Object System.Net.WebClient
+    $wc.Encoding = [System.Text.Encoding]::UTF8
+    $wc.Headers['User-Agent'] = 'TechFlex-Toolkit'
+    $wc.Headers['Accept'] = 'application/json'
+    try { return ($wc.DownloadString("$($script:WinstallApi)$Path") | ConvertFrom-Json) } finally { $wc.Dispose() }
+}
+
+function ConvertTo-WinstallApp {
+    # One API app record -> the object the cards, details view and pack list bind to.
+    param($App)
+    $id = [string]$App._id
+    $name = if ($App.name) { [string]$App.name } else { $id }
+    $ver = if ($App.latestVersion) { [string]$App.latestVersion } elseif ($App.appVersion) { [string]$App.appVersion } else { '' }
+    $icon = if ($App.icon) { "$($script:WinstallApi)/icons/$([uri]::EscapeDataString([string]$App.icon))" } else { $null }
+    $letter = if ($name.Trim()) { $name.Trim().Substring(0, 1).ToUpper() } else { '?' }
+    [PSCustomObject]@{
+        Id        = $id
+        Name      = $name
+        Publisher = [string]$App.publisher
+        Desc      = (([string]$App.desc) -replace '\s+', ' ').Trim()
+        FullDesc  = ([string]$App.fullDesc).Trim()
+        Version   = $ver
+        IconUrl   = $icon
+        Letter    = $letter
+        LetterVis = $(if ($icon) { 'Collapsed' } else { 'Visible' })
+        Source    = 'winget'
+        Downloads = [int]$App.downloadCount
+        Tags      = [string[]]@($App.tags | Where-Object { $_ } | ForEach-Object { [string]$_ })
+        AddGlyph  = [string][char]0xE710
+    }
+}
+
+function Get-WinstallApps {
+    # Kind: all (most popular first), search, category, tag, publisher, trending.
+    param(
+        [ValidateSet('all', 'search', 'category', 'tag', 'publisher', 'trending')][string]$Kind = 'all',
+        [string]$Query = '',
+        [int]$Offset = 0,
+        [int]$Limit = 60
+    )
+    $q = [uri]::EscapeDataString($Query)
+    $path = switch ($Kind) {
+        'search'    { "/apps/search?q=$q&offset=$Offset&limit=$Limit" }
+        'category'  { "/apps/categories/$q`?offset=$Offset&limit=$Limit" }
+        'tag'       { "/apps/tags/$q`?offset=$Offset&limit=$Limit" }
+        'publisher' { "/publishers/$q`?offset=$Offset&limit=$Limit" }
+        'trending'  { '/apps/trending' }
+        default     { "/apps?offset=$Offset&limit=$Limit" }
+    }
+    $r = Invoke-WinstallApi -Path $path
+    $items = @(foreach ($a in @($r.data)) { if ($a._id) { ConvertTo-WinstallApp $a } })
+    $total = if ($null -ne $r.total) { [int]$r.total } else { $items.Count }
+    [PSCustomObject]@{ Total = $total; Offset = $Offset; Items = $items }
+}
+
+function Get-WinstallAppDetails {
+    # The app page: everything on the list card plus license, homepage, tags and every version.
+    param([Parameter(Mandatory)][string]$Id)
+    $a = Invoke-WinstallApi -Path "/apps/$([uri]::EscapeDataString($Id))"
+    $app = ConvertTo-WinstallApp $a
+    $vers = @($a.versions | ForEach-Object { [string]$_.version } | Where-Object { $_ } | Select-Object -Unique)
+    $sortKey = { $v = $_ -replace '[^0-9.]', '' -replace '\.{2,}', '.'; $parsed = $null; if ([version]::TryParse(($v.Trim('.') + '.0.0.0').Split('.')[0..3] -join '.', [ref]$parsed)) { $parsed } else { [version]'0.0' } }
+    $vers = @($vers | Sort-Object -Property @{ Expression = $sortKey } -Descending)
+    $app | Add-Member -NotePropertyMembers ([ordered]@{
+        License    = [string]$a.license
+        LicenseUrl = [string]$a.licenseUrl
+        Homepage   = [string]$a.homepage
+        MinOS      = [string]$a.minOS
+        Moniker    = [string]$a.moniker
+        Versions   = $vers
+    }) -Force
+    if (-not $app.Version -and $vers.Count) { $app.Version = $vers[0] }
+    return $app
+}
+
+function ConvertTo-WinstallPack {
+    param($Pack)
+    $apps = @(foreach ($a in @($Pack.apps)) { if ($a._id) { ConvertTo-WinstallApp $a } })
+    $count = if ($Pack.appCount) { [int]$Pack.appCount } else { $apps.Count }
+    [PSCustomObject]@{
+        Id        = [string]$Pack._id
+        Name      = [string]$Pack.name
+        Desc      = (([string]$Pack.description) -replace '\s+', ' ').Trim()
+        AppCount  = $count
+        Icons     = [string[]]@($apps | Where-Object { $_.IconUrl } | Select-Object -First 6 | ForEach-Object { [string]$_.IconUrl })
+        Apps      = $apps
+        Likes     = [int]$Pack.likeCount
+        Downloads = [int]$Pack.downloadCount
+    }
+}
+
+function Get-WinstallPacks {
+    param([switch]$Trending, [int]$Offset = 0, [int]$Limit = 40)
+    $r = if ($Trending) { Invoke-WinstallApi -Path '/packs/trending' } else { Invoke-WinstallApi -Path "/packs?offset=$Offset&limit=$Limit" }
+    $items = @(foreach ($p in @($r.data)) { if ($p._id) { ConvertTo-WinstallPack $p } })
+    $total = if ($null -ne $r.total) { [int]$r.total } else { $items.Count }
+    [PSCustomObject]@{ Total = $total; Offset = $Offset; Items = $items }
+}
+
+function Get-WinstallPack {
+    param([Parameter(Mandatory)][string]$Id)
+    ConvertTo-WinstallPack (Invoke-WinstallApi -Path "/packs/$([uri]::EscapeDataString($Id))")
+}
+
+function Get-WinstallInstallLine {
+    # One winget command per app; Version pins a specific release (winstall's version picker).
+    param([Parameter(Mandatory)]$App, [switch]$Upgrade)
+    $verb = if ($Upgrade) { 'upgrade' } else { 'install' }
+    $src = if ($App.Source -eq 'msstore') { 'msstore' } else { 'winget' }
+    $pin = if ($App.PSObject.Properties['PinVersion'] -and $App.PinVersion) { " -v `"$($App.PinVersion)`"" } else { '' }
+    "winget $verb --id=$($App.Id) -e$pin --source $src --accept-package-agreements --accept-source-agreements --silent"
+}
+
 function Install-WinstallBundle {
     param(
         [Parameter(Mandatory)][string]$InputText,
         [Parameter(Mandatory)][string]$OfflineDir,
         [bool]$ForceOffline = $false,
         [bool]$IsOnline = $true,
+        [hashtable]$Versions = @{},
         [scriptblock]$LogCallback
     )
 
@@ -447,6 +576,10 @@ function Install-WinstallBundle {
                 FilePattern = "*$pkgId*"
                 TechPack    = $false
             }
+        }
+        if ($Versions[$pkgId]) {
+            $match = $match.PSObject.Copy()
+            $match | Add-Member -NotePropertyName PinVersion -NotePropertyValue ([string]$Versions[$pkgId]) -Force
         }
         if (Install-ToolkitApp -App $match -OfflineDir $OfflineDir -ForceOffline:$ForceOffline -IsOnline:$IsOnline -LogCallback $LogCallback) {
             $installed++
