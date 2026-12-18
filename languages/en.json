@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.6.0",
+  "VersionBadge": "v1.6.1",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -188,7 +188,7 @@
   "AutoFixConfirmHeader": "The following fixable issues were detected on this PC:\n\n",
   "AutoFixConfirmFooter": "\n\nDo you want TechFlex Toolkit to repair all of them automatically?",
   "IsoHeader": "Windows & Server ISO Downloader + USB Creator",
-  "IsoSubheader": "Download official Windows 8.1, 10, 11 (via Fido) & Windows Server 2012 R2-2025 ISOs and create UEFI bootable USB drives.",
+  "IsoSubheader": "Download any Windows 10 / 11 release (1703 to the latest), Windows 8.1 and Windows Server 2012 R2-2025 straight from Microsoft, and create UEFI bootable USB drives.",
   "IsoOsLabel": "Windows / Server Edition",
   "IsoReleaseLabel": "Release / Build",
   "IsoEditionLabel": "Edition",
@@ -279,5 +279,17 @@
   "ToolboxSubheader": "One-click quick fixes, Windows tweaks, network and backup tools, hardware tests and more.",
   "ToolboxSearchHint": "Search tools...",
   "ToolboxConfirm": "Run this action?",
-  "ToolboxNeedsConfirm": "Asks before running"
+  "ToolboxNeedsConfirm": "Asks before running",
+  "TaskWorking": "Working...",
+  "TaskStep": "Step {0} of {1}",
+  "TaskOf": "{0} of {1}",
+  "TaskLeft": "about {0} left",
+  "TaskMin": "{0} min",
+  "TaskSec": "{0} sec",
+  "TaskDone": "Done - finished successfully",
+  "TaskFailed": "Something went wrong - the details are in the log below",
+  "DrvLoading": "Reading hardware details...",
+  "DrvBtnDevMgr": "Device Manager",
+  "DrvProblemsNone": "No devices with driver problems",
+  "IsoArchiveHint": "Every Windows 10 / 11 release since 2017 comes straight from Microsoft's official archive."
 }

@@ -379,7 +379,7 @@ $script:MainWindowXaml = @'
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition x:Name="ConsoleRow" Height="195"/>
+            <RowDefinition x:Name="ConsoleRow" Height="250"/>
         </Grid.RowDefinitions>
 
         <!-- TOP HEADER -->
@@ -1150,7 +1150,7 @@ $script:MainWindowXaml = @'
 
                                 <StackPanel Grid.Column="0" Margin="0,0,14,0">
                                     <TextBlock x:Name="LblIsoOs" Text="Windows / Server Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoOs" Margin="0,0,0,10"/>
+                                    <ComboBox x:Name="CmbIsoOs" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
 
                                     <TextBlock x:Name="LblIsoRelease" Text="Release / Build" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
                                     <Grid Margin="0,0,0,10">
@@ -1158,20 +1158,20 @@ $script:MainWindowXaml = @'
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="CmbIsoRelease" Grid.Column="0" Margin="0,0,8,0"/>
+                                        <ComboBox x:Name="CmbIsoRelease" FlowDirection="LeftToRight" Grid.Column="0" Margin="0,0,8,0"/>
                                         <Button x:Name="BtnIsoFetchBuilds" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Fetch Live" Padding="10,7"/>
                                     </Grid>
 
                                     <TextBlock x:Name="LblIsoEdition" Text="Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoEdition" Margin="0,0,0,10"/>
+                                    <ComboBox x:Name="CmbIsoEdition" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="14,0,0,0">
                                     <TextBlock x:Name="LblIsoLang" Text="ISO Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoLang" Margin="0,0,0,10"/>
+                                    <ComboBox x:Name="CmbIsoLang" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
 
                                     <TextBlock x:Name="LblIsoArch" Text="Architecture" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoArch" Margin="0,0,0,10"/>
+                                    <ComboBox x:Name="CmbIsoArch" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
 
                                     <TextBlock x:Name="LblIsoUsb" Text="Target USB Drive" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
                                     <Grid Margin="0,0,0,10">
@@ -1179,7 +1179,7 @@ $script:MainWindowXaml = @'
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="CmbIsoUsb" Grid.Column="0" Margin="0,0,8,0"/>
+                                        <ComboBox x:Name="CmbIsoUsb" FlowDirection="LeftToRight" Grid.Column="0" Margin="0,0,8,0"/>
                                         <Button x:Name="BtnIsoRefreshUsb" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Refresh USBs" Padding="10,7"/>
                                     </Grid>
                                 </StackPanel>
@@ -1242,7 +1242,8 @@ $script:MainWindowXaml = @'
                         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
                             <Button x:Name="BtnDrvBackup" Style="{StaticResource AccentButton}" Content="Backup All Drivers" Margin="0,0,8,0"/>
                             <Button x:Name="BtnDrvRestore" Style="{StaticResource FluentButton}" Content="Restore Drivers from Folder" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnDrvRefresh" Style="{StaticResource FluentButton}" Content="Refresh Hardware"/>
+                            <Button x:Name="BtnDrvRefresh" Style="{StaticResource FluentButton}" Content="Refresh Hardware" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnDrvDevMgr" Style="{StaticResource FluentButton}" Content="Device Manager"/>
                         </StackPanel>
                         <DataGrid x:Name="GridDriversHw" Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True"
                                   Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
@@ -1457,9 +1458,32 @@ $script:MainWindowXaml = @'
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
+
+                <!-- Friendly task card: what is happening now, in plain words, with a big progress bar -->
+                <Border x:Name="TaskCard" Grid.Row="1" Background="#0F1B2D" BorderBrush="#1E3A5F" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="TxtTaskStep" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                        <TextBlock x:Name="TxtTaskTitle" Grid.Row="1" Text="" FontSize="16" FontWeight="Bold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                        <TextBlock x:Name="TxtTaskPct" FlowDirection="LeftToRight" Grid.Column="1" Grid.RowSpan="2" Text="" FontSize="26" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <ProgressBar x:Name="TaskBigProgress" Grid.Row="2" Grid.ColumnSpan="2" Height="14" Minimum="0" Maximum="100" Value="0" Margin="0,8,0,6"
+                                     Background="#1E293B" Foreground="#38BDF8" BorderThickness="0"/>
+                        <TextBlock x:Name="TxtTaskDetail" Grid.Row="3" Grid.ColumnSpan="2" Text="" FontSize="12.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                </Border>
 
                 <Grid Grid.Row="0" Margin="0,0,0,6">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1473,13 +1497,13 @@ $script:MainWindowXaml = @'
                     </StackPanel>
                 </Grid>
 
-                <RichTextBox x:Name="TxtConsole" Grid.Row="1" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
+                <RichTextBox x:Name="TxtConsole" Grid.Row="2" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
                              Background="#060B14" Foreground="#E2E8F0" BorderBrush="#1E293B" BorderThickness="1"
-                             FontFamily="Consolas" FontSize="12" Padding="8" FlowDirection="LeftToRight">
-                    <FlowDocument LineHeight="16"/>
+                             FontFamily="Consolas" FontSize="13" Padding="8" FlowDirection="LeftToRight">
+                    <FlowDocument LineHeight="18"/>
                 </RichTextBox>
 
-                <Grid Grid.Row="2" Margin="0,8,0,0">
+                <Grid Grid.Row="3" Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="240"/>
@@ -1518,7 +1542,7 @@ function Start-TechFlexGui {
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
-        'TxtDrvHeader', 'TxtDrvSubheader', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'GridDriversHw',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
         'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi',
@@ -1553,7 +1577,7 @@ function Start-TechFlexGui {
         'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
         'TxtSysUpdatesGroup', 'TxtWuStatusBadge', 'BtnSysWuPause', 'BtnSysWuResume', 'BtnSysWuBlockDrv', 'BtnSysWuAllowDrv', 'BtnSysWuNoReboot', 'BtnSysWingetUpgrade',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
-        'TxtLogHeader', 'TxtTaskTimer', 'BtnCopyLog', 'BtnExpandLog', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress', 'ConsoleRow'
+        'TxtLogHeader', 'TxtTaskTimer', 'BtnCopyLog', 'BtnExpandLog', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress', 'ConsoleRow', 'TaskCard', 'TxtTaskStep', 'TxtTaskTitle', 'TxtTaskPct', 'TaskBigProgress', 'TxtTaskDetail'
     )) {
         $controls[$name] = $window.FindName($name)
     }
@@ -1617,7 +1641,7 @@ function Start-TechFlexGui {
         param([int]$Index)
         $state.ActivePage = $Index
         # AnyDesk needs room: shrink the log panel on the Remote Support page unless the user expanded it.
-        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11) { 140 } else { 195 })) }
+        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 140 } else { 250 })) }
         $inactiveFg = if ($state.Theme -eq 'Light') { '#334155' } else { '#CBD5E1' }
         $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox)
         $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox)
@@ -2072,6 +2096,8 @@ function Start-TechFlexGui {
         $controls.BtnDrvBackup.Content = $s.DrvBtnBackup
         $controls.BtnDrvRestore.Content = $s.DrvBtnRestore
         $controls.BtnDrvRefresh.Content = $s.DrvBtnRefresh
+        $controls.BtnDrvDevMgr.Content = $s.DrvBtnDevMgr
+        $controls.CmbIsoRelease.ToolTip = $s.IsoArchiveHint
 
         $controls.TxtSecHeader.Text = $s.SecHeader
         $controls.TxtSecSubheader.Text = $s.SecSubheader
@@ -2144,6 +2170,19 @@ function Start-TechFlexGui {
         $state.IsRunning = $true
         $controls.TxtStatus.Text = $state.Strings.StatusRunning
         $controls.TaskProgress.IsIndeterminate = $true
+        $state.TaskHasStage = $false
+        $state.TaskHadError = $false
+        $state.TaskLastError = ''
+        $state.ProgSample = $null
+        $controls.TaskCard.Visibility = 'Visible'
+        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow.Height.Value -lt 250) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new(250) }
+        $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#1E3A5F')
+        $controls.TxtTaskStep.Text = ''
+        $controls.TxtTaskTitle.Text = $state.Strings.TaskWorking
+        $controls.TxtTaskPct.Text = ''
+        $controls.TxtTaskDetail.Text = ''
+        $controls.TxtTaskDetail.ClearValue([System.Windows.FrameworkElement]::FlowDirectionProperty)
+        $controls.TaskBigProgress.IsIndeterminate = $true
         $taskStartedAt = Get-Date
         $controls.TxtTaskTimer.Text = '00:00'
 
@@ -2213,6 +2252,68 @@ function Start-TechFlexGui {
                     }
                     $SyncControls.TxtConsole.ScrollToEnd()
                     $SyncControls.TxtStatus.Text = $Msg.Trim()
+                    if ($Lvl -eq 'ERR') { $SyncState.TaskHadError = $true; $SyncState.TaskLastError = ($Msg.Trim() -replace '^Unhandled error:\s*', '') }
+                    if (-not $SyncState.TaskHasStage -and $Lvl -ne 'ERR') { $SyncControls.TxtTaskTitle.Text = $Msg.Trim() }
+                })
+            }
+
+            # Plain-language progress card hooks (modules call Write-TaskStage / Save-UrlToFile reports here).
+            $fmtSize = {
+                param([double]$Bytes)
+                # Hebrew units keep the line purely right-to-left (WPF ignores Unicode embedding marks).
+                $he = ($SyncState.Lang -eq 'he')
+                if ($Bytes -ge 1GB) { "{0:N2} $(if ($he) { 'ג״ב' } else { 'GB' })" -f ($Bytes / 1GB) } else { "{0:N0} $(if ($he) { 'מ״ב' } else { 'MB' })" -f ($Bytes / 1MB) }
+            }
+            $TechFlexStageCb = {
+                param([int]$Step, [int]$Total, [string]$En, [string]$He)
+                if ($SyncWindow.Dispatcher.HasShutdownStarted) { return }
+                # Built here, not inside Dispatcher.Invoke: a scriptblock evaluator run on the UI thread would deadlock this runspace.
+                $stageTitle = if ($SyncState.Lang -eq 'he' -and $He) { [regex]::Replace(($He -replace '\s*\([A-Za-z][^()]*\)', ''), '[A-Za-z0-9][A-Za-z0-9 .()\-/]*[A-Za-z0-9)]', { param($m) [string][char]0x202A + $m.Value + [char]0x202C }) + [char]0x200F } else { $En }
+                $SyncWindow.Dispatcher.Invoke([action]{
+                    $SyncState.TaskHasStage = $true
+                    $SyncState.ProgSample = $null
+                    $SyncControls.TxtTaskStep.Text = $(if ($Total -gt 1) { $SyncState.Strings.TaskStep -f $Step, $Total } else { '' })
+                    $SyncControls.TxtTaskTitle.Text = $stageTitle
+                    $SyncControls.TxtTaskPct.Text = ''
+                    $SyncControls.TxtTaskDetail.Text = ''
+                    $SyncControls.TaskBigProgress.IsIndeterminate = $true
+                })
+            }
+            $TechFlexProgressCb = {
+                param([string]$Label, [int64]$Read, [int64]$Total)
+                if ($SyncWindow.Dispatcher.HasShutdownStarted) { return }
+                $now = Get-Date
+                $s0 = $SyncState.ProgSample
+                if (-not $s0 -or $s0.Label -ne $Label -or $Read -lt $s0.Bytes) { $SyncState.ProgSample = @{ Label = $Label; Time = $now; Bytes = $Read; Speed = 0.0 }; $s0 = $SyncState.ProgSample }
+                $dt = ($now - $s0.Time).TotalSeconds
+                if ($dt -ge 2) {
+                    $inst = ($Read - $s0.Bytes) / $dt
+                    $speed = if ($s0.Speed -gt 0) { 0.6 * $s0.Speed + 0.4 * $inst } else { $inst }
+                    $SyncState.ProgSample = @{ Label = $Label; Time = $now; Bytes = $Read; Speed = $speed }
+                }
+                $speedNow = $SyncState.ProgSample.Speed
+                $S = $SyncState.Strings
+                $parts = @()
+                $parts += $(if ($Total -gt 0) { $S.TaskOf -f (& $fmtSize $Read), (& $fmtSize $Total) } else { & $fmtSize $Read })
+                if ($speedNow -gt 0) {
+                    $parts += ("{0:N1} $(if ($SyncState.Lang -eq 'he') { 'מ״ב לשנייה' } else { 'MB/s' })" -f ($speedNow / 1MB))
+                    if ($Total -gt 0) {
+                        $left = [math]::Max(0, ($Total - $Read) / $speedNow)
+                        $leftTxt = if ($left -ge 90) { $S.TaskMin -f [math]::Ceiling($left / 60) } else { $S.TaskSec -f [math]::Ceiling($left) }
+                        $parts += ($S.TaskLeft -f $leftTxt)
+                    }
+                }
+                $detail = $parts -join '   ·   '
+                $pct = if ($Total -gt 0) { [math]::Min(100, [math]::Floor($Read * 100 / $Total)) } else { -1 }
+                $SyncWindow.Dispatcher.Invoke([action]{
+                    if ($pct -ge 0) {
+                        $SyncControls.TaskBigProgress.IsIndeterminate = $false
+                        $SyncControls.TaskBigProgress.Value = $pct
+                        $SyncControls.TaskProgress.IsIndeterminate = $false
+                        $SyncControls.TaskProgress.Value = $pct
+                        $SyncControls.TxtTaskPct.Text = "$pct%"
+                    }
+                    $SyncControls.TxtTaskDetail.Text = $detail
                 })
             }
 
@@ -2229,6 +2330,20 @@ function Start-TechFlexGui {
                         $SyncControls.TaskProgress.IsIndeterminate = $false
                         $SyncControls.TaskProgress.Value = 0
                         $SyncControls.TxtStatus.Text = $SyncState.Strings.StatusReady
+                        $SyncControls.TaskBigProgress.IsIndeterminate = $false
+                        $SyncControls.TxtTaskStep.Text = ''
+                        $SyncControls.TxtTaskPct.Text = ''
+                        if ($SyncState.TaskHadError) {
+                            $SyncControls.TxtTaskTitle.Text = $SyncState.Strings.TaskFailed
+                            $SyncControls.TxtTaskDetail.FlowDirection = 'LeftToRight'
+                            $SyncControls.TxtTaskDetail.Text = [string]$SyncState.TaskLastError
+                            $SyncControls.TaskBigProgress.Value = 0
+                            $SyncControls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#7F1D1D')
+                        } else {
+                            $SyncControls.TxtTaskTitle.Text = $SyncState.Strings.TaskDone
+                            $SyncControls.TaskBigProgress.Value = 100
+                            $SyncControls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#166534')
+                        }
                     })
                 }
             }
@@ -2341,17 +2456,68 @@ function Start-TechFlexGui {
         if ($controls.CmbIsoUsb.Items.Count -gt 0) { $controls.CmbIsoUsb.SelectedIndex = 0 }
     }
 
+    # Runs in its own background runspace (not the shared task slot) so the window never freezes
+    # and the page loads even while a long task such as an ISO download is running.
     $refreshDriversHw = {
-        $controls.GridDriversHw.ItemsSource = @(Get-FullHardwareInventory)
+        if ($state.DrvLoading) { return }
+        $state.DrvLoading = $true
+        $controls.BtnDrvRefresh.IsEnabled = $false
+        $controls.GridDriversHw.ItemsSource = @([PSCustomObject]@{ Category = '...'; Component = $state.Strings.DrvLoading; Value = '' })
+        $bg = [powershell]::Create()
+        $bg.AddScript({ param($m) . (Join-Path $m 'drivers.ps1'); @(Get-FullHardwareInventory) }).AddArgument($script:ModulesDir) | Out-Null
+        $bgTimer = [System.Windows.Threading.DispatcherTimer]::new()
+        $bgTimer.Interval = [TimeSpan]::FromMilliseconds(250)
+        $bgTimer.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke() }
+        $bgTimer.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            if (-not $tg.Handle.IsCompleted) { return }
+            $sender.Stop()
+            $rows = @()
+            try { $rows = @($tg.PS.EndInvoke($tg.Handle)) } catch { & $writeLog "Hardware inventory failed: $($_.Exception.Message)" 'ERR' }
+            $tg.PS.Dispose()
+            if (-not ($rows | Where-Object { $_.Category -eq 'Problem' })) {
+                $rows += [PSCustomObject]@{ Category = 'Drivers'; Component = $state.Strings.DrvProblemsNone; Value = 'OK' }
+            }
+            $controls.GridDriversHw.ItemsSource = $rows
+            $controls.BtnDrvRefresh.IsEnabled = $true
+            $state.DrvLoading = $false
+        })
+        $bgTimer.Start()
     }
 
+    # Background runspace: loading the Defender / firewall / BitLocker modules takes ~7 s and used to freeze the window.
     $refreshSecurityTab = {
-        $sec = Get-SecurityStatusSummary
-        $controls.ValSecDefender.Text = $sec.Defender
-        $controls.ValSecFirewall.Text = $sec.Firewall
-        $controls.ValSecBitLocker.Text = $sec.BitLocker
-        $controls.GridSecStartup.ItemsSource = @(Get-StartupEntries)
-        $controls.GridSecUsers.ItemsSource = @(Get-LocalUsersOverview)
+        if ($state.SecLoading) { return }
+        $state.SecLoading = $true
+        foreach ($v in $controls.ValSecDefender, $controls.ValSecFirewall, $controls.ValSecBitLocker) { $v.Text = '...' }
+        $bg = [powershell]::Create()
+        $bg.AddScript({
+            param($m)
+            . (Join-Path $m 'security.ps1')
+            @{ Sec = Get-SecurityStatusSummary; Startup = @(Get-StartupEntries); Users = @(Get-LocalUsersOverview) }
+        }).AddArgument($script:ModulesDir) | Out-Null
+        $bgTimer = [System.Windows.Threading.DispatcherTimer]::new()
+        $bgTimer.Interval = [TimeSpan]::FromMilliseconds(250)
+        $bgTimer.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke() }
+        $bgTimer.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            if (-not $tg.Handle.IsCompleted) { return }
+            $sender.Stop()
+            try {
+                $r = @($tg.PS.EndInvoke($tg.Handle))[0]
+                $controls.ValSecDefender.Text = $r.Sec.Defender
+                $controls.ValSecFirewall.Text = $r.Sec.Firewall
+                $controls.ValSecBitLocker.Text = $r.Sec.BitLocker
+                $controls.GridSecStartup.ItemsSource = @($r.Startup)
+                $controls.GridSecUsers.ItemsSource = @($r.Users)
+            }
+            catch { & $writeLog "Security status failed: $($_.Exception.Message)" 'ERR' }
+            $tg.PS.Dispose()
+            $state.SecLoading = $false
+        })
+        $bgTimer.Start()
     }
 
     # Navigation Events
@@ -2717,7 +2883,8 @@ function Start-TechFlexGui {
     $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 10; & $refreshWuStatus })
 
     # Drivers & Hardware Events
-    $controls.BtnDrvRefresh.Add_Click({ & $refreshDriversHw; & $writeLog 'Hardware inventory refreshed.' 'OK' })
+    $controls.BtnDrvRefresh.Add_Click({ & $refreshDriversHw })
+    $controls.BtnDrvDevMgr.Add_Click({ Start-Process 'devmgmt.msc' })
     $controls.BtnDrvBackup.Add_Click({
         $fbd = [System.Windows.Forms.FolderBrowserDialog]::new()
         if ($fbd.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
@@ -3008,7 +3175,7 @@ function Start-TechFlexGui {
     })
     $controls.BtnExpandLog.Add_Click({
         $state.ConsoleExpanded = -not $state.ConsoleExpanded
-        $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($state.ConsoleExpanded) { 380 } else { 195 }))
+        $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($state.ConsoleExpanded) { 460 } else { 250 }))
         $controls.BtnExpandLog.Content = if ($state.ConsoleExpanded) { $state.Strings.LogCollapse } else { $state.Strings.LogExpand }
     })
 

@@ -63,6 +63,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.6.1
+
+- **Any Windows release:** the ISO page now offers every Windows 11 (21H2–24H2) and Windows 10 (1703–22H2) release, straight from Microsoft's official Media Creation Tool catalogs (SHA1-verified, Hebrew included).
+- **Clearer console:** a progress card above the log shows the current step ("Step 2 of 5"), a plain-language title, a big progress bar with %, size, speed and time left, then "Done" or the reason it failed. The log itself is taller.
+- **Drivers & Hardware no longer freezes the app** (~13 s on every visit): it loads in the background and now also lists disks and their health, network adapters and devices with driver problems, plus a Device Manager button. Security & Startup had the same ~7 s freeze, also fixed.
+- Building an ISO without admin rights now stops immediately with an explanation instead of after a 4 GB download.
 ## 🆕 What's New in v1.6.0 / מה חדש
 
 - **🖥️ Remote Support with AnyDesk embedded in the app (`modules/remote.ps1`)**: AnyDesk opens *inside* the TechFlex window, with no browser and no manual download. Your AnyDesk ID is shown big with a copy button; type the customer's ID and press **Connect**. If AnyDesk isn't installed, the official portable build is fetched once from `download.anydesk.com` and its Authenticode signature is verified before use. Also: Quick Assist, mstsc, and Enable/Disable RDP (NLA + firewall rule). **Pop Out** / **Reload** move it between its own window and the app; closing TechFlex hands the window back instead of killing a live session.

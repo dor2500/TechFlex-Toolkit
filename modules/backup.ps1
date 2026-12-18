@@ -212,7 +212,7 @@ function Export-MappedDrivesAndPrinters {
     [void]$sb.AppendLine('--- WINDOWS LICENSE / OA3 KEY ---')
     try {
         $oa3 = (Get-CimInstance -ClassName SoftwareLicensingService -ErrorAction SilentlyContinue).OA3xOriginalProductKey
-        $lic = Get-CimInstance -ClassName SoftwareLicensingProduct -ErrorAction SilentlyContinue | Where-Object { $_.PartialProductKey -and $_.ApplicationId -eq '55c92734-d682-4d71-983e-d6ec3f16059f' } | Select-Object -First 1
+        $lic = Get-CimInstance -ClassName SoftwareLicensingProduct -Filter "ApplicationId='55c92734-d682-4d71-983e-d6ec3f16059f' AND PartialProductKey IS NOT NULL" -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($lic) { [void]$sb.AppendLine("  Status: $($lic.LicenseStatus) | PartialKey: $($lic.PartialProductKey) | Desc: $($lic.Description)") }
         if ($oa3) { [void]$sb.AppendLine("  UEFI OA3 Embedded Key: $oa3") }
     } catch { }

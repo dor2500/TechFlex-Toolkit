@@ -44,8 +44,25 @@ function Get-FullHardwareInventory {
             $slotIdx++
         }
 
-        $lic = Get-CimInstance -ClassName SoftwareLicensingProduct -ErrorAction SilentlyContinue |
-            Where-Object { $_.PartialProductKey -and $_.ApplicationId -eq '55c92734-d682-4d71-983e-d6ec3f16059f' } |
+        try {
+            foreach ($d in @(Get-PhysicalDisk -ErrorAction Stop | Sort-Object DeviceId)) {
+                $sizeGb = [math]::Round($d.Size / 1GB, 0)
+                $items.Add([PSCustomObject]@{ Category = 'Disk'; Component = "Disk #$($d.DeviceId) ($($d.MediaType), $($d.BusType))"; Value = "$($d.FriendlyName) | $sizeGb GB | Health: $($d.HealthStatus)" })
+            }
+        }
+        catch { }
+        try {
+            foreach ($n in @(Get-NetAdapter -Physical -ErrorAction Stop | Where-Object { $_.Status -ne 'Not Present' } | Sort-Object Name)) {
+                $items.Add([PSCustomObject]@{ Category = 'Network'; Component = ($n.Name -replace '[\u200E\u200F]', ''); Value = "$($n.InterfaceDescription) | $($n.Status) $(if ($n.Status -eq 'Up') { $n.LinkSpeed }) | Driver: $($n.DriverVersion)" })
+            }
+        }
+        catch { }
+        foreach ($pd in @(Get-ProblemDevices)) {
+            $items.Add([PSCustomObject]@{ Category = 'Problem'; Component = $pd.Name; Value = "$($pd.Problem) | $($pd.InstanceId)" })
+        }
+
+        # A filtered query: listing every SoftwareLicensingProduct takes ~12 s on some PCs.
+        $lic = Get-CimInstance -ClassName SoftwareLicensingProduct -Filter "ApplicationId='55c92734-d682-4d71-983e-d6ec3f16059f' AND PartialProductKey IS NOT NULL" -ErrorAction SilentlyContinue |
             Select-Object -First 1
         if ($lic) {
             $statusMap = @{ 0 = 'Unlicensed'; 1 = 'Licensed (Activated)'; 2 = 'OOBGrace'; 3 = 'OOTGrace'; 4 = 'NonGenuineGrace'; 5 = 'Notification'; 6 = 'ExtendedGrace' }
@@ -70,6 +87,24 @@ function Get-FullHardwareInventory {
     }
     catch { }
     return @($items)
+}
+
+function Get-ProblemDevices {
+    # Devices Device Manager shows with a yellow/red mark (missing or broken driver), with the reason in plain words.
+    $reasons = @{ 1 = 'Not configured'; 3 = 'Driver corrupted or missing'; 10 = 'Cannot start'; 12 = 'Resource conflict'; 14 = 'Needs a restart'; 18 = 'Reinstall the driver'; 19 = 'Registry problem'; 22 = 'Disabled'; 24 = 'Not present / no driver'; 28 = 'Driver not installed'; 31 = 'Driver failed to load'; 32 = 'Driver service disabled'; 37 = 'Driver failed to initialize'; 39 = 'Driver corrupted or missing'; 43 = 'Device reported a failure'; 45 = 'Not connected'; 52 = 'Driver signature cannot be verified' }
+    $list = @()
+    try {
+        $bad = @(Get-CimInstance -ClassName Win32_PnPEntity -Filter 'ConfigManagerErrorCode <> 0' -ErrorAction Stop)
+        foreach ($d in $bad) {
+            $code = [int]$d.ConfigManagerErrorCode
+            if ($code -in 22, 45) { continue } # disabled on purpose / unplugged: not a driver problem
+            $why = if ($reasons.ContainsKey($code)) { $reasons[$code] } else { "Error code $code" }
+            $name = if ($d.Name) { $d.Name } else { 'Unknown device' }
+            $list += [PSCustomObject]@{ Name = $name; Problem = "$why (code $code)"; InstanceId = $d.PNPDeviceID }
+        }
+    }
+    catch { }
+    return @($list)
 }
 
 function Invoke-BackupAllDrivers {

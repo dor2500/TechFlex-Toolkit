@@ -23,6 +23,47 @@ $script:MctCatalogUrls = @{
     '10' = 'https://go.microsoft.com/fwlink/?LinkId=841361'
 }
 
+# Every past Windows 10/11 release Microsoft still serves: the Media Creation Tool catalog each version shipped with.
+# All hosted on download.microsoft.com and pointing at official, SHA1-listed ESDs on dl.delivery.mp.microsoft.com.
+# (Checked 2026-12: every entry below still downloads, in Hebrew too. 1507-1607 catalogs are gone from Microsoft.)
+$script:WindowsReleaseArchive = @(
+    [PSCustomObject]@{ Os = 'Win11'; Rel = '24H2'; Build = '26100.4349'; Year = '2025'; Cab = 'https://download.microsoft.com/download/8e0c23e7-ddc2-45c4-b7e1-85a808b408ee/Products-Win11-24H2-6B.cab' }
+    [PSCustomObject]@{ Os = 'Win11'; Rel = '23H2'; Build = '22631.2861'; Year = '2023'; Cab = 'https://download.microsoft.com/download/6/2/b/62b47bc5-1b28-4bfa-9422-e7a098d326d4/products_win11_20231208.cab' }
+    [PSCustomObject]@{ Os = 'Win11'; Rel = '22H2'; Build = '22621.1702'; Year = '2023'; Cab = 'https://download.microsoft.com/download/b/1/9/b19bd7fd-78c4-4f88-8c40-3e52aee143c2/products_win11_20230510.cab.cab' }
+    [PSCustomObject]@{ Os = 'Win11'; Rel = '21H2'; Build = '22000.318';  Year = '2021'; Cab = 'https://download.microsoft.com/download/1/b/4/1b4e06e2-767a-4c9a-9899-230fe94ba530/products_Win11_20211115.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '22H2'; Build = '19045.3803'; Year = '2023'; Cab = 'https://go.microsoft.com/fwlink/?LinkId=841361' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '21H2'; Build = '19044.1288'; Year = '2021'; Cab = 'https://download.microsoft.com/download/3/9/6/396ae429-afb2-49da-81d8-c16c6782d082/products_Win10_20211115.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '21H1'; Build = '19043.1288'; Year = '2021'; Cab = 'https://download.microsoft.com/download/8/3/e/83e5badb-90bd-45c0-b868-28ada88230a0/products_win10_20211029.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '20H2'; Build = '19042.631';  Year = '2020'; Cab = 'https://download.microsoft.com/download/4/3/0/430e9adb-cf08-4b68-9032-eafca8378d42/products_20201119.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '2004'; Build = '19041.508';  Year = '2020'; Cab = 'https://download.microsoft.com/download/7/4/4/744ccd60-3203-4eea-bfa2-4d04e18a1552/products.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '1909'; Build = '18363.592';  Year = '2020'; Cab = 'https://download.microsoft.com/download/8/2/b/82b12fa5-cab6-4d37-8167-16630c6151eb/products_20200116.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '1903'; Build = '18362.356';  Year = '2019'; Cab = 'https://download.microsoft.com/download/4/e/4/4e491657-24c8-4b7d-a8c2-b7e4d28670db/products_20190912.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '1809'; Build = '17763.379';  Year = '2019'; Cab = 'https://download.microsoft.com/download/8/E/8/8E852CBF-0BCC-454E-BDF5-60443569617C/products_20190314.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '1803'; Build = '17134.112';  Year = '2018'; Cab = 'https://download.microsoft.com/download/5/C/B/5CB83D2A-2D7E-4129-9AFE-353F8459AA8B/products_20180705.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '1709'; Build = '16299.125';  Year = '2018'; Cab = 'https://download.microsoft.com/download/3/2/3/323D0F94-95D2-47DE-BB83-1D4AC3331190/products_20180105.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '1703'; Build = '15063.0';    Year = '2017'; Cab = 'https://download.microsoft.com/download/9/5/4/954415FD-D9D7-4E1F-8161-41B3A4E03D5E/products_20170317.cab' }
+)
+
+function Get-WindowsReleaseLabel {
+    param([Parameter(Mandatory)][psobject]$Entry)
+    return "$($Entry.Rel) (Build $($Entry.Build) - $($Entry.Year))"
+}
+
+function Find-WindowsReleaseArchive {
+    # Maps a Release dropdown value ("23H2 (Build ...)", "23H2", "1809") to its archive entry; $null for Latest / unknown.
+    param([Parameter(Mandatory)][string]$OsId, [string]$Release)
+    if (-not $Release -or $Release -match '^Latest') { return $null }
+    $token = ($Release.Trim() -split '[\s(]')[0]
+    return $script:WindowsReleaseArchive | Where-Object { $_.Os -eq $OsId -and $_.Rel -eq $token } | Select-Object -First 1
+}
+
+function Write-TaskStage {
+    # Feeds the friendly progress card in the GUI (no-op when run outside it).
+    param([int]$Step, [int]$Total, [string]$En, [string]$He)
+    $cb = Get-Variable -Name TechFlexStageCb -ValueOnly -ErrorAction SilentlyContinue
+    if ($cb) { & $cb $Step $Total $En $He }
+}
+
 function Save-UrlToFile {
     param(
         [Parameter(Mandatory)][string]$Url,
@@ -51,10 +92,22 @@ function Save-UrlToFile {
         $buf = New-Object byte[] 1048576
         $readTotal = 0L
         $lastReport = Get-Date
+        $lastCard = Get-Date
+        $lastLoggedPct = -10
+        $progressCb = Get-Variable -Name TechFlexProgressCb -ValueOnly -ErrorAction SilentlyContinue
+        if ($Label -eq 'Microsoft catalog') { $progressCb = $null } # tiny file: keep the progress card on the real step
         while (($read = $inStream.Read($buf, 0, $buf.Length)) -gt 0) {
             $outStream.Write($buf, 0, $read)
             $readTotal += $read
-            if (((Get-Date) - $lastReport).TotalSeconds -ge 3) {
+            if ($progressCb -and ((Get-Date) - $lastCard).TotalMilliseconds -ge 500) {
+                & $progressCb $Label $readTotal $totalBytes
+                $lastCard = Get-Date
+            }
+            $pctNow = if ($totalBytes -gt 0) { [math]::Floor(($readTotal / $totalBytes) * 100) } else { 0 }
+            # With the GUI progress card the log only needs a line every 10%; without it, every 3 seconds.
+            $due = if ($progressCb -and $totalBytes -gt 0) { $pctNow -ge ($lastLoggedPct + 10) } else { ((Get-Date) - $lastReport).TotalSeconds -ge 3 }
+            if ($due) {
+                $lastLoggedPct = $pctNow - ($pctNow % 10)
                 $mb = [math]::Round($readTotal / 1MB, 1)
                 if ($totalBytes -gt 0) {
                     $pct = [math]::Round(($readTotal / $totalBytes) * 100, 1)
@@ -66,6 +119,7 @@ function Save-UrlToFile {
                 $lastReport = Get-Date
             }
         }
+        if ($progressCb) { & $progressCb $Label $readTotal $totalBytes }
         if ($totalBytes -gt 0 -and $readTotal -ne $totalBytes) {
             throw "Download of $Label was cut short ($readTotal of $totalBytes bytes)."
         }
@@ -100,18 +154,20 @@ function Get-MctEsdEntry {
         [Parameter(Mandatory)][string]$Language,
         [Parameter(Mandatory)][string]$Architecture,
         [Parameter(Mandatory)][string]$WorkDir,
+        [string]$CatalogUrl,
         [scriptblock]$LogCallback
     )
-    $catUrl = $script:MctCatalogUrls[$FidoWin]
+    $catUrl = if ($CatalogUrl) { $CatalogUrl } else { $script:MctCatalogUrls[$FidoWin] }
     if (-not $catUrl) { return $null }
-    $cab = Join-Path $WorkDir "products$FidoWin.cab"
-    $xmlPath = Join-Path $WorkDir "products$FidoWin.xml"
+    $cab = Join-Path $WorkDir 'products.cab'
+    $xmlPath = Join-Path $WorkDir 'products.xml'
     Save-UrlToFile -Url $catUrl -Path $cab -Label 'Microsoft catalog' | Out-Null
     if (Test-Path -LiteralPath $xmlPath) { Remove-Item -LiteralPath $xmlPath -Force }
-    & expand.exe "$cab" -F:products.xml "$xmlPath" | Out-Null
+    $head = [System.IO.File]::ReadAllBytes($cab) | Select-Object -First 4
+    if ([System.Text.Encoding]::ASCII.GetString([byte[]]$head) -eq 'MSCF') { & expand.exe "$cab" -F:products.xml "$xmlPath" | Out-Null } else { Copy-Item -LiteralPath $cab -Destination $xmlPath -Force }
     if (-not (Test-Path -LiteralPath $xmlPath)) { throw 'Could not extract products.xml from the Microsoft catalog.' }
     [xml]$x = [System.IO.File]::ReadAllText($xmlPath)
-    $files = @($x.MCT.Catalogs.Catalog.PublishedMedia.Files.File)
+    $files = @($x.SelectNodes('//File'))
 
     $code = Get-MctLanguageCode -Language $Language
     $byLang = @($files | Where-Object { $code -and $_.LanguageCode -eq $code })
@@ -121,7 +177,11 @@ function Get-MctEsdEntry {
         $byLang = @($files | Where-Object { $_.LanguageCode -eq 'en-us' })
     }
     # The consumer (retail) ESD holds Home / Pro / Education / Pro for Workstations.
-    return $byLang | Where-Object { $_.Architecture -eq $Architecture -and $_.FileName -match 'CLIENTCONSUMER' } | Select-Object -First 1
+    # (1703 calls it CLIENTCombined; CombinedSL / N variants are single-language or media-less builds.)
+    $arch = @($byLang | Where-Object { $_.Architecture -eq $Architecture })
+    $pick = $arch | Where-Object { $_.FileName -match 'CLIENTCONSUMER' } | Select-Object -First 1
+    if (-not $pick) { $pick = $arch | Where-Object { $_.FileName -match 'CLIENTCombined_RET' } | Select-Object -First 1 }
+    return $pick
 }
 
 function Get-EsdEditionIds {
@@ -211,6 +271,7 @@ function Invoke-WindowsEsdToIso {
         [string]$Language = 'English',
         [string]$Architecture = 'x64',
         [Parameter(Mandatory)][string]$OutDir,
+        [psobject]$ArchiveEntry,
         [scriptblock]$LogCallback
     )
     $log = {
@@ -221,9 +282,16 @@ function Invoke-WindowsEsdToIso {
     $work = Join-Path $OutDir '_esd_work'
     New-Item -ItemType Directory -Path $work -Force | Out-Null
 
-    & $log "Reading Microsoft's Media Creation Tool catalog for $($CatalogItem.Name)..." 'INFO'
-    $entry = Get-MctEsdEntry -FidoWin $CatalogItem.FidoWin -Language $Language -Architecture $Architecture -WorkDir $work -LogCallback $LogCallback
+    $catUrl = if ($ArchiveEntry) { $ArchiveEntry.Cab } else { $null }
+    $what = if ($ArchiveEntry) { "$($CatalogItem.Id -replace 'Win', 'Windows ') $($ArchiveEntry.Rel)" } else { $CatalogItem.Name }
+    Write-TaskStage 1 5 "Finding $what at Microsoft" "מאתר את $what אצל מייקרוסופט"
+    & $log "Reading Microsoft's Media Creation Tool catalog for $what..." 'INFO'
+    $entry = Get-MctEsdEntry -FidoWin $CatalogItem.FidoWin -Language $Language -Architecture $Architecture -WorkDir $work -CatalogUrl $catUrl -LogCallback $LogCallback
     if (-not $entry) { throw "Microsoft's catalog has no $Architecture image for $($CatalogItem.Name) in $Language." }
+
+    # DISM (needed to turn the ESD into an ISO) only runs elevated: say so now, not after a 4 GB download.
+    $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if (-not $isAdmin) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue; throw 'Building a Windows ISO needs administrator rights. Close TechFlex and open it again as administrator.' }
 
     $build = ($entry.FileName -split '\.')[0..1] -join '.'
     $esdPath = Join-Path $OutDir $entry.FileName
@@ -231,8 +299,10 @@ function Invoke-WindowsEsdToIso {
     if ($haveEsd) {
         & $log "Reusing verified ESD already on disk: $esdPath" 'OK'
     } else {
+        Write-TaskStage 2 5 "Downloading Windows from Microsoft" "מוריד את Windows מהשרתים של מייקרוסופט"
         & $log "Downloading official Microsoft ESD (build $build, $([math]::Round([int64]$entry.Size / 1GB, 2)) GB) from dl.delivery.mp.microsoft.com..." 'INFO'
         Save-UrlToFile -Url $entry.FilePath -Path $esdPath -Label 'Windows ESD' -LogCallback $LogCallback | Out-Null
+        Write-TaskStage 3 5 'Checking the download is complete and genuine' 'בודק שההורדה שלמה ומקורית'
         & $log 'Verifying SHA1 checksum against Microsoft catalog...' 'INFO'
         $hash = (Get-FileHash -LiteralPath $esdPath -Algorithm SHA1).Hash
         if ($hash -ne $entry.Sha1) {
@@ -253,6 +323,7 @@ function Invoke-WindowsEsdToIso {
         $setup = $images | Where-Object { $_.ImageName -match 'Windows Setup' -and $_.ImageName -notmatch 'Media' } | Select-Object -First 1
         if (-not $setupMedia -or -not $pe -or -not $setup) { throw 'Unexpected ESD layout (setup media / WinPE / setup images not found).' }
 
+        Write-TaskStage 4 5 'Preparing the Windows setup files (several minutes)' 'מכין את קבצי ההתקנה של Windows (כמה דקות)'
         & $log 'Extracting Windows setup files from ESD...' 'INFO'
         Expand-WindowsImage -ImagePath $esdPath -Index $setupMedia.ImageIndex -ApplyPath $media -ErrorAction Stop | Out-Null
 
@@ -275,11 +346,22 @@ function Invoke-WindowsEsdToIso {
             Export-WindowsImage -SourceImagePath $esdPath -SourceIndex $match.ImageIndex -DestinationImagePath $installWim -CompressionType max -ErrorAction Stop | Out-Null
             $exported++
         }
-        if ($exported -eq 0) { throw "None of the requested editions ($($wanted -join ', ')) exist in the ESD." }
+        if ($exported -eq 0) {
+            # e.g. Pro for Workstations is not shipped in every language: give the customer Pro (a Workstations key upgrades it).
+            $fallback = $images | Where-Object { $_.ImageIndex -notin @($setupMedia.ImageIndex, $pe.ImageIndex, $setup.ImageIndex) } |
+                ForEach-Object { Get-WindowsImage -ImagePath $esdPath -Index $_.ImageIndex -ErrorAction SilentlyContinue } |
+                Where-Object { $_.EditionId -in @('Professional', 'Core', 'Education') }
+            if (-not $fallback) { throw "None of the requested editions ($($wanted -join ', ')) exist in the ESD." }
+            & $log "This language has no '$Edition' image; adding Home / Pro / Education instead (a Pro for Workstations key upgrades Pro after setup)." 'WARN'
+            foreach ($f in $fallback) {
+                Export-WindowsImage -SourceImagePath $esdPath -SourceIndex $f.ImageIndex -DestinationImagePath $installWim -CompressionType max -ErrorAction Stop | Out-Null
+            }
+        }
 
         $fileName = "$($CatalogItem.Id)-$build-$Language-$Architecture.iso" -replace '[^A-Za-z0-9\.\-_]', '_'
         $isoPath = Join-Path $OutDir $fileName
         $label = ("$($CatalogItem.Id)_$Architecture" -replace '[^A-Za-z0-9_]', '').ToUpperInvariant()
+        Write-TaskStage 5 5 'Creating the ISO file' 'יוצר את קובץ ה-ISO'
         New-IsoFromFolder -SourceDir $media -OutputIsoPath $isoPath -VolumeName $label -LogCallback $LogCallback | Out-Null
         & $log "ISO built successfully: $isoPath" 'OK'
         Remove-Item -LiteralPath $esdPath -Force -ErrorAction SilentlyContinue
@@ -293,17 +375,9 @@ function Invoke-WindowsEsdToIso {
 function Get-WindowsIsoReleases {
     param([Parameter(Mandatory)][string]$OsId)
     switch ($OsId) {
-        'Win11' {
-            return @(
-                'Latest (Microsoft Official Current)',
-                '26H2 (Build 26300.9457 - 2026.09)'
-            )
-        }
-        'Win10' {
-            return @(
-                'Latest (Microsoft Official Current)',
-                '22H2'
-            )
+        { $_ -in 'Win11', 'Win10' } {
+            $archived = @($script:WindowsReleaseArchive | Where-Object { $_.Os -eq $OsId } | ForEach-Object { Get-WindowsReleaseLabel $_ })
+            return @('Latest (Microsoft Official Current)') + $archived
         }
         'Win81' { return @('Latest (8.1 Update 3 - Build 9600)') }
         default { return @('Evaluation (180-Day ISO)') }
@@ -338,7 +412,10 @@ function Get-FidoLiveReleases {
     $stdout = $proc.StandardOutput.ReadToEnd()
     $proc.WaitForExit()
     $rels = @($stdout -split "`r?`n" | ForEach-Object { ($_ -replace '^\s*-\s*', '').Trim() } | Where-Object { $_ -and $_ -notmatch '^Please|^Reading|^Available|^http' })
-    return @('Latest (Microsoft Official Current)') + $rels
+    $osId = if ($FidoWin -eq '11') { 'Win11' } elseif ($FidoWin -eq '10') { 'Win10' } else { '' }
+    $known = @($script:WindowsReleaseArchive | Where-Object { $_.Os -eq $osId } | ForEach-Object { $_.Rel })
+    $extra = @($rels | Where-Object { ($_ -split '[\s(]')[0] -notin $known })
+    return @(Get-WindowsIsoReleases -OsId $(if ($osId) { $osId } else { 'Win81' })) + $extra
 }
 
 function Get-ConnectedUsbDrives {
@@ -406,6 +483,7 @@ function Invoke-DownloadWindowsIso {
         }
         $fileName = "$($CatalogItem.Id)-Evaluation-en-us-x64.iso"
         $isoPath = Join-Path $OutDir $fileName
+        Write-TaskStage 1 1 "Downloading $($CatalogItem.Name) from Microsoft" "מוריד את $($CatalogItem.Name) מהשרתים של מייקרוסופט"
         & $log "Downloading $($CatalogItem.Name) directly from Microsoft to $isoPath ..." 'INFO'
         try {
             Save-UrlToFile -Url $CatalogItem.IsoUrl -Path $isoPath -Label 'ISO' -LogCallback $LogCallback | Out-Null
@@ -419,9 +497,22 @@ function Invoke-DownloadWindowsIso {
         }
     }
 
+    $archive = Find-WindowsReleaseArchive -OsId $CatalogItem.Id -Release $Release
+    if ($archive) {
+        & $log "Getting $($CatalogItem.Id -replace 'Win', 'Windows ') $($archive.Rel) (build $($archive.Build)) from Microsoft's official release archive..." 'INFO'
+        try {
+            return Invoke-WindowsEsdToIso -CatalogItem $CatalogItem -ArchiveEntry $archive -Edition $Edition -Language $Language -Architecture $Architecture -OutDir $OutDir -LogCallback $LogCallback
+        }
+        catch {
+            & $log "Could not build $($archive.Rel): $($_.Exception.Message)" 'ERROR'
+            throw
+        }
+    }
+
     $fidoPath = $null
     try { $fidoPath = Get-FidoScriptPath -WorkDir $OutDir -LogCallback $LogCallback }
     catch { & $log "Could not fetch Fido.ps1 ($($_.Exception.Message))." 'WARN' }
+    Write-TaskStage 1 2 'Asking Microsoft for the download link' 'מבקש ממייקרוסופט קישור הורדה'
     & $log "Resolving official Microsoft ISO URL for $($CatalogItem.Name) [$Release | $Edition] ($Language / $Architecture)..." 'INFO'
 
     $fidoRel = $Release
@@ -479,6 +570,7 @@ function Invoke-DownloadWindowsIso {
     & $log "Resolved Microsoft CDN URL: $($url.Substring(0, [math]::Min(90, $url.Length)))..." 'OK'
     $fileName = "$($CatalogItem.Id)-$Release-$Language-$Architecture.iso" -replace '[^A-Za-z0-9\.\-_]', '_'
     $isoPath = Join-Path $OutDir $fileName
+    Write-TaskStage 2 2 'Downloading Windows from Microsoft' 'מוריד את Windows מהשרתים של מייקרוסופט'
     & $log "Downloading ISO to $isoPath (this may take several minutes)..." 'INFO'
     Save-UrlToFile -Url $url -Path $isoPath -Label 'ISO' -LogCallback $LogCallback | Out-Null
 

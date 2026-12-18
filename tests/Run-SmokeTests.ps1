@@ -69,6 +69,11 @@ $tbCats = @(Get-TechFlexToolboxCategories | ForEach-Object { $_.Id })
 Assert-True ($tb.Count -ge 80) "Get-TechFlexToolboxCatalog contains $($tb.Count) tools (>= 80)"
 Assert-True (@($tb | Where-Object { $tbCats -notcontains $_.Cat -or -not $_.En -or -not $_.He -or -not $_.Script }).Count -eq 0) 'Every toolbox item has a known category, EN + HE names and a script'
 Assert-True ((Format-AnyDeskId '1717398281') -eq '1 717 398 281') 'Format-AnyDeskId groups digits like AnyDesk does'
+$archive = @($script:WindowsReleaseArchive)
+Assert-True ($archive.Count -ge 15 -and @($archive | Where-Object { $_.Cab -notmatch '^https://(download|go)\.microsoft\.com/' }).Count -eq 0) "Windows release archive has $($archive.Count) official Microsoft catalogs"
+$roundTrip = @($archive | Where-Object { (Find-WindowsReleaseArchive -OsId $_.Os -Release (Get-WindowsReleaseLabel $_)) -ne $_ })
+Assert-True ($roundTrip.Count -eq 0 -and -not (Find-WindowsReleaseArchive -OsId 'Win11' -Release 'Latest (Microsoft Official Current)')) 'Every release label maps back to its catalog; Latest stays on the live path'
+Assert-True (@(Get-WindowsIsoReleases -OsId 'Win10').Count -eq 12 -and @(Get-WindowsIsoReleases -OsId 'Win11').Count -eq 5) 'ISO page lists Latest + every archived Windows 10 / 11 release'
 Assert-True ([bool]('TechFlexWin32' -as [type])) 'TechFlexWin32 window-embedding helper compiles'
 
 # Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
