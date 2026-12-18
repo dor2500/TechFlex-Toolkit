@@ -195,13 +195,211 @@ function Select-PiAgentDefaultModel {
     return $script:PiAgentDefaultModel
 }
 
+# ===== Diagnostic checks the agent may ask for =====
+# The model never runs commands itself: it can only name checks from this fixed list, and every check only reads.
+# Nothing here reads passwords, Wi-Fi keys, product keys or MAC addresses.
+$script:PiAgentChecks = [ordered]@{
+    system      = 'Windows version, PC model, CPU, RAM, uptime'
+    network     = 'network adapters, link speed, IP / gateway / DNS settings, proxy, VPN, Wi-Fi signal and rate'
+    ping        = 'packet loss, latency and jitter to the router, 1.1.1.1 and 8.8.8.8 (10 pings each)'
+    dns         = 'how long DNS lookups take with the current DNS and with 1.1.1.1 / 8.8.8.8'
+    speed       = 'internet download speed (downloads 25 MB from Cloudflare into memory)'
+    performance = 'CPU and RAM load now, top processes by CPU and memory, power plan'
+    disk        = 'disk health (SMART), type, free space per drive'
+    startup     = 'programs that start with Windows'
+    events      = 'most frequent errors in the System / Application event logs, last 24 hours'
+    crashes     = 'blue screens (BSOD) and unexpected shutdowns, last 30 days'
+    updates     = 'recent Windows updates and whether a restart is pending'
+    devices     = 'devices with driver problems (Device Manager errors)'
+    security    = 'Microsoft Defender and firewall status'
+}
+
+function Invoke-PiAgentCheck {
+    param([Parameter(Mandatory)][string]$Id)
+    $sb = [System.Text.StringBuilder]::new()
+    $w = { param($t) [void]$sb.AppendLine($t) }
+    switch ($Id) {
+        'system' {
+            $os = Get-CimInstance Win32_OperatingSystem
+            $cs = Get-CimInstance Win32_ComputerSystem
+            $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+            $ver = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue)
+            & $w "OS: $($os.Caption) $($ver.DisplayVersion) build $($os.BuildNumber).$($ver.UBR)"
+            & $w "PC: $($cs.Manufacturer) $($cs.Model)"
+            & $w "CPU: $($cpu.Name.Trim()) ($($cpu.NumberOfCores) cores / $($cpu.NumberOfLogicalProcessors) threads)"
+            & $w ("RAM: {0:N1} GB" -f ($cs.TotalPhysicalMemory / 1GB))
+            & $w ("Uptime: {0:N1} days" -f ((Get-Date) - $os.LastBootUpTime).TotalDays)
+        }
+        'network' {
+            foreach ($a in @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })) {
+                & $w "Adapter: $($a.InterfaceDescription) | $($a.MediaType) | link $($a.LinkSpeed) | virtual=$($a.Virtual)"
+            }
+            foreach ($c in @(Get-NetIPConfiguration -ErrorAction SilentlyContinue | Where-Object { $_.IPv4DefaultGateway })) {
+                & $w "Active: $($c.InterfaceAlias) IPv4=$($c.IPv4Address.IPAddress -join ',') gateway=$($c.IPv4DefaultGateway.NextHop -join ',') DNS=$(@($c.DNSServer | Where-Object { $_.AddressFamily -eq 2 } | ForEach-Object { $_.ServerAddresses }) -join ',')"
+            }
+            $ie = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
+            & $w "Proxy: $(if ($ie.ProxyEnable -eq 1) { "ON ($($ie.ProxyServer))" } else { 'off' })$(if ($ie.AutoConfigURL) { " PAC=$($ie.AutoConfigURL)" })"
+            $vpn = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and $_.InterfaceDescription -match 'VPN|TAP|WireGuard|Tunnel|OpenVPN|Fortinet|Cisco AnyConnect|Zscaler|NordLynx|Wintun' })
+            & $w "VPN adapters up: $(if ($vpn) { ($vpn.InterfaceDescription -join ', ') } else { 'none' })"
+            $wlan = (& netsh.exe wlan show interfaces 2>$null) -join "`n"
+            if ($wlan -match '(?m)^\s*State\s*:\s*connected') {
+                foreach ($k in 'Radio type', 'Band', 'Channel', 'Receive rate', 'Transmit rate', 'Signal') {
+                    if ($wlan -match "(?m)^\s*$k\s*:\s*(.+)$") { & $w "Wi-Fi $k`: $($Matches[1].Trim())" }
+                }
+            }
+            else { & $w 'Wi-Fi: not connected (cable or Wi-Fi off)' }
+        }
+        'ping' {
+            $gw = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1).NextHop
+            $ping = [System.Net.NetworkInformation.Ping]::new()
+            try {
+                foreach ($t in @(@(@{ N = 'router'; A = $gw }, @{ N = 'Cloudflare 1.1.1.1'; A = '1.1.1.1' }, @{ N = 'Google 8.8.8.8'; A = '8.8.8.8' }) | Where-Object { $_.A -and $_.A -ne '0.0.0.0' })) {
+                    $rtt = @(); $lost = 0
+                    for ($i = 0; $i -lt 10; $i++) {
+                        try { $r = $ping.Send($t.A, 1000); if ($r.Status -eq 'Success') { $rtt += $r.RoundtripTime } else { $lost++ } } catch { $lost++ }
+                    }
+                    $avg = if ($rtt) { [math]::Round(($rtt | Measure-Object -Average).Average) } else { '-' }
+                    $jit = if ($rtt.Count -gt 1) { ($rtt | Measure-Object -Maximum).Maximum - ($rtt | Measure-Object -Minimum).Minimum } else { '-' }
+                    & $w "$($t.N): loss $($lost * 10)% avg $avg ms jitter $jit ms"
+                }
+            }
+            finally { $ping.Dispose() }
+        }
+        'dns' {
+            foreach ($srv in @($null, '1.1.1.1', '8.8.8.8')) {
+                $times = @()
+                foreach ($d in 'microsoft.com', 'google.com', 'cloudflare.com') {
+                    $sw = [Diagnostics.Stopwatch]::StartNew()
+                    try {
+                        if ($srv) { Resolve-DnsName -Name $d -Server $srv -Type A -DnsOnly -QuickTimeout -NoHostsFile -ErrorAction Stop | Out-Null }
+                        else { Resolve-DnsName -Name $d -Type A -DnsOnly -NoHostsFile -ErrorAction Stop | Out-Null }
+                        $times += $sw.ElapsedMilliseconds
+                    }
+                    catch { }
+                }
+                $avg = if ($times) { "$([math]::Round(($times | Measure-Object -Average).Average)) ms" } else { 'FAILED' }
+                & $w "$(if ($srv) { "DNS $srv" } else { 'Current DNS' }): $avg ($($times.Count)/3 answered)"
+            }
+        }
+        'speed' {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+            $req = [System.Net.HttpWebRequest]::Create('https://speed.cloudflare.com/__down?bytes=25000000')
+            $req.Timeout = 20000; $req.ReadWriteTimeout = 20000
+            $sw = [Diagnostics.Stopwatch]::StartNew(); $total = 0
+            try {
+                $resp = $req.GetResponse(); $st = $resp.GetResponseStream(); $buf = New-Object byte[] 65536
+                while ($sw.Elapsed.TotalSeconds -lt 20) { $n = $st.Read($buf, 0, $buf.Length); if ($n -le 0) { break }; $total += $n }
+                $st.Close(); $resp.Close()
+                & $w ("Download: {0:N1} Mbps ({1:N1} MB in {2:N1} s)" -f (($total * 8 / 1e6) / $sw.Elapsed.TotalSeconds), ($total / 1MB), $sw.Elapsed.TotalSeconds)
+            }
+            catch { & $w "Download test failed: $($_.Exception.Message)" }
+        }
+        'performance' {
+            $cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
+            $os = Get-CimInstance Win32_OperatingSystem
+            & $w ("CPU load now: {0}% | RAM used {1:N1} of {2:N1} GB" -f $cpu, (($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB), ($os.TotalVisibleMemorySize / 1MB))
+            $p1 = @(Get-Process -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, CPU)
+            Start-Sleep -Milliseconds 1500
+            $p2 = @{}; foreach ($p in (Get-Process -ErrorAction SilentlyContinue)) { $p2[$p.Id] = $p }
+            $cores = [Environment]::ProcessorCount
+            $busy = foreach ($p in $p1) { if ($p2.ContainsKey($p.Id) -and $p.CPU -ne $null) { [PSCustomObject]@{ Name = $p.ProcessName; Pct = [math]::Round((($p2[$p.Id].CPU - $p.CPU) / 1.5) * 100 / $cores, 1) } } }
+            & $w "Top CPU now: $(@($busy | Sort-Object Pct -Descending | Select-Object -First 6 | ForEach-Object { "$($_.Name) $($_.Pct)%" }) -join ', ')"
+            & $w "Top RAM: $(@($p2.Values | Sort-Object WorkingSet64 -Descending | Select-Object -First 6 | ForEach-Object { "{0} {1:N0} MB" -f $_.ProcessName, ($_.WorkingSet64 / 1MB) }) -join ', ')"
+            $plan = (& powercfg.exe /getactivescheme 2>$null) -join ' '
+            if ($plan -match '\((.+)\)') { & $w "Power plan: $($Matches[1])" }
+        }
+        'disk' {
+            foreach ($d in @(Get-PhysicalDisk -ErrorAction SilentlyContinue)) {
+                $rc = $d | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
+                & $w ("Disk: {0} | {1}/{2} | {3:N0} GB | health {4}{5}" -f $d.FriendlyName, $d.MediaType, $d.BusType, ($d.Size / 1GB), $d.HealthStatus, $(if ($rc) { " | temp $($rc.Temperature)C wear $($rc.Wear)% read errors $($rc.ReadErrorsTotal)" } else { '' }))
+            }
+            foreach ($v in @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -ErrorAction SilentlyContinue)) {
+                & $w ("Drive {0} free {1:N1} of {2:N1} GB ({3:N0}%)" -f $v.DeviceID, ($v.FreeSpace / 1GB), ($v.Size / 1GB), (100 * [double]$v.FreeSpace / [math]::Max([double]1, [double]$v.Size)))
+            }
+        }
+        'startup' {
+            $items = @(Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue)
+            & $w "Startup items ($($items.Count)): $(@($items | ForEach-Object { $_.Name } | Sort-Object -Unique) -join ', ')"
+        }
+        'events' {
+            $since = (Get-Date).AddHours(-24); $all = @()
+            foreach ($ln in 'System', 'Application') { $all += @(Get-WinEvent -FilterHashtable @{ LogName = $ln; Level = 1, 2; StartTime = $since } -MaxEvents 200 -ErrorAction SilentlyContinue) }
+            if (-not $all) { & $w 'No errors in the last 24 hours.' }
+            foreach ($g in @($all | Group-Object { "$($_.LogName) | $($_.ProviderName) | ID $($_.Id)" } | Sort-Object Count -Descending | Select-Object -First 10)) {
+                $msg = ([string]$g.Group[0].Message -split "`n")[0].Trim(); if ($msg.Length -gt 160) { $msg = $msg.Substring(0, 160) }
+                & $w "$($g.Count)x $($g.Name): $msg"
+            }
+        }
+        'crashes' {
+            $since = (Get-Date).AddDays(-30)
+            $bc = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WER-SystemErrorReporting'; Id = 1001; StartTime = $since } -ErrorAction SilentlyContinue)
+            $kp = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Power'; Id = 41; StartTime = $since } -ErrorAction SilentlyContinue)
+            & $w "Blue screens (last 30 days): $($bc.Count)"
+            foreach ($e in ($bc | Select-Object -First 5)) { $m = ([string]$e.Message -replace '\s+', ' '); & $w "  $($e.TimeCreated.ToString('yyyy-MM-dd HH:mm')): $($m.Substring(0, [math]::Min(200, $m.Length)))" }
+            & $w "Unexpected shutdowns / power loss (Kernel-Power 41): $($kp.Count)"
+            $md = @(Get-ChildItem "$env:SystemRoot\Minidump" -Filter *.dmp -ErrorAction SilentlyContinue)
+            & $w "Minidump files: $($md.Count)$(if ($md) { ", newest $(($md | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime.ToString('yyyy-MM-dd'))" })"
+        }
+        'updates' {
+            foreach ($h in @(Get-HotFix -ErrorAction SilentlyContinue | Sort-Object InstalledOn -Descending -ErrorAction SilentlyContinue | Select-Object -First 5)) { & $w "Installed: $($h.HotFixID) $($h.Description) $(if ($h.InstalledOn) { $h.InstalledOn.ToString('yyyy-MM-dd') })" }
+            $pend = @()
+            if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { $pend += 'Windows Update' }
+            if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { $pend += 'component servicing' }
+            & $w "Restart pending: $(if ($pend) { 'YES (' + ($pend -join ', ') + ')' } else { 'no' })"
+        }
+        'devices' {
+            $bad = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.Status -in 'Error', 'Degraded', 'Unknown' })
+            if (-not $bad) { & $w 'No devices with problems.' }
+            foreach ($d in ($bad | Select-Object -First 12)) { & $w "$($d.Class): $($d.FriendlyName) | status $($d.Status) | problem $($d.Problem)" }
+        }
+        'security' {
+            $mp = Get-MpComputerStatus -ErrorAction SilentlyContinue
+            if ($mp) { & $w "Defender: antivirus $($mp.AntivirusEnabled), real-time $($mp.RealTimeProtectionEnabled), signatures $($mp.AntivirusSignatureAge) days old, last quick scan $($mp.QuickScanAge) days ago" }
+            else { & $w 'Defender: status not available (another antivirus may be active).' }
+            foreach ($f in @(Get-NetFirewallProfile -ErrorAction SilentlyContinue)) { & $w "Firewall $($f.Name): $(if ($f.Enabled) { 'on' } else { 'OFF' })" }
+        }
+        default { & $w "Unknown check '$Id'." }
+    }
+    return $sb.ToString().TrimEnd()
+}
+
+# Runs the checks the model asked for and returns one block of text for it.
+function Invoke-PiAgentChecks {
+    param([string[]]$Ids)
+    $sb = [System.Text.StringBuilder]::new()
+    foreach ($id in $Ids) {
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        $out = try { Invoke-PiAgentCheck -Id $id } catch { "Check failed: $($_.Exception.Message)" }
+        [void]$sb.AppendLine("### $id ($([math]::Round($sw.Elapsed.TotalSeconds, 1)) s)").AppendLine($out).AppendLine()
+    }
+    return $sb.ToString().TrimEnd()
+}
+
+# The check ids in a reply such as "RUN: network, ping" (only known ids, at most 6).
+function Get-PiAgentCheckRequest {
+    param([string]$Text)
+    $ids = [System.Collections.Generic.List[string]]::new()
+    foreach ($m in [regex]::Matches([string]$Text, '(?im)^\s*[`*]*RUN\s*:\s*([a-z_,\s]+?)[`*]*\s*$')) {
+        foreach ($id in ($m.Groups[1].Value -split '[,\s]+')) {
+            $id = $id.Trim().ToLowerInvariant()
+            if ($id -and $script:PiAgentChecks.Contains($id) -and -not $ids.Contains($id)) { $ids.Add($id) }
+        }
+    }
+    return @($ids | Select-Object -First 6)
+}
+
 function Get-PiAgentSystemPrompt {
     param([string]$Lang = 'en')
     $os = try { (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).Caption } catch { 'Windows' }
     $p = "You are Pi, the AI assistant inside TechFlex Toolkit, a toolkit for IT technicians. Computer: $env:COMPUTERNAME, OS: $os. " +
     'Give practical, step-by-step answers for Windows repair, networking, hardware, software and deployment. ' +
     'When a command helps, give it in a code block (PowerShell or CMD) and say whether it needs administrator rights. Warn before anything destructive.'
-    if ($Lang -eq 'he') { $p += ' Answer in Hebrew unless the user writes in another language.' }
+    $p += "`n`nYou can run read-only diagnostic checks on this PC yourself. When the user describes a problem (for example `"my internet is slow`"), " +
+    'FIRST run the checks that fit, before asking anything: reply with nothing but one line in the form RUN: id1, id2 (up to 6 ids). ' +
+    'You then get the results and may run more checks, up to 3 rounds in all. After that, explain what you found, the likely cause and the fix step by step. ' +
+    'Ask the user only what the checks cannot tell you. Never claim results of a check you did not run. Do not use any other tools. Available checks:'
+    foreach ($k in $script:PiAgentChecks.Keys) { $p += "`n- $k`: $($script:PiAgentChecks[$k])" }
+    if ($Lang -eq 'he') { $p += "`n`nAnswer in Hebrew unless the user writes in another language. Keep the RUN line itself in English." }
     return $p
 }
 
@@ -253,7 +451,8 @@ function Invoke-PiAgentChat {
         }
         'claude' {
             $exe = Find-PiAgentCli 'claude'; if (-not $exe) { throw 'Claude Code is not installed' }
-            $a = '-p --output-format text'
+            # --tools "": Claude Code gets no tools of its own; checks go through TechFlex's read-only list.
+            $a = '-p --output-format text --tools ""'
             if ($Model) { $a += " --model ""$Model""" }
             $r = Invoke-PiAgentProcess -FilePath $exe -Arguments $a -StdIn (ConvertTo-PiAgentTranscript $system $History $Prompt) -WorkDir $work -TimeoutSec $TimeoutSec
             if ($r.ExitCode -ne 0 -and -not $r.StdOut.Trim()) { throw "Claude Code: $($r.StdErr.Trim())" }

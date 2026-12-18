@@ -37,9 +37,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 | :---: | :---: |
 | ![English Network](docs/screenshots/en-network.png) | ![Hebrew Network](docs/screenshots/he-network.png) |
 
-| Deep System & BSOD Diagnostics (EN) | אבחון עומק ומסכים כחולים (עברית) |
+| Pi Agent - AI (EN) | סוכן Pi - AI (עברית) |
 | :---: | :---: |
-| ![English Diagnostics](docs/screenshots/en-diagnostics.png) | ![Hebrew Diagnostics](docs/screenshots/he-diagnostics.png) |
+| ![English Pi Agent](docs/screenshots/en-piagent.png) | ![Hebrew Pi Agent](docs/screenshots/he-piagent.png) |
 
 | Software & Store (Hybrid Engine) | התקנות תוכנה וחנות (עברית) |
 | :---: | :---: |
@@ -66,6 +66,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 | ![IP Scanner](docs/screenshots/en-ipscanner.png) | ![סורק רשת](docs/screenshots/he-ipscanner.png) |
 
 ---
+
+## 🆕 What's New in v1.11.0
+
+- **Pi Agent checks the PC by itself.** Describe the problem (e.g. *"my internet is slow"*) and Pi picks the checks that fit and runs them: network settings, ping and packet loss, DNS speed, download speed, CPU / RAM load, disks, startup programs, event-log errors, blue screens, Windows updates, driver problems, Defender / firewall. It then explains the cause and the fix. Up to 3 rounds of checks per question; the console shows every result.
+- The checks are a fixed, **read-only** list inside TechFlex. The AI can only name a check from it; it never runs commands of its own (Claude Code runs with its own tools turned off). No passwords, Wi-Fi keys or product keys are read.
+- Hebrew chat now reads right-to-left.
+- The **Deep Diagnostics (BSOD)** page was removed from the menu; the blue-screen check is part of Pi Agent.
 
 ## 🆕 What's New in v1.10.0
 
@@ -171,6 +178,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 - Non-blocking **PowerShell Runspaces** with a transparent, real-time line-by-line **Live Execution Console** (`INFO`, `OK`, `WARN`, `ERR`), live step status, elapsed timer (`mm:ss`), **Copy Log**, and **Expand/Collapse** toggle.
 
 ### 🔍 Deep System & BSOD Diagnostics + AI Agent (`modules/diagnostics.ps1` + `modules/ai_agent.ps1`)
+> Since v1.11.0 this page is no longer in the menu: the **Pi Agent** page runs the checks itself when you describe the problem.
 - **Guided Scan & Auto-Fix (`modules/autorepair.ps1`):** Click **Scan & Auto-Fix** to scan the PC for fixable problems (stopped automatic services, temp bloat, Windows Update stuck, Defender disabled, DNS/Winsock errors, BSOD/system file corruption), review the exact list, and click **Yes** to repair everything automatically.
 - **AI Diagnostic Agent (100% Offline / Zero API Required):**
   - **Natural-Language Symptom Troubleshooter:** Type a symptom like *"המחשב עובד לאט"* or *"PC is running slow"* (no API key needed!) and the AI Agent automatically runs targeted bottleneck checks (Power Plan throttling, Startup bloat, CPU/RAM pressure, Temp bloat, Disk SMART, Network/DNS, and BSODs).

@@ -777,7 +777,8 @@ $script:MainWindowXaml = @'
                             <TextBlock x:Name="TxtNavNetwork" Text="Dashboard &amp; Network" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="NavBtnDiagnostics" Style="{StaticResource NavButton}">
+                    <!-- Deep Diagnostics (BSOD) page: removed from the menu in v1.11.0 (Pi Agent runs the checks now). -->
+                    <Button x:Name="NavBtnDiagnostics" Style="{StaticResource NavButton}" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE9D9;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavDiagnostics" Text="Deep Diagnostics (BSOD)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -3238,6 +3239,8 @@ function Start-TechFlexGui {
         $controls.BtnPiClear.Content = $s.PiNewChat
         $controls.TxtPiPrompt.ToolTip = $s.PiPromptHint
         $controls.TxtPiModel.ToolTip = $s.PiModelHint
+        $controls.TxtPiChat.FlowDirection = if ($state.Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' }
+        $controls.TxtPiPrompt.FlowDirection = $controls.TxtPiChat.FlowDirection
         if ($state.Pi -and $piRenderProviders) { & $piRenderProviders }
 
         $controls.TxtNetHeader.Text = $s.NetHeader
@@ -6130,8 +6133,66 @@ function Start-TechFlexGui {
         $nl = [Environment]::NewLine
         $tb = $controls.TxtPiChat
         if ($tb.Text.Length -gt 0) { $tb.AppendText($nl + $nl) }
-        $tb.AppendText($Who + $nl + ($Text -replace '\r?\n', $nl))
+        $tb.AppendText($(if ($Text) { $Who + $nl + ($Text -replace '\r?\n', $nl) } else { $Who }))
         $tb.ScrollToEnd()
+    }
+
+    # Pi may ask for read-only checks ("RUN: network, ping"): TechFlex runs them, shows what it checked and sends
+    # the results back, up to 3 rounds, then Pi answers. Round 9 = "no more checks, answer now".
+    $piClean = { param([string]$t) (($t -replace '\*\*', '') -replace '(?m)^#{1,6}\s*', '').Trim() }
+    $piDone = {
+        $state.Pi.Busy = $false
+        $controls.BtnPiSend.IsEnabled = $true
+        $controls.BtnPiSend.Content = $state.Strings.PiSend
+    }
+    $piAsk = {
+        param([string]$Prompt, [int]$Round)
+        # The callbacks below run later from the dispatcher, so the turn's prompt and round live in $state.
+        $state.Pi.TurnPrompt = $Prompt
+        $state.Pi.TurnRound = $Round
+        $wargs = @{ Provider = $state.Pi.TurnProvider; Model = $state.Pi.TurnModel; Key = $state.Pi.TurnKey; History = @($state.Pi.History.ToArray()); Prompt = $Prompt; Lang = $state.Lang }
+        & $piBg { param($a) @{ Reply = (Invoke-PiAgentChat -Provider $a.Provider -Model $a.Model -ApiKey $a.Key -History $a.History -Prompt $a.Prompt -Lang $a.Lang) } } $wargs {
+            param($res)
+            $s = $state.Strings
+            if ($res.PiError) {
+                & $piDone
+                $msg = if ($res.PiError -eq 'NO_KEY') { $s.PiNeedKey } elseif ($res.PiError -match 'User not found|No auth credentials|Invalid API key|\(401\)') { "$($s.PiBadKey) ($($res.PiError))" } else { [string]$res.PiError }
+                & $piAppend "$([char]0x26A0) $($s.PiError):" $msg
+                & $writeLog "Pi Agent: $msg" 'ERR'
+                return
+            }
+            $r = $res.Reply
+            $text = [string]$r.Text
+            $Round = [int]$state.Pi.TurnRound
+            $state.Pi.History.Add(@{ role = 'user'; content = [string]$state.Pi.TurnPrompt })
+            $state.Pi.History.Add(@{ role = 'assistant'; content = $text })
+            $ids = @(Get-PiAgentCheckRequest -Text $text)
+            $rest = & $piClean ($text -replace '(?im)^\s*[`*]*RUN\s*:.*$', '')
+            if ($ids.Count -gt 0 -and $Round -lt 3) {
+                if ($rest) { & $piAppend "Pi $([char]0x00B7) $($r.Model):" $rest }
+                $names = @($ids | ForEach-Object { $n = $s."PiCk_$_"; if ($n) { $n } else { $_ } }) -join ', '
+                & $piAppend "$([char]0x2315) $($s.PiChecking -f $names)" ''
+                $controls.BtnPiSend.Content = $s.PiCheckingBtn
+                & $writeLog "Pi Agent: $($s.PiChecking -f $names)" 'INFO'
+                & $piBg { param($a) @{ Out = (Invoke-PiAgentChecks -Ids $a.Ids) } } @{ Ids = $ids } {
+                    param($res2)
+                    $out = if ($res2.PiError) { "The checks failed: $($res2.PiError)" } else { [string]$res2.Out }
+                    foreach ($line in ($out -split "`r?`n" | Where-Object { $_.Trim() })) { & $writeLog "  $line" 'INFO' }
+                    $next = [int]$state.Pi.TurnRound + 1
+                    $p = "Results of the checks you asked for:`n$out"
+                    if ($next -ge 3) { $p += "`n`nNo more checks can be run now: answer with what you have." }
+                    $controls.BtnPiSend.Content = $state.Strings.PiThinking
+                    & $piAsk $p $next
+                }
+                return
+            }
+            if ($ids.Count -gt 0 -and $Round -lt 9 -and -not $rest) {
+                & $piAsk 'No more checks can be run now: answer with what you have.' 9
+                return
+            }
+            & $piDone
+            & $piAppend "Pi $([char]0x00B7) $($r.Model):" $(if ($rest) { $rest } else { & $piClean $text })
+        }
     }
 
     $piSend = {
@@ -6146,31 +6207,15 @@ function Start-TechFlexGui {
             $controls.TxtPiKey.Focus() | Out-Null
             return
         }
-        $model = $controls.TxtPiModel.Text.Trim()
         $state.Pi.Busy = $true
-        $state.Pi.PendingPrompt = $prompt
+        $state.Pi.TurnProvider = $prov
+        $state.Pi.TurnModel = $controls.TxtPiModel.Text.Trim()
+        $state.Pi.TurnKey = $key
         $controls.BtnPiSend.IsEnabled = $false
         $controls.BtnPiSend.Content = $s.PiThinking
         $controls.TxtPiPrompt.Text = ''
         & $piAppend "$($s.PiYou):" $prompt
-        $wargs = @{ Provider = $prov; Model = $model; Key = $key; History = @($state.Pi.History.ToArray()); Prompt = $prompt; Lang = $state.Lang }
-        & $piBg { param($a) @{ Reply = (Invoke-PiAgentChat -Provider $a.Provider -Model $a.Model -ApiKey $a.Key -History $a.History -Prompt $a.Prompt -Lang $a.Lang) } } $wargs {
-            param($res)
-            $s = $state.Strings
-            $state.Pi.Busy = $false
-            $controls.BtnPiSend.IsEnabled = $true
-            $controls.BtnPiSend.Content = $s.PiSend
-            if ($res.PiError) {
-                $msg = if ($res.PiError -eq 'NO_KEY') { $s.PiNeedKey } elseif ($res.PiError -match 'User not found|No auth credentials|Invalid API key|\(401\)') { "$($s.PiBadKey) ($($res.PiError))" } else { [string]$res.PiError }
-                & $piAppend "$([char]0x26A0) $($s.PiError):" $msg
-                & $writeLog "Pi Agent: $msg" 'ERR'
-                return
-            }
-            $r = $res.Reply
-            $state.Pi.History.Add(@{ role = 'user'; content = $state.Pi.PendingPrompt })
-            $state.Pi.History.Add(@{ role = 'assistant'; content = [string]$r.Text })
-            & $piAppend "Pi $([char]0x00B7) $($r.Model):" ([string]$r.Text)
-        }
+        & $piAsk $prompt 0
     }
 
     $piSaveCfg = { Save-PiAgentConfig -Provider (& $piProvider) -Model $state.Pi.OrModel -ApiKey $controls.TxtPiKey.Password -RememberKey ([bool]$controls.ChkPiRemember.IsChecked) }

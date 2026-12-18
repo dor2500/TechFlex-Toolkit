@@ -177,6 +177,13 @@ Assert-True (@($piProv | Where-Object { $_.Id -eq 'openrouter' -and $_.Available
 $piTranscript = ConvertTo-PiAgentTranscript -System 'SYS' -History @(@{ role = 'user'; content = 'hi' }, @{ role = 'assistant'; content = 'hello' }) -Prompt 'next'
 Assert-True ($piTranscript -match 'SYS' -and $piTranscript -match '\[assistant\]: hello' -and $piTranscript.TrimEnd().EndsWith('next')) 'Pi Agent: CLI transcript keeps the conversation and ends with the new prompt'
 
+$piReq = @(Get-PiAgentCheckRequest -Text "Let me look.`n**RUN: network, ping, format_c, dns**")
+Assert-True (($piReq -join ',') -eq 'network,ping,dns' -and @(Get-PiAgentCheckRequest -Text 'I will run the network check').Count -eq 0) 'Pi Agent: only known check ids are taken from a RUN line'
+$piSys = Get-PiAgentSystemPrompt -Lang 'he'
+Assert-True ($piSys -match 'RUN: id1' -and $piSys -match '- speed:' -and $piSys -match 'Hebrew') 'Pi Agent: the system prompt lists the checks and the RUN format'
+$piSysOut = Invoke-PiAgentCheck -Id 'system'
+Assert-True ($piSysOut -match '^OS: ' -and $piSysOut -match 'RAM: ' -and (Invoke-PiAgentCheck -Id 'nope') -match 'Unknown') 'Pi Agent: the system check reads OS and RAM; unknown ids do nothing'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }
