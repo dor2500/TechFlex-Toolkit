@@ -61,7 +61,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 | :---: | :---: |
 | ![Pro Toolbox](docs/screenshots/en-toolbox-light.png) | ![ארגז כלים](docs/screenshots/he-toolbox.png) |
 
+| IP Scanner | סורק רשת (עברית) |
+| :---: | :---: |
+| ![IP Scanner](docs/screenshots/en-ipscanner.png) | ![סורק רשת](docs/screenshots/he-ipscanner.png) |
+
 ---
+
+## 🆕 What's New in v1.7.1
+
+- **AnyDesk is now part of the window:** the embedded AnyDesk loses its own title bar (logo, minimize/maximize/close) and red frame, and fills the whole area. **Show AnyDesk tabs** brings its tab bar back when you need to switch between sessions. **Pop Out** still gives you the full AnyDesk window.
+- **More room for AnyDesk:** the AnyDesk / IP Scanner switch sits next to the page title, and Quick Assist, mstsc and Enable/Disable RDP moved into a **More** menu, so the toolbar fits on one line.
+- **IP Scanner (`modules/netscan.ps1`)**, in the second tab of Remote Support. It finds your network automatically and scans a /24 in about 7–10 seconds. It shows every device with its name, MAC address, ping and open ports (SSH, HTTP/S, SMB, RDP, VNC, AnyDesk, printer), plus a plain guess at what it is (router, computer, printer, phone with a private MAC…).
+  - Devices that block ping are still found through the ARP table.
+  - Accepted ranges: `192.168.1.0/24`, `192.168.1.1-254`, `10.0.0.5-10.0.1.20` or a single address.
+  - Actions: Remote Desktop, Connect with AnyDesk (direct LAN connection), open shared folders, open in browser, copy IP, export to CSV. Double-click a device to open the most useful one.
 
 ## 🆕 What's New in v1.7.0: a completely new look
 

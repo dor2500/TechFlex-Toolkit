@@ -66,6 +66,7 @@ catch {
 . (Join-Path $script:ModulesDir 'cmdhub.ps1')
 . (Join-Path $script:ModulesDir 'remote.ps1')
 . (Join-Path $script:ModulesDir 'toolbox.ps1')
+. (Join-Path $script:ModulesDir 'netscan.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -363,6 +364,61 @@ $script:MainWindowXaml = @'
                                 <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rows inside drop-down panels -->
+        <Style x:Key="MenuRowButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Segmented switch buttons: Tag="active" marks the selected one -->
+        <Style x:Key="SegButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource NavText}"/>
+            <Setter Property="Padding" Value="16,7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="active">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentStrong}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -1720,16 +1776,34 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="TxtRemoteHeader" Text="Remote Support (AnyDesk)" FontSize="23" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="TxtRemoteSubheader" Text="AnyDesk runs right here inside TechFlex." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <Border Grid.Column="1" Background="#7F1D1D" BorderBrush="#F87171" BorderThickness="1" CornerRadius="10" Padding="14,6" Margin="12,0,0,0">
+                        <!-- AnyDesk / IP scanner switch -->
+                        <Border Grid.Column="1" VerticalAlignment="Center" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="11" Padding="3" Margin="16,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnRemoteTabAnyDesk" Style="{StaticResource SegButton}" Tag="active">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtRemoteTabAnyDesk" Text="AnyDesk" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnRemoteTabScan" Style="{StaticResource SegButton}" Margin="3,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE968;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtRemoteTabScan" Text="IP Scanner" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                            <Border Grid.Column="2" Background="#7F1D1D" BorderBrush="#F87171" BorderThickness="1" CornerRadius="10" Padding="14,6" Margin="12,0,0,0">
                                 <StackPanel Orientation="Horizontal">
                                     <StackPanel>
                                         <TextBlock x:Name="LblRemoteMyId" Text="Your AnyDesk ID" FontSize="11" Foreground="#FECACA"/>
@@ -1739,22 +1813,91 @@ $script:MainWindowXaml = @'
                                 </StackPanel>
                             </Border>
                         </Grid>
-                        <WrapPanel Grid.Row="1" Margin="0,0,0,10">
-                            <TextBox x:Name="TxtRemoteConnectId" Width="200" Height="34" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="14" FontFamily="Consolas" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteConnect" Style="{StaticResource AccentButton}" Content="Connect" Padding="14,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteReload" Style="{StaticResource FluentButton}" Content="Reload AnyDesk" Padding="12,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemotePopOut" Style="{StaticResource FluentButton}" Content="Pop Out" Padding="12,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteQuickAssist" Style="{StaticResource FluentButton}" Content="Quick Assist" Padding="12,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteMstsc" Style="{StaticResource FluentButton}" Content="Remote Desktop (mstsc)" Padding="12,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteRdpOn" Style="{StaticResource FluentButton}" Content="Enable RDP" Padding="12,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteRdpOff" Style="{StaticResource FluentButton}" Content="Disable RDP" Padding="12,7" Margin="0,0,0,6"/>
-                        </WrapPanel>
-                        <Border x:Name="BorderRemoteHost" Grid.Row="2" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" FlowDirection="LeftToRight" ClipToBounds="True">
-                            <TextBlock x:Name="TxtRemotePlaceholder" Text="Loading AnyDesk..." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20"/>
-                        </Border>
+
+
+                        <!-- AnyDesk pane -->
+                        <Grid x:Name="RemoteAnyDeskPane" Grid.Row="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                        <WrapPanel Grid.Row="0" Margin="0,0,0,10">
+                                <TextBox x:Name="TxtRemoteConnectId" Width="200" Height="34" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="14" FontFamily="Consolas" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnRemoteConnect" Style="{StaticResource AccentButton}" Content="Connect" Padding="14,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnRemoteReload" Style="{StaticResource FluentButton}" Content="Reload AnyDesk" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnRemoteTabs" Style="{StaticResource FluentButton}" Content="Show AnyDesk tabs" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnRemotePopOut" Style="{StaticResource FluentButton}" Content="Pop Out" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnRemoteMore" Style="{StaticResource FluentButton}" Padding="12,7" Margin="0,0,0,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="TxtRemoteMore" Text="More" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="8,1,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Popup x:Name="PopRemoteMore" PlacementTarget="{Binding ElementName=BtnRemoteMore}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                                    <Border Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,6,0,0" MinWidth="220">
+                                        <StackPanel>
+                                            <Button x:Name="BtnRemoteQuickAssist" Style="{StaticResource MenuRowButton}" Content="Quick Assist"/>
+                                            <Button x:Name="BtnRemoteMstsc" Style="{StaticResource MenuRowButton}" Content="Remote Desktop (mstsc)"/>
+                                            <Button x:Name="BtnRemoteRdpOn" Style="{StaticResource MenuRowButton}" Content="Enable RDP"/>
+                                            <Button x:Name="BtnRemoteRdpOff" Style="{StaticResource MenuRowButton}" Content="Disable RDP"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Popup>
+                            </WrapPanel>
+                        <Border x:Name="BorderRemoteHost" Grid.Row="1" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" FlowDirection="LeftToRight" ClipToBounds="True">
+                                <TextBlock x:Name="TxtRemotePlaceholder" Text="Loading AnyDesk..." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- IP scanner pane -->
+                        <Grid x:Name="RemoteScanPane" Grid.Row="2" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="LblScanRange" Text="Range" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtScanRange" Grid.Column="1" Width="210" Height="34" Padding="10,0" FontSize="13.5" FontFamily="Consolas" FlowDirection="LeftToRight" BorderThickness="1" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnScanStart" Grid.Column="2" Style="{StaticResource AccentButton}" Padding="16,7" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtScanStart" Text="Scan network" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <CheckBox x:Name="ChkScanPorts" Grid.Column="3" Content="Check open ports" IsChecked="True" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <TextBlock x:Name="TxtScanSummary" Grid.Column="4" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </Grid>
+                            <DataGrid x:Name="GridScan" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False"
+                                      Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                      HeadersVisibility="Column" ColumnHeaderHeight="34" RowHeight="30">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="IP Address" Binding="{Binding IP}" Width="120"/>
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="4*"/>
+                                    <DataGridTextColumn Header="Type" Binding="{Binding KindText}" Width="5*"/>
+                                    <DataGridTextColumn Header="Open ports" Binding="{Binding Ports}" Width="6*"/>
+                                    <DataGridTextColumn Header="MAC" Binding="{Binding MAC}" Width="140"/>
+                                    <DataGridTextColumn Header="Ping" Binding="{Binding Ping}" Width="64"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                                <Button x:Name="BtnScanRdp" Style="{StaticResource FluentButton}" Content="Remote Desktop" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnScanAnyDesk" Style="{StaticResource FluentButton}" Content="Connect with AnyDesk" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnScanShare" Style="{StaticResource FluentButton}" Content="Shared folders" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnScanWeb" Style="{StaticResource FluentButton}" Content="Open in browser" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnScanCopy" Style="{StaticResource FluentButton}" Content="Copy IP" Padding="12,7" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnScanExport" Style="{StaticResource FluentButton}" Content="Export CSV" Padding="12,7" Margin="0,0,0,6"/>
+                            </WrapPanel>
+                        </Grid>
                     </Grid>
                 </Border>
-
                 <!-- PAGE 12: PRO TOOLBOX (catalog-driven cards from modules/toolbox.ps1) -->
                 <Border x:Name="PageToolbox" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
@@ -1877,7 +2020,7 @@ function Start-TechFlexGui {
 
     $controls = @{}
     foreach ($name in @(
-        'OuterHost', 'RootGrid', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
+        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle',
         'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
@@ -1990,6 +2133,7 @@ function Start-TechFlexGui {
         $state.ActivePage = $Index
         # AnyDesk needs room: shrink the log panel on the Remote Support page unless the user expanded it.
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 140 } else { 250 })) }
+        if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
         $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox)
         $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox)
@@ -2306,6 +2450,30 @@ function Start-TechFlexGui {
         $controls.TxtNavGrpMain.Text = $s.NavGrpMain
         $controls.TxtNavGrpDeploy.Text = $s.NavGrpDeploy
         $controls.TxtNavGrpMaint.Text = $s.NavGrpMaint
+        $controls.TxtRemoteTabAnyDesk.Text = $s.RemoteTabAnyDesk
+        $controls.TxtRemoteTabScan.Text = $s.RemoteTabScan
+        $controls.TxtRemoteMore.Text = $s.RemoteMore
+        $controls.BtnRemoteTabs.Content = if ($state.AnyDeskShowBar) { $s.RemoteHideTabs } else { $s.RemoteShowTabs }
+        $controls.LblScanRange.Text = $s.ScanRangeLabel
+        $controls.TxtScanStart.Text = $s.ScanStart
+        $controls.ChkScanPorts.Content = $s.ScanPorts
+        $controls.TxtScanRange.ToolTip = $s.ScanRangeHint
+        $controls.BtnScanRdp.Content = $s.ScanRdp
+        $controls.BtnScanAnyDesk.Content = $s.ScanAnyDesk
+        $controls.BtnScanShare.Content = $s.ScanShare
+        $controls.BtnScanWeb.Content = $s.ScanWeb
+        $controls.BtnScanCopy.Content = $s.ScanCopy
+        $controls.BtnScanExport.Content = $s.ScanExport
+        $scanCols = @($s.ScanColIP, $s.ScanColName, $s.ScanColKind, $s.ScanColPorts, $s.ScanColMac, $s.ScanColPing)
+        for ($ci = 0; $ci -lt 6; $ci++) { $controls.GridScan.Columns[$ci].Header = $scanCols[$ci] }
+        # Hebrew device types read right-to-left inside the (left-to-right) grid
+        $kindStyle = [System.Windows.Style]::new([System.Windows.Controls.TextBlock])
+        $kindStyle.Setters.Add([System.Windows.Setter]::new([System.Windows.FrameworkElement]::FlowDirectionProperty, [System.Windows.FlowDirection]$(if ($Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' })))
+        $kindStyle.Setters.Add([System.Windows.Setter]::new([System.Windows.FrameworkElement]::HorizontalAlignmentProperty, [System.Windows.HorizontalAlignment]::Left))
+        $kindStyle.Setters.Add([System.Windows.Setter]::new([System.Windows.Controls.TextBlock]::TextTrimmingProperty, [System.Windows.TextTrimming]::CharacterEllipsis))
+        $controls.PopRemoteMore.FlowDirection = if ($Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' }
+        $controls.GridScan.Columns[2].ElementStyle = $kindStyle
+        if ($state.ScanRows) { & $showScanResults } else { $controls.TxtScanSummary.Text = $s.ScanIdle }
         if ($null -ne $state.ActivePage) { & $setNavHighlight $state.ActivePage }
         $controls.TxtSidebarFooter.Text = $s.SidebarFooter
         $controls.TxtRemoteHeader.Text = $s.RemoteHeader
@@ -2598,6 +2766,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'cmdhub.ps1')
             . (Join-Path $ModulesDir 'remote.ps1')
             . (Join-Path $ModulesDir 'toolbox.ps1')
+            . (Join-Path $ModulesDir 'netscan.ps1')
 
             $logBrushes = @{
                 'OK'   = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
@@ -2755,6 +2924,11 @@ function Start-TechFlexGui {
                     $controls.CmbIsoRelease.SelectedIndex = 0
                     & $writeLog "Loaded $($state.IsoLiveRels.Count) live release(s) from Microsoft." 'OK'
                     $state.IsoLiveRels = $null
+                }
+                if ($state.ScanNew) {
+                    $state.ScanNew = $false
+                    & $showScanResults
+                    if ($state.ActivePage -eq 11) { & $setNavHighlight 11 }
                 }
                 if ($state.PendingAnyDeskEmbed) {
                     $state.PendingAnyDeskEmbed = $false
@@ -3781,15 +3955,24 @@ function Start-TechFlexGui {
         $controls.ValRemoteMyId.Text = if ($id) { $id } else { '---' }
     }
 
+    # AnyDesk paints its own title bar (logo, session tabs, min/max/close) inside its client area and a
+    # 1 px accent frame around it. Placing the window so those fall outside the host panel makes AnyDesk
+    # look like part of TechFlex. "Show AnyDesk tabs" brings the bar back (session tabs live there).
+    $fitAnyDesk = {
+        if ($remote.Hwnd -eq [IntPtr]::Zero -or -not $remote.Panel -or -not [TechFlexWin32]::IsWindow($remote.Hwnd)) { return }
+        if (-not $remote.Dpi) {
+            $g = [System.Drawing.Graphics]::FromHwnd($remote.Panel.Handle)
+            $remote.Dpi = $g.DpiX; $g.Dispose()
+        }
+        $bar = if ($state.AnyDeskShowBar) { 0 } else { [int][Math]::Round(32 * $remote.Dpi / 96) }
+        [TechFlexWin32]::MoveWindow($remote.Hwnd, -1, -1 - $bar, $remote.Panel.Width + 2, $remote.Panel.Height + $bar + 2, $true) | Out-Null
+    }
+
     $ensureRemoteHost = {
         if ($remote.Panel) { return }
         $panel = [System.Windows.Forms.Panel]::new()
-        $panel.BackColor = [System.Drawing.Color]::FromArgb(11, 18, 32)
-        $panel.Add_Resize({
-            if ($remote.Hwnd -ne [IntPtr]::Zero -and [TechFlexWin32]::IsWindow($remote.Hwnd)) {
-                [TechFlexWin32]::MoveWindow($remote.Hwnd, 0, 0, $remote.Panel.Width, $remote.Panel.Height, $true) | Out-Null
-            }
-        })
+        $panel.BackColor = [System.Drawing.Color]::FromArgb(30, 30, 30)
+        $panel.Add_Resize({ & $fitAnyDesk })
         $wfh = [System.Windows.Forms.Integration.WindowsFormsHost]::new()
         $wfh.Child = $panel
         $grid = [System.Windows.Controls.Grid]::new()
@@ -3856,6 +4039,7 @@ function Start-TechFlexGui {
                 $sender.Stop(); $remote.Timer = $null
                 $remote.Hwnd = $h
                 $remote.OldStyle = [TechFlexWin32]::Embed($h, $remote.Panel.Handle, $remote.Panel.Width, $remote.Panel.Height)
+                & $fitAnyDesk
                 $controls.TxtRemotePlaceholder.Text = ''
                 & $refreshAnyDeskId
                 & $writeLog 'AnyDesk is now running inside TechFlex.' 'OK'
@@ -3870,7 +4054,7 @@ function Start-TechFlexGui {
         $timer.Start()
     }
 
-    $controls.NavBtnRemote.Add_Click({ & $setNavHighlight 11; & $refreshAnyDeskId; & $embedAnyDesk })
+    $controls.NavBtnRemote.Add_Click({ & $setNavHighlight 11; & $refreshAnyDeskId; if ($state.RemoteTab -ne 'scan') { & $embedAnyDesk } })
     $controls.BtnRemoteCopyId.Add_Click({
         $id = ($controls.ValRemoteMyId.Text -replace '\s', '')
         if ($id -match '^\d+$' -and (& $setClipboardSafe $id)) { & $writeLog "$($state.Strings.CopiedMsg): $id" 'OK' }
@@ -3885,6 +4069,103 @@ function Start-TechFlexGui {
         if ($e.Key -eq 'Return') { $controls.BtnRemoteConnect.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent)) }
     })
     $controls.BtnRemoteReload.Add_Click({ & $releaseAnyDesk; & $embedAnyDesk })
+    $controls.BtnRemoteMore.Add_Click({ $controls.PopRemoteMore.IsOpen = -not $controls.PopRemoteMore.IsOpen })
+    foreach ($mb in @($controls.BtnRemoteQuickAssist, $controls.BtnRemoteMstsc, $controls.BtnRemoteRdpOn, $controls.BtnRemoteRdpOff)) {
+        $mb.Add_Click({ $controls.PopRemoteMore.IsOpen = $false })
+    }
+    $controls.BtnRemoteTabs.Add_Click({
+        $state.AnyDeskShowBar = -not $state.AnyDeskShowBar
+        $controls.BtnRemoteTabs.Content = if ($state.AnyDeskShowBar) { $state.Strings.RemoteHideTabs } else { $state.Strings.RemoteShowTabs }
+        & $fitAnyDesk
+    })
+
+    # ===== IP scanner (Remote Support page, second tab) =====
+    $setRemoteTab = {
+        param([string]$Tab)
+        $isScan = $Tab -eq 'scan'
+        $controls.RemoteAnyDeskPane.Visibility = if ($isScan) { 'Collapsed' } else { 'Visible' }
+        $controls.RemoteScanPane.Visibility = if ($isScan) { 'Visible' } else { 'Collapsed' }
+        $controls.BtnRemoteTabAnyDesk.Tag = if ($isScan) { $null } else { 'active' }
+        $controls.BtnRemoteTabScan.Tag = if ($isScan) { 'active' } else { $null }
+        $state.RemoteTab = $Tab
+        if ($isScan -and -not $controls.TxtScanRange.Text) {
+            $r = @(Get-LocalScanRanges)
+            if ($r.Count -gt 0) {
+                $state.ScanNet = $r[0]
+                $controls.TxtScanRange.Text = $r[0].Range
+            }
+            else { $controls.TxtScanSummary.Text = $state.Strings.ScanNoNetwork }
+        }
+        if (-not $isScan) { & $embedAnyDesk }
+    }
+
+    $showScanResults = {
+        $s = $state.Strings
+        $culture = [System.Globalization.CultureInfo]::InvariantCulture.TextInfo
+        $rows = @(foreach ($r in @($state.ScanRows)) {
+            $key = 'ScanKind' + $culture.ToTitleCase([string]$r.Kind)
+            [pscustomobject]@{
+                IP = $r.IP; Name = $r.Name; KindText = $(if ($s.$key) { $s.$key } else { $r.Kind }); Ports = $r.Ports
+                MAC = $r.MAC; Ping = $r.Ping; OpenPorts = $r.OpenPorts
+            }
+        })
+        $controls.GridScan.ItemsSource = $rows
+        $controls.TxtScanSummary.Text = $s.ScanSummary -f $rows.Count
+    }
+
+    $getScanSelection = {
+        $row = $controls.GridScan.SelectedItem
+        if (-not $row) { [System.Windows.MessageBox]::Show($state.Strings.ScanPickRow, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null }
+        return $row
+    }
+
+    $controls.BtnRemoteTabAnyDesk.Add_Click({ & $setRemoteTab 'anydesk' })
+    $controls.BtnRemoteTabScan.Add_Click({ & $setRemoteTab 'scan' })
+    $controls.BtnScanStart.Add_Click({
+        $range = $controls.TxtScanRange.Text.Trim()
+        try { [void](ConvertTo-IpList -Text $range) }
+        catch {
+            [System.Windows.MessageBox]::Show("$($state.Strings.ScanBadRange)`n`n$($_.Exception.Message)", $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
+            return
+        }
+        $net = $state.ScanNet
+        & $startAsyncTask {
+            $SyncState.ScanRows = $null
+            $SyncState.ScanRows = Invoke-NetworkScan -Range $TaskParams.Range -CheckPorts:$TaskParams.Ports -SelfIp $TaskParams.Self -Gateway $TaskParams.Gw -LogCallback $logCb
+            $SyncState.ScanNew = $true
+        } @{ Range = $range; Ports = [bool]$controls.ChkScanPorts.IsChecked; Self = "$($net.SelfIp)"; Gw = "$($net.Gateway)" }
+    })
+    $controls.TxtScanRange.Add_KeyDown({
+        param($sender, $e)
+        if ($e.Key -eq 'Return') { $controls.BtnScanStart.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent)) }
+    })
+    $controls.BtnScanRdp.Add_Click({ $r = & $getScanSelection; if ($r) { Start-Process 'mstsc.exe' -ArgumentList "/v:$($r.IP)" } })
+    $controls.BtnScanAnyDesk.Add_Click({ $r = & $getScanSelection; if ($r) { & $setRemoteTab 'anydesk'; & $embedAnyDesk $r.IP } })
+    $controls.BtnScanShare.Add_Click({ $r = & $getScanSelection; if ($r) { Start-Process 'explorer.exe' -ArgumentList "\\$($r.IP)" } })
+    $controls.BtnScanWeb.Add_Click({
+        $r = & $getScanSelection
+        if ($r) { $scheme = if (@($r.OpenPorts) -contains 443 -and @($r.OpenPorts) -notcontains 80) { 'https' } else { 'http' }; Start-Process "${scheme}://$($r.IP)/" }
+    })
+    $controls.BtnScanCopy.Add_Click({ $r = & $getScanSelection; if ($r -and (& $setClipboardSafe $r.IP)) { & $writeLog "$($state.Strings.CopiedMsg): $($r.IP)" 'OK' } })
+    $controls.BtnScanExport.Add_Click({
+        $rows = @($controls.GridScan.ItemsSource)
+        if ($rows.Count -eq 0) { return }
+        $dlg = [Microsoft.Win32.SaveFileDialog]::new()
+        $dlg.Filter = 'CSV (*.csv)|*.csv'
+        $dlg.FileName = "network-scan-$(Get-Date -Format 'yyyy-MM-dd_HHmm').csv"
+        if ($dlg.ShowDialog()) {
+            $rows | Select-Object IP, Name, KindText, Ports, MAC, Ping | Export-Csv -LiteralPath $dlg.FileName -NoTypeInformation -Encoding UTF8
+            & $writeLog "Saved $($rows.Count) device(s) to $($dlg.FileName)" 'OK'
+        }
+    })
+    $controls.GridScan.Add_MouseDoubleClick({
+        $r = $controls.GridScan.SelectedItem
+        if (-not $r) { return }
+        $ports = @($r.OpenPorts)
+        if ($ports -contains 3389) { Start-Process 'mstsc.exe' -ArgumentList "/v:$($r.IP)" }
+        elseif ($ports -contains 80 -or $ports -contains 443) { Start-Process "$(if ($ports -contains 80) { 'http' } else { 'https' })://$($r.IP)/" }
+        elseif ($ports -contains 445) { Start-Process 'explorer.exe' -ArgumentList "\\$($r.IP)" }
+    })
     $controls.BtnRemotePopOut.Add_Click({
         & $releaseAnyDesk
         $controls.TxtRemotePlaceholder.Text = $state.Strings.RemotePoppedOut

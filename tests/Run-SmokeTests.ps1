@@ -76,6 +76,18 @@ Assert-True ($roundTrip.Count -eq 0 -and -not (Find-WindowsReleaseArchive -OsId 
 Assert-True (@(Get-WindowsIsoReleases -OsId 'Win10').Count -eq 12 -and @(Get-WindowsIsoReleases -OsId 'Win11').Count -eq 5) 'ISO page lists Latest + every archived Windows 10 / 11 release'
 Assert-True ([bool]('TechFlexWin32' -as [type])) 'TechFlexWin32 window-embedding helper compiles'
 
+# IP scanner: range parsing and device-type guesses
+. (Join-Path $root 'modules\netscan.ps1')
+Assert-True ((ConvertTo-IpList '192.168.1.0/24').Count -eq 254 -and (ConvertTo-IpList '192.168.1.0/24')[0] -eq '192.168.1.1' -and (ConvertTo-IpList '192.168.1.0/24')[-1] -eq '192.168.1.254') 'IP scanner: /24 expands to .1-.254'
+Assert-True (((ConvertTo-IpList '10.0.0.250-10.0.1.2') -join ',') -eq '10.0.0.250,10.0.0.251,10.0.0.252,10.0.0.253,10.0.0.254,10.0.0.255,10.0.1.0,10.0.1.1,10.0.1.2') 'IP scanner: ranges cross octet boundaries'
+Assert-True (((ConvertTo-IpList '172.16.5.7-9') -join ',') -eq '172.16.5.7,172.16.5.8,172.16.5.9' -and @(ConvertTo-IpList '8.8.8.8').Count -eq 1) 'IP scanner: short ranges and single addresses'
+$tooBig = $false; try { ConvertTo-IpList '10.0.0.0/16' | Out-Null } catch { $tooBig = $true }
+$junk = $false; try { ConvertTo-IpList 'hello' | Out-Null } catch { $junk = $true }
+Assert-True ($tooBig -and $junk) 'IP scanner: rejects oversized and malformed ranges'
+Assert-True ((Get-ScanDeviceKind -Ip '1.1.1.1' -Gateway '1.1.1.1') -eq 'router' -and (Get-ScanDeviceKind -Ip '1.1.1.5' -OpenPorts 9100) -eq 'printer' -and (Get-ScanDeviceKind -Ip '1.1.1.6' -OpenPorts 3389) -eq 'pc' -and (Get-ScanDeviceKind -Ip '1.1.1.7' -Mac '3A-11-22-33-44-55') -eq 'privatemac') 'IP scanner: device-type guesses'
+$heKeys = (Get-Content (Join-Path $root 'languages\he.json') -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties.Name
+Assert-True (@('self', 'router', 'printer', 'linux', 'pc', 'anydesk', 'web', 'privatemac', 'device' | Where-Object { $heKeys -notcontains ('ScanKind' + (Get-Culture).TextInfo.ToTitleCase($_)) }).Count -eq 0) 'IP scanner: every device type has a translation'
+
 # Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
 # run.ps1 is the exception: it is fetched with `irm ... | iex`, which keeps a BOM as a stray character and fails.
 $noBom = @(Get-ChildItem -Path $root -Filter '*.ps1' -Recurse | Where-Object { $_.Name -ne 'run.ps1' } | Where-Object {
