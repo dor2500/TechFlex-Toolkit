@@ -1845,7 +1845,16 @@ $script:MainWindowXaml = @'
                                 </Popup>
                             </WrapPanel>
                         <Border x:Name="BorderRemoteHost" Grid.Row="1" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" FlowDirection="LeftToRight" ClipToBounds="True">
-                                <TextBlock x:Name="TxtRemotePlaceholder" Text="Loading AnyDesk..." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20"/>
+                                <StackPanel x:Name="PanelRemoteIdle" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                                    <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                    <TextBlock x:Name="TxtRemotePlaceholder" Text="AnyDesk is not running." HorizontalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="460"/>
+                                    <Button x:Name="BtnRemoteStart" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Padding="18,8" Margin="0,14,0,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtRemoteStart" Text="Start AnyDesk" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </Border>
                         </Grid>
 
@@ -2020,7 +2029,7 @@ function Start-TechFlexGui {
 
     $controls = @{}
     foreach ($name in @(
-        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
+        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'PanelRemoteIdle', 'BtnRemoteStart', 'TxtRemoteStart', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle',
         'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
@@ -2488,7 +2497,8 @@ function Start-TechFlexGui {
         $controls.BtnRemoteRdpOff.Content = $s.RemoteRdpOff
         $controls.TxtRemoteConnectId.ToolTip = $s.RemoteConnectHint
         $controls.BtnRemoteCopyId.ToolTip = $s.BtnCopy
-        if ($remote.Hwnd -eq [IntPtr]::Zero) { $controls.TxtRemotePlaceholder.Text = $s.RemoteLoading }
+        if ($remote.Hwnd -eq [IntPtr]::Zero -and -not $remote.Timer) { $controls.TxtRemotePlaceholder.Text = $s.RemoteIdle }
+        $controls.TxtRemoteStart.Text = $s.RemoteStart
         $controls.TxtToolboxHeader.Text = $s.ToolboxHeader
         $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
@@ -3977,7 +3987,7 @@ function Start-TechFlexGui {
         $wfh.Child = $panel
         $grid = [System.Windows.Controls.Grid]::new()
         $controls.BorderRemoteHost.Child = $null
-        $grid.Children.Add($controls.TxtRemotePlaceholder) | Out-Null
+        $grid.Children.Add($controls.PanelRemoteIdle) | Out-Null
         $grid.Children.Add($wfh) | Out-Null
         $controls.BorderRemoteHost.Child = $grid
         $remote.Panel = $panel
@@ -3986,11 +3996,20 @@ function Start-TechFlexGui {
     }
 
     $releaseAnyDesk = {
+        param([switch]$Minimize)
         if ($remote.Timer) { $remote.Timer.Stop(); $remote.Timer = $null }
         if ($remote.Hwnd -ne [IntPtr]::Zero) {
-            try { [TechFlexWin32]::Release($remote.Hwnd, $remote.OldStyle) } catch { }
+            try {
+                [TechFlexWin32]::Release($remote.Hwnd, $remote.OldStyle)
+                # On exit, park AnyDesk in the taskbar instead of throwing its window in your face;
+                # a live session keeps running.
+                if ($Minimize) { [TechFlexWin32]::ShowWindow($remote.Hwnd, 6) | Out-Null }
+            } catch { }
             $remote.Hwnd = [IntPtr]::Zero
         }
+        if ($remote.Host) { $remote.Host.Visibility = 'Collapsed' }
+        $controls.BtnRemoteStart.Visibility = 'Visible'
+        $controls.TxtRemotePlaceholder.Text = $state.Strings.RemoteIdle
     }
 
     $embedAnyDesk = {
@@ -4016,16 +4035,23 @@ function Start-TechFlexGui {
         }
 
         & $ensureRemoteHost
+        # Reuse an AnyDesk window that is already open (or minimized) instead of starting another copy.
+        $existing = [IntPtr]::Zero
+        if (-not $isLive) {
+            $adPids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+            if ($adPids.Count -gt 0) { $existing = [TechFlexWin32]::FindMainWindow([int[]]$adPids) }
+        }
         $argLine = ($ConnectTo -replace '\s', '')
         if ($argLine) {
             Start-Process -FilePath $exe -ArgumentList $argLine
             & $writeLog "AnyDesk: connecting to $argLine" 'INFO'
-        } else {
+        } elseif ($existing -eq [IntPtr]::Zero) {
             Start-Process -FilePath $exe
         }
         if ($isLive) { return }
 
         $controls.TxtRemotePlaceholder.Text = $s.RemoteStarting
+        $controls.BtnRemoteStart.Visibility = 'Collapsed'
         if ($remote.Timer) { $remote.Timer.Stop() }
         $timer = [System.Windows.Threading.DispatcherTimer]::new()
         $timer.Interval = [TimeSpan]::FromMilliseconds(400)
@@ -4038,6 +4064,8 @@ function Start-TechFlexGui {
             if ($h -ne [IntPtr]::Zero) {
                 $sender.Stop(); $remote.Timer = $null
                 $remote.Hwnd = $h
+                $remote.Host.Visibility = 'Visible'
+                $window.UpdateLayout()
                 $remote.OldStyle = [TechFlexWin32]::Embed($h, $remote.Panel.Handle, $remote.Panel.Width, $remote.Panel.Height)
                 & $fitAnyDesk
                 $controls.TxtRemotePlaceholder.Text = ''
@@ -4047,6 +4075,7 @@ function Start-TechFlexGui {
             elseif ($sender.Tag.Ticks -gt 75) {
                 $sender.Stop(); $remote.Timer = $null
                 $controls.TxtRemotePlaceholder.Text = $state.Strings.RemoteFailed
+                $controls.BtnRemoteStart.Visibility = 'Visible'
                 & $writeLog 'AnyDesk window did not appear within 30 seconds.' 'WARN'
             }
         })
@@ -4054,7 +4083,8 @@ function Start-TechFlexGui {
         $timer.Start()
     }
 
-    $controls.NavBtnRemote.Add_Click({ & $setNavHighlight 11; & $refreshAnyDeskId; if ($state.RemoteTab -ne 'scan') { & $embedAnyDesk } })
+    $controls.NavBtnRemote.Add_Click({ & $setNavHighlight 11; & $refreshAnyDeskId })
+    $controls.BtnRemoteStart.Add_Click({ & $embedAnyDesk })
     $controls.BtnRemoteCopyId.Add_Click({
         $id = ($controls.ValRemoteMyId.Text -replace '\s', '')
         if ($id -match '^\d+$' -and (& $setClipboardSafe $id)) { & $writeLog "$($state.Strings.CopiedMsg): $id" 'OK' }
@@ -4096,7 +4126,6 @@ function Start-TechFlexGui {
             }
             else { $controls.TxtScanSummary.Text = $state.Strings.ScanNoNetwork }
         }
-        if (-not $isScan) { & $embedAnyDesk }
     }
 
     $showScanResults = {
@@ -4167,6 +4196,7 @@ function Start-TechFlexGui {
         elseif ($ports -contains 445) { Start-Process 'explorer.exe' -ArgumentList "\\$($r.IP)" }
     })
     $controls.BtnRemotePopOut.Add_Click({
+        if ($remote.Hwnd -eq [IntPtr]::Zero) { return }
         & $releaseAnyDesk
         $controls.TxtRemotePlaceholder.Text = $state.Strings.RemotePoppedOut
         & $writeLog 'AnyDesk moved to its own window.' 'INFO'
@@ -4175,7 +4205,7 @@ function Start-TechFlexGui {
     $controls.BtnRemoteMstsc.Add_Click({ Start-Process 'mstsc.exe' })
     $controls.BtnRemoteRdpOn.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $true -LogCallback $logCb } })
     $controls.BtnRemoteRdpOff.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $false -LogCallback $logCb } })
-    $window.Add_Closing({ & $releaseAnyDesk })
+    $window.Add_Closing({ & $releaseAnyDesk -Minimize })
 
     # ===== Pro Toolbox =====
     $state.ToolboxCat = 'all'

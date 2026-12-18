@@ -26,6 +26,7 @@ public static class TechFlexWin32
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] public static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int idx, IntPtr val);
     [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr hWnd, int x, int y, int w, int h, bool repaint);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int cmd);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
 
@@ -46,6 +47,9 @@ public static class TechFlexWin32
             uint pid; GetWindowThreadProcessId(h, out pid);
             if (!set.Contains(pid) || !IsWindowVisible(h)) return true;
             if (GetWindow(h, 4 /*GW_OWNER*/) != IntPtr.Zero) return true;
+            // A minimized AnyDesk (parked there when TechFlex closed) is only a tiny strip: still reuse it,
+            // but prefer a normal window if there is one.
+            if (IsIconic(h)) { if (best == IntPtr.Zero) best = h; return true; }
             RECT r; GetWindowRect(h, out r);
             long area = (long)(r.Right - r.Left) * (r.Bottom - r.Top);
             if (area > bestArea && (r.Right - r.Left) > 300 && (r.Bottom - r.Top) > 250) { best = h; bestArea = area; }

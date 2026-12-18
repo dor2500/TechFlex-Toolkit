@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.7.1",
+  "VersionBadge": "v1.7.2",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -326,5 +326,7 @@
   "ScanKindWeb": "Device with a web page",
   "ScanKindPrivatemac": "Phone or laptop (private MAC)",
   "ScanKindDevice": "Device",
-  "RemoteMore": "More"
+  "RemoteMore": "More",
+  "RemoteIdle": "AnyDesk is not running. It only starts when you press the button below, connect to someone or pick a device in the IP scanner.",
+  "RemoteStart": "Start AnyDesk"
 }

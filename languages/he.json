@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.7.1",
+  "VersionBadge": "v1.7.2",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -326,5 +326,7 @@
   "ScanKindWeb": "מכשיר עם דף ניהול",
   "ScanKindPrivatemac": "טלפון או נייד (MAC פרטי)",
   "ScanKindDevice": "מכשיר",
-  "RemoteMore": "עוד"
+  "RemoteMore": "עוד",
+  "RemoteIdle": "AnyDesk לא פועל. הוא נפתח רק כשלוחצים על הכפתור למטה, מתחברים למישהו או בוחרים מכשיר בסורק הרשת.",
+  "RemoteStart": "הפעל AnyDesk"
 }

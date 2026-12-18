@@ -67,6 +67,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.7.2
+
+- **AnyDesk no longer starts by itself.** Opening Remote Support (or switching back to its AnyDesk tab) just shows a **Start AnyDesk** button. AnyDesk starts only when you press it, press Connect, or pick a device in the IP scanner.
+- **No more piles of AnyDesk windows:** TechFlex reuses an AnyDesk window that is already open or minimized instead of starting another copy each time. When TechFlex closes, AnyDesk is minimized to the taskbar instead of popping up on screen.
+
 ## 🆕 What's New in v1.7.1
 
 - **AnyDesk is now part of the window:** the embedded AnyDesk loses its own title bar (logo, minimize/maximize/close) and red frame, and fills the whole area. **Show AnyDesk tabs** brings its tab bar back when you need to switch between sessions. **Pop Out** still gives you the full AnyDesk window.
