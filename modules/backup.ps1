@@ -1,4 +1,4 @@
-# backup.ps1
+﻿# backup.ps1
 # Technician Backup & Rescue: User Profile Backup (robocopy /MT:8), System Restore Point,
 # Installed Software Inventory export, and Saved Wi-Fi Profiles export.
 

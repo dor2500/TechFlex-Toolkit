@@ -1,0 +1,377 @@
+﻿# toolbox.ps1
+# Pro Toolbox: one-click quick fixes, Windows tweaks, network / backup / diagnostics tools,
+# hardware tests, optional Windows features and classic Control Panel shortcuts.
+#
+# Kind = 'Task' -> runs in the background runspace (modules loaded, $logCb and $TaskParams available)
+# Kind = 'Ui'   -> runs on the UI thread (opens a window / launches a console)
+# Confirm = $true -> the UI asks before running.  PickFolder = $true -> the UI asks for a folder first.
+
+function Get-ToolboxOutDir {
+    $dir = Join-Path ([Environment]::GetFolderPath('Desktop')) 'TechFlex-Reports'
+    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    return $dir
+}
+
+function Write-ToolboxTable {
+    param($InputObject, [scriptblock]$LogCallback, [int]$Width = 160)
+    $items = @($InputObject)
+    if ($items.Count -eq 0) { if ($LogCallback) { & $LogCallback '(no results)' 'WARN' }; return }
+    $text = $items | Format-Table -AutoSize | Out-String -Width $Width
+    foreach ($line in ($text -split "`r?`n")) {
+        if ($line.Trim() -and $LogCallback) { & $LogCallback $line.TrimEnd() 'INFO' }
+    }
+}
+
+function Set-TechFlexRegValue {
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)]$Value,
+        [ValidateSet('DWord', 'String', 'QWord')][string]$Type = 'DWord'
+    )
+    if (-not (Test-Path -LiteralPath $Path)) { New-Item -Path $Path -Force | Out-Null }
+    New-ItemProperty -LiteralPath $Path -Name $Name -Value $Value -PropertyType $Type -Force | Out-Null
+}
+
+function Restart-ExplorerShell {
+    param([scriptblock]$LogCallback)
+    if ($LogCallback) { & $LogCallback 'Restarting Windows Explorer...' 'INFO' }
+    Get-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force
+    # Winlogon restarts the shell by itself (AutoRestartShell); only start it if it did not come back.
+    for ($i = 0; $i -lt 10; $i++) {
+        Start-Sleep -Milliseconds 500
+        if (Get-Process -Name explorer -ErrorAction SilentlyContinue) { break }
+    }
+    if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+    if ($LogCallback) { & $LogCallback 'Explorer restarted.' 'OK' }
+}
+
+function Invoke-RebuildIconCache {
+    param([scriptblock]$LogCallback)
+    Get-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force
+    Start-Sleep -Seconds 1
+    $paths = @(
+        (Join-Path $env:LOCALAPPDATA 'IconCache.db'),
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Explorer\iconcache_*.db'),
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Explorer\thumbcache_*.db')
+    )
+    $n = 0
+    foreach ($p in $paths) {
+        Get-ChildItem -Path $p -Force -ErrorAction SilentlyContinue | ForEach-Object {
+            try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop; $n++ } catch { }
+        }
+    }
+    if ($LogCallback) { & $LogCallback "Deleted $n icon/thumbnail cache file(s)." 'OK' }
+    Restart-ExplorerShell -LogCallback $LogCallback
+}
+
+function Invoke-RebuildSearchIndex {
+    param([scriptblock]$LogCallback)
+    if ($LogCallback) { & $LogCallback 'Resetting Windows Search index (it rebuilds in the background)...' 'INFO' }
+    Stop-Service -Name WSearch -Force -ErrorAction SilentlyContinue
+    Set-TechFlexRegValue -Path 'HKLM:\SOFTWARE\Microsoft\Windows Search' -Name 'SetupCompletedSuccessfully' -Value 0
+    Start-Service -Name WSearch -ErrorAction SilentlyContinue
+    if ($LogCallback) { & $LogCallback 'Search index reset. Results improve as it re-indexes.' 'OK' }
+}
+
+function Invoke-RepairWmiRepository {
+    param([scriptblock]$LogCallback)
+    $verify = (& winmgmt.exe /verifyrepository 2>&1 | Out-String).Trim()
+    if ($LogCallback) { & $LogCallback "winmgmt /verifyrepository: $verify" 'INFO' }
+    if ($verify -match 'inconsistent|לא עקבי') {
+        $salv = (& winmgmt.exe /salvagerepository 2>&1 | Out-String).Trim()
+        if ($LogCallback) { & $LogCallback "winmgmt /salvagerepository: $salv" 'OK' }
+    } elseif ($LogCallback) { & $LogCallback 'WMI repository is consistent - nothing to repair.' 'OK' }
+}
+
+function Invoke-ReregisterShellApps {
+    param([scriptblock]$LogCallback)
+    $names = 'Microsoft.Windows.ShellExperienceHost', 'Microsoft.Windows.StartMenuExperienceHost', 'Microsoft.Windows.Search', 'windows.immersivecontrolpanel'
+    foreach ($n in $names) {
+        Get-AppxPackage -AllUsers -Name $n -ErrorAction SilentlyContinue | ForEach-Object {
+            try {
+                Add-AppxPackage -DisableDevelopmentMode -Register (Join-Path $_.InstallLocation 'AppXManifest.xml') -ErrorAction Stop
+                if ($LogCallback) { & $LogCallback "Re-registered $($_.Name)" 'OK' }
+            } catch { if ($LogCallback) { & $LogCallback "$($_.Exception.Message)" 'WARN' } }
+        }
+    }
+}
+
+function Get-SavedWifiPasswords {
+    $out = @()
+    $profiles = (netsh wlan show profiles) | Select-String ':\s*(.+)$' | Where-Object { $_.Line -match 'All User Profile|כל פרופילי|User Profile' } | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() }
+    foreach ($p in $profiles) {
+        $detail = netsh wlan show profile name="$p" key=clear
+        $key = ($detail | Select-String '(Key Content|תוכן מפתח)\s*:\s*(.+)$' | Select-Object -First 1)
+        $out += [PSCustomObject]@{ Network = $p; Password = $(if ($key) { $key.Matches[0].Groups[2].Value.Trim() } else { '(open / none)' }) }
+    }
+    return $out
+}
+
+function Invoke-DownloadSpeedTest {
+    param([scriptblock]$LogCallback)
+    $bytes = 50MB
+    $url = "https://speed.cloudflare.com/__down?bytes=$bytes"
+    if ($LogCallback) { & $LogCallback 'Downloading 50 MB test file from Cloudflare...' 'INFO' }
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $wc = [System.Net.WebClient]::new()
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $data = $wc.DownloadData($url)
+    $sw.Stop()
+    $mbps = [math]::Round(($data.Length * 8 / 1e6) / $sw.Elapsed.TotalSeconds, 1)
+    if ($LogCallback) { & $LogCallback "Download speed: $mbps Mbps ($([math]::Round($data.Length / 1MB, 1)) MB in $([math]::Round($sw.Elapsed.TotalSeconds, 1)) s)" 'OK' }
+}
+
+function Get-PublicIpInfo {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $r = Invoke-RestMethod -Uri 'https://ipinfo.io/json' -TimeoutSec 10
+    return [PSCustomObject]@{ PublicIP = $r.ip; ISP = $r.org; City = $r.city; Country = $r.country }
+}
+
+function Get-DiskSmartHealth {
+    $list = @()
+    foreach ($d in (Get-PhysicalDisk -ErrorAction SilentlyContinue)) {
+        $rc = $d | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
+        $list += [PSCustomObject]@{
+            Disk       = $d.FriendlyName
+            Type       = "$($d.MediaType)/$($d.BusType)"
+            SizeGB     = [math]::Round($d.Size / 1GB)
+            Health     = $d.HealthStatus
+            TempC      = $(if ($rc) { $rc.Temperature } else { '' })
+            WearPct    = $(if ($rc) { $rc.Wear } else { '' })
+            ReadErrors = $(if ($rc) { $rc.ReadErrorsTotal } else { '' })
+            PowerOnHrs = $(if ($rc) { $rc.PowerOnHours } else { '' })
+        }
+    }
+    return $list
+}
+
+function Get-WindowsKeyAndActivation {
+    $sls = Get-CimInstance -ClassName SoftwareLicensingService -ErrorAction SilentlyContinue
+    $prod = Get-CimInstance -ClassName SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f'" -ErrorAction SilentlyContinue | Select-Object -First 1
+    $statusMap = @{ 0 = 'Unlicensed'; 1 = 'Licensed (Activated)'; 2 = 'OOB Grace'; 3 = 'OOT Grace'; 4 = 'Non-Genuine Grace'; 5 = 'Notification'; 6 = 'Extended Grace' }
+    return [PSCustomObject]@{
+        Edition        = (Get-CimInstance Win32_OperatingSystem).Caption
+        Activation     = $(if ($prod) { $statusMap[[int]$prod.LicenseStatus] } else { 'Unknown' })
+        Channel        = $(if ($prod) { $prod.ProductKeyChannel } else { '' })
+        PartialKey     = $(if ($prod) { "XXXXX-XXXXX-XXXXX-XXXXX-$($prod.PartialProductKey)" } else { '' })
+        BiosOemKey     = $(if ($sls -and $sls.OA3xOriginalProductKey) { $sls.OA3xOriginalProductKey } else { '(none in firmware)' })
+    }
+}
+
+function Get-RamModules {
+    Get-CimInstance Win32_PhysicalMemory | ForEach-Object {
+        [PSCustomObject]@{
+            Slot   = $_.DeviceLocator
+            SizeGB = [math]::Round($_.Capacity / 1GB)
+            MHz    = $_.ConfiguredClockSpeed
+            Maker  = "$($_.Manufacturer)".Trim()
+            Part   = "$($_.PartNumber)".Trim()
+        }
+    }
+}
+
+function Get-UptimeInfo {
+    $os = Get-CimInstance Win32_OperatingSystem
+    $up = (Get-Date) - $os.LastBootUpTime
+    return [PSCustomObject]@{ LastBoot = $os.LastBootUpTime; Uptime = ('{0}d {1}h {2}m' -f $up.Days, $up.Hours, $up.Minutes); InstallDate = $os.InstallDate }
+}
+
+function Enable-TechFlexOptionalFeature {
+    param([Parameter(Mandatory)][string[]]$FeatureNames, [scriptblock]$LogCallback)
+    $restart = $false
+    foreach ($f in $FeatureNames) {
+        if ($LogCallback) { & $LogCallback "Enabling Windows feature '$f' (may take a few minutes)..." 'INFO' }
+        try {
+            $r = Enable-WindowsOptionalFeature -Online -FeatureName $f -All -NoRestart -ErrorAction Stop
+            if ($r.RestartNeeded) { $restart = $true }
+            if ($LogCallback) { & $LogCallback "'$f' enabled." 'OK' }
+        } catch { if ($LogCallback) { & $LogCallback "'$f' failed: $($_.Exception.Message)" 'ERR' } }
+    }
+    if ($restart -and $LogCallback) { & $LogCallback 'A restart is required to finish.' 'WARN' }
+}
+
+function Reset-HostsFile {
+    param([scriptblock]$LogCallback)
+    $hosts = Join-Path $env:WINDIR 'System32\drivers\etc\hosts'
+    Copy-Item -LiteralPath $hosts -Destination "$hosts.techflex-$(Get-Date -Format yyyyMMddHHmmss).bak" -Force
+    $default = "# Copyright (c) 1993-2009 Microsoft Corp.`r`n#`r`n# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.`r`n#`r`n# localhost name resolution is handled within DNS itself.`r`n#`t127.0.0.1       localhost`r`n#`t::1             localhost`r`n"
+    [IO.File]::WriteAllText($hosts, $default, [Text.Encoding]::ASCII)
+    ipconfig /flushdns | Out-Null
+    if ($LogCallback) { & $LogCallback 'hosts file reset to Windows default (backup saved next to it).' 'OK' }
+}
+
+function Show-DeadPixelTest {
+    $colors = '#FF0000', '#00FF00', '#0000FF', '#FFFFFF', '#000000', '#808080'
+    $w = [System.Windows.Window]::new()
+    $w.WindowStyle = 'None'; $w.WindowState = 'Maximized'; $w.Topmost = $true; $w.ResizeMode = 'NoResize'; $w.Cursor = [System.Windows.Input.Cursors]::None
+    $state = @{ I = 0 }
+    $bc = [System.Windows.Media.BrushConverter]::new()
+    $w.Background = $bc.ConvertFromString($colors[0])
+    $tip = [System.Windows.Controls.TextBlock]::new()
+    $tip.Text = 'Click / Space = next color   |   Esc = exit'
+    $tip.Foreground = [System.Windows.Media.Brushes]::Gray; $tip.FontSize = 16; $tip.Margin = '20'
+    $w.Content = $tip
+    $next = { $state.I = ($state.I + 1) % $colors.Count; $w.Background = $bc.ConvertFromString($colors[$state.I]); $tip.Visibility = 'Collapsed' }
+    $w.Add_MouseLeftButtonUp($next)
+    $w.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Escape') { $w.Close() } elseif ($e.Key -in 'Space', 'Right', 'Enter') { & $next } })
+    $w.ShowDialog() | Out-Null
+}
+
+function Show-KeyboardTest {
+    $w = [System.Windows.Window]::new()
+    $w.Title = 'TechFlex - Keyboard Tester'; $w.Width = 760; $w.Height = 420; $w.WindowStartupLocation = 'CenterScreen'
+    $w.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#0F172A')
+    $sp = [System.Windows.Controls.StackPanel]::new(); $sp.Margin = '20'
+    $big = [System.Windows.Controls.TextBlock]::new(); $big.Text = 'Press any key...'; $big.FontSize = 44; $big.FontWeight = 'Bold'; $big.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#38BDF8'); $big.HorizontalAlignment = 'Center'
+    $info = [System.Windows.Controls.TextBlock]::new(); $info.FontSize = 13; $info.Foreground = [System.Windows.Media.Brushes]::LightGray; $info.HorizontalAlignment = 'Center'; $info.Margin = '0,8,0,14'
+    $seen = [System.Windows.Controls.TextBlock]::new(); $seen.TextWrapping = 'Wrap'; $seen.FontFamily = 'Consolas'; $seen.FontSize = 13; $seen.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
+    $sp.Children.Add($big) | Out-Null; $sp.Children.Add($info) | Out-Null; $sp.Children.Add($seen) | Out-Null
+    $w.Content = $sp
+    $set = [System.Collections.Generic.SortedSet[string]]::new()
+    $w.Add_PreviewKeyDown({
+        param($s, $e)
+        $k = if ($e.Key -eq 'System') { $e.SystemKey } else { $e.Key }
+        $big.Text = "$k"
+        $info.Text = "Virtual key: $([System.Windows.Input.KeyInterop]::VirtualKeyFromKey($k))   |   Keys tested: $($set.Count + [int](-not $set.Contains("$k")))"
+        [void]$set.Add("$k")
+        $seen.Text = ($set -join '  ')
+        $e.Handled = $true
+    })
+    $w.ShowDialog() | Out-Null
+}
+
+function Start-SpeakerTest {
+    $wav = Join-Path $env:WINDIR 'Media\Windows Notify System Generic.wav'
+    if (-not (Test-Path $wav)) { $wav = Get-ChildItem (Join-Path $env:WINDIR 'Media') -Filter *.wav | Select-Object -First 1 -ExpandProperty FullName }
+    if ($wav) { [System.Media.SoundPlayer]::new($wav).Play() }
+}
+
+function New-GodModeFolder {
+    $p = Join-Path ([Environment]::GetFolderPath('Desktop')) 'GodMode.{ED7BA470-8E54-465E-825C-99712043E01C}'
+    if (-not (Test-Path -LiteralPath $p)) { New-Item -ItemType Directory -Path $p | Out-Null }
+    Start-Process explorer.exe -ArgumentList "`"$p`""
+}
+
+function Get-TechFlexToolboxCategories {
+    return @(
+        [PSCustomObject]@{ Id = 'fix';    En = 'Quick Fixes';        He = 'תיקונים מהירים' },
+        [PSCustomObject]@{ Id = 'tweak';  En = 'Windows Tweaks';     He = 'שיפורי Windows' },
+        [PSCustomObject]@{ Id = 'net';    En = 'Network Pro';        He = 'רשת מתקדם' },
+        [PSCustomObject]@{ Id = 'backup'; En = 'Backup & Export';    He = 'גיבוי וייצוא' },
+        [PSCustomObject]@{ Id = 'diag';   En = 'System Info';        He = 'מידע מערכת' },
+        [PSCustomObject]@{ Id = 'hw';     En = 'Hardware Tests';     He = 'בדיקות חומרה' },
+        [PSCustomObject]@{ Id = 'feat';   En = 'Windows Features';   He = 'תכונות Windows' },
+        [PSCustomObject]@{ Id = 'cpl';    En = 'Classic Panels';     He = 'לוחות בקרה' }
+    )
+}
+
+function New-ToolboxItem {
+    param([string]$Cat, [string]$En, [string]$He, [string]$DescEn, [string]$DescHe, [scriptblock]$Script,
+          [ValidateSet('Task', 'Ui')][string]$Kind = 'Task', [switch]$Confirm, [switch]$PickFolder)
+    return [PSCustomObject]@{ Cat = $Cat; En = $En; He = $He; DescEn = $DescEn; DescHe = $DescHe; Script = $Script; Kind = $Kind; Confirm = [bool]$Confirm; PickFolder = [bool]$PickFolder }
+}
+
+function Get-TechFlexToolboxCatalog {
+    $i = @()
+    # ---------------- Quick fixes ----------------
+    $i += New-ToolboxItem fix 'Restart Explorer' 'הפעלה מחדש של סייר' 'Fixes a frozen taskbar / Start / desktop' 'פותר שורת משימות, תפריט התחל או שולחן עבודה תקועים' { Restart-ExplorerShell -LogCallback $logCb }
+    $i += New-ToolboxItem fix 'Rebuild Icon Cache' 'בניית מטמון אייקונים' 'Fixes blank or wrong icons and thumbnails' 'מתקן אייקונים ותמונות ממוזערות ריקים או שגויים' { Invoke-RebuildIconCache -LogCallback $logCb }
+    $i += New-ToolboxItem fix 'Reset Print Spooler' 'איפוס תור ההדפסה' 'Clears stuck print jobs and restarts the spooler' 'מנקה עבודות הדפסה תקועות ומפעיל מחדש את השירות' { Invoke-ResetPrintSpooler -LogCallback $logCb }
+    $i += New-ToolboxItem fix 'Fix Time Sync' 'תיקון סנכרון שעון' 'Re-registers w32time and syncs with time.windows.com' 'רושם מחדש את שירות הזמן ומסנכרן שעון' { Invoke-TimeSyncRepair -LogCallback $logCb }
+    $i += New-ToolboxItem fix 'Repair Microsoft Store' 'תיקון Microsoft Store' 'Resets the Store cache and re-registers it' 'מאפס את מטמון החנות ורושם אותה מחדש' { Invoke-RepairMicrosoftStore -LogCallback $logCb | Out-Null }
+    $i += New-ToolboxItem fix 'Repair WinGet' 'תיקון WinGet' 'Repairs App Installer / winget sources' 'מתקן את winget ואת מקורות ההתקנה' { Repair-WinGetEnvironment -LogCallback $logCb | Out-Null }
+    $i += New-ToolboxItem fix 'Rebuild Search Index' 'בניית אינדקס חיפוש' 'Fixes Windows Search not finding files' 'כשהחיפוש של Windows לא מוצא קבצים' { Invoke-RebuildSearchIndex -LogCallback $logCb }
+    $i += New-ToolboxItem fix 'Deep Cache Cleanup' 'ניקוי מטמון עמוק' 'Temp, Windows Update, Delivery Optimization, crash dumps' 'קבצים זמניים, עדכונים, דוחות קריסה ועוד' { Invoke-DeepCacheCleanup -LogCallback $logCb }
+    $i += New-ToolboxItem fix 'Repair WMI' 'תיקון WMI' 'Verifies and salvages the WMI repository' 'בודק ומתקן את מאגר WMI' { Invoke-RepairWmiRepository -LogCallback $logCb }
+    $i += New-ToolboxItem fix 'Re-register Start & Settings' 'רישום מחדש של התחל והגדרות' 'Fixes Start menu / Settings app not opening' 'כשתפריט התחל או ההגדרות לא נפתחים' { Invoke-ReregisterShellApps -LogCallback $logCb }
+    $i += New-ToolboxItem fix 'Office Quick Repair' 'תיקון מהיר ל-Office' 'Runs Click-to-Run quick repair' 'מריץ תיקון מהיר של Office' { Invoke-OfficeRepair -RepairType QuickRepair -LogCallback $logCb | Out-Null }
+    $i += New-ToolboxItem fix 'Reset Firewall to Default' 'איפוס חומת האש' 'Removes all custom firewall rules' 'מוחק את כל חוקי חומת האש המותאמים' { & netsh.exe advfirewall reset 2>&1 | ForEach-Object { if ("$_".Trim()) { & $logCb "$_" 'INFO' } } } -Confirm
+    $i += New-ToolboxItem fix 'Undo Debloat' 'ביטול הסרת הבלוט' 'Restores default settings changed by Debloat' 'מחזיר הגדרות שהוסרו בניקוי המערכת' { Restore-WindowsDebloatDefaults -LogCallback $logCb } -Confirm
+
+    # ---------------- Tweaks ----------------
+    $i += New-ToolboxItem tweak 'Classic Right-Click Menu' 'תפריט קליק ימני קלאסי' 'Windows 11: full context menu without "Show more"' 'ב-Windows 11: תפריט מלא בלי "הצג אפשרויות נוספות"' { Set-TechFlexRegValue 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32' '(default)' '' String; Restart-ExplorerShell -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'Modern Right-Click Menu' 'תפריט קליק ימני חדש' 'Restore the default Windows 11 menu' 'החזרת התפריט המקורי של Windows 11' { Remove-Item 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' -Recurse -Force -ErrorAction SilentlyContinue; Restart-ExplorerShell -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'Show Extensions & Hidden' 'הצג סיומות וקבצים מוסתרים' 'Show file extensions and hidden files' 'מציג סיומות קבצים וקבצים מוסתרים' { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Set-TechFlexRegValue $k 'HideFileExt' 0; Set-TechFlexRegValue $k 'Hidden' 1; Restart-ExplorerShell -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'Disable Bing in Start' 'ביטול Bing בתפריט התחל' 'Start search shows only local results' 'החיפוש בתפריט התחל מציג רק תוצאות מהמחשב' { Set-TechFlexRegValue 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableSearchBoxSuggestions' 1; Set-TechFlexRegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' 'BingSearchEnabled' 0; Restart-ExplorerShell -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'End Task in Taskbar' 'סיום משימה משורת המשימות' 'Adds "End task" to taskbar right-click' 'מוסיף "סיים משימה" בקליק ימני על אפליקציה' { Set-TechFlexRegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings' 'TaskbarEndTask' 1; & $logCb 'End Task enabled.' 'OK' }
+    $i += New-ToolboxItem tweak 'Taskbar to the Left' 'שורת משימות לשמאל' 'Windows 11: align taskbar icons to the left' 'ב-Windows 11: יישור האייקונים לשמאל' { Set-TechFlexRegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarAl' 0; & $logCb 'Taskbar aligned left.' 'OK' }
+    $i += New-ToolboxItem tweak 'Dark Mode' 'מצב כהה' 'Apps and system in dark theme' 'אפליקציות ומערכת בעיצוב כהה' { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Set-TechFlexRegValue $k 'AppsUseLightTheme' 0; Set-TechFlexRegValue $k 'SystemUsesLightTheme' 0; & $logCb 'Dark mode on.' 'OK' }
+    $i += New-ToolboxItem tweak 'Light Mode' 'מצב בהיר' 'Apps and system in light theme' 'אפליקציות ומערכת בעיצוב בהיר' { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Set-TechFlexRegValue $k 'AppsUseLightTheme' 1; Set-TechFlexRegValue $k 'SystemUsesLightTheme' 1; & $logCb 'Light mode on.' 'OK' }
+    $i += New-ToolboxItem tweak 'Disable Copilot' 'ביטול Copilot' 'Turns off Windows Copilot by policy' 'מכבה את Copilot במדיניות' { Set-TechFlexRegValue 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' 1; Set-TechFlexRegValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' 1; Set-TechFlexRegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ShowCopilotButton' 0; & $logCb 'Copilot disabled.' 'OK' }
+    $i += New-ToolboxItem tweak 'Disable Recall' 'ביטול Recall' 'Stops Windows AI snapshots (Recall)' 'עוצר את צילומי המסך של Recall' { Set-TechFlexRegValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' 'DisableAIDataAnalysis' 1; Set-TechFlexRegValue 'HKCU:\Software\Policies\Microsoft\Windows\WindowsAI' 'DisableAIDataAnalysis' 1; & $logCb 'Recall disabled.' 'OK' }
+    $i += New-ToolboxItem tweak 'Enable Long Paths' 'נתיבים ארוכים' 'Allows paths longer than 260 characters' 'מאפשר נתיבים מעל 260 תווים' { Set-TechFlexRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' 'LongPathsEnabled' 1; & $logCb 'Long paths enabled.' 'OK' }
+    $i += New-ToolboxItem tweak 'Disable Fast Startup' 'ביטול הפעלה מהירה' 'Fixes dual-boot, driver and update issues' 'פותר בעיות דרייברים, עדכונים ואתחול כפול' { Set-TechFlexRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' 'HiberbootEnabled' 0; & $logCb 'Fast Startup disabled.' 'OK' }
+    $i += New-ToolboxItem tweak 'Disable Hibernation' 'ביטול שינה עמוקה' 'Deletes hiberfil.sys and frees disk space' 'מוחק את hiberfil.sys ומפנה מקום' { Set-HibernationEnabled -Enable $false -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'Enable Hibernation' 'הפעלת שינה עמוקה' 'Turns hibernation back on' 'מחזיר את מצב השינה העמוקה' { Set-HibernationEnabled -Enable $true -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'Ultimate Performance Plan' 'תוכנית ביצועים מקסימלית' 'Unlocks and activates Ultimate Performance' 'פותח ומפעיל ביצועים מקסימליים' { Set-TechFlexPowerPlan -Plan UltimatePerformance -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'High Performance Plan' 'תוכנית ביצועים גבוהים' 'Activates the High Performance power plan' 'מפעיל ביצועים גבוהים' { Set-TechFlexPowerPlan -Plan HighPerformance -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'Balanced Plan' 'תוכנית מאוזנת' 'Back to the default Balanced plan' 'חזרה לתוכנית ברירת המחדל' { Set-TechFlexPowerPlan -Plan Balanced -LogCallback $logCb }
+    $i += New-ToolboxItem tweak 'Disable Mouse Acceleration' 'ביטול האצת עכבר' 'Precise 1:1 mouse movement' 'תנועת עכבר מדויקת' { $k = 'HKCU:\Control Panel\Mouse'; Set-TechFlexRegValue $k 'MouseSpeed' '0' String; Set-TechFlexRegValue $k 'MouseThreshold1' '0' String; Set-TechFlexRegValue $k 'MouseThreshold2' '0' String; & $logCb 'Mouse acceleration off (sign out to apply).' 'OK' }
+    $i += New-ToolboxItem tweak 'Disable Sticky Keys Popup' 'ביטול חלון מקשים דביקים' 'No more popup after pressing Shift 5 times' 'בלי החלון אחרי 5 לחיצות Shift' { Set-TechFlexRegValue 'HKCU:\Control Panel\Accessibility\StickyKeys' 'Flags' '506' String; & $logCb 'Sticky Keys shortcut disabled.' 'OK' }
+    $i += New-ToolboxItem tweak 'NumLock On at Boot' 'NumLock דלוק בהפעלה' 'Number pad works on the login screen' 'המקלדת המספרית עובדת במסך הכניסה' { Set-TechFlexRegValue 'Registry::HKEY_USERS\.DEFAULT\Control Panel\Keyboard' 'InitialKeyboardIndicators' '2' String; Set-TechFlexRegValue 'HKCU:\Control Panel\Keyboard' 'InitialKeyboardIndicators' '2' String; & $logCb 'NumLock will be on at boot.' 'OK' }
+    $i += New-ToolboxItem tweak 'Verbose Boot Messages' 'הודעות מפורטות באתחול' 'Shows what Windows is doing at startup/shutdown' 'מציג מה Windows עושה בעלייה ובכיבוי' { Set-TechFlexRegValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'VerboseStatus' 1; & $logCb 'Verbose status enabled.' 'OK' }
+
+    # ---------------- Network ----------------
+    $i += New-ToolboxItem net 'DNS Speed Benchmark' 'בדיקת מהירות DNS' 'Compares Cloudflare, Google, Quad9 and more' 'משווה בין שרתי DNS ומראה מי הכי מהיר' { Write-ToolboxTable (Invoke-DnsLatencyBenchmark -LogCallback $logCb) $logCb }
+    $i += New-ToolboxItem net 'DNS: Cloudflare 1.1.1.1' 'DNS: קלאודפלייר' 'Set the active adapter to 1.1.1.1 / 1.0.0.1' 'הגדרת 1.1.1.1 בכרטיס הרשת הפעיל' { Set-PrimaryDnsPreset -Preset Cloudflare -LogCallback $logCb | Out-Null }
+    $i += New-ToolboxItem net 'DNS: Google 8.8.8.8' 'DNS: גוגל' 'Set the active adapter to 8.8.8.8 / 8.8.4.4' 'הגדרת 8.8.8.8 בכרטיס הרשת הפעיל' { Set-PrimaryDnsPreset -Preset Google -LogCallback $logCb | Out-Null }
+    $i += New-ToolboxItem net 'DNS: Automatic (DHCP)' 'DNS: אוטומטי' 'Back to the router/ISP DNS' 'חזרה ל-DNS של הראוטר' { Set-PrimaryDnsPreset -Preset DHCP -LogCallback $logCb | Out-Null }
+    $i += New-ToolboxItem net 'Wi-Fi Signal & Packet Loss' 'עוצמת Wi-Fi ואיבוד חבילות' 'Signal strength and 20-ping loss test' 'עוצמת קליטה ובדיקת איבוד חבילות' { Invoke-WifiSignalAndLossCheck -LogCallback $logCb }
+    $i += New-ToolboxItem net 'Saved Wi-Fi Passwords' 'סיסמאות Wi-Fi שמורות' 'Shows the password of every saved network' 'מציג את הסיסמה של כל רשת שמורה' { Write-ToolboxTable (Get-SavedWifiPasswords) $logCb }
+    $i += New-ToolboxItem net 'Public IP & ISP' 'IP חיצוני וספק' 'Your external IP, ISP and location' 'כתובת ה-IP החיצונית, הספק והמיקום' { Write-ToolboxTable (Get-PublicIpInfo) $logCb }
+    $i += New-ToolboxItem net 'Internet Speed Test' 'בדיקת מהירות גלישה' '50 MB download test via Cloudflare' 'בדיקת הורדה של 50MB' { Invoke-DownloadSpeedTest -LogCallback $logCb }
+    $i += New-ToolboxItem net 'Open Ports & Processes' 'פורטים פתוחים ותהליכים' 'Listening TCP ports and which app owns them' 'אילו תוכנות מאזינות לאילו פורטים' { Write-ToolboxTable (Get-ListeningTcpPortsWithProcess) $logCb }
+    $i += New-ToolboxItem net 'Trace Route' 'מעקב נתיב' 'tracert to 8.8.8.8 (15 hops)' 'מעקב אחרי הנתיב לאינטרנט' { Invoke-SystemCommandStreamed -FilePath 'tracert.exe' -Arguments '-d -h 15 -w 800 8.8.8.8' -LogCallback $logCb | Out-Null }
+    $i += New-ToolboxItem net 'Show hosts Entries' 'רשומות בקובץ hosts' 'Lists custom entries (malware / blocks)' 'מציג רשומות מותאמות (חסימות, וירוסים)' { Write-ToolboxTable (Get-CustomHostsEntries -LogCallback $logCb) $logCb }
+    $i += New-ToolboxItem net 'Reset hosts File' 'איפוס קובץ hosts' 'Restores the default hosts file (backup kept)' 'מחזיר את הקובץ למקור (נשמר גיבוי)' { Reset-HostsFile -LogCallback $logCb } -Confirm
+
+    # ---------------- Backup ----------------
+    $i += New-ToolboxItem backup 'Pre-Format Rescue Bundle' 'חבילת חילוץ לפני פרמוט' 'Wi-Fi, apps, drivers list, BitLocker keys, printers - in one folder' 'Wi-Fi, תוכנות, מפתחות BitLocker, מדפסות - בתיקייה אחת' { $d = Invoke-PreFormatRescueBundle -TargetRoot $TaskParams.Folder -LogCallback $logCb; if ($d) { Start-Process explorer.exe $d } } -PickFolder
+    $i += New-ToolboxItem backup 'BitLocker Recovery Keys' 'מפתחות שחזור BitLocker' 'Saves recovery keys of all drives' 'שומר את מפתחות השחזור של כל הכוננים' { $o = Join-Path (Get-ToolboxOutDir) "BitLockerKeys-$env:COMPUTERNAME.txt"; if (Export-BitLockerRecoveryKeys -OutTxtPath $o -LogCallback $logCb) { Start-Process explorer.exe "/select,`"$o`"" } }
+    $i += New-ToolboxItem backup 'Apps Bundle (winget JSON)' 'רשימת תוכנות לשחזור' 'Reinstall all apps later with one click' 'להתקנה מחדש של כל התוכנות בלחיצה' { $o = Join-Path (Get-ToolboxOutDir) "WingetBundle-$env:COMPUTERNAME.json"; if (Export-WingetBundleJson -OutJsonPath $o -LogCallback $logCb) { Start-Process explorer.exe "/select,`"$o`"" } }
+    $i += New-ToolboxItem backup 'Mapped Drives & Printers' 'כונני רשת ומדפסות' 'Saves network drives and printers list' 'שומר רשימת כונני רשת ומדפסות' { $o = Join-Path (Get-ToolboxOutDir) "DrivesPrinters-$env:COMPUTERNAME.txt"; if (Export-MappedDrivesAndPrinters -OutTxtPath $o -LogCallback $logCb) { Start-Process explorer.exe "/select,`"$o`"" } }
+    $i += New-ToolboxItem backup 'Full HTML Health Report' 'דוח בריאות מלא (HTML)' 'Runs diagnostics and saves a shareable report' 'סריקה מלאה ודוח לשליחה ללקוח' { $rep = Invoke-DeepSystemDiagnostics -LogCallback $logCb; $o = Join-Path (Get-ToolboxOutDir) "HealthReport-$env:COMPUTERNAME-$(Get-Date -Format yyyyMMdd-HHmm).html"; Export-DiagnosticsHtmlReport -Report $rep -OutHtmlPath $o | Out-Null; & $logCb "Report saved: $o" 'OK'; Start-Process $o }
+
+    # ---------------- System info ----------------
+    $i += New-ToolboxItem diag 'Windows Key & Activation' 'מפתח Windows והפעלה' 'Activation status and the BIOS OEM key' 'סטטוס הפעלה ומפתח המחשב מה-BIOS' { Write-ToolboxTable (Get-WindowsKeyAndActivation) $logCb 200 }
+    $i += New-ToolboxItem diag 'Disk SMART Health' 'בריאות דיסקים (SMART)' 'Health, temperature, wear and errors' 'מצב, טמפרטורה, שחיקה ושגיאות' { Write-ToolboxTable (Get-DiskSmartHealth) $logCb }
+    $i += New-ToolboxItem diag 'RAM Modules' 'כרטיסי זיכרון' 'Slots, size, speed and part numbers' 'חריצים, נפח, מהירות ודגם' { Write-ToolboxTable (Get-RamModules) $logCb }
+    $i += New-ToolboxItem diag 'Uptime & Install Date' 'זמן פעולה ותאריך התקנה' 'Last boot and Windows install date' 'אתחול אחרון ותאריך התקנת Windows' { Write-ToolboxTable (Get-UptimeInfo) $logCb }
+    $i += New-ToolboxItem diag 'Top Event Log Errors' 'שגיאות נפוצות ביומן' 'The 15 most frequent errors this week' '15 השגיאות הנפוצות השבוע' { Write-ToolboxTable (Get-TopRecentEventErrors) $logCb 220 }
+    $i += New-ToolboxItem diag 'Domain / Entra Join' 'חיבור לדומיין / Entra' 'Domain, Azure AD and Intune status' 'סטטוס דומיין, Azure AD ו-Intune' { Write-ToolboxTable (Get-DomainEntraJoinStatus) $logCb 220 }
+    $i += New-ToolboxItem diag 'RDP Security Audit' 'בדיקת אבטחת RDP' 'NLA, port, firewall and exposure checks' 'בדיקת NLA, פורט וחומת אש' { Write-ToolboxTable (Get-RdpHealthAudit -LogCallback $logCb) $logCb }
+
+    # ---------------- Hardware tests ----------------
+    $i += New-ToolboxItem hw 'Dead Pixel Test' 'בדיקת פיקסלים מתים' 'Full-screen colors; click to change, Esc to exit' 'מסך מלא בצבעים; קליק להחלפה, Esc ליציאה' { Show-DeadPixelTest } -Kind Ui
+    $i += New-ToolboxItem hw 'Keyboard Tester' 'בודק מקלדת' 'Shows every key you press' 'מציג כל מקש שנלחץ' { Show-KeyboardTest } -Kind Ui
+    $i += New-ToolboxItem hw 'Speaker Test' 'בדיקת רמקולים' 'Plays a Windows test sound' 'משמיע צליל בדיקה' { Start-SpeakerTest } -Kind Ui
+    $i += New-ToolboxItem hw 'Camera Test' 'בדיקת מצלמה' 'Opens the Windows Camera app' 'פותח את אפליקציית המצלמה' { Start-Process 'microsoft.windows.camera:' } -Kind Ui
+    $i += New-ToolboxItem hw 'Microphone Test' 'בדיקת מיקרופון' 'Opens sound input settings with live meter' 'פותח הגדרות קלט עם מד עוצמה' { Start-Process 'ms-settings:sound' } -Kind Ui
+    $i += New-ToolboxItem hw 'Battery Report' 'דוח סוללה' 'Capacity, wear and history (laptops)' 'קיבולת, שחיקה והיסטוריה (ניידים)' { Invoke-BatteryReport -LogCallback $logCb }
+    $i += New-ToolboxItem hw 'Memory Diagnostic' 'בדיקת זיכרון RAM' 'Schedules the Windows RAM test on next boot' 'בדיקת RAM של Windows באתחול הבא' { Start-Process 'mdsched.exe' } -Kind Ui
+
+    # ---------------- Windows features ----------------
+    $i += New-ToolboxItem feat '.NET Framework 3.5' '.NET Framework 3.5' 'Needed by many older programs' 'נדרש לתוכנות ישנות רבות' { Enable-TechFlexOptionalFeature -FeatureNames 'NetFx3' -LogCallback $logCb } -Confirm
+    $i += New-ToolboxItem feat 'Windows Sandbox' 'Windows Sandbox' 'Disposable desktop to test unknown files (Pro)' 'שולחן עבודה חד-פעמי לבדיקת קבצים (Pro)' { Enable-TechFlexOptionalFeature -FeatureNames 'Containers-DisposableClientVM' -LogCallback $logCb } -Confirm
+    $i += New-ToolboxItem feat 'WSL (Linux)' 'WSL (לינוקס)' 'Windows Subsystem for Linux' 'הרצת לינוקס בתוך Windows' { Enable-TechFlexOptionalFeature -FeatureNames 'Microsoft-Windows-Subsystem-Linux', 'VirtualMachinePlatform' -LogCallback $logCb } -Confirm
+    $i += New-ToolboxItem feat 'Hyper-V' 'Hyper-V' 'Microsoft virtual machines (Pro)' 'מכונות וירטואליות של מיקרוסופט (Pro)' { Enable-TechFlexOptionalFeature -FeatureNames 'Microsoft-Hyper-V-All' -LogCallback $logCb } -Confirm
+    $i += New-ToolboxItem feat 'Telnet Client' 'Telnet Client' 'Test open ports with telnet' 'לבדיקת פורטים עם telnet' { Enable-TechFlexOptionalFeature -FeatureNames 'TelnetClient' -LogCallback $logCb } -Confirm
+
+    # ---------------- Classic panels ----------------
+    $i += New-ToolboxItem cpl 'Network Connections' 'חיבורי רשת' 'ncpa.cpl' 'ncpa.cpl' { Start-Process 'ncpa.cpl' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Sound' 'צליל' 'mmsys.cpl' 'mmsys.cpl' { Start-Process 'mmsys.cpl' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Power Options' 'אפשרויות צריכת חשמל' 'powercfg.cpl' 'powercfg.cpl' { Start-Process 'powercfg.cpl' } -Kind Ui
+    $i += New-ToolboxItem cpl 'System Properties' 'מאפייני מערכת' 'sysdm.cpl' 'sysdm.cpl' { Start-Process 'sysdm.cpl' } -Kind Ui
+    $i += New-ToolboxItem cpl 'User Accounts (netplwiz)' 'חשבונות משתמשים' 'Auto-login, users and groups' 'כניסה אוטומטית ומשתמשים' { Start-Process 'netplwiz.exe' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Firewall' 'חומת אש' 'firewall.cpl' 'firewall.cpl' { Start-Process 'firewall.cpl' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Internet Options' 'אפשרויות אינטרנט' 'inetcpl.cpl (proxy, certificates)' 'פרוקסי ותעודות' { Start-Process 'inetcpl.cpl' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Region & Language' 'אזור ושפה' 'intl.cpl' 'intl.cpl' { Start-Process 'intl.cpl' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Date & Time' 'תאריך ושעה' 'timedate.cpl' 'timedate.cpl' { Start-Process 'timedate.cpl' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Printers' 'מדפסות' 'Devices and Printers' 'התקנים ומדפסות' { Start-Process 'control.exe' -ArgumentList 'printers' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Credential Manager' 'מנהל אישורים' 'Saved Windows / network passwords' 'סיסמאות רשת שמורות' { Start-Process 'control.exe' -ArgumentList '/name Microsoft.CredentialManager' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Optional Features' 'תכונות Windows' 'optionalfeatures.exe' 'optionalfeatures.exe' { Start-Process 'optionalfeatures.exe' } -Kind Ui
+    $i += New-ToolboxItem cpl 'Startup Apps' 'אפליקציות הפעלה' 'Settings > Startup apps' 'הגדרות > אפליקציות הפעלה' { Start-Process 'ms-settings:startupapps' } -Kind Ui
+    $i += New-ToolboxItem cpl 'God Mode Folder' 'תיקיית God Mode' 'All 200+ settings in one folder on the Desktop' 'כל ההגדרות בתיקייה אחת על שולחן העבודה' { New-GodModeFolder } -Kind Ui
+    return $i
+}

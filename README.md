@@ -9,6 +9,8 @@
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0F172A?style=for-the-badge&logo=windows&logoColor=38BDF8)](https://github.com/dor2500/TechFlex-Toolkit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 
+### 🇮🇱 [למדריך המלא בעברית לחצו כאן ← README.he.md](README.he.md)
+
 ---
 
 ### ⚡ Quick Online Run (One-Liner) / הרצה מהירה אונליין
@@ -54,6 +56,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 | Drivers, BIOS & Hardware | Security, Startup & Users |
 | :---: | :---: |
 | ![Drivers & Hardware](docs/screenshots/en-drivers.png) | ![Security & Startup](docs/screenshots/en-security.png) |
+
+| Pro Toolbox (Light) | ארגז כלים מקצועי (עברית) |
+| :---: | :---: |
+| ![Pro Toolbox](docs/screenshots/en-toolbox-light.png) | ![ארגז כלים](docs/screenshots/he-toolbox.png) |
+
+---
+
+## 🆕 What's New in v1.6.0 / מה חדש
+
+- **🖥️ Remote Support with AnyDesk embedded in the app (`modules/remote.ps1`)**: AnyDesk opens *inside* the TechFlex window, with no browser and no manual download. Your AnyDesk ID is shown big with a copy button; type the customer's ID and press **Connect**. If AnyDesk isn't installed, the official portable build is fetched once from `download.anydesk.com` and its Authenticode signature is verified before use. Also: Quick Assist, mstsc, and Enable/Disable RDP (NLA + firewall rule). **Pop Out** / **Reload** move it between its own window and the app; closing TechFlex hands the window back instead of killing a live session.
+- **🧰 Pro Toolbox (`modules/toolbox.ps1`)**: 84 one-click tools in 8 searchable categories:
+  - **Quick Fixes:** Explorer restart, icon cache, print spooler, time sync, Store/WinGet repair, search index, WMI, Start/Settings re-register, Office quick repair.
+  - **Windows Tweaks:** classic context menu, file extensions, Bing/Copilot/Recall off, End Task, power plans, Fast Startup/hibernation, NumLock.
+  - **Network Pro:** DNS benchmark and presets, saved Wi-Fi passwords, public IP, speed test, listening ports, tracert, hosts check/reset.
+  - **Backup & Export:** pre-format rescue bundle, BitLocker keys, winget bundle, drives & printers, HTML health report.
+  - **System Info:** OEM key and activation, SMART, RAM modules, uptime, top event errors, domain/Entra, RDP audit.
+  - **Hardware Tests:** dead pixel, keyboard, speakers, camera, mic.
+  - **Windows Features:** .NET 3.5, Sandbox, WSL, Hyper-V, Telnet.
+  - **Classic Panels:** 14 shortcuts, plus a God Mode folder.
+- **💿 Windows download never redirects to a browser anymore**:
+  - Fixed a v1.5.14 regression that discarded Fido's URL.
+  - Added an automatic Media Creation Tool fallback (official ESD, SHA1-verified, DISM → bootable ISO) for when Microsoft's anti-bot check rejects Fido.
+  - Windows Server 2012 R2–2025 evaluation ISOs now download directly.
+- **🎨 Design:** grouped sidebar (Main / Install & Deploy / Maintenance), new icons, color-coded tool cards, auto-shrinking console on the AnyDesk page.
+- **🐞 Fixes:**
+  - All `.ps1` files are now UTF-8 with BOM. Hebrew text was garbled on Windows PowerShell 5.1 with a Hebrew/Western ANSI code page.
+  - MAC/IP/Windows version and table cells no longer render reversed in Hebrew RTL.
+  - `ERROR`-level log lines are colored red.
 
 ---
 

@@ -1,4 +1,4 @@
-# diagnostics.ps1
+﻿# diagnostics.ps1
 # Deep Windows Diagnostics: BSOD/Minidump analysis, BugCheck/Kernel-Power/WHEA events,
 # SMART disk health, Device Manager faults, stopped auto services, top processes, and pending reboot checks.
 

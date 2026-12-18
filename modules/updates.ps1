@@ -1,4 +1,4 @@
-# updates.ps1
+﻿# updates.ps1
 # Windows Update & winget App Update Control: Pause 35 days, Resume, Block Driver Updates,
 # Disable Auto-Reboot, Pin TargetReleaseVersion, and Update All Apps via winget.
 

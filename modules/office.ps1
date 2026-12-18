@@ -1,4 +1,4 @@
-# office.ps1
+﻿# office.ps1
 # TechFlex wrapper around dor2500/office-installer (modules/office/*.ps1).
 
 $script:OfficeCoreDir = Join-Path $PSScriptRoot 'office'

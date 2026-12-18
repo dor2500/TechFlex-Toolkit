@@ -1,4 +1,4 @@
-# run.ps1
+﻿# run.ps1
 # Bootstrapper for TechFlex-Toolkit
 # Online usage: irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | iex
 

@@ -1,4 +1,4 @@
-# apps.ps1
+﻿# apps.ps1
 # Hybrid Software & Microsoft Store installation engine (OfflineApps first, then winget).
 # Expanded v1.3.0 catalog with 35+ verified IT technician, Sysinternals, hardware, network, and rescue tools.
 

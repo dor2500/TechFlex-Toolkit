@@ -1,4 +1,4 @@
-# Run-SmokeTests.ps1
+﻿# Run-SmokeTests.ps1
 # Automated syntax, localization parity, and core module unit smoke tests for TechFlex-Toolkit.
 
 $ErrorActionPreference = 'Stop'
@@ -55,6 +55,28 @@ Assert-True ($null -ne $parsedOffice.Configuration.Add.Product.PIDKEY) 'New-Tech
 $unattendXml = New-TechFlexAutounattendXml -BypassWin11 $true -SkipOobe $true -HasPostInstall $true -LocalUsername 'TechUser' -LocalPassword 'Pass123!' -ComputerName 'TECH-PC-01'
 $parsedUnattend = [xml]$unattendXml
 Assert-True ($null -ne $parsedUnattend.unattend) 'New-TechFlexAutounattendXml produces valid XML'
+
+$isoCatalog = @(Get-WindowsIsoCatalog)
+$evalItems = @($isoCatalog | Where-Object { $_.Engine -eq 'EvalCenter' })
+Assert-True (@($evalItems | Where-Object { $_.IsoUrl -notmatch '^https://go\.microsoft\.com/' }).Count -eq 0) 'Every Windows Server entry has a direct Microsoft ISO link (no browser redirect)'
+Assert-True ((Get-MctLanguageCode 'English') -eq 'en-us' -and (Get-MctLanguageCode 'Hebrew') -eq 'he-il' -and (Get-MctLanguageCode 'English International') -eq 'en-gb') 'Get-MctLanguageCode maps UI languages to Microsoft catalog codes'
+Assert-True ((Get-EsdEditionIds 'Windows 11 Pro for Workstations') -join ',' -eq 'ProfessionalWorkstation' -and (Get-EsdEditionIds 'Windows 11 Pro') -join ',' -eq 'Professional' -and (Get-EsdEditionIds 'Home/Pro/Edu (Multi-Edition)').Count -eq 3) 'Get-EsdEditionIds maps UI editions to ESD EditionIds'
+
+. (Join-Path $root 'modules\toolbox.ps1')
+. (Join-Path $root 'modules\remote.ps1')
+$tb = @(Get-TechFlexToolboxCatalog)
+$tbCats = @(Get-TechFlexToolboxCategories | ForEach-Object { $_.Id })
+Assert-True ($tb.Count -ge 80) "Get-TechFlexToolboxCatalog contains $($tb.Count) tools (>= 80)"
+Assert-True (@($tb | Where-Object { $tbCats -notcontains $_.Cat -or -not $_.En -or -not $_.He -or -not $_.Script }).Count -eq 0) 'Every toolbox item has a known category, EN + HE names and a script'
+Assert-True ((Format-AnyDeskId '1717398281') -eq '1 717 398 281') 'Format-AnyDeskId groups digits like AnyDesk does'
+Assert-True ([bool]('TechFlexWin32' -as [type])) 'TechFlexWin32 window-embedding helper compiles'
+
+# Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
+$noBom = @(Get-ChildItem -Path $root -Filter '*.ps1' -Recurse | Where-Object {
+    $b = [System.IO.File]::ReadAllBytes($_.FullName)
+    -not ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF)
+})
+Assert-True ($noBom.Count -eq 0) "All .ps1 files are UTF-8 with BOM (missing: $(($noBom | ForEach-Object Name) -join ', '))"
 
 $cmds = @(Get-TechFlexCommandCatalog)
 Assert-True ($cmds.Count -ge 70) "Get-TechFlexCommandCatalog contains $($cmds.Count) commands (>= 70)"

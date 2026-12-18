@@ -1,4 +1,4 @@
-# ai_agent.ps1
+﻿# ai_agent.ps1
 # AI Diagnostic Agent with persistent learning memory (./AiMemory/) + optional Gemini API reasoning.
 # Works 100% offline via correlation & historical trend analysis, and optionally enhances with Gemini when online.
 

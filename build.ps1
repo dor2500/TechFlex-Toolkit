@@ -1,4 +1,4 @@
-# build.ps1
+﻿# build.ps1
 # Compiles TechFlex-Toolkit.ps1 into dist/TechFlex-Toolkit.exe using ps2exe and packages a portable offline template.
 
 $ErrorActionPreference = 'Stop'

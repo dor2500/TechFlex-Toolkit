@@ -1,4 +1,4 @@
-# drivers.ps1
+﻿# drivers.ps1
 # Driver Backup/Restore (pnputil / Export-WindowsDriver), Hardware/BIOS/Serial Inventory, and Windows License check.
 
 function Get-FullHardwareInventory {

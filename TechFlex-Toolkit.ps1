@@ -1,4 +1,4 @@
-# TechFlex-Toolkit.ps1
+﻿# TechFlex-Toolkit.ps1
 # Production-ready IT Technician Toolkit (PowerShell 5.1+ / WPF Dark Mode / Bilingual HE-RTL & EN-LTR)
 
 param(
@@ -64,6 +64,8 @@ catch {
 . (Join-Path $script:ModulesDir 'backup.ps1')
 . (Join-Path $script:ModulesDir 'updates.ps1')
 . (Join-Path $script:ModulesDir 'cmdhub.ps1')
+. (Join-Path $script:ModulesDir 'remote.ps1')
+. (Join-Path $script:ModulesDir 'toolbox.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -101,6 +103,8 @@ Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
 Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName WindowsFormsIntegration
+Add-Type -AssemblyName System.Drawing
 
 function Get-LocalizationStrings {
     param([Parameter(Mandatory)][ValidateSet('en', 'he')][string]$Lang)
@@ -276,6 +280,12 @@ $script:MainWindowXaml = @'
             </Setter>
         </Style>
 
+        <Style x:Key="NavGroupHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+            <Setter Property="Opacity" Value="0.85"/>
+        </Style>
         <Style x:Key="CardBorder" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
@@ -356,6 +366,7 @@ $script:MainWindowXaml = @'
         </Style>
 
         <Style TargetType="DataGridCell">
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="8,4"/>
@@ -442,7 +453,7 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnRefreshAll1" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock x:Name="ValComputerName" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ValComputerName" FlowDirection="LeftToRight" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                 </Grid>
             </Border>
 
@@ -460,7 +471,7 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnRefreshAll2" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock x:Name="ValIPv4" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ValIPv4" FlowDirection="LeftToRight" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                 </Grid>
             </Border>
 
@@ -478,7 +489,7 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnRefreshAll3" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock x:Name="ValMAC" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ValMAC" FlowDirection="LeftToRight" Grid.Row="1" Text="..." FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                 </Grid>
             </Border>
 
@@ -496,7 +507,7 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnRefreshAll4" Style="{StaticResource MiniIconButton}" Content="&#xE72C;" ToolTip="Refresh"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock x:Name="ValWindows" Grid.Row="1" Text="..." FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ValWindows" FlowDirection="LeftToRight" Grid.Row="1" Text="..." FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                 </Grid>
             </Border>
         </UniformGrid>
@@ -517,27 +528,41 @@ $script:MainWindowXaml = @'
                     </Grid.RowDefinitions>
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
+                        <TextBlock x:Name="TxtNavGrpMain" Text="MAIN" Style="{StaticResource NavGroupHeader}" Margin="6,2,0,4"/>
                         <Button x:Name="NavBtnNetwork" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtNavNetwork" Text="Dashboard &amp; Network" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="NavBtnDiagnostics" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtNavDiagnostics" Text="Deep Diagnostics (BSOD)" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
+                        <Button x:Name="NavBtnRemote" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#F87171" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavRemote" Text="Remote Support (AnyDesk)" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnToolbox" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#FBBF24" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavToolbox" Text="Pro Toolbox" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="TxtNavGrpDeploy" Text="INSTALL &amp; DEPLOY" Style="{StaticResource NavGroupHeader}" Margin="6,10,0,4"/>
                         <Button x:Name="NavBtnSoftware" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtNavSoftware" Text="Software &amp; Store" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="NavBtnOffice" Style="{StaticResource NavButton}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtNavOffice" Text="Microsoft Office" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
@@ -545,6 +570,19 @@ $script:MainWindowXaml = @'
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE958;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TxtNavIso" Text="Windows ISO &amp; USB" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavOffline" Text="Offline Repository" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="TxtNavGrpMaint" Text="MAINTENANCE" Style="{StaticResource NavGroupHeader}" Margin="6,10,0,4"/>
+                        <Button x:Name="NavBtnSysTools" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtNavSysTools" Text="System Tools" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="NavBtnDrivers" Style="{StaticResource NavButton}">
@@ -571,18 +609,6 @@ $script:MainWindowXaml = @'
                                 <TextBlock x:Name="TxtNavCmdHub" Text="CMD &amp; PowerShell Hub" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavOffline" Text="Offline Repository" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavBtnSysTools" Style="{StaticResource NavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#38BDF8" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtNavSysTools" Text="System Tools" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
                     </StackPanel>
                     </ScrollViewer>
                     <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" Height="50" Margin="0,6,0,0" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
@@ -590,7 +616,7 @@ $script:MainWindowXaml = @'
                             <Image x:Name="ImgSidebarAccent" Stretch="UniformToFill"/>
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock Text="TechFlex Suite" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center"/>
-                                <TextBlock Text="62+ Tools | AI + Office" FontSize="10.5" Foreground="#BAE6FD" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtSidebarFooter" Text="150+ Tools | AnyDesk + AI" FontSize="10.5" Foreground="#BAE6FD" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -1348,6 +1374,81 @@ $script:MainWindowXaml = @'
                         </Border>
                     </Grid>
                 </Border>
+
+                <!-- PAGE 11: REMOTE SUPPORT (AnyDesk embedded in this window) -->
+                <Border x:Name="PageRemote" Style="{StaticResource CardBorder}" Padding="14" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtRemoteHeader" Text="Remote Support (AnyDesk)" FontSize="18" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtRemoteSubheader" Text="AnyDesk runs right here inside TechFlex." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#7F1D1D" BorderBrush="#F87171" BorderThickness="1" CornerRadius="10" Padding="14,6" Margin="12,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel>
+                                        <TextBlock x:Name="LblRemoteMyId" Text="Your AnyDesk ID" FontSize="11" Foreground="#FECACA"/>
+                                        <TextBlock x:Name="ValRemoteMyId" Text="---" FontSize="21" FontWeight="Bold" Foreground="#FFFFFF" FlowDirection="LeftToRight"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnRemoteCopyId" Style="{StaticResource MiniIconButton}" Content="&#xE8C8;" Foreground="#FECACA" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="Copy"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+                            <TextBox x:Name="TxtRemoteConnectId" Width="200" Height="34" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="14" FontFamily="Consolas" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnRemoteConnect" Style="{StaticResource AccentButton}" Content="Connect" Padding="14,7" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnRemoteReload" Style="{StaticResource FluentButton}" Content="Reload AnyDesk" Padding="12,7" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnRemotePopOut" Style="{StaticResource FluentButton}" Content="Pop Out" Padding="12,7" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnRemoteQuickAssist" Style="{StaticResource FluentButton}" Content="Quick Assist" Padding="12,7" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnRemoteMstsc" Style="{StaticResource FluentButton}" Content="Remote Desktop (mstsc)" Padding="12,7" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnRemoteRdpOn" Style="{StaticResource FluentButton}" Content="Enable RDP" Padding="12,7" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnRemoteRdpOff" Style="{StaticResource FluentButton}" Content="Disable RDP" Padding="12,7" Margin="0,0,0,6"/>
+                        </WrapPanel>
+                        <Border x:Name="BorderRemoteHost" Grid.Row="2" Background="#0B1220" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" FlowDirection="LeftToRight" ClipToBounds="True">
+                            <TextBlock x:Name="TxtRemotePlaceholder" Text="Loading AnyDesk..." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- PAGE 12: PRO TOOLBOX (catalog-driven cards from modules/toolbox.ps1) -->
+                <Border x:Name="PageToolbox" Style="{StaticResource CardBorder}" Padding="16" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="TxtToolboxHeader" Text="Pro Toolbox" FontSize="18" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtToolboxSubheader" Text="One-click fixes, tweaks and tests." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox x:Name="TxtToolboxSearch" Width="220" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="#38BDF8" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Border Background="#0C4A6E" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtToolboxCount" Text="0" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel x:Name="PanelToolboxCats" Grid.Row="1" Margin="0,0,0,8"/>
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <WrapPanel x:Name="PanelToolboxCards"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
             </Grid>
         </Grid>
 
@@ -1412,7 +1513,9 @@ function Start-TechFlexGui {
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
-        'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools',
+        'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnRemote', 'TxtNavRemote', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
+        'PageRemote', 'TxtRemoteHeader', 'TxtRemoteSubheader', 'LblRemoteMyId', 'ValRemoteMyId', 'BtnRemoteCopyId', 'TxtRemoteConnectId', 'BtnRemoteConnect', 'BtnRemoteReload', 'BtnRemotePopOut', 'BtnRemoteQuickAssist', 'BtnRemoteMstsc', 'BtnRemoteRdpOn', 'BtnRemoteRdpOff', 'BorderRemoteHost', 'TxtRemotePlaceholder',
+        'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
         'TxtDrvHeader', 'TxtDrvSubheader', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'GridDriversHw',
@@ -1489,6 +1592,7 @@ function Start-TechFlexGui {
         param([string]$Message, [string]$Level = 'INFO')
         $window.Dispatcher.Invoke([action]{
             $ts = (Get-Date).ToString('HH:mm:ss')
+            if ($Level -eq 'ERROR') { $Level = 'ERR' }
             $color = switch ($Level) {
                 'OK'   { '#4ADE80' }
                 'WARN' { '#FBBF24' }
@@ -1512,9 +1616,11 @@ function Start-TechFlexGui {
     $setNavHighlight = {
         param([int]$Index)
         $state.ActivePage = $Index
+        # AnyDesk needs room: shrink the log panel on the Remote Support page unless the user expanded it.
+        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11) { 140 } else { 195 })) }
         $inactiveFg = if ($state.Theme -eq 'Light') { '#334155' } else { '#CBD5E1' }
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             if ($i -eq $Index) {
                 $navBtns[$i].Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#0284C7')
@@ -1757,6 +1863,7 @@ function Start-TechFlexGui {
         }
         & $buildAppCards
         & $setNavHighlight $state.ActivePage
+        if ($state.ActivePage -eq 12) { & $refreshToolbox }
         $window.UpdateLayout()
     }
 
@@ -1794,6 +1901,29 @@ function Start-TechFlexGui {
         $controls.TxtNavCmdHub.Text = $s.NavCmdHub
         $controls.TxtNavOffline.Text = $s.NavOffline
         $controls.TxtNavSysTools.Text = $s.NavSysTools
+        $controls.TxtNavRemote.Text = $s.NavRemote
+        $controls.TxtNavToolbox.Text = $s.NavToolbox
+        $controls.TxtNavGrpMain.Text = $s.NavGrpMain
+        $controls.TxtNavGrpDeploy.Text = $s.NavGrpDeploy
+        $controls.TxtNavGrpMaint.Text = $s.NavGrpMaint
+        $controls.TxtSidebarFooter.Text = $s.SidebarFooter
+        $controls.TxtRemoteHeader.Text = $s.RemoteHeader
+        $controls.TxtRemoteSubheader.Text = $s.RemoteSubheader
+        $controls.LblRemoteMyId.Text = $s.RemoteMyId
+        $controls.BtnRemoteConnect.Content = $s.RemoteConnect
+        $controls.BtnRemoteReload.Content = $s.RemoteReload
+        $controls.BtnRemotePopOut.Content = $s.RemotePopOut
+        $controls.BtnRemoteQuickAssist.Content = $s.RemoteQuickAssist
+        $controls.BtnRemoteMstsc.Content = $s.RemoteMstsc
+        $controls.BtnRemoteRdpOn.Content = $s.RemoteRdpOn
+        $controls.BtnRemoteRdpOff.Content = $s.RemoteRdpOff
+        $controls.TxtRemoteConnectId.ToolTip = $s.RemoteConnectHint
+        $controls.BtnRemoteCopyId.ToolTip = $s.BtnCopy
+        if ($remote.Hwnd -eq [IntPtr]::Zero) { $controls.TxtRemotePlaceholder.Text = $s.RemoteLoading }
+        $controls.TxtToolboxHeader.Text = $s.ToolboxHeader
+        $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
+        $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
+        if ($state.ActivePage -eq 12) { & $refreshToolbox }
 
         $controls.TxtNetHeader.Text = $s.NetHeader
         $controls.TxtNetSubheader.Text = $s.NetSubheader
@@ -2050,6 +2180,8 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'backup.ps1')
             . (Join-Path $ModulesDir 'updates.ps1')
             . (Join-Path $ModulesDir 'cmdhub.ps1')
+            . (Join-Path $ModulesDir 'remote.ps1')
+            . (Join-Path $ModulesDir 'toolbox.ps1')
 
             $logBrushes = @{
                 'OK'   = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
@@ -2061,6 +2193,7 @@ function Start-TechFlexGui {
 
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
+                if ($Lvl -eq 'ERROR') { $Lvl = 'ERR' }
                 if ($SyncWindow.Dispatcher.HasShutdownStarted) { return }
                 $SyncWindow.Dispatcher.Invoke([action]{
                     $ts = (Get-Date).ToString('HH:mm:ss')
@@ -2130,6 +2263,10 @@ function Start-TechFlexGui {
                     $controls.CmbIsoRelease.SelectedIndex = 0
                     & $writeLog "Loaded $($state.IsoLiveRels.Count) live release(s) from Microsoft." 'OK'
                     $state.IsoLiveRels = $null
+                }
+                if ($state.PendingAnyDeskEmbed) {
+                    $state.PendingAnyDeskEmbed = $false
+                    & $embedAnyDesk ([string]$state.PendingAnyDeskConnect)
                 }
                 if ($null -ne $state.PendingAutoFixes) {
                     $fixesToRun = @($state.PendingAutoFixes)
@@ -3088,6 +3225,250 @@ function Start-TechFlexGui {
             Invoke-PowerAction -Action 'AdvancedStartup'
         }
     })
+
+    # ===== Remote Support: AnyDesk window hosted inside TechFlex =====
+    $remote = @{ Hwnd = [IntPtr]::Zero; OldStyle = 0L; Host = $null; Panel = $null; Timer = $null }
+
+    $refreshAnyDeskId = {
+        $id = Format-AnyDeskId (Get-AnyDeskId)
+        $controls.ValRemoteMyId.Text = if ($id) { $id } else { '---' }
+    }
+
+    $ensureRemoteHost = {
+        if ($remote.Panel) { return }
+        $panel = [System.Windows.Forms.Panel]::new()
+        $panel.BackColor = [System.Drawing.Color]::FromArgb(11, 18, 32)
+        $panel.Add_Resize({
+            if ($remote.Hwnd -ne [IntPtr]::Zero -and [TechFlexWin32]::IsWindow($remote.Hwnd)) {
+                [TechFlexWin32]::MoveWindow($remote.Hwnd, 0, 0, $remote.Panel.Width, $remote.Panel.Height, $true) | Out-Null
+            }
+        })
+        $wfh = [System.Windows.Forms.Integration.WindowsFormsHost]::new()
+        $wfh.Child = $panel
+        $grid = [System.Windows.Controls.Grid]::new()
+        $controls.BorderRemoteHost.Child = $null
+        $grid.Children.Add($controls.TxtRemotePlaceholder) | Out-Null
+        $grid.Children.Add($wfh) | Out-Null
+        $controls.BorderRemoteHost.Child = $grid
+        $remote.Panel = $panel
+        $remote.Host = $wfh
+        $window.UpdateLayout()
+    }
+
+    $releaseAnyDesk = {
+        if ($remote.Timer) { $remote.Timer.Stop(); $remote.Timer = $null }
+        if ($remote.Hwnd -ne [IntPtr]::Zero) {
+            try { [TechFlexWin32]::Release($remote.Hwnd, $remote.OldStyle) } catch { }
+            $remote.Hwnd = [IntPtr]::Zero
+        }
+    }
+
+    $embedAnyDesk = {
+        param([string]$ConnectTo = '')
+        $s = $state.Strings
+        $isLive = ($remote.Hwnd -ne [IntPtr]::Zero) -and [TechFlexWin32]::IsWindow($remote.Hwnd) -and ($remote.Panel) -and ([TechFlexWin32]::GetParent($remote.Hwnd) -eq $remote.Panel.Handle)
+        if ($isLive -and -not $ConnectTo) { return }
+        if (-not $isLive) { $remote.Hwnd = [IntPtr]::Zero }
+
+        $exe = $null
+        foreach ($c in @((Join-Path ${env:ProgramFiles(x86)} 'AnyDesk\AnyDesk.exe'), (Join-Path $env:ProgramFiles 'AnyDesk\AnyDesk.exe'), (Get-AnyDeskCachePath))) {
+            if (Test-Path -LiteralPath $c) { $exe = $c; break }
+        }
+        if (-not $exe) {
+            # First use on this PC: fetch the official signed portable AnyDesk in the background, then embed.
+            $controls.TxtRemotePlaceholder.Text = $s.RemotePreparing
+            $state.PendingAnyDeskConnect = $ConnectTo
+            & $startAsyncTask {
+                Get-AnyDeskPath -LogCallback $logCb | Out-Null
+                $SyncWindow.Dispatcher.Invoke([action]{ $SyncState.PendingAnyDeskEmbed = $true })
+            }
+            return
+        }
+
+        & $ensureRemoteHost
+        $argLine = ($ConnectTo -replace '\s', '')
+        if ($argLine) {
+            Start-Process -FilePath $exe -ArgumentList $argLine
+            & $writeLog "AnyDesk: connecting to $argLine" 'INFO'
+        } else {
+            Start-Process -FilePath $exe
+        }
+        if ($isLive) { return }
+
+        $controls.TxtRemotePlaceholder.Text = $s.RemoteStarting
+        if ($remote.Timer) { $remote.Timer.Stop() }
+        $timer = [System.Windows.Threading.DispatcherTimer]::new()
+        $timer.Interval = [TimeSpan]::FromMilliseconds(400)
+        $timer.Tag = @{ Ticks = 0 }
+        $timer.Add_Tick({
+            param($sender, $e)
+            $sender.Tag.Ticks++
+            $pids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+            $h = if ($pids.Count -gt 0) { [TechFlexWin32]::FindMainWindow([int[]]$pids) } else { [IntPtr]::Zero }
+            if ($h -ne [IntPtr]::Zero) {
+                $sender.Stop(); $remote.Timer = $null
+                $remote.Hwnd = $h
+                $remote.OldStyle = [TechFlexWin32]::Embed($h, $remote.Panel.Handle, $remote.Panel.Width, $remote.Panel.Height)
+                $controls.TxtRemotePlaceholder.Text = ''
+                & $refreshAnyDeskId
+                & $writeLog 'AnyDesk is now running inside TechFlex.' 'OK'
+            }
+            elseif ($sender.Tag.Ticks -gt 75) {
+                $sender.Stop(); $remote.Timer = $null
+                $controls.TxtRemotePlaceholder.Text = $state.Strings.RemoteFailed
+                & $writeLog 'AnyDesk window did not appear within 30 seconds.' 'WARN'
+            }
+        })
+        $remote.Timer = $timer
+        $timer.Start()
+    }
+
+    $controls.NavBtnRemote.Add_Click({ & $setNavHighlight 11; & $refreshAnyDeskId; & $embedAnyDesk })
+    $controls.BtnRemoteCopyId.Add_Click({
+        $id = ($controls.ValRemoteMyId.Text -replace '\s', '')
+        if ($id -match '^\d+$' -and (& $setClipboardSafe $id)) { & $writeLog "$($state.Strings.CopiedMsg): $id" 'OK' }
+    })
+    $controls.BtnRemoteConnect.Add_Click({
+        $target = ($controls.TxtRemoteConnectId.Text -replace '\s', '')
+        if (-not $target) { $controls.TxtRemoteConnectId.Focus() | Out-Null; return }
+        & $embedAnyDesk $target
+    })
+    $controls.TxtRemoteConnectId.Add_KeyDown({
+        param($sender, $e)
+        if ($e.Key -eq 'Return') { $controls.BtnRemoteConnect.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent)) }
+    })
+    $controls.BtnRemoteReload.Add_Click({ & $releaseAnyDesk; & $embedAnyDesk })
+    $controls.BtnRemotePopOut.Add_Click({
+        & $releaseAnyDesk
+        $controls.TxtRemotePlaceholder.Text = $state.Strings.RemotePoppedOut
+        & $writeLog 'AnyDesk moved to its own window.' 'INFO'
+    })
+    $controls.BtnRemoteQuickAssist.Add_Click({ if (-not (Start-QuickAssist)) { & $writeLog 'Quick Assist is not installed (get it from Microsoft Store).' 'WARN' } })
+    $controls.BtnRemoteMstsc.Add_Click({ Start-Process 'mstsc.exe' })
+    $controls.BtnRemoteRdpOn.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $true -LogCallback $logCb } })
+    $controls.BtnRemoteRdpOff.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $false -LogCallback $logCb } })
+    $window.Add_Closing({ & $releaseAnyDesk })
+
+    # ===== Pro Toolbox =====
+    $state.ToolboxCat = 'all'
+    $state.ToolboxCatalog = @(Get-TechFlexToolboxCatalog)
+    $catColors = @{ fix = '#F87171'; tweak = '#A78BFA'; net = '#38BDF8'; backup = '#34D399'; diag = '#FBBF24'; hw = '#FB923C'; feat = '#60A5FA'; cpl = '#94A3B8' }
+
+    $runToolboxItem = {
+        param($it)
+        $s = $state.Strings
+        $title = if ($state.Lang -eq 'he') { $it.He } else { $it.En }
+        if ($it.Confirm -and [System.Windows.MessageBox]::Show("$($s.ToolboxConfirm)`n`n$title", $s.AppTitle, 'YesNo', 'Question') -ne 'Yes') { return }
+        if ($it.Kind -eq 'Ui') {
+            try { & $it.Script; & $writeLog $title 'OK' } catch { & $writeLog "$title - $($_.Exception.Message)" 'ERR' }
+            return
+        }
+        $params = @{}
+        if ($it.PickFolder) {
+            $fbd = [System.Windows.Forms.FolderBrowserDialog]::new()
+            if ($fbd.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+            $params.Folder = $fbd.SelectedPath
+        }
+        & $writeLog "== $title ==" 'INFO'
+        & $startAsyncTask $it.Script $params
+    }
+
+    $refreshToolbox = {
+        $bc = [System.Windows.Media.BrushConverter]::new()
+        $isHe = ($state.Lang -eq 'he')
+        $light = ($state.Theme -eq 'Light')
+        $all = $state.ToolboxCatalog
+        $cats = @([PSCustomObject]@{ Id = 'all'; En = 'All'; He = 'הכל' }) + @(Get-TechFlexToolboxCategories)
+        $controls.PanelToolboxCats.Children.Clear()
+        foreach ($c in $cats) {
+            $isAct = ($state.ToolboxCat -eq $c.Id)
+            $n = if ($c.Id -eq 'all') { $all.Count } else { @($all | Where-Object { $_.Cat -eq $c.Id }).Count }
+            $pill = [System.Windows.Controls.Button]::new()
+            $pillSp = [System.Windows.Controls.StackPanel]::new()
+            $pillSp.Orientation = 'Horizontal'
+            $pillName = [System.Windows.Controls.TextBlock]::new()
+            $pillName.Text = if ($isHe) { $c.He } else { $c.En }
+            $pillNum = [System.Windows.Controls.TextBlock]::new()
+            $pillNum.Text = "$n"
+            $pillNum.Opacity = 0.7
+            $pillNum.Margin = [System.Windows.Thickness]::new(7, 0, 0, 0)
+            $pillSp.Children.Add($pillName) | Out-Null
+            $pillSp.Children.Add($pillNum) | Out-Null
+            $pill.Content = $pillSp
+            $pill.Padding = [System.Windows.Thickness]::new(11, 4, 11, 4)
+            $pill.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
+            $pill.FontSize = 11.5
+            $pill.FontWeight = if ($isAct) { 'Bold' } else { 'SemiBold' }
+            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { '#FFFFFF' } elseif ($light) { '#334155' } else { '#CBD5E1' }))
+            $pill.Background = $bc.ConvertFromString($(if ($isAct) { '#0284C7' } elseif ($light) { '#E2E8F0' } else { '#1E293B' }))
+            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { '#38BDF8' } elseif ($catColors.ContainsKey($c.Id)) { $catColors[$c.Id] } else { '#334155' }))
+            $pill.BorderThickness = [System.Windows.Thickness]::new(1)
+            $pill.Cursor = [System.Windows.Input.Cursors]::Hand
+            $pill.Tag = $c.Id
+            $pill.Add_Click({ param($sender, $e) $state.ToolboxCat = [string]$sender.Tag; & $refreshToolbox })
+            $controls.PanelToolboxCats.Children.Add($pill) | Out-Null
+        }
+
+        $q = if ($controls.TxtToolboxSearch.Text) { $controls.TxtToolboxSearch.Text.Trim().ToLowerInvariant() } else { '' }
+        $filtered = @($all | Where-Object {
+            ($state.ToolboxCat -eq 'all' -or $_.Cat -eq $state.ToolboxCat) -and
+            (-not $q -or (("$($_.En) $($_.He) $($_.DescEn) $($_.DescHe)".ToLowerInvariant() -replace '[\s\-]', '').Contains(($q -replace '[\s\-]', ''))))
+        })
+        $controls.TxtToolboxCount.Text = "$($filtered.Count) / $($all.Count)"
+        $controls.PanelToolboxCards.Children.Clear()
+        $cardBg = $bc.ConvertFromString($(if ($light) { '#F8FAFC' } else { '#0F172A' }))
+        $cardBd = $bc.ConvertFromString($(if ($light) { '#CBD5E1' } else { '#334155' }))
+        $txtPri = $bc.ConvertFromString($(if ($light) { '#0F172A' } else { '#F8FAFC' }))
+        $txtMut = $bc.ConvertFromString($(if ($light) { '#475569' } else { '#94A3B8' }))
+        foreach ($it in $filtered) {
+            $accent = $bc.ConvertFromString($catColors[$it.Cat])
+            $btn = [System.Windows.Controls.Button]::new()
+            $btn.Style = $window.FindResource('FluentButton')
+            $btn.Background = $cardBg
+            $btn.BorderBrush = $cardBd
+            $btn.Width = 262
+            $btn.MinHeight = 74
+            $btn.Margin = [System.Windows.Thickness]::new(0, 0, 10, 10)
+            $btn.Padding = [System.Windows.Thickness]::new(0)
+            $btn.HorizontalContentAlignment = 'Stretch'
+            $btn.VerticalContentAlignment = 'Stretch'
+            $btn.Tag = $it
+            $btn.ToolTip = if ($isHe) { $it.DescHe } else { $it.DescEn }
+
+            $g = [System.Windows.Controls.Grid]::new()
+            $c0 = [System.Windows.Controls.ColumnDefinition]::new(); $c0.Width = [System.Windows.GridLength]::new(4)
+            $c1 = [System.Windows.Controls.ColumnDefinition]::new(); $c1.Width = [System.Windows.GridLength]::new(1, 'Star')
+            $g.ColumnDefinitions.Add($c0); $g.ColumnDefinitions.Add($c1)
+            $stripe = [System.Windows.Controls.Border]::new()
+            $stripe.Background = $accent
+            $stripe.CornerRadius = [System.Windows.CornerRadius]::new(3)
+            $stripe.Margin = [System.Windows.Thickness]::new(0, 8, 0, 8)
+            $sp = [System.Windows.Controls.StackPanel]::new()
+            $sp.Margin = [System.Windows.Thickness]::new(10, 8, 10, 8)
+            [System.Windows.Controls.Grid]::SetColumn($sp, 1)
+            $t1 = [System.Windows.Controls.TextBlock]::new()
+            $t1.Text = if ($isHe) { $it.He } else { $it.En }
+            $t1.FontSize = 13; $t1.FontWeight = 'Bold'; $t1.Foreground = $txtPri; $t1.TextTrimming = 'CharacterEllipsis'
+            $t2 = [System.Windows.Controls.TextBlock]::new()
+            $t2.Text = if ($isHe) { $it.DescHe } else { $it.DescEn }
+            $t2.FontSize = 11; $t2.FontWeight = 'Normal'; $t2.Foreground = $txtMut; $t2.TextWrapping = 'Wrap'; $t2.Margin = [System.Windows.Thickness]::new(0, 3, 0, 0)
+            $sp.Children.Add($t1) | Out-Null
+            $sp.Children.Add($t2) | Out-Null
+            if ($it.Confirm) {
+                $warn = [System.Windows.Controls.TextBlock]::new()
+                $warn.Text = $state.Strings.ToolboxNeedsConfirm
+                $warn.FontSize = 10; $warn.FontWeight = 'SemiBold'; $warn.Foreground = $bc.ConvertFromString('#FBBF24'); $warn.Margin = [System.Windows.Thickness]::new(0, 3, 0, 0)
+                $sp.Children.Add($warn) | Out-Null
+            }
+            $g.Children.Add($stripe) | Out-Null
+            $g.Children.Add($sp) | Out-Null
+            $btn.Content = $g
+            $btn.Add_Click({ param($sender, $e) & $runToolboxItem $sender.Tag })
+            $controls.PanelToolboxCards.Children.Add($btn) | Out-Null
+        }
+    }
+    $controls.NavBtnToolbox.Add_Click({ & $setNavHighlight 12; & $refreshToolbox })
+    $controls.TxtToolboxSearch.Add_TextChanged({ & $refreshToolbox })
 
     $window.Add_Loaded({
         $logoFile = Join-Path $script:AppRoot 'assets\logo.png'

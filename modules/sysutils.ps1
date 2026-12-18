@@ -1,4 +1,4 @@
-# sysutils.ps1
+﻿# sysutils.ps1
 # Quick Windows integrity repair (SFC / DISM), Windows Update reset, Temp cleaner, Battery report, consoles, and power actions.
 
 function Invoke-SystemCommandStreamed {

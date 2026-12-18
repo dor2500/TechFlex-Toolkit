@@ -1,4 +1,4 @@
-# ConfigGenerator.ps1
+﻿# ConfigGenerator.ps1
 # Generates ODT configuration.xml (2013-2024 / M365) and Legacy MSI config.xml (2007-2010).
 
 function ConvertTo-XmlEscaped {

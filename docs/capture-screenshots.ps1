@@ -1,4 +1,4 @@
-# capture-screenshots.ps1
+﻿# capture-screenshots.ps1
 # Captures 2x DPI screenshots of the live TechFlex-Toolkit WPF window in a simulated environment (no personal/host details).
 # Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1
 

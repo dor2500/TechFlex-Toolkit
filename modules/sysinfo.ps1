@@ -1,4 +1,4 @@
-# sysinfo.ps1
+﻿# sysinfo.ps1
 # Collects system identity, primary active network adapter IPv4/MAC, Windows version/build, and online status.
 
 function Test-IsAdmin {

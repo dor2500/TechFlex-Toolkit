@@ -1,4 +1,4 @@
-# debloat.ps1
+﻿# debloat.ps1
 # Safe, reversible Windows 10/11 Debloat & Technician Hardening (works live or via Custom ISO FirstLogon).
 
 function Invoke-WindowsDebloat {

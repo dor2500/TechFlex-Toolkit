@@ -1,4 +1,4 @@
-# iso.ps1
+﻿# iso.ps1
 # Official Windows (8.1, 10, 11) & Windows Server (2012 R2 - 2025) ISO Downloader (via Microsoft / Fido)
 # and UEFI-compatible Bootable USB Creator (with automatic >4GB install.wim FAT32 splitting via DISM).
 
@@ -7,12 +7,287 @@ function Get-WindowsIsoCatalog {
         [PSCustomObject]@{ Id = 'Win11'; Name = 'Windows 11 (All Releases & Editions)'; Engine = 'Fido'; FidoWin = '11'; EvalUrl = 'https://www.microsoft.com/software-download/windows11' },
         [PSCustomObject]@{ Id = 'Win10'; Name = 'Windows 10 (All Releases & Editions)'; Engine = 'Fido'; FidoWin = '10'; EvalUrl = 'https://www.microsoft.com/software-download/windows10ISO' },
         [PSCustomObject]@{ Id = 'Win81'; Name = 'Windows 8.1'; Engine = 'Fido'; FidoWin = '8.1'; EvalUrl = 'https://www.microsoft.com/software-download/windows8ISO' },
-        [PSCustomObject]@{ Id = 'Srv2025'; Name = 'Windows Server 2025 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025' },
-        [PSCustomObject]@{ Id = 'Srv2022'; Name = 'Windows Server 2022 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2022' },
-        [PSCustomObject]@{ Id = 'Srv2019'; Name = 'Windows Server 2019 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2019' },
-        [PSCustomObject]@{ Id = 'Srv2016'; Name = 'Windows Server 2016 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2016' },
-        [PSCustomObject]@{ Id = 'Srv2012R2'; Name = 'Windows Server 2012 R2 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2012-r2' }
+        # IsoUrl = Microsoft's own direct fwlink to the en-US x64 evaluation ISO (as linked from the Evaluation Center).
+        [PSCustomObject]@{ Id = 'Srv2025'; Name = 'Windows Server 2025 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025'; IsoUrl = 'https://go.microsoft.com/fwlink/?linkid=2293312&clcid=0x409&culture=en-us&country=us' },
+        [PSCustomObject]@{ Id = 'Srv2022'; Name = 'Windows Server 2022 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2022'; IsoUrl = 'https://go.microsoft.com/fwlink/p/?LinkID=2195280&clcid=0x409&culture=en-us&country=US' },
+        [PSCustomObject]@{ Id = 'Srv2019'; Name = 'Windows Server 2019 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2019'; IsoUrl = 'https://go.microsoft.com/fwlink/p/?LinkID=2195167&clcid=0x409&culture=en-us&country=US' },
+        [PSCustomObject]@{ Id = 'Srv2016'; Name = 'Windows Server 2016 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/download-windows-server-2016'; IsoUrl = 'https://go.microsoft.com/fwlink/p/?LinkID=2195174&clcid=0x409&culture=en-us&country=US' },
+        [PSCustomObject]@{ Id = 'Srv2012R2'; Name = 'Windows Server 2012 R2 (Evaluation)'; Engine = 'EvalCenter'; FidoWin = ''; EvalUrl = 'https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2012-r2'; IsoUrl = 'https://go.microsoft.com/fwlink/p/?LinkID=2195443&clcid=0x409&culture=en-us&country=US' }
     )
+}
+
+# Media Creation Tool catalogs: signed Microsoft CABs listing the direct ESD downloads (with SHA1).
+# Unlike the software-download page these are not behind Microsoft's anti-bot "Sentinel" check.
+$script:MctCatalogUrls = @{
+    '11' = 'https://go.microsoft.com/fwlink/?linkid=2156292'
+    '10' = 'https://go.microsoft.com/fwlink/?LinkId=841361'
+}
+
+function Save-UrlToFile {
+    param(
+        [Parameter(Mandatory)][string]$Url,
+        [Parameter(Mandatory)][string]$Path,
+        [string]$Label = 'file',
+        [scriptblock]$LogCallback
+    )
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $partial = "$Path.partial"
+    if (Test-Path -LiteralPath $partial) { Remove-Item -LiteralPath $partial -Force -ErrorAction SilentlyContinue }
+
+    $req = [System.Net.HttpWebRequest]::Create($Url)
+    $req.UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) TechFlex-Toolkit'
+    $req.AllowAutoRedirect = $true
+    $req.ReadWriteTimeout = 120000
+    $resp = $req.GetResponse()
+    $totalBytes = $resp.ContentLength
+    $inStream = $resp.GetResponseStream()
+    $outStream = [System.IO.File]::Create($partial)
+    $ok = $false
+    try {
+        $buf = New-Object byte[] 1048576
+        $readTotal = 0L
+        $lastReport = Get-Date
+        while (($read = $inStream.Read($buf, 0, $buf.Length)) -gt 0) {
+            $outStream.Write($buf, 0, $read)
+            $readTotal += $read
+            if (((Get-Date) - $lastReport).TotalSeconds -ge 3) {
+                $mb = [math]::Round($readTotal / 1MB, 1)
+                if ($totalBytes -gt 0) {
+                    $pct = [math]::Round(($readTotal / $totalBytes) * 100, 1)
+                    $totMb = [math]::Round($totalBytes / 1MB, 0)
+                    & $log "  Downloading ${Label}: $mb MB / $totMb MB ($pct%)" 'INFO'
+                } else {
+                    & $log "  Downloading ${Label}: $mb MB..." 'INFO'
+                }
+                $lastReport = Get-Date
+            }
+        }
+        if ($totalBytes -gt 0 -and $readTotal -ne $totalBytes) {
+            throw "Download of $Label was cut short ($readTotal of $totalBytes bytes)."
+        }
+        $ok = $true
+    }
+    finally {
+        $outStream.Close()
+        $inStream.Close()
+        $resp.Close()
+        if (-not $ok -and (Test-Path -LiteralPath $partial)) {
+            Remove-Item -LiteralPath $partial -Force -ErrorAction SilentlyContinue
+        }
+    }
+    Move-Item -LiteralPath $partial -Destination $Path -Force
+    return $Path
+}
+
+function Get-MctLanguageCode {
+    param([string]$Language)
+    switch -Regex ($Language) {
+        '^English International' { return 'en-gb' }
+        '^English'               { return 'en-us' }
+        '^Hebrew'                { return 'he-il' }
+        '^[a-z]{2}-[a-z]{2}'     { return $Language.ToLowerInvariant() }
+        default                  { return $null }
+    }
+}
+
+function Get-MctEsdEntry {
+    param(
+        [Parameter(Mandatory)][string]$FidoWin,
+        [Parameter(Mandatory)][string]$Language,
+        [Parameter(Mandatory)][string]$Architecture,
+        [Parameter(Mandatory)][string]$WorkDir,
+        [scriptblock]$LogCallback
+    )
+    $catUrl = $script:MctCatalogUrls[$FidoWin]
+    if (-not $catUrl) { return $null }
+    $cab = Join-Path $WorkDir "products$FidoWin.cab"
+    $xmlPath = Join-Path $WorkDir "products$FidoWin.xml"
+    Save-UrlToFile -Url $catUrl -Path $cab -Label 'Microsoft catalog' | Out-Null
+    if (Test-Path -LiteralPath $xmlPath) { Remove-Item -LiteralPath $xmlPath -Force }
+    & expand.exe "$cab" -F:products.xml "$xmlPath" | Out-Null
+    if (-not (Test-Path -LiteralPath $xmlPath)) { throw 'Could not extract products.xml from the Microsoft catalog.' }
+    [xml]$x = [System.IO.File]::ReadAllText($xmlPath)
+    $files = @($x.MCT.Catalogs.Catalog.PublishedMedia.Files.File)
+
+    $code = Get-MctLanguageCode -Language $Language
+    $byLang = @($files | Where-Object { $code -and $_.LanguageCode -eq $code })
+    if ($byLang.Count -eq 0) { $byLang = @($files | Where-Object { $_.Language -like "$Language*" }) }
+    if ($byLang.Count -eq 0) {
+        if ($LogCallback) { & $LogCallback "Language '$Language' is not in Microsoft's catalog; using English (United States)." 'WARN' }
+        $byLang = @($files | Where-Object { $_.LanguageCode -eq 'en-us' })
+    }
+    # The consumer (retail) ESD holds Home / Pro / Education / Pro for Workstations.
+    return $byLang | Where-Object { $_.Architecture -eq $Architecture -and $_.FileName -match 'CLIENTCONSUMER' } | Select-Object -First 1
+}
+
+function Get-EsdEditionIds {
+    param([string]$Edition)
+    switch -Regex ($Edition) {
+        'Workstation' { return @('ProfessionalWorkstation') }
+        'Education'   { return @('Education') }
+        'Home$'       { return @('Core') }
+        'Pro$'        { return @('Professional') }
+        default       { return @('Core', 'Professional', 'Education') }
+    }
+}
+
+function New-IsoFromFolder {
+    param(
+        [Parameter(Mandatory)][string]$SourceDir,
+        [Parameter(Mandatory)][string]$OutputIsoPath,
+        [string]$VolumeName = 'TECHFLEX_CUSTOM',
+        [scriptblock]$LogCallback
+    )
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+    if (Test-Path -LiteralPath $OutputIsoPath) { Remove-Item -LiteralPath $OutputIsoPath -Force }
+
+    $oscdimg = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits" -Filter 'oscdimg.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    $efiBoot = Join-Path $SourceDir 'efi\microsoft\boot\efisys.bin'
+    $biosBoot = Join-Path $SourceDir 'boot\etfsboot.com'
+
+    if ($oscdimg) {
+        & $log "Building bootable ISO via oscdimg.exe -> $OutputIsoPath" 'INFO'
+        $bootArg = if ((Test-Path $biosBoot) -and (Test-Path $efiBoot)) { "-bootdata:2#p0,e,b`"$biosBoot`"#pEF,e,b`"$efiBoot`"" } elseif (Test-Path $efiBoot) { "-b`"$efiBoot`"" } else { '' }
+        $proc = Start-Process -FilePath $oscdimg.FullName -ArgumentList "-m -o -u2 -udfver102 -l$VolumeName $bootArg `"$SourceDir`" `"$OutputIsoPath`"" -Wait -PassThru -NoNewWindow
+        if ($proc.ExitCode -ne 0) { throw "oscdimg.exe exited with code $($proc.ExitCode)" }
+        return $OutputIsoPath
+    }
+
+    & $log "Building bootable ISO via native Windows IMAPI2 -> $OutputIsoPath" 'INFO'
+    $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
+    $fsi.FileSystemsToCreate = 4 # UDF
+    $fsi.VolumeName = $VolumeName
+    $fsi.FreeMediaBlocks = 0
+
+    $bootStream = $null
+    $bootFile = if (Test-Path $efiBoot) { $efiBoot } elseif (Test-Path $biosBoot) { $biosBoot } else { $null }
+    if ($bootFile) {
+        $bootStream = New-Object -ComObject ADODB.Stream
+        $bootStream.Type = 1
+        $bootStream.Open()
+        $bootStream.LoadFromFile($bootFile)
+        $bootOpts = New-Object -ComObject IMAPI2FS.BootOptions
+        $bootOpts.AssignBootImage($bootStream)
+        $bootOpts.PlatformId = if ($bootFile -eq $efiBoot) { 0xEF } else { 0 }
+        $bootOpts.Emulation = 0
+        $fsi.BootImageOptions = $bootOpts
+    }
+
+    $fsi.Root.AddTree($SourceDir, $false)
+    $result = $fsi.CreateResultImage()
+    $inStm = $result.ImageStream
+    $outFs = [System.IO.File]::Create($OutputIsoPath)
+    $pcbRead = [System.Runtime.InteropServices.Marshal]::AllocCoTaskMem(4)
+    try {
+        $buf = New-Object byte[] 65536
+        while ($true) {
+            $inStm.Read($buf, $buf.Length, $pcbRead)
+            $bytesRead = [System.Runtime.InteropServices.Marshal]::ReadInt32($pcbRead)
+            if ($bytesRead -le 0) { break }
+            $outFs.Write($buf, 0, $bytesRead)
+        }
+    }
+    finally {
+        [System.Runtime.InteropServices.Marshal]::FreeCoTaskMem($pcbRead)
+        $outFs.Close()
+        if ($inStm) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($inStm) | Out-Null }
+        if ($bootStream) { try { $bootStream.Close() } catch { } }
+    }
+    return $OutputIsoPath
+}
+
+function Invoke-WindowsEsdToIso {
+    # Same path Microsoft's Media Creation Tool takes: download the official ESD, then turn it into ISO media.
+    param(
+        [Parameter(Mandatory)][psobject]$CatalogItem,
+        [string]$Edition = 'Home/Pro/Edu (Multi-Edition)',
+        [string]$Language = 'English',
+        [string]$Architecture = 'x64',
+        [Parameter(Mandatory)][string]$OutDir,
+        [scriptblock]$LogCallback
+    )
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+
+    $work = Join-Path $OutDir '_esd_work'
+    New-Item -ItemType Directory -Path $work -Force | Out-Null
+
+    & $log "Reading Microsoft's Media Creation Tool catalog for $($CatalogItem.Name)..." 'INFO'
+    $entry = Get-MctEsdEntry -FidoWin $CatalogItem.FidoWin -Language $Language -Architecture $Architecture -WorkDir $work -LogCallback $LogCallback
+    if (-not $entry) { throw "Microsoft's catalog has no $Architecture image for $($CatalogItem.Name) in $Language." }
+
+    $build = ($entry.FileName -split '\.')[0..1] -join '.'
+    $esdPath = Join-Path $OutDir $entry.FileName
+    $haveEsd = (Test-Path -LiteralPath $esdPath) -and ((Get-FileHash -LiteralPath $esdPath -Algorithm SHA1).Hash -eq $entry.Sha1)
+    if ($haveEsd) {
+        & $log "Reusing verified ESD already on disk: $esdPath" 'OK'
+    } else {
+        & $log "Downloading official Microsoft ESD (build $build, $([math]::Round([int64]$entry.Size / 1GB, 2)) GB) from dl.delivery.mp.microsoft.com..." 'INFO'
+        Save-UrlToFile -Url $entry.FilePath -Path $esdPath -Label 'Windows ESD' -LogCallback $LogCallback | Out-Null
+        & $log 'Verifying SHA1 checksum against Microsoft catalog...' 'INFO'
+        $hash = (Get-FileHash -LiteralPath $esdPath -Algorithm SHA1).Hash
+        if ($hash -ne $entry.Sha1) {
+            Remove-Item -LiteralPath $esdPath -Force -ErrorAction SilentlyContinue
+            throw "ESD checksum mismatch (got $hash, expected $($entry.Sha1)). The download was corrupted; please try again."
+        }
+        & $log 'Checksum OK.' 'OK'
+    }
+
+    $media = Join-Path $work 'media'
+    if (Test-Path -LiteralPath $media) { Remove-Item -LiteralPath $media -Recurse -Force }
+    New-Item -ItemType Directory -Path $media -Force | Out-Null
+
+    try {
+        $images = @(Get-WindowsImage -ImagePath $esdPath -ErrorAction Stop)
+        $setupMedia = $images | Where-Object { $_.ImageName -match 'Setup Media' } | Select-Object -First 1
+        $pe = $images | Where-Object { $_.ImageName -match 'Windows PE' } | Select-Object -First 1
+        $setup = $images | Where-Object { $_.ImageName -match 'Windows Setup' -and $_.ImageName -notmatch 'Media' } | Select-Object -First 1
+        if (-not $setupMedia -or -not $pe -or -not $setup) { throw 'Unexpected ESD layout (setup media / WinPE / setup images not found).' }
+
+        & $log 'Extracting Windows setup files from ESD...' 'INFO'
+        Expand-WindowsImage -ImagePath $esdPath -Index $setupMedia.ImageIndex -ApplyPath $media -ErrorAction Stop | Out-Null
+
+        $bootWim = Join-Path $media 'sources\boot.wim'
+        & $log 'Building sources\boot.wim (WinPE + Windows Setup)...' 'INFO'
+        Export-WindowsImage -SourceImagePath $esdPath -SourceIndex $pe.ImageIndex -DestinationImagePath $bootWim -CompressionType max -ErrorAction Stop | Out-Null
+        Export-WindowsImage -SourceImagePath $esdPath -SourceIndex $setup.ImageIndex -DestinationImagePath $bootWim -CompressionType max -Setbootable -ErrorAction Stop | Out-Null
+
+        $wanted = Get-EsdEditionIds -Edition $Edition
+        $installWim = Join-Path $media 'sources\install.wim'
+        $exported = 0
+        foreach ($ed in $wanted) {
+            $match = $null
+            foreach ($img in ($images | Where-Object { $_.ImageIndex -notin @($setupMedia.ImageIndex, $pe.ImageIndex, $setup.ImageIndex) })) {
+                $info = Get-WindowsImage -ImagePath $esdPath -Index $img.ImageIndex -ErrorAction SilentlyContinue
+                if ($info -and $info.EditionId -eq $ed) { $match = $info; break }
+            }
+            if (-not $match) { & $log "Edition '$ed' not found in this ESD, skipping." 'WARN'; continue }
+            & $log "Adding edition '$($match.ImageName)' to install.wim (this step takes several minutes)..." 'INFO'
+            Export-WindowsImage -SourceImagePath $esdPath -SourceIndex $match.ImageIndex -DestinationImagePath $installWim -CompressionType max -ErrorAction Stop | Out-Null
+            $exported++
+        }
+        if ($exported -eq 0) { throw "None of the requested editions ($($wanted -join ', ')) exist in the ESD." }
+
+        $fileName = "$($CatalogItem.Id)-$build-$Language-$Architecture.iso" -replace '[^A-Za-z0-9\.\-_]', '_'
+        $isoPath = Join-Path $OutDir $fileName
+        $label = ("$($CatalogItem.Id)_$Architecture" -replace '[^A-Za-z0-9_]', '').ToUpperInvariant()
+        New-IsoFromFolder -SourceDir $media -OutputIsoPath $isoPath -VolumeName $label -LogCallback $LogCallback | Out-Null
+        & $log "ISO built successfully: $isoPath" 'OK'
+        Remove-Item -LiteralPath $esdPath -Force -ErrorAction SilentlyContinue
+        return $isoPath
+    }
+    finally {
+        if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
+    }
 }
 
 function Get-WindowsIsoReleases {
@@ -126,14 +401,27 @@ function Invoke-DownloadWindowsIso {
     }
 
     if ($CatalogItem.Engine -eq 'EvalCenter') {
-        & $log "Opening Microsoft Evaluation Center for $($CatalogItem.Name)..." 'INFO'
-        & $log "URL: $($CatalogItem.EvalUrl)" 'INFO'
-        Start-Process $CatalogItem.EvalUrl
-        & $log 'Download the ISO from Microsoft Evaluation Center, then click "Burn Local ISO to USB" to write it to your USB.' 'OK'
-        return $null
+        if ($Language -notmatch '^English') {
+            & $log 'Windows Server evaluation ISOs are downloaded in English (United States).' 'WARN'
+        }
+        $fileName = "$($CatalogItem.Id)-Evaluation-en-us-x64.iso"
+        $isoPath = Join-Path $OutDir $fileName
+        & $log "Downloading $($CatalogItem.Name) directly from Microsoft to $isoPath ..." 'INFO'
+        try {
+            Save-UrlToFile -Url $CatalogItem.IsoUrl -Path $isoPath -Label 'ISO' -LogCallback $LogCallback | Out-Null
+            & $log "ISO downloaded successfully: $isoPath" 'OK'
+            return $isoPath
+        }
+        catch {
+            & $log "Direct download failed ($($_.Exception.Message)). Opening Microsoft Evaluation Center as a last resort..." 'ERROR'
+            Start-Process $CatalogItem.EvalUrl
+            return $null
+        }
     }
 
-    $fidoPath = Get-FidoScriptPath -WorkDir $OutDir -LogCallback $LogCallback
+    $fidoPath = $null
+    try { $fidoPath = Get-FidoScriptPath -WorkDir $OutDir -LogCallback $LogCallback }
+    catch { & $log "Could not fetch Fido.ps1 ($($_.Exception.Message))." 'WARN' }
     & $log "Resolving official Microsoft ISO URL for $($CatalogItem.Name) [$Release | $Edition] ($Language / $Architecture)..." 'INFO'
 
     $fidoRel = $Release
@@ -154,19 +442,36 @@ function Invoke-DownloadWindowsIso {
         $stdout = $proc.StandardOutput.ReadToEnd()
         $stderr = $proc.StandardError.ReadToEnd()
         $proc.WaitForExit()
+        $found = @($stdout -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^https?://' } | Select-Object -Last 1)[0]
         $errLines = @($stdout -split "`r?`n" | Where-Object { $_ -and $_ -notmatch '^https?://' } | Select-Object -Last 3) -join ' | '
         return @{ Url = $found; Stderr = $(if ($stderr.Trim()) { $stderr.Trim() } else { $errLines }) }
     }
 
-    $res = & $runFidoUrl "$relArg$edArg -Lang `"$Language`" -Arch $Architecture"
-    if (-not $res.Url -and $relArg) {
-        & $log "Release '$Release' is no longer served directly by Microsoft. Falling back to Latest available release..." 'WARN'
-        $res = & $runFidoUrl "$edArg -Lang `"$Language`" -Arch $Architecture"
+    $res = @{ Url = $null; Stderr = 'Fido unavailable' }
+    if ($fidoPath) {
+        $res = & $runFidoUrl "$relArg$edArg -Lang `"$Language`" -Arch $Architecture"
+        if (-not $res.Url -and $relArg -and $res.Stderr -notmatch 'Sentinel') {
+            & $log "Release '$Release' is no longer served directly by Microsoft. Falling back to Latest available release..." 'WARN'
+            $res = & $runFidoUrl "$edArg -Lang `"$Language`" -Arch $Architecture"
+        }
     }
     $url = $res.Url
-    $stderr = $res.Stderr
+
     if (-not $url) {
-        & $log "Could not auto-resolve direct URL via Fido ($stderr). Opening official Microsoft page..." 'WARN'
+        if ($script:MctCatalogUrls.ContainsKey([string]$CatalogItem.FidoWin)) {
+            & $log "Microsoft's download page refused the ISO link ($($res.Stderr)). Switching to the Media Creation Tool source (official ESD -> ISO)..." 'WARN'
+            if ($Release -notmatch '^Latest') {
+                & $log "The Media Creation Tool source only provides the latest release, not '$Release'." 'WARN'
+            }
+            try {
+                return Invoke-WindowsEsdToIso -CatalogItem $CatalogItem -Edition $Edition -Language $Language -Architecture $Architecture -OutDir $OutDir -LogCallback $LogCallback
+            }
+            catch {
+                & $log "Media Creation Tool source failed: $($_.Exception.Message)" 'ERROR'
+                throw
+            }
+        }
+        & $log "Could not auto-resolve direct URL via Fido ($($res.Stderr)). Opening official Microsoft page as a last resort..." 'WARN'
         Start-Process $CatalogItem.EvalUrl
         return $null
     }
@@ -174,47 +479,8 @@ function Invoke-DownloadWindowsIso {
     & $log "Resolved Microsoft CDN URL: $($url.Substring(0, [math]::Min(90, $url.Length)))..." 'OK'
     $fileName = "$($CatalogItem.Id)-$Release-$Language-$Architecture.iso" -replace '[^A-Za-z0-9\.\-_]', '_'
     $isoPath = Join-Path $OutDir $fileName
-    $partialIso = "$isoPath.partial"
     & $log "Downloading ISO to $isoPath (this may take several minutes)..." 'INFO'
-
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $req = [System.Net.HttpWebRequest]::Create($url)
-    $resp = $req.GetResponse()
-    $totalBytes = $resp.ContentLength
-    $inStream = $resp.GetResponseStream()
-    if (Test-Path -LiteralPath $partialIso) { Remove-Item -LiteralPath $partialIso -Force -ErrorAction SilentlyContinue }
-    $outStream = [System.IO.File]::Create($partialIso)
-    $downloadOk = $false
-    try {
-        $buf = New-Object byte[] 65536
-        $readTotal = 0L
-        $lastReport = Get-Date
-        while (($read = $inStream.Read($buf, 0, $buf.Length)) -gt 0) {
-            $outStream.Write($buf, 0, $read)
-            $readTotal += $read
-            if (((Get-Date) - $lastReport).TotalSeconds -ge 3) {
-                $mb = [math]::Round($readTotal / 1MB, 1)
-                if ($totalBytes -gt 0) {
-                    $pct = [math]::Round(($readTotal / $totalBytes) * 100, 1)
-                    $totMb = [math]::Round($totalBytes / 1MB, 0)
-                    & $log "  Downloading ISO: $mb MB / $totMb MB ($pct%)" 'INFO'
-                } else {
-                    & $log "  Downloading ISO: $mb MB..." 'INFO'
-                }
-                $lastReport = Get-Date
-            }
-        }
-        $downloadOk = $true
-    }
-    finally {
-        $outStream.Close()
-        $inStream.Close()
-        $resp.Close()
-        if (-not $downloadOk -and (Test-Path -LiteralPath $partialIso)) {
-            Remove-Item -LiteralPath $partialIso -Force -ErrorAction SilentlyContinue
-        }
-    }
-    Move-Item -LiteralPath $partialIso -Destination $isoPath -Force
+    Save-UrlToFile -Url $url -Path $isoPath -Label 'ISO' -LogCallback $LogCallback | Out-Null
 
     & $log "ISO downloaded successfully: $isoPath" 'OK'
     return $isoPath
@@ -565,57 +831,7 @@ function New-CustomWindowsIso {
 
         Apply-CustomUnattendedToRoot -TargetRoot $stageDir -CustomOptions $CustomOptions -LogCallback $LogCallback
 
-        $oscdimg = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits" -Filter 'oscdimg.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-        $efiBoot = Join-Path $stageDir 'efi\microsoft\boot\efisys.bin'
-        $biosBoot = Join-Path $stageDir 'boot\etfsboot.com'
-
-        if ($oscdimg) {
-            & $log "Building bootable Custom ISO via oscdimg.exe -> $OutputIsoPath" 'INFO'
-            $bootArg = if ((Test-Path $biosBoot) -and (Test-Path $efiBoot)) { "-bootdata:2#p0,e,b`"$biosBoot`"#pEF,e,b`"$efiBoot`"" } elseif (Test-Path $efiBoot) { "-b`"$efiBoot`"" } else { '' }
-            $proc = Start-Process -FilePath $oscdimg.FullName -ArgumentList "-m -o -u2 -udfver102 $bootArg `"$stageDir`" `"$OutputIsoPath`"" -Wait -PassThru -NoNewWindow
-            if ($proc.ExitCode -ne 0) { throw "oscdimg.exe exited with code $($proc.ExitCode)" }
-        }
-        else {
-            & $log "Building bootable Custom ISO via native Windows IMAPI2 -> $OutputIsoPath" 'INFO'
-            $fsi = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
-            $fsi.FileSystemsToCreate = 4 # UDF
-            $fsi.VolumeName = 'TECHFLEX_CUSTOM'
-            $fsi.FreeMediaBlocks = 0
-
-            $bootFile = if (Test-Path $efiBoot) { $efiBoot } elseif (Test-Path $biosBoot) { $biosBoot } else { $null }
-            if ($bootFile) {
-                $bootStream = New-Object -ComObject ADODB.Stream
-                $bootStream.Type = 1
-                $bootStream.Open()
-                $bootStream.LoadFromFile($bootFile)
-                $bootOpts = New-Object -ComObject IMAPI2FS.BootOptions
-                $bootOpts.AssignBootImage($bootStream)
-                $bootOpts.PlatformId = if ($bootFile -eq $efiBoot) { 0xEF } else { 0 }
-                $bootOpts.Emulation = 0
-                $fsi.BootImageOptions = $bootOpts
-            }
-
-            $fsi.Root.AddTree($stageDir, $false)
-            $result = $fsi.CreateResultImage()
-            $inStm = $result.ImageStream
-            $outFs = [System.IO.File]::Create($OutputIsoPath)
-            $pcbRead = [System.Runtime.InteropServices.Marshal]::AllocCoTaskMem(4)
-            try {
-                $buf = New-Object byte[] 65536
-                while ($true) {
-                    $inStm.Read($buf, $buf.Length, $pcbRead)
-                    $bytesRead = [System.Runtime.InteropServices.Marshal]::ReadInt32($pcbRead)
-                    if ($bytesRead -le 0) { break }
-                    $outFs.Write($buf, 0, $bytesRead)
-                }
-            }
-            finally {
-                [System.Runtime.InteropServices.Marshal]::FreeCoTaskMem($pcbRead)
-                $outFs.Close()
-                if ($inStm) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($inStm) | Out-Null }
-                if ($bootStream) { try { $bootStream.Close() } catch { } }
-            }
-        }
+        New-IsoFromFolder -SourceDir $stageDir -OutputIsoPath $OutputIsoPath -VolumeName 'TECHFLEX_CUSTOM' -LogCallback $LogCallback | Out-Null
 
         & $log "Custom ISO created successfully: $OutputIsoPath" 'OK'
     }

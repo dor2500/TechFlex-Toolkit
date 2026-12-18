@@ -1,4 +1,4 @@
-# security.ps1
+﻿# security.ps1
 # Security, Startup Manager, Local Users Manager, Firewall, Defender & BitLocker overview.
 
 function Get-StartupEntries {

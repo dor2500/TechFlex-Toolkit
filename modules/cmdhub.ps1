@@ -1,4 +1,4 @@
-# cmdhub.ps1
+﻿# cmdhub.ps1
 # Categorized Windows CMD & PowerShell Technician Command Reference + Live Runner (75+ commands).
 
 function Get-TechFlexCommandCatalog {

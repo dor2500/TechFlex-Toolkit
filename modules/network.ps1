@@ -1,4 +1,4 @@
-# network.ps1
+﻿# network.ps1
 # Network repair, diagnostics, and quick connectivity tools.
 
 function Invoke-NetworkCommand {
