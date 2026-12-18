@@ -1,4 +1,4 @@
-# diagnostics.ps1
+﻿# diagnostics.ps1
 # Deep Windows Diagnostics: BSOD/Minidump analysis, BugCheck/Kernel-Power/WHEA events,
 # SMART disk health, Device Manager faults, stopped auto services, top processes, and pending reboot checks.
 
@@ -306,6 +306,28 @@ function Invoke-DeepSystemDiagnostics {
     }
     catch { }
 
+    # 6c. Pagefile Exhaustion & Suspicious Scheduled Tasks
+    try {
+        foreach ($pf in @(Get-CimInstance -ClassName Win32_PageFileUsage -ErrorAction SilentlyContinue)) {
+            if ($pf.AllocatedBaseSize -gt 0) {
+                $pfPct = [math]::Round(($pf.CurrentUsage / $pf.AllocatedBaseSize) * 100, 0)
+                if ($pfPct -ge 85) {
+                    & $addAlert 'WARN' 'Memory' "Pagefile usage critical ($pfPct% of $($pf.AllocatedBaseSize) MB)" 'Increase pagefile or close memory-leaking processes.' 10
+                }
+            }
+        }
+        if (Get-Command Get-ScheduledTask -ErrorAction SilentlyContinue) {
+            $suspTasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object {
+                $_.State -ne 'Disabled' -and ($_.Actions | Where-Object { $_.Execute -match '\\Temp\\|\\Users\\Public\\' })
+            })
+            if ($suspTasks.Count -gt 0) {
+                $tNames = ($suspTasks | Select-Object -First 3 -ExpandProperty TaskName) -join ', '
+                & $addAlert 'WARN' 'Security' "$($suspTasks.Count) scheduled task(s) run from Temp/Public ($tNames)" 'Inspect Autoruns or Task Scheduler for unwanted persistence.' 8
+            }
+        }
+    }
+    catch { }
+
     # 7. Top Resource-Consuming Processes
     & $log 'Collecting top processes by Memory & CPU...' 'INFO'
     try {
@@ -387,4 +409,73 @@ function Export-DiagnosticsReport {
     }
     [System.IO.File]::WriteAllText($OutPath, $sb.ToString(), [System.Text.UTF8Encoding]::new($true))
     return $OutPath
+}
+
+function Export-DiagnosticsHtmlReport {
+    param(
+        [Parameter(Mandatory)][psobject]$Report,
+        [Parameter(Mandatory)][string]$OutHtmlPath,
+        [string]$AiSummary = ''
+    )
+    $scoreColor = if ($Report.Score -ge 85) { '#4ADE80' } elseif ($Report.Score -ge 60) { '#FBBF24' } else { '#F87171' }
+    $alertRows = ($Report.Alerts | ForEach-Object {
+        $c = switch ($_.Severity) { 'CRITICAL' { '#F87171' } 'WARN' { '#FBBF24' } default { '#4ADE80' } }
+        "<tr><td style='color:$c;font-weight:bold'>$([System.Net.WebUtility]::HtmlEncode($_.Severity))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Category))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Issue))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Action))</td></tr>"
+    }) -join "`n"
+    $crashRows = ($Report.Crashes | ForEach-Object {
+        "<tr><td>$([System.Net.WebUtility]::HtmlEncode($_.Time))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Source))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Code))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Details))</td></tr>"
+    }) -join "`n"
+    $hwRows = ($Report.Hardware | ForEach-Object {
+        "<tr><td>$([System.Net.WebUtility]::HtmlEncode($_.Component))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Name))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Status))</td><td>$([System.Net.WebUtility]::HtmlEncode($_.Details))</td></tr>"
+    }) -join "`n"
+    $aiBlock = if ($AiSummary) { "<div class='card'><h3>AI Diagnostic Agent Summary</h3><pre>$([System.Net.WebUtility]::HtmlEncode($AiSummary))</pre></div>" } else { '' }
+
+    $html = @"
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TechFlex Diagnostics - $env:COMPUTERNAME</title>
+<style>
+body{font-family:'Segoe UI',sans-serif;background:#0F172A;color:#F8FAFC;margin:28px;line-height:1.5}
+.hdr{display:flex;justify-content:space-between;align-items:center;background:#1E293B;padding:20px 24px;border-radius:12px;border:1px solid #334155}
+.score{font-size:36px;font-weight:800;color:$scoreColor}
+.card{background:#1E293B;border:1px solid #334155;border-radius:10px;padding:16px 20px;margin-top:18px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+th,td{border-bottom:1px solid #334155;padding:8px 10px;text-align:left}
+th{color:#38BDF8;font-weight:600}
+pre{white-space:pre-wrap;color:#CBD5E1;font-family:Consolas,monospace;font-size:12.5px}
+</style></head>
+<body>
+<div class="hdr">
+  <div><h1 style="margin:0;color:#38BDF8">TechFlex Toolkit — System Diagnostics Report</h1><div style="color:#94A3B8">Host: $env:COMPUTERNAME | Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')</div></div>
+  <div class="score">$($Report.Score)/100 <span style="font-size:14px">($($Report.Verdict))</span></div>
+</div>
+$aiBlock
+<div class="card"><h3>Alerts &amp; Recommendations</h3><table><tr><th>Severity</th><th>Category</th><th>Issue</th><th>Recommended Action</th></tr>$alertRows</table></div>
+<div class="card"><h3>BSOD &amp; Crash Events</h3><table><tr><th>Time</th><th>Source</th><th>Code</th><th>Details</th></tr>$crashRows</table></div>
+<div class="card"><h3>Hardware, Storage &amp; SMART</h3><table><tr><th>Component</th><th>Name</th><th>Status</th><th>Details</th></tr>$hwRows</table></div>
+</body></html>
+"@
+    [System.IO.File]::WriteAllText($OutHtmlPath, $html, [System.Text.UTF8Encoding]::new($false))
+    return $OutHtmlPath
+}
+
+function Get-TopRecentEventErrors {
+    $since = (Get-Date).AddHours(-24)
+    $all = @()
+    foreach ($logName in @('System', 'Application')) {
+        try {
+            $evs = Get-WinEvent -FilterHashtable @{ LogName = $logName; Level = 1, 2; StartTime = $since } -MaxEvents 200 -ErrorAction SilentlyContinue
+            if ($evs) { $all += $evs }
+        } catch { }
+    }
+    return @($all | Group-Object { "$($_.LogName) | $($_.ProviderName) | ID $($_.Id)" } | Sort-Object Count -Descending | Select-Object -First 15 @{N='Count';E={$_.Count}}, @{N='Source';E={$_.Name}})
+}
+
+function Get-DomainEntraJoinStatus {
+    $raw = (& dsregcmd.exe /status 2>$null) | Out-String
+    $res = [ordered]@{ DomainJoined = 'Unknown'; AzureAdJoined = 'Unknown'; TenantName = 'N/A' }
+    if ($raw -match 'DomainJoined\s*:\s*(\S+)') { $res.DomainJoined = $Matches[1] }
+    if ($raw -match 'AzureAdJoined\s*:\s*(\S+)') { $res.AzureAdJoined = $Matches[1] }
+    if ($raw -match 'TenantName\s*:\s*(.+)') { $res.TenantName = $Matches[1].Trim() }
+    return [PSCustomObject]$res
 }

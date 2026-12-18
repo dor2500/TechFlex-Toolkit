@@ -187,3 +187,30 @@ function Enable-AllFirewallProfiles {
         if ($LogCallback) { & $LogCallback "Failed to enable Firewall: $($_.Exception.Message)" 'ERR' }
     }
 }
+
+function Get-RdpHealthAudit {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log '=== Auditing Remote Desktop (RDP) Health & Security ===' 'INFO'
+    $ts = Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -ErrorAction SilentlyContinue
+    $rdpEnabled = ($ts -and $ts.fDenyTSConnections -eq 0)
+    $nlaReg = Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -ErrorAction SilentlyContinue
+    $nlaEnabled = ($nlaReg -and $nlaReg.UserAuthentication -eq 1)
+    $portOpen = $null -ne (Get-NetTCPConnection -LocalPort 3389 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1)
+    $failedCount = 0
+    try {
+        $failedCount = @(Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = (Get-Date).AddDays(-7) } -MaxEvents 100 -ErrorAction SilentlyContinue).Count
+    } catch { }
+    & $log "  RDP Enabled: $rdpEnabled | NLA Required: $nlaEnabled | TCP/3389 Listening: $portOpen | Failed Logons (7d): $failedCount" $(if ($rdpEnabled -and -not $nlaEnabled) { 'WARN' } else { 'OK' })
+}
+
+function Get-CustomHostsEntries {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $hostsPath = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
+    if (-not (Test-Path -LiteralPath $hostsPath)) { return @() }
+    $entries = @(Get-Content -LiteralPath $hostsPath -ErrorAction SilentlyContinue | Where-Object { $_ -and $_.Trim() -and -not $_.Trim().StartsWith('#') })
+    & $log "Hosts file custom entries found: $($entries.Count)" $(if ($entries.Count -gt 0) { 'WARN' } else { 'OK' })
+    foreach ($e in $entries) { & $log "  $e" 'INFO' }
+    return $entries
+}

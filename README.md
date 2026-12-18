@@ -70,13 +70,13 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - **Single-Screen Health Dashboard:** Health Score (`0–100`), KPI strip, and a 2×2 live grid for Alerts, BSOD/Crash Events, Hardware/SMART, and Top Processes.
 - **BSOD & Crash Forensics:** Scans `C:\Windows\Minidump\*.dmp` & `MEMORY.DMP`, parses `BugCheck 1001` hex stop codes with built-in root-cause translation (e.g., `0x00000116 VIDEO_TDR_FAILURE`, `0x00000124 WHEA_UNCORRECTABLE_ERROR`), `Kernel-Power 41` unexpected shutdowns, `WHEA-Logger` hardware errors, and `AppCrash 1000` events.
 - **Hardware, Storage & Internals:** Physical disk SMART health/temperature/wear (`Get-PhysicalDisk` / `Get-StorageReliabilityCounter`), low disk space alerts, Device Manager faults (`ConfigManagerErrorCode != 0`), stopped automatic services, pending reboot detection, and top CPU/RAM processes.
-- **One-Click Report Export:** Saves a full diagnostic `.txt` report next to the toolkit.
+- **One-Click Report Export (`TXT` + Printable `HTML`):** Saves a full diagnostic `.txt` or Dark-Mode `.html` report next to the toolkit, plus **Domain / Entra ID** (`dsregcmd`) status and **24h Grouped Event Errors**.
 
 ### 🔌 Network Repair & Diagnostics (`modules/network.ps1`)
 - **Release IP** (`ipconfig /release`) & **Renew IP** (`ipconfig /renew`)
 - **Flush DNS** (`ipconfig /flushdns`)
 - **Full Network Reset Combo** (`release` → `renew` → `flushdns` → `netsh winsock reset` → `netsh int ip reset`)
-- **Quick Ping Test** (`8.8.8.8`, `1.1.1.1`, and detected Default Gateway)
+- **Quick Ping Test** (`8.8.8.8`, `1.1.1.1`, and detected Default Gateway), **DNS Latency Benchmark** (`1.1.1.1` / `8.8.8.8` / `9.9.9.9` + 1-Click Switch), **Wi-Fi Signal & Packet-Loss Triage**, and **Listening TCP Ports -> Process Mapper**.
 - **Network Connections** shortcut (`ncpa.cpl`) + live active adapters table.
 
 ### 📦 Hybrid Software & Microsoft Store Engine (`modules/apps.ps1`)
@@ -95,7 +95,7 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - Powered by the integrated [dor2500/office-installer](https://github.com/dor2500/office-installer) engine and official Microsoft **Office Deployment Tool (ODT)**.
 - Supports **Office 2013, 2016, 2019, 2021, 2024, and Microsoft 365**.
 - Choose **Hebrew (`he-il`)**, **English (`en-us`)**, or **Both**, **64-bit / 32-bit**, **Online Install (`/configure`)**, **Download Offline (`/download`)**, **Offline Install**, and an optional **Product Key (`PIDKEY` + `AUTOACTIVATE`)**.
-- Includes **Preview XML** and **Remove / Scrub Existing Office** (`<Remove All="TRUE" />`).
+- Includes **Preview XML**, **Quick / Online Repair** (`OfficeClickToRun.exe`), and **Remove / Scrub Existing Office** (`<Remove All="TRUE" />`).
 
 ### 💿 Windows & Server ISO Downloader + USB Creator (`modules/iso.ps1`)
 - **Official Microsoft ISO Catalog:** Supports **Windows 11** (Exact Builds: `Latest`, `26H2`, `25H2`, `24H2 26100.2894 / 26100.1742`, `23H2 22631.4602 / 22631.2861`, `22H2`, `21H2` + live `Fido` Fetch), **Windows 10** (`22H2`–`1909`), **Windows 8.1**, and **Windows Server 2025, 2022, 2019, 2016, 2012 R2**.
@@ -114,14 +114,14 @@ irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | ie
 - **Startup Manager & Local Users:** Inspect and remove unwanted Startup items, view local users/admins, and create new local Administrator accounts.
 
 ### 💾 Backup, Restore Point & Migration (`modules/backup.ps1`)
-- **Multi-Threaded User Profile Backup (`robocopy /MT:8`):** Backs up Desktop, Documents, Downloads, Pictures, and Chrome / Microsoft Edge / Firefox bookmarks.
+- **All-in-One Pre-Format Rescue Bundle:** 1-click full migration folder combining User Profile + Drivers + BitLocker Keys + Wi-Fi + Mapped Drives/Printers + Installed Apps + `winget export` + Windows License/OA3 key.
 - **System Restore Point, BitLocker Recovery Keys, `winget export` JSON, Installed Apps CSV & Saved Wi-Fi Profiles Export:** 1-click migration prep before OS reinstalls.
 
 ### 🔄 Windows & App Update Control (`modules/updates.ps1`)
 - **Pause Windows Updates (35 Days) / Resume**, **Block / Allow Automatic Driver Updates**, **Disable Automatic Reboots**, **Pin `TargetReleaseVersion` (`24H2`/`25H2`)**, and **1-Click `winget upgrade --all`**.
 
 ### 🦀 Native Rust Desktop UI (`rust-ui/`)
-- Includes a native **Rust (`eframe` / `egui`)** desktop GUI (`TechFlex-Toolkit-Rust.exe`) alongside the PowerShell WPF GUI, with full Hebrew font support, live `request_repaint()` console + `Copy Log`, `CmdHub`, `Custom ISO / USB` builder, `Office` (`ODT2013` + Lang/Arch), and streaming of all `modules/*.ps1` actions.
+- Includes a native **Rust (`eframe` / `egui`)** desktop GUI (`TechFlex-Toolkit-Rust.exe`) alongside the PowerShell WPF GUI, with full Hebrew font support, live `request_repaint()` console + `mm:ss` timer + progress bar + `Copy Log`, keyboard shortcuts (`F5`, `Ctrl+L`, `Ctrl+1..9`), RTL sidebar, `CmdHub`, `Custom ISO / USB` builder, `Office` (`ODT2013` + Repair), and streaming of all `modules/*.ps1` actions.
 
 ### ⌨️ CMD & PowerShell Technician Hub (`modules/cmdhub.ps1`)
 - **69+ Categorized Windows CMD & PowerShell Commands:** Filter by 7 categories (`Network & DNS`, `System & Hardware`, `Repair & Disk`, `Processes & Services`, `Event Logs & Updates`, `Security & Firewall`, `Packages & PowerShell`) or search by keyword, run in 1 click with live output, or execute any custom CMD/PowerShell command.

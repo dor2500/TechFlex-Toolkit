@@ -32,6 +32,7 @@ fn ps_quote(s: &str) -> String {
 struct SharedState {
     logs: Vec<String>,
     is_running: bool,
+    task_started: Option<std::time::Instant>,
     status: String,
     computer_name: String,
     ipv4: String,
@@ -108,8 +109,9 @@ impl TechFlexRustApp {
         cc.egui_ctx.set_fonts(fonts);
 
         let shared = Arc::new(Mutex::new(SharedState {
-            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.5.14) | Root: {}", app_root.display())],
+            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.5.15) | Root: {}", app_root.display())],
             is_running: false,
+            task_started: None,
             status: "Ready".to_string(),
             computer_name: std::env::var("COMPUTERNAME").unwrap_or_else(|_| "WORKSTATION".into()),
             ipv4: "...".to_string(),
@@ -164,6 +166,7 @@ impl TechFlexRustApp {
                 return;
             }
             st.is_running = true;
+            st.task_started = Some(std::time::Instant::now());
             st.status = format!("Running: {}", lbl);
             st.logs.push(format!("[INFO] >>> {}", lbl));
         }
@@ -231,6 +234,7 @@ impl TechFlexRustApp {
                         st.status = "Finished (Warnings)".to_string();
                     }
                     st.is_running = false;
+                    st.task_started = None;
                     ctx.request_repaint();
                 }
                 Err(e) => {
@@ -238,6 +242,7 @@ impl TechFlexRustApp {
                     st.logs.push(format!("[ERR] Failed to launch PowerShell: {}", e));
                     st.status = "Error".to_string();
                     st.is_running = false;
+                    st.task_started = None;
                     ctx.request_repaint();
                 }
             }
@@ -284,13 +289,40 @@ impl eframe::App for TechFlexRustApp {
         }
         ctx.request_repaint_after(std::time::Duration::from_millis(200));
 
+        // Keyboard shortcuts: F5 refresh, Ctrl+L clear, Ctrl+1..9 switch tabs
+        let (f5, ctrl_l, num_key) = ctx.input(|i| {
+            let f5 = i.key_pressed(egui::Key::F5);
+            let ctrl_l = i.modifiers.ctrl && i.key_pressed(egui::Key::L);
+            let mut n = None;
+            if i.modifiers.ctrl {
+                let keys = [
+                    egui::Key::Num1, egui::Key::Num2, egui::Key::Num3,
+                    egui::Key::Num4, egui::Key::Num5, egui::Key::Num6,
+                    egui::Key::Num7, egui::Key::Num8, egui::Key::Num9,
+                ];
+                for (idx, k) in keys.iter().enumerate() {
+                    if i.key_pressed(*k) { n = Some(idx); break; }
+                }
+            }
+            (f5, ctrl_l, n)
+        });
+        if f5 { self.refresh_sysinfo(); }
+        if ctrl_l { self.shared.lock().unwrap().logs.clear(); }
+        if let Some(idx) = num_key {
+            let tabs = [
+                Tab::Network, Tab::Diagnostics, Tab::Software, Tab::Office,
+                Tab::IsoUsb, Tab::Drivers, Tab::Security, Tab::Backup, Tab::CmdHub,
+            ];
+            if let Some(t) = tabs.get(idx) { self.active_tab = *t; }
+        }
+
         let he = self.lang_he;
 
         // TOP HEADER
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.heading(egui::RichText::new("TechFlex Toolkit v1.5.14 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
+                ui.heading(egui::RichText::new("TechFlex Toolkit v1.5.15 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button(if he { "English / EN" } else { "עברית / HE" }).clicked() {
                         self.lang_he = !self.lang_he;
@@ -325,14 +357,20 @@ impl eframe::App for TechFlexRustApp {
         });
 
         // BOTTOM LIVE CONSOLE
-        egui::TopBottomPanel::bottom("console").resizable(true).min_height(150.0).show(ctx, |ui| {
-            let (logs, status, running) = {
+        egui::TopBottomPanel::bottom("console").resizable(true).min_height(155.0).show(ctx, |ui| {
+            let (logs, status, running, started) = {
                 let st = self.shared.lock().unwrap();
-                (st.logs.clone(), st.status.clone(), st.is_running)
+                (st.logs.clone(), st.status.clone(), st.is_running, st.task_started)
             };
             ui.horizontal(|ui| {
                 ui.label(egui::RichText::new(if he { "קונסולת ביצוע חיה" } else { "Live Execution Console" }).strong());
-                if running { ui.spinner(); }
+                if running {
+                    ui.spinner();
+                    if let Some(t0) = started {
+                        let secs = t0.elapsed().as_secs();
+                        ui.label(egui::RichText::new(format!("{:02}:{:02}", secs / 60, secs % 60)).monospace().color(egui::Color32::from_rgb(56, 189, 248)));
+                    }
+                }
                 ui.label(status);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button(if he { "נקה לוג" } else { "Clear" }).clicked() {
@@ -343,6 +381,10 @@ impl eframe::App for TechFlexRustApp {
                     }
                 });
             });
+            if running {
+                let t = started.map(|s| (s.elapsed().as_secs_f32() * 0.6) % 1.0).unwrap_or(0.5);
+                ui.add(egui::ProgressBar::new(t).desired_height(4.0).animate(true));
+            }
             egui::ScrollArea::vertical().stick_to_bottom(true).max_height(140.0).show(ui, |ui| {
                 for line in logs.iter().rev().take(200).rev() {
                     let color = if line.contains("[OK]") {
@@ -359,22 +401,23 @@ impl eframe::App for TechFlexRustApp {
             });
         });
 
-        // LEFT SIDEBAR
-        egui::SidePanel::left("sidebar").min_width(210.0).show(ctx, |ui| {
+        // SIDEBAR (Right in Hebrew RTL, Left in English LTR)
+        let nav_items = [
+            (Tab::Network, if he { "רשת ואבחון" } else { "Network & Ping" }),
+            (Tab::Diagnostics, if he { "אבחון עומק + AI" } else { "Deep Diagnostics + AI" }),
+            (Tab::Software, if he { "תוכנות + winstall" } else { "Software + winstall" }),
+            (Tab::Office, if he { "חבילות אופיס" } else { "Microsoft Office" }),
+            (Tab::IsoUsb, if he { "Windows ISO ו-USB" } else { "Windows ISO & USB" }),
+            (Tab::Drivers, if he { "דרייברים וחומרה" } else { "Drivers & Hardware" }),
+            (Tab::Security, if he { "אבטחה ו-Startup" } else { "Security & Startup" }),
+            (Tab::Backup, if he { "גיבוי והעברה" } else { "Backup & Migration" }),
+            (Tab::CmdHub, if he { "פקודות CMD / PS" } else { "CMD & PowerShell Hub" }),
+            (Tab::Offline, if he { "תיקיית אופליין" } else { "Offline Repository" }),
+            (Tab::SystemUpdates, if he { "מערכת, עדכונים ודיבלוט" } else { "System, Updates & Debloat" }),
+        ];
+        let side_panel = if he { egui::SidePanel::right("sidebar") } else { egui::SidePanel::left("sidebar") };
+        side_panel.min_width(210.0).show(ctx, |ui| {
             ui.add_space(8.0);
-            let nav_items = [
-                (Tab::Network, if he { "רשת ואבחון" } else { "Network & Ping" }),
-                (Tab::Diagnostics, if he { "אבחון עומק + AI" } else { "Deep Diagnostics + AI" }),
-                (Tab::Software, if he { "תוכנות + winstall" } else { "Software + winstall" }),
-                (Tab::Office, if he { "חבילות אופיס" } else { "Microsoft Office" }),
-                (Tab::IsoUsb, if he { "Windows ISO ו-USB" } else { "Windows ISO & USB" }),
-                (Tab::Drivers, if he { "דרייברים וחומרה" } else { "Drivers & Hardware" }),
-                (Tab::Security, if he { "אבטחה ו-Startup" } else { "Security & Startup" }),
-                (Tab::Backup, if he { "גיבוי והעברה" } else { "Backup & Migration" }),
-                (Tab::CmdHub, if he { "פקודות CMD / PS" } else { "CMD & PowerShell Hub" }),
-                (Tab::Offline, if he { "תיקיית אופליין" } else { "Offline Repository" }),
-                (Tab::SystemUpdates, if he { "מערכת, עדכונים ודיבלוט" } else { "System, Updates & Debloat" }),
-            ];
             for (tab, label) in nav_items {
                 if ui.selectable_label(self.active_tab == tab, label).clicked() {
                     self.active_tab = tab;
@@ -395,6 +438,12 @@ impl eframe::App for TechFlexRustApp {
                             if ui.button("Flush DNS").clicked() { self.run_ps("Flush DNS", "Invoke-NetFlushDNS -LogCallback $logCb".into()); }
                             if ui.button("Full Network Reset").clicked() { self.run_ps("Full Network Reset", "Invoke-NetFullReset -LogCallback $logCb".into()); }
                             if ui.button("Quick Ping Test").clicked() { self.run_ps("Ping Test", "Invoke-NetPingTest -LogCallback $logCb".into()); }
+                            if ui.button("DNS Benchmark").clicked() { self.run_ps("DNS Benchmark", "Invoke-DnsLatencyBenchmark -LogCallback $logCb | Out-Null".into()); }
+                            if ui.button("Apply Cloudflare DNS (1.1.1.1)").clicked() { self.run_ps("Set DNS 1.1.1.1", "Set-PrimaryDnsPreset -Preset Cloudflare -LogCallback $logCb | Out-Null".into()); }
+                            if ui.button("Apply Google DNS (8.8.8.8)").clicked() { self.run_ps("Set DNS 8.8.8.8", "Set-PrimaryDnsPreset -Preset Google -LogCallback $logCb | Out-Null".into()); }
+                            if ui.button("Reset DNS to DHCP").clicked() { self.run_ps("Reset DNS DHCP", "Set-PrimaryDnsPreset -Preset DHCP -LogCallback $logCb | Out-Null".into()); }
+                            if ui.button("Wi-Fi Signal & Packet Loss").clicked() { self.run_ps("Wi-Fi & Loss", "Invoke-WifiSignalAndLossCheck -LogCallback $logCb".into()); }
+                            if ui.button("Listening TCP Ports").clicked() { self.run_ps("Listening Ports", "Get-ListeningTcpPortsWithProcess | ForEach-Object { Write-Host \"Port $($_.Port) ($($_.Address)) -> $($_.ProcessName) [PID $($_.PID)]\" }".into()); }
                             if ui.button("ncpa.cpl").clicked() { let _ = Command::new("cmd").args(["/c", "start", "ncpa.cpl"]).creation_flags(CREATE_NO_WINDOW).spawn(); }
                         });
                     }
@@ -409,6 +458,18 @@ impl eframe::App for TechFlexRustApp {
                             }
                             if ui.button(if he { "סרוק ותקן אוטומטית" } else { "Auto-Fix Issues" }).clicked() {
                                 self.run_ps("Auto-Fix", "$r = Invoke-DeepSystemDiagnostics -LogCallback $logCb; $f = @(Get-FixableSystemIssues -DiagReport $r -LogCallback $logCb); if ($f.Count -gt 0) { Invoke-AutoFixPlan -Fixes $f -LogCallback $logCb }".into());
+                            }
+                            if ui.button(if he { "ייצא דוח HTML" } else { "Export HTML Report" }).clicked() {
+                                let out = ps_quote(&self.app_root.join("TechFlex-Diagnostics.html").display().to_string());
+                                let root = ps_quote(&self.app_root.display().to_string());
+                                let lang = if he { "he" } else { "en" };
+                                self.run_ps("HTML Report", format!("$r = Invoke-DeepSystemDiagnostics -LogCallback $logCb; $a = Invoke-AiDiagnosticAgent -AppRoot '{}' -Report $r -Lang '{}' -LogCallback $logCb; $p = Export-DiagnosticsHtmlReport -Report $r -OutHtmlPath '{}' -AiSummary $a.SummaryText; Start-Process $p; Write-Host \"[OK] Opened $p\"", root, lang, out));
+                            }
+                            if ui.button("Domain / Entra Status").clicked() {
+                                self.run_ps("Domain / Entra", "$d = Get-DomainEntraJoinStatus; Write-Host \"DomainJoined: $($d.DomainJoined) | AzureAdJoined: $($d.AzureAdJoined) | Tenant: $($d.TenantName)\"".into());
+                            }
+                            if ui.button("Top 24h Event Errors").clicked() {
+                                self.run_ps("Top 24h Errors", "Get-TopRecentEventErrors | ForEach-Object { Write-Host \"[$($_.Count)x] $($_.Source)\" }".into());
                             }
                         });
                         ui.add_space(8.0);
@@ -433,6 +494,9 @@ impl eframe::App for TechFlexRustApp {
                             }
                             if ui.button(if he { "תקן / התקן WinGet" } else { "Repair WinGet" }).clicked() {
                                 self.run_ps("Repair WinGet", "Repair-WinGetEnvironment -LogCallback $logCb | Out-Null".into());
+                            }
+                            if ui.button(if he { "תקן Microsoft Store" } else { "Repair MS Store" }).clicked() {
+                                self.run_ps("Repair Store", "Invoke-RepairMicrosoftStore -LogCallback $logCb | Out-Null".into());
                             }
                         });
                         ui.add_space(8.0);
@@ -486,6 +550,12 @@ impl eframe::App for TechFlexRustApp {
                             }
                             if ui.button("Scrub Existing Office").clicked() {
                                 self.run_ps("Scrub Office", "Invoke-TechFlexOfficeScrub -WorkDir (Join-Path $env:TEMP 'TechFlexOffice') -LogCallback $logCb".into());
+                            }
+                            if ui.button("Quick Repair Office").clicked() {
+                                self.run_ps("Office Quick Repair", "Invoke-OfficeRepair -RepairType QuickRepair -LogCallback $logCb | Out-Null".into());
+                            }
+                            if ui.button("Online Repair Office").clicked() {
+                                self.run_ps("Office Online Repair", "Invoke-OfficeRepair -RepairType FullRepair -LogCallback $logCb | Out-Null".into());
                             }
                         });
                     }
@@ -574,6 +644,8 @@ impl eframe::App for TechFlexRustApp {
                             if ui.button("Defender Quick Scan").clicked() { self.run_ps("Defender Scan", "Invoke-DefenderQuickScan -LogCallback $logCb".into()); }
                             if ui.button("Enable All Firewalls").clicked() { self.run_ps("Enable Firewalls", "Enable-AllFirewallProfiles -LogCallback $logCb".into()); }
                             if ui.button("Security Summary").clicked() { self.run_ps("Security Summary", "$s = Get-SecurityStatusSummary; Write-Host \"Defender: $($s.Defender) | Firewall: $($s.Firewall) | BitLocker: $($s.BitLocker)\"".into()); }
+                            if ui.button("RDP Health Audit").clicked() { self.run_ps("RDP Audit", "Get-RdpHealthAudit -LogCallback $logCb".into()); }
+                            if ui.button("Inspect Hosts File").clicked() { self.run_ps("Hosts Audit", "Get-CustomHostsEntries -LogCallback $logCb | Out-Null".into()); }
                         });
                     }
                     Tab::Backup => {
@@ -587,6 +659,18 @@ impl eframe::App for TechFlexRustApp {
                             if ui.button("Export Installed Apps CSV").clicked() {
                                 let out = ps_quote(&self.app_root.join("InstalledApps.csv").display().to_string());
                                 self.run_ps("Export Apps", format!("Export-InstalledAppsList -OutCsvPath '{}' -LogCallback $logCb", out));
+                            }
+                            if ui.button("Export BitLocker Keys").clicked() {
+                                let out = ps_quote(&self.app_root.join("BitLockerKeys.txt").display().to_string());
+                                self.run_ps("BitLocker Keys", format!("Export-BitLockerRecoveryKeys -OutTxtPath '{}' -LogCallback $logCb", out));
+                            }
+                            if ui.button("Export WinGet JSON").clicked() {
+                                let out = ps_quote(&self.app_root.join("winget-packages.json").display().to_string());
+                                self.run_ps("WinGet Export", format!("Export-WingetBundleJson -OutJsonPath '{}' -LogCallback $logCb", out));
+                            }
+                            if ui.button(if he { "חבילת גיבוי מלאה לפני פרמוט" } else { "Full Pre-Format Rescue Bundle" }).clicked() {
+                                let out = ps_quote(&self.app_root.display().to_string());
+                                self.run_ps("Pre-Format Rescue", format!("Invoke-PreFormatRescueBundle -TargetRoot '{}' -LogCallback $logCb", out));
                             }
                         });
                     }
@@ -638,8 +722,15 @@ impl eframe::App for TechFlexRustApp {
                             if ui.button("Block Driver Updates").clicked() { self.run_ps("Block Driver WU", "Set-DriverUpdatesBlocked -Block $true -LogCallback $logCb".into()); }
                             if ui.button("Disable Auto-Reboot").clicked() { self.run_ps("Disable Auto-Reboot", "Set-NoAutoRebootPolicy -DisableReboot $true -LogCallback $logCb".into()); }
                             if ui.button("Update All Apps (winget)").clicked() { self.run_ps("winget upgrade --all", "Invoke-WingetUpgradeAll -LogCallback $logCb".into()); }
-                            if ui.button("Clear Temp Cache").clicked() { self.run_ps("Clear Temp", "Invoke-ClearTempCache -LogCallback $logCb".into()); }
+                            if ui.button("Pin Win11 24H2").clicked() { self.run_ps("Pin 24H2", "Set-TargetReleaseVersionPolicy -TargetRelease '24H2' -LogCallback $logCb".into()); }
+                            if ui.button("Pin Win11 25H2").clicked() { self.run_ps("Pin 25H2", "Set-TargetReleaseVersionPolicy -TargetRelease '25H2' -LogCallback $logCb".into()); }
+                            if ui.button("Reset Print Spooler").clicked() { self.run_ps("Reset Spooler", "Invoke-ResetPrintSpooler -LogCallback $logCb".into()); }
+                            if ui.button("NTP Time Sync").clicked() { self.run_ps("Time Sync", "Invoke-TimeSyncRepair -LogCallback $logCb".into()); }
+                            if ui.button("Ultimate Performance Power").clicked() { self.run_ps("Ultimate Power", "Set-TechFlexPowerPlan -Plan UltimatePerformance -LogCallback $logCb".into()); }
+                            if ui.button("Disable Hibernation (Free SSD)").clicked() { self.run_ps("Disable Hibernation", "Set-HibernationEnabled -Enable $false -LogCallback $logCb".into()); }
+                            if ui.button("Deep Cache Cleanup").clicked() { self.run_ps("Deep Cache", "Invoke-DeepCacheCleanup -LogCallback $logCb".into()); }
                             if ui.button("Safe Windows Debloat").clicked() { self.run_ps("Debloat", "Invoke-WindowsDebloat -LogCallback $logCb".into()); }
+                            if ui.button("Restore Debloat Defaults").clicked() { self.run_ps("Restore Debloat", "Restore-WindowsDebloatDefaults -LogCallback $logCb".into()); }
                         });
                     }
                 }

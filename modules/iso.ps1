@@ -1,4 +1,4 @@
-﻿# iso.ps1
+# iso.ps1
 # Official Windows (8.1, 10, 11) & Windows Server (2012 R2 - 2025) ISO Downloader (via Microsoft / Fido)
 # and UEFI-compatible Bootable USB Creator (with automatic >4GB install.wim FAT32 splitting via DISM).
 

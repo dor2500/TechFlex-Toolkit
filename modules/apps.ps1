@@ -417,3 +417,24 @@ function Repair-WinGetEnvironment {
         return $false
     }
 }
+
+function Invoke-RepairMicrosoftStore {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log 'Resetting Microsoft Store cache (wsreset) and re-registering Store Appx...' 'INFO'
+    try {
+        Start-Process -FilePath 'wsreset.exe' -ArgumentList '-i' -WindowStyle Hidden -ErrorAction SilentlyContinue
+        Get-AppxPackage -AllUsers '*WindowsStore*' -ErrorAction SilentlyContinue | ForEach-Object {
+            $manifest = Join-Path $_.InstallLocation 'AppxManifest.xml'
+            if (Test-Path -LiteralPath $manifest) {
+                Add-AppxPackage -DisableDevelopmentMode -Register $manifest -ErrorAction SilentlyContinue
+            }
+        }
+        & $log 'Microsoft Store repair completed.' 'OK'
+        return $true
+    }
+    catch {
+        & $log "Microsoft Store repair error: $($_.Exception.Message)" 'ERR'
+        return $false
+    }
+}

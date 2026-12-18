@@ -1,4 +1,4 @@
-﻿# autorepair.ps1
+# autorepair.ps1
 # Interactive Scan & Auto-Fix engine: detects fixable Windows, service, network, Defender, temp, and integrity issues,
 # presents a clear list to the user, and repairs approved items automatically.
 

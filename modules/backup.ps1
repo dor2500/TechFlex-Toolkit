@@ -187,3 +187,58 @@ function Export-WingetBundleJson {
     & $log "winget export failed (ExitCode: $LASTEXITCODE)." 'WARN'
     return $null
 }
+
+function Export-MappedDrivesAndPrinters {
+    param(
+        [Parameter(Mandatory)][string]$OutTxtPath,
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log 'Exporting mapped network drives, printers & Windows license info...' 'INFO'
+    $sb = [System.Text.StringBuilder]::new()
+    [void]$sb.AppendLine("TechFlex Migration Inventory | Host: $env:COMPUTERNAME | Date: $(Get-Date -Format 'yyyy-MM-dd HH:mm')")
+    [void]$sb.AppendLine('--- MAPPED NETWORK DRIVES ---')
+    try {
+        $maps = @(Get-SmbMapping -ErrorAction SilentlyContinue)
+        if ($maps.Count -eq 0) { [void]$sb.AppendLine('  (None)') }
+        foreach ($m in $maps) { [void]$sb.AppendLine("  $($m.LocalPath) -> $($m.RemotePath) ($($m.Status))") }
+    } catch { }
+    [void]$sb.AppendLine('--- PRINTERS ---')
+    try {
+        foreach ($pr in @(Get-Printer -ErrorAction SilentlyContinue)) {
+            [void]$sb.AppendLine("  $($pr.Name) | Port: $($pr.PortName) | Driver: $($pr.DriverName)")
+        }
+    } catch { }
+    [void]$sb.AppendLine('--- WINDOWS LICENSE / OA3 KEY ---')
+    try {
+        $oa3 = (Get-CimInstance -ClassName SoftwareLicensingService -ErrorAction SilentlyContinue).OA3xOriginalProductKey
+        $lic = Get-CimInstance -ClassName SoftwareLicensingProduct -ErrorAction SilentlyContinue | Where-Object { $_.PartialProductKey -and $_.ApplicationId -eq '55c92734-d682-4d71-983e-d6ec3f16059f' } | Select-Object -First 1
+        if ($lic) { [void]$sb.AppendLine("  Status: $($lic.LicenseStatus) | PartialKey: $($lic.PartialProductKey) | Desc: $($lic.Description)") }
+        if ($oa3) { [void]$sb.AppendLine("  UEFI OA3 Embedded Key: $oa3") }
+    } catch { }
+    [System.IO.File]::WriteAllText($OutTxtPath, $sb.ToString(), [System.Text.UTF8Encoding]::new($true))
+    & $log "Exported drives, printers & license to $OutTxtPath" 'OK'
+    return $OutTxtPath
+}
+
+function Invoke-PreFormatRescueBundle {
+    param(
+        [Parameter(Mandatory)][string]$TargetRoot,
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $bundleDir = Join-Path $TargetRoot ("TechFlex-PreFormat-$($env:COMPUTERNAME)-$(Get-Date -Format 'yyyyMMdd-HHmm')")
+    New-Item -ItemType Directory -Path $bundleDir -Force | Out-Null
+    & $log "=== Starting Full Pre-Format Rescue Bundle -> $bundleDir ===" 'INFO'
+    Invoke-UserProfileBackup -TargetRoot $bundleDir -LogCallback $LogCallback | Out-Null
+    Export-InstalledAppsList -OutCsvPath (Join-Path $bundleDir 'InstalledApps.csv') -LogCallback $LogCallback | Out-Null
+    Export-WifiProfilesBackup -OutTxtPath (Join-Path $bundleDir 'WifiProfiles.txt') -LogCallback $LogCallback | Out-Null
+    Export-BitLockerRecoveryKeys -OutTxtPath (Join-Path $bundleDir 'BitLockerRecoveryKeys.txt') -LogCallback $LogCallback | Out-Null
+    Export-WingetBundleJson -OutJsonPath (Join-Path $bundleDir 'winget-packages.json') -LogCallback $LogCallback | Out-Null
+    Export-MappedDrivesAndPrinters -OutTxtPath (Join-Path $bundleDir 'Drives-Printers-License.txt') -LogCallback $LogCallback | Out-Null
+    if (Get-Command Invoke-BackupAllDrivers -ErrorAction SilentlyContinue) {
+        Invoke-BackupAllDrivers -DestinationDir (Join-Path $bundleDir 'Drivers') -LogCallback $LogCallback
+    }
+    & $log "=== Full Pre-Format Rescue Bundle Complete: $bundleDir ===" 'OK'
+    return $bundleDir
+}

@@ -190,3 +190,65 @@ function Invoke-PowerAction {
         'AdvancedStartup' { Start-Process -FilePath 'shutdown.exe' -ArgumentList '/r /o /t 0' -NoNewWindow }
     }
 }
+
+function Invoke-DeepCacheCleanup {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log '=== Running Deep Cache & Delivery Optimization Cleanup ===' 'INFO'
+    Invoke-ClearTempCache -LogCallback $LogCallback
+    try {
+        if (Get-Command Delete-DeliveryOptimizationCache -ErrorAction SilentlyContinue) {
+            Delete-DeliveryOptimizationCache -Force -ErrorAction SilentlyContinue | Out-Null
+            & $log 'Cleared Windows Delivery Optimization cache.' 'OK'
+        }
+    } catch { }
+    foreach ($extra in @(
+        (Join-Path $env:ProgramData 'Microsoft\Windows\WER\ReportArchive'),
+        (Join-Path $env:LOCALAPPDATA 'D3DSCache')
+    )) {
+        if (Test-Path -LiteralPath $extra) {
+            Get-ChildItem -LiteralPath $extra -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+            & $log "Cleaned $extra" 'OK'
+        }
+    }
+    $winOld = Join-Path $env:SystemDrive 'Windows.old'
+    if (Test-Path -LiteralPath $winOld) {
+        & $log 'Notice: C:\Windows.old exists on disk (use Disk Cleanup / cleanmgr to reclaim space).' 'WARN'
+    }
+}
+
+function Invoke-TimeSyncRepair {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log 'Starting Windows Time service and forcing NTP sync...' 'INFO'
+    try { Start-Service -Name 'w32time' -ErrorAction SilentlyContinue } catch { }
+    Invoke-SystemCommandStreamed -FilePath 'w32tm.exe' -Arguments '/resync /force' -LogCallback $LogCallback | Out-Null
+    Invoke-SystemCommandStreamed -FilePath 'w32tm.exe' -Arguments '/query /status' -LogCallback $LogCallback | Out-Null
+}
+
+function Set-TechFlexPowerPlan {
+    param(
+        [ValidateSet('Balanced', 'HighPerformance', 'UltimatePerformance')][string]$Plan = 'HighPerformance',
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $guid = switch ($Plan) {
+        'Balanced'            { '381b4222-f694-41f0-9685-ff5bb260df2e' }
+        'HighPerformance'     { '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' }
+        'UltimatePerformance' {
+            & powercfg.exe /duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null | Out-Null
+            $list = (& powercfg.exe /list 2>$null) | Out-String
+            if ($list -match '([a-f0-9\-]{36})\s+\(Ultimate Performance\)') { $Matches[1] } else { '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' }
+        }
+    }
+    & powercfg.exe /setactive $guid 2>&1 | Out-Null
+    & $log "Active power plan set to $Plan ($guid)." 'OK'
+}
+
+function Set-HibernationEnabled {
+    param([bool]$Enable = $false, [scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $arg = if ($Enable) { '/h on' } else { '/h off' }
+    & powercfg.exe $arg 2>&1 | Out-Null
+    & $log $(if ($Enable) { 'Hibernation enabled (hiberfil.sys active).' } else { 'Hibernation disabled (hiberfil.sys removed to free SSD space).' }) 'OK'
+}

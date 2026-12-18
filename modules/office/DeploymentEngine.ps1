@@ -1,4 +1,4 @@
-﻿# DeploymentEngine.ps1
+# DeploymentEngine.ps1
 # Handles ODT download/extraction and Office installation execution (ODT C2R and Legacy MSI).
 
 function Test-IsAdministrator {

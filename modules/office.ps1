@@ -97,3 +97,28 @@ function Invoke-TechFlexOfficeScrub {
         return $proc.ExitCode
     }
 }
+
+function Invoke-OfficeRepair {
+    param(
+        [ValidateSet('QuickRepair', 'FullRepair')][string]$RepairType = 'QuickRepair',
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $c2r = Join-Path $env:CommonProgramFiles 'microsoft shared\ClickToRun\OfficeClickToRun.exe'
+    if (-not (Test-Path -LiteralPath $c2r)) {
+        & $log 'Office ClickToRun executable not found on this PC.' 'WARN'
+        return -1
+    }
+    $plat = if ([Environment]::Is64BitOperatingSystem) { 'x64' } else { 'x86' }
+    & $log "Starting Microsoft Office $RepairType ..." 'INFO'
+    $proc = Start-Process -FilePath $c2r -ArgumentList "scenario=Repair platform=$plat culture=en-us RepairType=$RepairType DisplayLevel=False" -PassThru
+    $ticks = 0
+    while (-not $proc.HasExited) {
+        Start-Sleep -Seconds 5
+        $ticks += 5
+        if ($ticks % 15 -eq 0) { & $log "  Office $RepairType in progress... (${ticks}s)" 'INFO' }
+    }
+    $proc.WaitForExit()
+    & $log "Office $RepairType finished with ExitCode: $($proc.ExitCode)" $(if ($proc.ExitCode -eq 0) { 'OK' } else { 'WARN' })
+    return $proc.ExitCode
+}

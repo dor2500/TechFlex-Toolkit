@@ -137,3 +137,107 @@ function Invoke-NetPingTest {
 function Open-NetworkConnections {
     Start-Process -FilePath 'ncpa.cpl'
 }
+
+function Invoke-DnsLatencyBenchmark {
+    param([scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log '=== Running DNS Resolver Latency Benchmark ===' 'INFO'
+    $resolvers = @(
+        @{ Name = 'Cloudflare'; IP = '1.1.1.1' },
+        @{ Name = 'Google';     IP = '8.8.8.8' },
+        @{ Name = 'Quad9';      IP = '9.9.9.9' }
+    )
+    $results = @()
+    foreach ($r in $resolvers) {
+        $times = @()
+        foreach ($dom in @('microsoft.com', 'github.com', 'cloudflare.com')) {
+            $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            try {
+                Resolve-DnsName -Name $dom -Server $r.IP -Type A -DnsOnly -QuickTimeout -ErrorAction Stop | Out-Null
+                $sw.Stop()
+                $times += $sw.ElapsedMilliseconds
+            }
+            catch { $sw.Stop() }
+        }
+        $avg = if ($times.Count -gt 0) { [math]::Round(($times | Measure-Object -Average).Average, 1) } else { 9999 }
+        $results += [PSCustomObject]@{ Name = $r.Name; IP = $r.IP; AvgMs = $avg; Hits = $times.Count }
+        $lvl = if ($avg -lt 40) { 'OK' } elseif ($avg -lt 150) { 'INFO' } else { 'WARN' }
+        & $log "  $($r.Name) ($($r.IP)): ${avg} ms ($($times.Count)/3 resolved)" $lvl
+    }
+    $best = $results | Sort-Object AvgMs | Select-Object -First 1
+    if ($best -and $best.AvgMs -lt 9999) {
+        & $log "Fastest DNS: $($best.Name) ($($best.IP)) @ $($best.AvgMs) ms" 'OK'
+    }
+    return $results
+}
+
+function Set-PrimaryDnsPreset {
+    param(
+        [ValidateSet('Cloudflare', 'Google', 'DHCP')][string]$Preset = 'Cloudflare',
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $net = Get-PrimaryNetworkAdapterInfo
+    if (-not $net -or -not $net.InterfaceAlias) {
+        & $log 'No active primary network adapter found.' 'ERR'
+        return $false
+    }
+    try {
+        if ($Preset -eq 'DHCP') {
+            Set-DnsClientServerAddress -InterfaceAlias $net.InterfaceAlias -ResetServerAddresses -ErrorAction Stop
+            & $log "Reset DNS to DHCP on $($net.InterfaceAlias)." 'OK'
+        } else {
+            $ips = if ($Preset -eq 'Google') { @('8.8.8.8', '8.8.4.4') } else { @('1.1.1.1', '1.0.0.1') }
+            Set-DnsClientServerAddress -InterfaceAlias $net.InterfaceAlias -ServerAddresses $ips -ErrorAction Stop
+            & $log "Applied $Preset DNS ($($ips -join ', ')) on $($net.InterfaceAlias)." 'OK'
+        }
+        return $true
+    }
+    catch {
+        & $log "Failed updating DNS: $($_.Exception.Message)" 'ERR'
+        return $false
+    }
+}
+
+function Invoke-WifiSignalAndLossCheck {
+    param([string]$Target = '1.1.1.1', [scriptblock]$LogCallback)
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log '=== Wi-Fi Signal & Packet-Loss Triage ===' 'INFO'
+    $wlan = (& netsh.exe wlan show interfaces 2>$null) | Out-String
+    if ($wlan -match 'SSID\s*:\s*(.+)') {
+        foreach ($line in ($wlan -split "`r?`n" | Where-Object { $_ -match 'SSID|BSSID|Radio type|Channel|Signal|Receive rate|Transmit rate' })) {
+            & $log "  $($line.Trim())" 'INFO'
+        }
+    } else {
+        & $log '  No active Wi-Fi connection (Ethernet or WLAN off).' 'INFO'
+    }
+    $ping = [System.Net.NetworkInformation.Ping]::new()
+    $rtts = @(); $lost = 0
+    try {
+        for ($i = 0; $i -lt 10; $i++) {
+            $rep = $ping.Send($Target, 1000)
+            if ($rep.Status -eq [System.Net.NetworkInformation.IPStatus]::Success) { $rtts += $rep.RoundtripTime } else { $lost++ }
+        }
+    } finally { $ping.Dispose() }
+    $lossPct = [math]::Round(($lost / 10.0) * 100, 0)
+    $avgRtt = if ($rtts.Count -gt 0) { [math]::Round(($rtts | Measure-Object -Average).Average, 1) } else { 0 }
+    $jitter = if ($rtts.Count -gt 1) { $m = ($rtts | Measure-Object -Minimum -Maximum); [math]::Round($m.Maximum - $m.Minimum, 1) } else { 0 }
+    & $log "Ping $Target (10 pkts): Loss=${lossPct}% | Avg=${avgRtt}ms | Jitter=${jitter}ms" $(if ($lossPct -eq 0) { 'OK' } else { 'WARN' })
+}
+
+function Get-ListeningTcpPortsWithProcess {
+    $list = @()
+    try {
+        $conns = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Sort-Object LocalPort -Unique
+        foreach ($c in $conns) {
+            $proc = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue
+            $list += [PSCustomObject]@{
+                Port        = $c.LocalPort
+                Address     = $c.LocalAddress
+                PID         = $c.OwningProcess
+                ProcessName = if ($proc) { $proc.ProcessName } else { 'System' }
+            }
+        }
+    } catch { }
+    return @($list)
+}
