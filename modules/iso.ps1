@@ -23,9 +23,120 @@ $script:MctCatalogUrls = @{
     '10' = 'https://go.microsoft.com/fwlink/?LinkId=841361'
 }
 
+# Windows 10 1607 (build 14393.447, Jan 2017 refresh): the Media Creation Tool ESDs still on Microsoft's server.
+# Taken from Microsoft's own 1607 MCT catalog (Products_20170116.cab) and checked one by one in 2026-12: only files
+# that still download are listed. Each file name ends in its SHA1, which is checked again after the download.
+# Columns: language, architecture, kind (Combined = Home/Pro/Education; CombinedN = the N editions without Media
+# Player; CombinedSL = Home Single Language; CombinedChina = Home China), size, path on fg.ds.b1.download.windowsupdate.com.
+$script:Win10_1607Esd = @'
+ar-sa x64 CombinedSL 3933936339 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_ar-sa_0bf106ef7a974b4ac367c054438cbc755af10d0c.esd
+ar-sa x86 CombinedSL 3051947404 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_ar-sa_5adb673db8464ef22f61aa7feef4f91c17a25ccf.esd
+bg-bg x64 Combined 3489492712 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_bg-bg_43a37f817a54bc227ef6e06275ffdffa35f4162e.esd
+bg-bg x64 CombinedN 3295402538 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_bg-bg_5879af091823ef733c7c97276c38a98e2418684c.esd
+bg-bg x86 Combined 2682731874 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_bg-bg_9f00188000444a2940802d7ff265be61e15f8204.esd
+bg-bg x86 CombinedN 2524401628 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_bg-bg_2ac88ed4f546f3718e706454105edca26907a42d.esd
+cs-cz x64 CombinedN 3290067132 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_cs-cz_b3536c7b375b60f457f60c798b04d2211ac5b678.esd
+cs-cz x86 Combined 2697141506 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_cs-cz_09f6de5e9521f3b1a888ce325d9ca1cb4721da3b.esd
+cs-cz x86 CombinedN 2516069338 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_cs-cz_28ae48810de39595a88517f0d0c9b3f34b5e9bdf.esd
+da-dk x64 Combined 3524001832 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_da-dk_79d596ce71b18896526e41af3d2bb32ab2be8a2c.esd
+da-dk x86 Combined 2710194898 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_da-dk_f70820066f90a621c533b9b9b34852072258f8f6.esd
+da-dk x86 CombinedN 2561293532 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_da-dk_707394835eb08a426bf03fb5fa55c2e4b1dadbe3.esd
+de-de x64 Combined 3709877318 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_de-de_88e7439ca7eaf69dc1fffc86414ef3cb4e6b3103.esd
+de-de x64 CombinedN 3391206862 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_de-de_eef6cde5a2a46a31873b533b57d0d31afd55f290.esd
+de-de x86 Combined 2933260452 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_de-de_9f3a616c241af7d6f702f3ed2b84b1d8e9cc4cc1.esd
+de-de x86 CombinedN 2635776398 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_de-de_798cbfd842b0d791cda303f5dceffa2d5eab90dd.esd
+el-gr x64 Combined 3519303136 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_el-gr_4459a4216747d84f8460413b15fbf2f3b8b5e3f1.esd
+el-gr x86 Combined 2715034610 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_el-gr_86c51627623fc4135e167521cf386613bb010ee7.esd
+el-gr x86 CombinedN 2510301064 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_el-gr_331907dc1a2c3ac0f545c09b9fb17168acac3367.esd
+en-gb x64 CombinedN 3359086008 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_en-gb_c0054fb3820dda193d9a45370c3ea701051bec3a.esd
+en-gb x64 CombinedSL 4088293748 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_en-gb_6b502d9aabd84486bf4f7992c3dede3e8b23783a.esd
+en-gb x86 CombinedN 2616093238 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_en-gb_ea1292cdd5186a58aeb4aa20036aa2d79dd8dcb0.esd
+en-gb x86 CombinedSL 3214391668 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_en-gb_69852557c5118279e75971a20ac592a385a3878d.esd
+en-us x64 CombinedN 3366617566 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_en-us_c4f7beb09513622a4324e09e6655f481b4696274.esd
+en-us x86 CombinedN 2616114044 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_en-us_4362e25e7e217a53d957906dc48e0fda976b34e7.esd
+en-us x86 CombinedSL 3326566210 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_en-us_4c8235ca6330e2c248127d598e71d25ddfe6fe75.esd
+es-es x64 CombinedSL 4004855084 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_es-es_7a53168156c45cf476bb21ec9fd422dd770f6ca1.esd
+es-es x86 CombinedN 2614816316 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_es-es_b2b8a8563f294edb635e517ac19522715f37a04c.esd
+es-es x86 CombinedSL 3110191634 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_es-es_bf49a5ae4474ac3c2cb159b4008ba54543999d61.esd
+es-mx x86 CombinedSL 3055416092 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_es-mx_f6fa45cfccda1b764de2977c831d0559b7b39985.esd
+et-ee x64 Combined 3464393100 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_et-ee_92fc55c523bd81be08bd8b50bccfbe853df30c1f.esd
+et-ee x86 Combined 2669005528 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_et-ee_d7703444f83402563e6853817d1904f14c78a37f.esd
+et-ee x86 CombinedN 2506807482 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_et-ee_0358a59d811d2af1d999e405652707576e38c521.esd
+fi-fi x64 Combined 3513969318 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_fi-fi_53893ff0f4370d0005bb63ae2fa29344412371c3.esd
+fi-fi x64 CombinedN 3309105364 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_fi-fi_af51636a9851fea6ccf48f87c72302e956268e64.esd
+fi-fi x86 Combined 2706858592 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_fi-fi_fae641a1d0cbb63443cafe98e9488dd58a976c60.esd
+fi-fi x86 CombinedN 2547800466 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_fi-fi_e4489890ae719e6fe2318cc96549504067639174.esd
+fr-ca x64 Combined 3574947856 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_fr-ca_71019baa9553ef53815fb279c1ccc8146556d326.esd
+fr-ca x86 Combined 2750462370 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_fr-ca_c2145ae9d25e7d09b8f0d839339f7173aeee38c6.esd
+fr-fr x64 CombinedN 3373844646 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_fr-fr_d4e206db859ae8f44d1de2330b8b17c1876a8acb.esd
+fr-fr x64 CombinedSL 4069372674 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_fr-fr_ef656b490f715bdae4addc6fa396bde79bd1afee.esd
+fr-fr x86 CombinedN 2617775984 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_fr-fr_b4e2440a3729d7c6e4a3808d5291029fa3132f03.esd
+fr-fr x86 CombinedSL 3201532084 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_fr-fr_e38f807c08979198fda89965b971fb9a48e92ce1.esd
+he-il x64 Combined 3503803582 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_he-il_b7169bf7da967b3c07970b0eb3b0339c54e77af2.esd
+he-il x86 Combined 2700283962 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_he-il_cf7beb8282797ffecd4adda0d1e1949ffc641a13.esd
+hr-hr x64 CombinedN 3282157638 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_hr-hr_d231ebafb39dff71346890d4e15f62afc3a55bc5.esd
+hr-hr x86 Combined 2682030504 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_hr-hr_fbae3e6857e0251fbe1f050aba93f6b35be20c2a.esd
+hr-hr x86 CombinedN 2503844040 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_hr-hr_a92c6f2a8fac70fc55d207cea0709e9823803b14.esd
+hu-hu x64 Combined 3497428510 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_hu-hu_65e1d308e6e906e589ac419107ce496f4a8f5048.esd
+hu-hu x86 Combined 2704022354 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_hu-hu_3909e31dc6f973fce739d873800a4d66b7aaf488.esd
+hu-hu x86 CombinedN 2535171342 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_hu-hu_b9fc440c85628a690f75432f9fc19fad32bbd10d.esd
+it-it x64 Combined 3548764380 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_it-it_6686b3651849b71ab808d859bdb631717ee5993e.esd
+it-it x86 Combined 2741145558 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_it-it_51fc3ae8722ba3c95ce1495412a2eec4e0b4ad7b.esd
+it-it x86 CombinedN 2560795802 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_it-it_304de1b9d10b2a0183b27b33737bb505492adb11.esd
+ja-jp x86 Combined 2962547830 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_ja-jp_800cf0e66521630a31345f82a48657029f32986d.esd
+ko-kr x64 Combined 3581242556 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_ko-kr_f26e25737038fa01a03873fa867e7937bbf4c818.esd
+ko-kr x86 Combined 2773448436 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_ko-kr_87de5b96cdcf9956d27d084318a4a901947de445.esd
+lt-lt x64 Combined 3438922476 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_lt-lt_72e70f669e087b37a3f2be45c4c12881b36ca20e.esd
+lt-lt x64 CombinedN 3250759682 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_lt-lt_c7ec3951f986fa58aadd3d0a68325f5f88616938.esd
+lt-lt x86 Combined 2671713542 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_lt-lt_0f31d29fe9d9831ad6ba2d8f25d08f643b25aee5.esd
+lt-lt x86 CombinedN 2508020970 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_lt-lt_f5e7342c3d7772846d9f0877cfeeacc229072484.esd
+lv-lv x64 Combined 3443696120 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_lv-lv_b1dabefe3a6bbcc982596060aab9d4eab8191560.esd
+lv-lv x86 Combined 2675200450 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_lv-lv_4493457551640c9e3c50d73d201ea4842fbdfac9.esd
+lv-lv x86 CombinedN 2507340438 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_lv-lv_1a5df507871cae77ba36197297f910f96f0684ee.esd
+nb-no x64 Combined 3503301391 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_nb-no_acea5353d00dc56e4c28abf74f74b982bac6f8f4.esd
+nb-no x64 CombinedN 3285377172 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_nb-no_4c5fa1c608be12c25e70a8c7041f62762e46d7e4.esd
+nb-no x86 Combined 2700192998 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_nb-no_0fa96efab19debb7f08398c7f017b850758a5925.esd
+nb-no x86 CombinedN 2531383580 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_nb-no_1f5e4d2cc2979669f3d96bebebcd26479b7cc060.esd
+nl-nl x64 Combined 3496242440 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_nl-nl_a7b2361098be4fb3e84832566245c681f0949a63.esd
+nl-nl x64 CombinedN 3289955524 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_nl-nl_a9d671e3f0fd6b528a999d9c0b07e124784d0f09.esd
+nl-nl x86 Combined 2726794276 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_nl-nl_8775e72890a5436ee229fd550e773d0b206a6372.esd
+nl-nl x86 CombinedN 2509907774 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_nl-nl_4776f9e493aa0493cd2b714febe1d3adcfd1ee88.esd
+pl-pl x86 Combined 2674134156 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_pl-pl_2c3eec3e748082536e7798c5e1e3b3b5c5b8e70c.esd
+pl-pl x86 CombinedN 2526122290 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_pl-pl_0f70a1b50f5c0c92101613349d6befcfbaa8d976.esd
+pt-br x86 CombinedSL 3074089460 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_pt-br_d8a1db4e07d2bdd4c60a196d7b6c967d53a9e215.esd
+pt-pt x64 CombinedN 3290125868 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x64fre_pt-pt_02ea84691ff1c33b7fd2d20b2d63ce7204e5762a.esd
+pt-pt x64 CombinedSL 3893029364 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_pt-pt_9bee2a892974901cf4eaf188660073c9b658fe4b.esd
+pt-pt x86 CombinedN 2543748828 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_pt-pt_42a13fa0b2912820998f227a483f3b0430a49540.esd
+pt-pt x86 CombinedSL 3018023482 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_pt-pt_ee873357d036e739d4646cf9918294e411ff96ad.esd
+ro-ro x86 Combined 2682333740 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_ro-ro_960de924a5de0e22745ab8334e004c98aa3265d7.esd
+ro-ro x86 CombinedN 2514456410 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_ro-ro_92307985ddb58ecf7892366af33cbaf612a29d2a.esd
+ru-ru x64 CombinedSL 3962057582 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_ru-ru_4d60f81a52e847cf179942fea533a8d99cec20cc.esd
+ru-ru x86 CombinedSL 3067982238 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_ru-ru_da6283f36204f27734dbf57efc01a7cbc5a71575.esd
+sk-sk x64 Combined 3460380096 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_sk-sk_5d2d444a56f7f5df497aa450a225c66aad3ea6f0.esd
+sk-sk x86 Combined 2677918026 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_sk-sk_05db4265343a4c3b8bfac232606997cf9c613fd1.esd
+sk-sk x86 CombinedN 2497160834 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_sk-sk_131e38bfe2bb11b591606f7dffbffe8cd0a3a0e7.esd
+sl-si x86 Combined 2660862736 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_sl-si_0521d323488521001f7e5a68fc04b1767135c1b2.esd
+sl-si x86 CombinedN 2507885228 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_sl-si_3abc4eeda8c494b1e821cc593cc7701eb2a897ae.esd
+sr-latn-rs x64 CombinedSL 3887347600 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_sr-latn-rs_4c8d31a605ef85f5aa6e8753f3ebdaea091c8868.esd
+sr-latn-rs x86 CombinedSL 3012671108 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_sr-latn-rs_59f167f5d671691d4ac67b874c37d9aa7b894fac.esd
+sv-se x86 Combined 2709355066 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_sv-se_e56e402ec745abf56c7c6642191c8085cce081c0.esd
+sv-se x86 CombinedN 2515712546 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedn_ret_x86fre_sv-se_e34ac11dc73742f5591ba09f29caade9d427d27c.esd
+th-th x64 CombinedSL 3861705790 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_th-th_56bf870a0e6e01c8485f1e36ce4811a191fa4f8d.esd
+th-th x86 CombinedSL 2997964806 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_th-th_877fdd9522d50864be0805f55870204a2d04971e.esd
+tr-tr x64 CombinedSL 3878319345 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_tr-tr_b5dee0d78e100a51b5eb13743a01dd62f0553feb.esd
+tr-tr x86 CombinedSL 3029358864 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_tr-tr_690eaaf5debf81b87941f45510c48cc71fcb9818.esd
+uk-ua x64 CombinedSL 3884271036 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x64fre_uk-ua_f6793a19a2313aa6f9b4be7496424de131b54930.esd
+uk-ua x86 CombinedSL 3037602672 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedsl_ret_x86fre_uk-ua_d7202a3e7449c8104b54f960e3c6b892d9a7b008.esd
+zh-cn x86 CombinedChina 3734519786 c/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombinedchina_ret_x86fre_zh-cn_8102f2c428f0e7f592c04583bc317a36d3a2e2eb.esd
+zh-tw x64 Combined 3682853756 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x64fre_zh-tw_16e5085c430adf7996e14f3dc8f14b669f4b6ed9.esd
+zh-tw x86 Combined 2874927180 d/Updt/2017/01/14393.0.161119-1705.rs1_refresh_clientcombined_ret_x86fre_zh-tw_fdc32c2d019b14f8ec6b7962f12aca010606a05b.esd
+'@
+
 # Every past Windows 10/11 release Microsoft still serves: the Media Creation Tool catalog each version shipped with.
 # All hosted on download.microsoft.com and pointing at official, SHA1-listed ESDs on dl.delivery.mp.microsoft.com.
-# (Checked 2026-12: every entry below still downloads, in Hebrew too. 1507-1607 catalogs are gone from Microsoft.)
+# (Checked 2026-12: every entry below still downloads, in Hebrew too.)
+# 1607 has no catalog on Microsoft's servers any more (it lived on wscont.apps.microsoft.com, which is gone), so its
+# surviving ESDs are listed below in $script:Win10_1607Esd instead. 1507 and 1511: Microsoft deleted every ESD (checked 2026-12).
 $script:WindowsReleaseArchive = @(
     [PSCustomObject]@{ Os = 'Win11'; Rel = '24H2'; Build = '26100.4349'; Year = '2025'; Cab = 'https://download.microsoft.com/download/8e0c23e7-ddc2-45c4-b7e1-85a808b408ee/Products-Win11-24H2-6B.cab' }
     [PSCustomObject]@{ Os = 'Win11'; Rel = '23H2'; Build = '22631.2861'; Year = '2023'; Cab = 'https://download.microsoft.com/download/6/2/b/62b47bc5-1b28-4bfa-9422-e7a098d326d4/products_win11_20231208.cab' }
@@ -42,7 +153,50 @@ $script:WindowsReleaseArchive = @(
     [PSCustomObject]@{ Os = 'Win10'; Rel = '1803'; Build = '17134.112';  Year = '2018'; Cab = 'https://download.microsoft.com/download/5/C/B/5CB83D2A-2D7E-4129-9AFE-353F8459AA8B/products_20180705.cab' }
     [PSCustomObject]@{ Os = 'Win10'; Rel = '1709'; Build = '16299.125';  Year = '2018'; Cab = 'https://download.microsoft.com/download/3/2/3/323D0F94-95D2-47DE-BB83-1D4AC3331190/products_20180105.cab' }
     [PSCustomObject]@{ Os = 'Win10'; Rel = '1703'; Build = '15063.0';    Year = '2017'; Cab = 'https://download.microsoft.com/download/9/5/4/954415FD-D9D7-4E1F-8161-41B3A4E03D5E/products_20170317.cab' }
+    [PSCustomObject]@{ Os = 'Win10'; Rel = '1607'; Build = '14393.447';  Year = '2017'; Cab = $null; Esd = $script:Win10_1607Esd }
 )
+
+# Picks the 1607 ESD for a language and architecture: the full multi-edition image first, else the N or
+# Single Language image of that language (with a warning). Throws, listing what is left, when there is none.
+function Get-EmbeddedEsdEntry {
+    param(
+        [Parameter(Mandatory)][string]$Table,
+        [Parameter(Mandatory)][string]$Language,
+        [Parameter(Mandatory)][string]$Architecture,
+        [scriptblock]$LogCallback
+    )
+    $rows = @(($Table -split '\r?\n') | Where-Object { $_.Trim() } | ForEach-Object {
+            $c = $_.Trim() -split '\s+'
+            [PSCustomObject]@{ Lang = $c[0]; Arch = $c[1]; Kind = $c[2]; Size = [int64]$c[3]; Path = $c[4] }
+        })
+    $code = Get-MctLanguageCode -Language $Language
+    if (-not $code) { $code = 'en-us' }
+    $mine = @($rows | Where-Object { $_.Lang -eq $code -and $_.Arch -eq $Architecture })
+    $pick = $null
+    foreach ($k in 'Combined', 'CombinedChina', 'CombinedN', 'CombinedSL') {
+        $pick = $mine | Where-Object { $_.Kind -eq $k } | Select-Object -First 1
+        if ($pick) { break }
+    }
+    if (-not $pick) {
+        $left = @($rows | Where-Object { $_.Arch -eq $Architecture } | ForEach-Object { $_.Lang } | Sort-Object -Unique) -join ', '
+        throw "Microsoft no longer has Windows 10 1607 ($Architecture) in $Language. Languages still available: $left."
+    }
+    if ($LogCallback) {
+        if ($pick.Kind -eq 'CombinedN') { & $LogCallback "Only the N editions of 1607 are left in $Language (Home N / Pro N / Education N: no Media Player, which can be added later)." 'WARN' }
+        if ($pick.Kind -eq 'CombinedSL') { & $LogCallback "Only Home Single Language of 1607 is left in $Language." 'WARN' }
+    }
+    # The file must come from Microsoft's update server and its name must end in the SHA1 we check after the download.
+    if ($pick.Path -notmatch '^[a-z]/Updt/\d{4}/\d{2}/[\w\.\-]+_([0-9a-f]{40})\.esd$') { throw "Unexpected 1607 ESD path: $($pick.Path)" }
+    $sha1 = $Matches[1]
+    return [PSCustomObject]@{
+        FileName     = ($pick.Path -split '/')[-1]
+        FilePath     = 'http://fg.ds.b1.download.windowsupdate.com/' + $pick.Path
+        Sha1         = $sha1.ToUpperInvariant()
+        Size         = $pick.Size
+        LanguageCode = $pick.Lang
+        Kind         = $pick.Kind
+    }
+}
 
 function Get-WindowsReleaseLabel {
     param([Parameter(Mandatory)][psobject]$Entry)
@@ -286,7 +440,10 @@ function Invoke-WindowsEsdToIso {
     $what = if ($ArchiveEntry) { "$($CatalogItem.Id -replace 'Win', 'Windows ') $($ArchiveEntry.Rel)" } else { $CatalogItem.Name }
     Write-TaskStage 1 5 "Finding $what at Microsoft" "מאתר את $what אצל מייקרוסופט"
     & $log "Reading Microsoft's Media Creation Tool catalog for $what..." 'INFO'
-    $entry = Get-MctEsdEntry -FidoWin $CatalogItem.FidoWin -Language $Language -Architecture $Architecture -WorkDir $work -CatalogUrl $catUrl -LogCallback $LogCallback
+    $entry = if ($ArchiveEntry -and $ArchiveEntry.Esd) {
+        Get-EmbeddedEsdEntry -Table $ArchiveEntry.Esd -Language $Language -Architecture $Architecture -LogCallback $LogCallback
+    }
+    else { Get-MctEsdEntry -FidoWin $CatalogItem.FidoWin -Language $Language -Architecture $Architecture -WorkDir $work -CatalogUrl $catUrl -LogCallback $LogCallback }
     if (-not $entry) { throw "Microsoft's catalog has no $Architecture image for $($CatalogItem.Name) in $Language." }
 
     # DISM (needed to turn the ESD into an ISO) only runs elevated: say so now, not after a 4 GB download.
@@ -300,7 +457,7 @@ function Invoke-WindowsEsdToIso {
         & $log "Reusing verified ESD already on disk: $esdPath" 'OK'
     } else {
         Write-TaskStage 2 5 "Downloading Windows from Microsoft" "מוריד את Windows מהשרתים של מייקרוסופט"
-        & $log "Downloading official Microsoft ESD (build $build, $([math]::Round([int64]$entry.Size / 1GB, 2)) GB) from dl.delivery.mp.microsoft.com..." 'INFO'
+        & $log "Downloading official Microsoft ESD (build $build, $([math]::Round([int64]$entry.Size / 1GB, 2)) GB) from $(([uri]$entry.FilePath).Host)..." 'INFO'
         Save-UrlToFile -Url $entry.FilePath -Path $esdPath -Label 'Windows ESD' -LogCallback $LogCallback | Out-Null
         Write-TaskStage 3 5 'Checking the download is complete and genuine' 'בודק שההורדה שלמה ומקורית'
         & $log 'Verifying SHA1 checksum against Microsoft catalog...' 'INFO'
@@ -350,7 +507,7 @@ function Invoke-WindowsEsdToIso {
             # e.g. Pro for Workstations is not shipped in every language: give the customer Pro (a Workstations key upgrades it).
             $fallback = $images | Where-Object { $_.ImageIndex -notin @($setupMedia.ImageIndex, $pe.ImageIndex, $setup.ImageIndex) } |
                 ForEach-Object { Get-WindowsImage -ImagePath $esdPath -Index $_.ImageIndex -ErrorAction SilentlyContinue } |
-                Where-Object { $_.EditionId -in @('Professional', 'Core', 'Education') }
+                Where-Object { $_.EditionId -in @('Professional', 'Core', 'Education', 'ProfessionalN', 'CoreN', 'EducationN', 'CoreSingleLanguage', 'CoreCountrySpecific') }
             if (-not $fallback) { throw "None of the requested editions ($($wanted -join ', ')) exist in the ESD." }
             & $log "This language has no '$Edition' image; adding Home / Pro / Education instead (a Pro for Workstations key upgrades Pro after setup)." 'WARN'
             foreach ($f in $fallback) {

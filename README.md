@@ -69,6 +69,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ## 🆕 What's New in v1.10.0
 
+- **Windows 10 1607** is back on the ISO page (build 14393.447, Hebrew included). Its catalog is gone from Microsoft, so TechFlex carries the list of the 101 1607 ESDs still on Microsoft's update server, each checked by SHA1. In English only the N edition is left. 1507 and 1511 were deleted by Microsoft and can't be offered.
+
+![Pi Agent](docs/screenshots/en-piagent.png)
 - **Pi Agent (AI)** page (contributed in [PR #1](https://github.com/dor2500/TechFlex-Toolkit/pull/1)): chat with an AI about PC problems. Use OpenRouter with your own API key (stored encrypted with DPAPI; default model: latest DeepSeek Flash), or Claude Code / Codex / Gemini CLI when they are installed and logged in on the PC. It only chats; it never runs commands by itself.
 
 ## 🆕 What's New in v1.9.2
@@ -131,7 +134,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ## 🆕 What's New in v1.6.1
 
-- **Any Windows release:** the ISO page now offers every Windows 11 (21H2–24H2) and Windows 10 (1703–22H2) release, straight from Microsoft's official Media Creation Tool catalogs (SHA1-verified, Hebrew included).
+- **Any Windows release:** the ISO page now offers every Windows 11 (21H2–24H2) and Windows 10 (1607–22H2) release, straight from Microsoft's official Media Creation Tool catalogs (SHA1-verified, Hebrew included).
 - **Clearer console:** a progress card above the log shows the current step ("Step 2 of 5"), a plain-language title, a big progress bar with %, size, speed and time left, then "Done" or the reason it failed. The log itself is taller.
 - **Drivers & Hardware no longer freezes the app** (~13 s on every visit): it loads in the background and now also lists disks and their health, network adapters and devices with driver problems, plus a Device Manager button. Security & Startup had the same ~7 s freeze, also fixed.
 - Building an ISO without admin rights now stops immediately with an explanation instead of after a 4 GB download.

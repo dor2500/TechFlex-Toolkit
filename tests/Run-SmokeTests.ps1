@@ -70,10 +70,17 @@ Assert-True ($tb.Count -ge 80) "Get-TechFlexToolboxCatalog contains $($tb.Count)
 Assert-True (@($tb | Where-Object { $tbCats -notcontains $_.Cat -or -not $_.En -or -not $_.He -or -not $_.Script }).Count -eq 0) 'Every toolbox item has a known category, EN + HE names and a script'
 Assert-True ((Format-AnyDeskId '1717398281') -eq '1 717 398 281') 'Format-AnyDeskId groups digits like AnyDesk does'
 $archive = @($script:WindowsReleaseArchive)
-Assert-True ($archive.Count -ge 15 -and @($archive | Where-Object { $_.Cab -notmatch '^https://(download|go)\.microsoft\.com/' }).Count -eq 0) "Windows release archive has $($archive.Count) official Microsoft catalogs"
+Assert-True ($archive.Count -ge 15 -and @($archive | Where-Object { -not $_.Esd -and $_.Cab -notmatch '^https://(download|go)\.microsoft\.com/' }).Count -eq 0) "Windows release archive has $($archive.Count) official Microsoft catalogs"
 $roundTrip = @($archive | Where-Object { (Find-WindowsReleaseArchive -OsId $_.Os -Release (Get-WindowsReleaseLabel $_)) -ne $_ })
 Assert-True ($roundTrip.Count -eq 0 -and -not (Find-WindowsReleaseArchive -OsId 'Win11' -Release 'Latest (Microsoft Official Current)')) 'Every release label maps back to its catalog; Latest stays on the live path'
-Assert-True (@(Get-WindowsIsoReleases -OsId 'Win10').Count -eq 12 -and @(Get-WindowsIsoReleases -OsId 'Win11').Count -eq 5) 'ISO page lists Latest + every archived Windows 10 / 11 release'
+Assert-True (@(Get-WindowsIsoReleases -OsId 'Win10').Count -eq 13 -and @(Get-WindowsIsoReleases -OsId 'Win11').Count -eq 5) 'ISO page lists Latest + every archived Windows 10 / 11 release'
+$e1607 = $script:WindowsReleaseArchive | Where-Object { $_.Rel -eq '1607' }
+$he1607 = Get-EmbeddedEsdEntry -Table $e1607.Esd -Language 'Hebrew' -Architecture 'x64'
+$en1607 = Get-EmbeddedEsdEntry -Table $e1607.Esd -Language 'English' -Architecture 'x64'
+$bad1607 = try { Get-EmbeddedEsdEntry -Table $e1607.Esd -Language 'English' -Architecture 'arm64' | Out-Null; $false } catch { $_.Exception.Message -match 'Languages still available' }
+$rows1607 = @(($e1607.Esd -split '\r?\n') | Where-Object { $_.Trim() })
+Assert-True ($he1607.Kind -eq 'Combined' -and $he1607.Sha1 -eq 'B7169BF7DA967B3C07970B0EB3B0339C54E77AF2' -and $he1607.FilePath -like 'http://fg.ds.b1.download.windowsupdate.com/*' -and $en1607.Kind -eq 'CombinedN' -and $bad1607) 'Windows 10 1607: Hebrew gets the full image, English the N image, a missing language lists what is left'
+Assert-True ($rows1607.Count -ge 100 -and @($rows1607 | Where-Object { $_ -notmatch '^[a-z]{2}(-[a-z]+)+ x(64|86) Combined\w* \d+ [a-z]/Updt/\d{4}/\d{2}/[\w\.\-]+_[0-9a-f]{40}\.esd$' }).Count -eq 0) "Windows 10 1607: $($rows1607.Count) ESDs, each on Microsoft's update server with its SHA1 in the name"
 Assert-True ([bool]('TechFlexWin32' -as [type])) 'TechFlexWin32 window-embedding helper compiles'
 
 # IP scanner: range parsing and device-type guesses
