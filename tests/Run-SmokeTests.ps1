@@ -77,11 +77,16 @@ Assert-True (@(Get-WindowsIsoReleases -OsId 'Win10').Count -eq 12 -and @(Get-Win
 Assert-True ([bool]('TechFlexWin32' -as [type])) 'TechFlexWin32 window-embedding helper compiles'
 
 # Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
-$noBom = @(Get-ChildItem -Path $root -Filter '*.ps1' -Recurse | Where-Object {
+# run.ps1 is the exception: it is fetched with `irm ... | iex`, which keeps a BOM as a stray character and fails.
+$noBom = @(Get-ChildItem -Path $root -Filter '*.ps1' -Recurse | Where-Object { $_.Name -ne 'run.ps1' } | Where-Object {
     $b = [System.IO.File]::ReadAllBytes($_.FullName)
     -not ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF)
 })
 Assert-True ($noBom.Count -eq 0) "All .ps1 files are UTF-8 with BOM (missing: $(($noBom | ForEach-Object Name) -join ', '))"
+$runBytes = [System.IO.File]::ReadAllBytes((Join-Path $root 'run.ps1'))
+Assert-True (@($runBytes | Where-Object { $_ -gt 127 }).Count -eq 0) 'run.ps1 is plain ASCII with no BOM (safe for irm | iex)'
+$runErr = $null; [void][System.Management.Automation.PSParser]::Tokenize([System.Text.Encoding]::ASCII.GetString($runBytes), [ref]$runErr)
+Assert-True (@($runErr).Count -eq 0) 'run.ps1 parses as a plain string, the way iex receives it'
 
 $cmds = @(Get-TechFlexCommandCatalog)
 Assert-True ($cmds.Count -ge 70) "Get-TechFlexCommandCatalog contains $($cmds.Count) commands (>= 70)"
