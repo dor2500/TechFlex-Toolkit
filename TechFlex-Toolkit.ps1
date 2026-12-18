@@ -2324,7 +2324,7 @@ function Start-TechFlexGui {
             $btnRun.Add_Click({
                 param($sender, $e)
                 $it = $sender.Tag
-                & $startAsyncTask { Invoke-TechFlexCustomCommand -CommandText $TaskParams.Cmd -ShellType $TaskParams.Typ -LogCallback $logCb } @{ Cmd = $it.Command; Typ = $it.Type }
+                & $showCommandOutputWindow -ShellType $it.Type -CommandText $it.Command
             })
 
             $btnCopy = [System.Windows.Controls.Button]::new()
@@ -2374,16 +2374,156 @@ function Start-TechFlexGui {
         }
     }
 
+    $showCommandOutputWindow = {
+        param([string]$ShellType, [string]$CommandText)
+        $isLight = ($state.Theme -eq 'Light')
+        $wBg = if ($isLight) { '#F1F5F9' } else { '#0F172A' }
+        $wSurf = if ($isLight) { '#FFFFFF' } else { '#1E293B' }
+        $wTxt = if ($isLight) { '#0F172A' } else { '#F8FAFC' }
+        $wBrd = if ($isLight) { '#CBD5E1' } else { '#334155' }
+        $badgeBg = if ($ShellType -eq 'PowerShell') { '#0C4A6E' } else { '#451A03' }
+        $badgeFg = if ($ShellType -eq 'PowerShell') { '#38BDF8' } else { '#FBBF24' }
+        $escCmd = [System.Security.SecurityElement]::Escape($CommandText)
+
+        $popXaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TechFlex Output - [$ShellType] $escCmd" Height="640" Width="960"
+        WindowStartupLocation="CenterOwner" Background="$wBg" Foreground="$wTxt">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="$wSurf" BorderBrush="$wBrd" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="$badgeBg" CornerRadius="5" Padding="8,3" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <TextBlock Text="$ShellType" FontWeight="Bold" FontSize="11.5" Foreground="$badgeFg"/>
+                </Border>
+                <TextBlock Grid.Column="1" Text="$escCmd" FontFamily="Consolas" FontSize="13.5" FontWeight="Bold" Foreground="$wTxt" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="PopStatus" Grid.Column="2" Text="Running..." FontSize="12" Foreground="#38BDF8" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Filter:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="$wTxt"/>
+            <TextBox x:Name="PopFilter" Grid.Column="1" Height="28" Background="$wSurf" Foreground="$wTxt" BorderBrush="$wBrd" BorderThickness="1" Padding="6,4" VerticalContentAlignment="Center"/>
+            <Button x:Name="PopCopy" Grid.Column="3" Content="Copy Output" Padding="12,5" Margin="0,0,6,0" Background="$wSurf" Foreground="$wTxt" BorderBrush="$wBrd" BorderThickness="1"/>
+            <Button x:Name="PopSave" Grid.Column="4" Content="Save .TXT" Padding="12,5" Margin="0,0,6,0" Background="#0284C7" Foreground="#FFFFFF" BorderThickness="0"/>
+            <Button x:Name="PopClose" Grid.Column="5" Content="Close" Padding="12,5" Background="$wSurf" Foreground="$wTxt" BorderBrush="$wBrd" BorderThickness="1"/>
+        </Grid>
+        <TextBox x:Name="PopOut" Grid.Row="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                 FontFamily="Consolas" FontSize="12.5" Background="#060B14" Foreground="#E2E8F0"
+                 BorderBrush="$wBrd" BorderThickness="1" Padding="10"/>
+    </Grid>
+</Window>
+"@
+        $popWin = [Windows.Markup.XamlReader]::Load(([System.Xml.XmlNodeReader]::new(([xml]$popXaml))))
+        $popWin.Owner = $window
+        $pStatus = $popWin.FindName('PopStatus')
+        $pFilter = $popWin.FindName('PopFilter')
+        $pOut = $popWin.FindName('PopOut')
+        $pCopy = $popWin.FindName('PopCopy')
+        $pSave = $popWin.FindName('PopSave')
+        $pClose = $popWin.FindName('PopClose')
+
+        $popLines = [System.Collections.Generic.List[string]]::new()
+        $renderPop = {
+            $q = if ($pFilter.Text) { $pFilter.Text.Trim().ToLowerInvariant() } else { '' }
+            if ($q) {
+                $pOut.Text = ($popLines | Where-Object { $_.ToLowerInvariant().Contains($q) }) -join "`r`n"
+            } else {
+                $pOut.Text = $popLines -join "`r`n"
+            }
+            $pOut.ScrollToEnd()
+        }
+        $pFilter.Add_TextChanged($renderPop)
+        $pCopy.Add_Click({ & $setClipboardSafe $pOut.Text | Out-Null })
+        $pSave.Add_Click({
+            $sd = [System.Windows.Forms.SaveFileDialog]::new()
+            try {
+                $sd.Filter = 'Text Files (*.txt)|*.txt'
+                $sd.FileName = "TechFlex-Command-$(Get-Date -Format 'yyyyMMdd-HHmmss').txt"
+                if ($sd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                    [System.IO.File]::WriteAllText($sd.FileName, $pOut.Text, [System.Text.UTF8Encoding]::new($true))
+                }
+            } finally { $sd.Dispose() }
+        })
+        $pClose.Add_Click({ $popWin.Close() })
+
+        $popWin.Show()
+
+        $rs = [runspacefactory]::CreateRunspace()
+        $rs.ApartmentState = 'STA'
+        $rs.ThreadOptions = 'ReuseThread'
+        $rs.Open()
+        $rs.SessionStateProxy.SetVariable('ModulesDir', $script:ModulesDir)
+        $rs.SessionStateProxy.SetVariable('PopWin', $popWin)
+        $rs.SessionStateProxy.SetVariable('PopOut', $pOut)
+        $rs.SessionStateProxy.SetVariable('PopStatus', $pStatus)
+        $rs.SessionStateProxy.SetVariable('PopFilter', $pFilter)
+        $rs.SessionStateProxy.SetVariable('PopLines', $popLines)
+        $rs.SessionStateProxy.SetVariable('CmdText', $CommandText)
+        $rs.SessionStateProxy.SetVariable('ShellTyp', $ShellType)
+        $ps = [powershell]::Create()
+        $ps.Runspace = $rs
+        [void]$ps.AddScript({
+            . (Join-Path $ModulesDir 'cmdhub.ps1')
+            $cb = {
+                param([string]$Msg, [string]$Lvl = 'INFO')
+                if ($PopWin.Dispatcher.HasShutdownStarted) { return }
+                $PopWin.Dispatcher.Invoke([action]{
+                    $PopLines.Add($Msg)
+                    $q = if ($PopFilter.Text) { $PopFilter.Text.Trim().ToLowerInvariant() } else { '' }
+                    if (-not $q -or $Msg.ToLowerInvariant().Contains($q)) {
+                        $PopOut.AppendText("$Msg`r`n")
+                        $PopOut.ScrollToEnd()
+                    }
+                })
+            }
+            try {
+                Invoke-TechFlexCustomCommand -CommandText $CmdText -ShellType $ShellTyp -LogCallback $cb
+            }
+            finally {
+                if (-not $PopWin.Dispatcher.HasShutdownStarted) {
+                    $PopWin.Dispatcher.Invoke([action]{
+                        $PopStatus.Text = 'Completed'
+                        $PopStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
+                    })
+                }
+            }
+        })
+        $ar = $ps.BeginInvoke()
+        $popWin.Add_Closed({
+            try { $ps.Dispose(); $rs.Close(); $rs.Dispose() } catch { }
+        }.GetNewClosure())
+        & $writeLog "[$ShellType] Opened output window for: $CommandText" 'INFO'
+    }
+
     $controls.TxtCmdSearch.Add_TextChanged($refreshCmdGrid)
     $controls.BtnCmdRunCustomPs.Add_Click({
         $txt = $controls.TxtCmdCustom.Text.Trim()
         if (-not $txt) { return }
-        & $startAsyncTask { Invoke-TechFlexCustomCommand -CommandText $TaskParams.Cmd -ShellType 'PowerShell' -LogCallback $logCb } @{ Cmd = $txt }
+        & $showCommandOutputWindow -ShellType 'PowerShell' -CommandText $txt
     })
     $controls.BtnCmdRunCustomCmd.Add_Click({
         $txt = $controls.TxtCmdCustom.Text.Trim()
         if (-not $txt) { return }
-        & $startAsyncTask { Invoke-TechFlexCustomCommand -CommandText $TaskParams.Cmd -ShellType 'CMD' -LogCallback $logCb } @{ Cmd = $txt }
+        & $showCommandOutputWindow -ShellType 'CMD' -CommandText $txt
     })
 
     $controls.NavBtnBackup.Add_Click({ & $setNavHighlight 7 })
