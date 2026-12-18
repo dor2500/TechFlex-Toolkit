@@ -20,6 +20,11 @@ Run directly from an **Administrator PowerShell** window (auto-elevates if neede
 irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | iex
 ```
 
+**Universal Bypass One-Liner (works on ANY fresh Windows PC, CMD, PowerShell, or `Win+R`, even with `Restricted` ExecutionPolicy):**
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; irm 'https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1' | iex"
+```
+
 </div>
 
 ---
