@@ -67,6 +67,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.10.0
+
+- **Pi Agent (AI)** page (contributed in [PR #1](https://github.com/dor2500/TechFlex-Toolkit/pull/1)): chat with an AI about PC problems. Use OpenRouter with your own API key (stored encrypted with DPAPI; default model: latest DeepSeek Flash), or Claude Code / Codex / Gemini CLI when they are installed and logged in on the PC. It only chats; it never runs commands by itself.
+
 ## 🆕 What's New in v1.9.2
 
 - Software & Store opens straight on **winstall - all apps**; the separate "TechFlex catalog" tab was removed.

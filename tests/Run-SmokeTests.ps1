@@ -153,6 +153,23 @@ Assert-True (@($runErr).Count -eq 0) 'run.ps1 parses as a plain string, the way 
 $cmds = @(Get-TechFlexCommandCatalog)
 Assert-True ($cmds.Count -ge 70) "Get-TechFlexCommandCatalog contains $($cmds.Count) commands (>= 70)"
 
+
+# Pi Agent
+. (Join-Path $root 'modules\piagent.ps1')
+$piModels = @(
+    [PSCustomObject]@{ Id = 'deepseek/deepseek-v4-flash'; Created = 100 },
+    [PSCustomObject]@{ Id = 'deepseek/deepseek-v4.1-flash'; Created = 200 },
+    [PSCustomObject]@{ Id = 'deepseek/deepseek-v4.1-flash:batch'; Created = 300 },
+    [PSCustomObject]@{ Id = 'openai/gpt-5'; Created = 400 }
+)
+Assert-True ((Select-PiAgentDefaultModel -Models $piModels) -eq 'deepseek/deepseek-v4.1-flash') 'Pi Agent: newest DeepSeek Flash is the default when there is no rolling alias'
+$piModels += [PSCustomObject]@{ Id = '~deepseek/deepseek-flash-latest'; Created = 50 }
+Assert-True ((Select-PiAgentDefaultModel -Models $piModels) -eq '~deepseek/deepseek-flash-latest') 'Pi Agent: the DeepSeek Flash "latest" alias wins when OpenRouter has it'
+$piProv = @(Get-PiAgentProviders)
+Assert-True (@($piProv | Where-Object { $_.Id -eq 'openrouter' -and $_.Available }).Count -eq 1 -and @($piProv | Where-Object { $_.Id -notin 'openrouter', 'claude', 'codex', 'gemini' }).Count -eq 0) 'Pi Agent: OpenRouter is always offered; only known CLIs are detected'
+$piTranscript = ConvertTo-PiAgentTranscript -System 'SYS' -History @(@{ role = 'user'; content = 'hi' }, @{ role = 'assistant'; content = 'hello' }) -Prompt 'next'
+Assert-True ($piTranscript -match 'SYS' -and $piTranscript -match '\[assistant\]: hello' -and $piTranscript.TrimEnd().EndsWith('next')) 'Pi Agent: CLI transcript keeps the conversation and ends with the new prompt'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

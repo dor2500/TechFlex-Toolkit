@@ -119,6 +119,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-SmokeTests.ps1
 
 ---
 
+## 🆕 מה חדש בגרסה 1.10.0
+
+- **עמוד סוכן Pi (AI)** (תרומה ב-[PR #1](https://github.com/dor2500/TechFlex-Toolkit/pull/1)): צ'אט עם בינה מלאכותית על תקלות במחשב. עובד עם OpenRouter ומפתח משלך (נשמר מוצפן ב-DPAPI, ברירת מחדל: DeepSeek Flash העדכני), או עם Claude Code / Codex / Gemini CLI אם הם מותקנים ומחוברים במחשב. הוא רק משוחח, ולא מריץ פקודות לבד.
+
 ## 🆕 מה חדש בגרסה 1.9.2
 
 - "התקנות תוכנה וחנות" נפתח ישר על **winstall - כל האפליקציות**. הלשונית "הקטלוג של TechFlex" הוסרה.

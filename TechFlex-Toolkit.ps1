@@ -67,6 +67,7 @@ catch {
 . (Join-Path $script:ModulesDir 'remote.ps1')
 . (Join-Path $script:ModulesDir 'toolbox.ps1')
 . (Join-Path $script:ModulesDir 'netscan.ps1')
+. (Join-Path $script:ModulesDir 'piagent.ps1')
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -792,6 +793,12 @@ $script:MainWindowXaml = @'
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE90F;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavToolbox" Text="Pro Toolbox" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnPiAgent" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE99A;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavPiAgent" Text="Pi Agent (AI)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <TextBlock x:Name="TxtNavGrpDeploy" Text="INSTALL &amp; DEPLOY" Style="{StaticResource NavGroupHeader}" Margin="10,16,0,6"/>
@@ -2552,6 +2559,83 @@ $script:MainWindowXaml = @'
                         </ScrollViewer>
                     </Grid>
                 </Border>
+
+                <!-- PAGE 14: PI AGENT (OpenRouter key / Claude Code / Codex / Gemini CLI) -->
+                <Border x:Name="PagePiAgent" Style="{StaticResource PageSurface}" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                            <TextBlock x:Name="TxtPiHeader" Text="Pi Agent" FontSize="23" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TxtPiSubheader" Text="Chat with an AI model." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="230"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock x:Name="LblPiProvider" Text="Provider" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="CmbPiProvider" FlowDirection="LeftToRight"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                        <TextBlock x:Name="LblPiModel" Text="Model" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtPiModel" Grid.Column="0" Height="36" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12.5" FlowDirection="LeftToRight" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                            <ComboBox x:Name="CmbPiModels" Grid.Column="1" FlowDirection="LeftToRight"/>
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Orientation="Horizontal">
+                                        <Button x:Name="BtnPiLoadModels" Style="{StaticResource FluentButton}" Content="Load models" Padding="12,8" Margin="0,0,6,0"/>
+                                        <Button x:Name="BtnPiRedetect" Style="{StaticResource FluentButton}" Content="Re-check" Padding="12,8"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid x:Name="PanelPiKey" Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LblPiKey" Grid.Column="0" Text="OpenRouter API key / token" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <PasswordBox x:Name="TxtPiKey" Grid.Column="1" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" Padding="8,5" FlowDirection="LeftToRight" Margin="0,0,8,0"/>
+                                    <CheckBox x:Name="ChkPiRemember" Grid.Column="2" Content="Remember" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button x:Name="BtnPiSaveKey" Grid.Column="3" Style="{StaticResource AccentButton}" Content="Save key" Padding="12,6" Margin="0,0,6,0"/>
+                                    <Button x:Name="BtnPiGetKey" Grid.Column="4" Style="{StaticResource FluentButton}" Content="Get a key" Padding="12,6"/>
+                                </Grid>
+                                <TextBlock x:Name="TxtPiDetect" Text="" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="2" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="4">
+                            <TextBox x:Name="TxtPiChat" IsReadOnly="True" VerticalContentAlignment="Top" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Background="Transparent" Foreground="{DynamicResource TextPrimary}" BorderThickness="0" Padding="10,8" FontSize="13" FontFamily="Segoe UI, Consolas"/>
+                        </Border>
+                        <Grid Grid.Row="3" Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtPiPrompt" Grid.Column="0" MinHeight="40" MaxHeight="120" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="10,8" FontSize="13" TextWrapping="Wrap" AcceptsReturn="False" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnPiSend" Style="{StaticResource AccentButton}" Content="Send" Padding="16,8" Margin="0,0,6,0"/>
+                                <Button x:Name="BtnPiTerminal" Style="{StaticResource FluentButton}" Content="Open in terminal" Padding="12,8" Margin="0,0,6,0"/>
+                                <Button x:Name="BtnPiCopy" Style="{StaticResource FluentButton}" Content="Copy" Padding="12,8" Margin="0,0,6,0"/>
+                                <Button x:Name="BtnPiClear" Style="{StaticResource FluentButton}" Content="New chat" Padding="12,8"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
             </Grid>
 
         <!-- LIVE CONSOLE / LOG PANEL -->
@@ -2653,6 +2737,7 @@ function Start-TechFlexGui {
         'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnRemote', 'TxtNavRemote', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
         'PageRemote', 'TxtRemoteHeader', 'TxtRemoteSubheader', 'LblRemoteMyId', 'ValRemoteMyId', 'BtnRemoteCopyId', 'TxtRemoteConnectId', 'BtnRemoteConnect', 'RemoteHome', 'RemoteSession', 'TxtRemoteThisPc', 'PillRemoteStatus', 'DotRemoteStatus', 'TxtRemoteStatus', 'TxtRemoteCopyId', 'TxtRemoteAlias', 'TxtRemoteVersion', 'TxtRemoteShareHint', 'BannerRemoteIncoming', 'TxtRemoteIncoming', 'TxtRemoteUaTitle', 'TxtRemoteUaHint', 'PwdRemoteUa', 'HintRemoteUa', 'PwdRemoteUa2', 'HintRemoteUa2', 'BtnRemoteUaSet', 'TxtRemoteUaSet', 'BtnRemoteOpenAnyDesk', 'BtnRemoteSettings', 'TxtRemoteConnectTitle', 'TxtRemoteConnectSub', 'HintRemoteConnectId', 'PwdRemoteConnect', 'HintRemoteConnectPwd', 'TxtRemoteConnect', 'BtnRemoteFileTransfer', 'TxtRemoteFileTransfer', 'ChkRemoteAutoFull', 'TxtRemoteConnectStatus', 'TxtRemoteRecentTitle', 'BtnRemoteRecentRefresh', 'LstRemoteRecent', 'TxtRemoteRecentEmpty', 'DotRemoteSession', 'TxtRemoteSessionTitle', 'TxtRemoteSessionSub', 'BtnRemoteEnd', 'TxtRemoteEnd', 'BtnRemotePopOut', 'BtnRemoteQuickAssist', 'BtnRemoteMstsc', 'BtnRemoteRdpOn', 'BtnRemoteRdpOff', 'BorderRemoteHost', 'TxtRemotePlaceholder',
+        'NavBtnPiAgent', 'TxtNavPiAgent', 'PagePiAgent', 'TxtPiHeader', 'TxtPiSubheader', 'LblPiProvider', 'CmbPiProvider', 'LblPiModel', 'TxtPiModel', 'CmbPiModels', 'BtnPiLoadModels', 'BtnPiRedetect', 'PanelPiKey', 'LblPiKey', 'TxtPiKey', 'ChkPiRemember', 'BtnPiSaveKey', 'BtnPiGetKey', 'TxtPiDetect', 'TxtPiChat', 'TxtPiPrompt', 'BtnPiSend', 'BtnPiTerminal', 'BtnPiCopy', 'BtnPiClear',
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
@@ -2758,15 +2843,15 @@ function Start-TechFlexGui {
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 140 } else { 250 })) }
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox, $controls.PagePiAgent)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
             $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
         }
         # Breadcrumb: "<group> > <page>" in the title bar
-        $grp = if ($Index -in 0, 1, 11, 12) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
-        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavRemote, $controls.TxtNavToolbox)
+        $grp = if ($Index -in 0, 1, 11, 12, 13) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
+        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavRemote, $controls.TxtNavToolbox, $controls.TxtNavPiAgent)
         if ($controls.TxtPageTitle) {
             $g = "$($grp.Text)"
             $controls.TxtPageGroup.Text = if ($g.Length -gt 1) { $g.Substring(0, 1) + $g.Substring(1).ToLowerInvariant() } else { $g }
@@ -3070,6 +3155,7 @@ function Start-TechFlexGui {
         $controls.TxtNavSysTools.Text = $s.NavSysTools
         $controls.TxtNavRemote.Text = $s.NavRemote
         $controls.TxtNavToolbox.Text = $s.NavToolbox
+        $controls.TxtNavPiAgent.Text = $s.NavPiAgent
         $controls.TxtNavGrpMain.Text = $s.NavGrpMain
         $controls.TxtNavGrpDeploy.Text = $s.NavGrpDeploy
         $controls.TxtNavGrpMaint.Text = $s.NavGrpMaint
@@ -3135,6 +3221,24 @@ function Start-TechFlexGui {
         $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
         if ($state.ActivePage -eq 12) { & $refreshToolbox }
+        $controls.TxtPiHeader.Text = $s.PiHeader
+        $controls.TxtPiSubheader.Text = $s.PiSubheader
+        $controls.LblPiProvider.Text = $s.PiProvider
+        $controls.LblPiModel.Text = $s.PiModel
+        $controls.LblPiKey.Text = $s.PiKeyLabel
+        $controls.ChkPiRemember.Content = $s.PiRemember
+        $controls.ChkPiRemember.ToolTip = $s.PiRememberHint
+        $controls.BtnPiSaveKey.Content = $s.PiSaveKey
+        $controls.BtnPiGetKey.Content = $s.PiGetKey
+        $controls.BtnPiLoadModels.Content = if ($state.Pi -and $state.Pi.Loading) { $s.PiLoading } else { $s.PiLoadModels }
+        $controls.BtnPiRedetect.Content = $s.PiRedetect
+        $controls.BtnPiSend.Content = if ($state.Pi -and $state.Pi.Busy) { $s.PiThinking } else { $s.PiSend }
+        $controls.BtnPiTerminal.Content = $s.PiTerminal
+        $controls.BtnPiCopy.Content = $s.PiCopy
+        $controls.BtnPiClear.Content = $s.PiNewChat
+        $controls.TxtPiPrompt.ToolTip = $s.PiPromptHint
+        $controls.TxtPiModel.ToolTip = $s.PiModelHint
+        if ($state.Pi -and $piRenderProviders) { & $piRenderProviders }
 
         $controls.TxtNetHeader.Text = $s.NetHeader
         $controls.TxtNetSubheader.Text = $s.NetSubheader
@@ -5882,6 +5986,252 @@ function Start-TechFlexGui {
     }
     $controls.NavBtnToolbox.Add_Click({ & $setNavHighlight 12; & $refreshToolbox })
     $controls.TxtToolboxSearch.Add_TextChanged({ & $refreshToolbox })
+
+    # ===== PI AGENT PAGE: OpenRouter (API key) + Claude Code / Codex / Gemini CLI when logged in =====
+    $piCfg = Get-PiAgentConfig
+    $state.Pi = @{
+        Providers = @([PSCustomObject]@{ Id = 'openrouter'; Name = 'OpenRouter'; Path = $null; Available = $true; Note = '' })
+        Scanned = $false; History = [System.Collections.Generic.List[object]]::new(); Busy = $false; Loading = $false
+        Models = @(); Cfg = $piCfg; OrModel = $(if ($piCfg.Model) { $piCfg.Model } else { $script:PiAgentDefaultModel }); Suppress = $false; Opened = $false
+    }
+    $controls.TxtPiKey.Password = $piCfg.ApiKey
+
+    # Runs Work in a background runspace (with piagent.ps1 loaded) and hands its hashtable result to OnDone on the UI thread.
+    $piBg = {
+        param([scriptblock]$Work, [hashtable]$WorkArgs, [scriptblock]$OnDone)
+        $bg = [powershell]::Create()
+        $bg.AddScript({
+            param($m, $work, $a)
+            . (Join-Path $m 'piagent.ps1')
+            try { & ([scriptblock]::Create($work)) $a } catch { @{ PiError = $_.Exception.Message } }
+        }).AddArgument($script:ModulesDir).AddArgument($Work.ToString()).AddArgument($WorkArgs) | Out-Null
+        $t = [System.Windows.Threading.DispatcherTimer]::new()
+        $t.Interval = [TimeSpan]::FromMilliseconds(150)
+        $t.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke(); OnDone = $OnDone }
+        $t.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            if (-not $tg.Handle.IsCompleted) { return }
+            $sender.Stop()
+            $res = $null
+            try { $res = @($tg.PS.EndInvoke($tg.Handle)) | Select-Object -Last 1 } catch { $res = @{ PiError = $_.Exception.Message } }
+            $tg.PS.Dispose()
+            if ($null -eq $res) { $res = @{ PiError = 'no data' } }
+            try { & $tg.OnDone $res } catch { & $writeLog "Pi Agent: $($_.Exception.Message)" 'ERR' }
+        })
+        $t.Start()
+    }
+
+    $piProvider = { if ($controls.CmbPiProvider.SelectedItem) { [string]$controls.CmbPiProvider.SelectedItem.Tag } else { 'openrouter' } }
+
+    $piRenderStatus = {
+        $s = $state.Strings
+        if (-not $state.Pi.Scanned) { $controls.TxtPiDetect.Text = $s.PiDetecting; return }
+        $parts = [System.Collections.Generic.List[string]]::new()
+        $or = $state.Pi.Providers | Where-Object { $_.Id -eq 'openrouter' } | Select-Object -First 1
+        $parts.Add($(if ($or -and $or.Path) { "pi: $([char]0x2713) $($s.PiStPiFound)" } else { "pi: $([char]0x2717) $($s.PiStPiMissing)" }))
+        foreach ($n in @(@{ Id = 'claude'; Name = 'Claude Code' }, @{ Id = 'codex'; Name = 'Codex' }, @{ Id = 'gemini'; Name = 'Gemini CLI' })) {
+            $p = $state.Pi.Providers | Where-Object { $_.Id -eq $n.Id } | Select-Object -First 1
+            $txt = if (-not $p) { "$([char]0x2717) $($s.PiStNotInstalled)" } elseif ($p.Available) { "$([char]0x2713) $($s.PiStLoggedIn)" } else { "$([char]0x2022) $($s.PiStNotLoggedIn)" }
+            $parts.Add("$($n.Name): $txt")
+        }
+        $controls.TxtPiDetect.Text = $parts -join '    |    '
+    }
+
+    $piOnProviderChanged = {
+        $s = $state.Strings
+        $id = & $piProvider
+        $isOr = $id -eq 'openrouter'
+        $controls.PanelPiKey.Visibility = if ($isOr) { 'Visible' } else { 'Collapsed' }
+        $controls.BtnPiLoadModels.Visibility = if ($isOr) { 'Visible' } else { 'Collapsed' }
+        $state.Pi.Suppress = $true
+        $controls.CmbPiModels.Items.Clear()
+        if ($isOr) {
+            $controls.TxtPiModel.Text = $state.Pi.OrModel
+            foreach ($m in $state.Pi.Models) {
+                $ci = [System.Windows.Controls.ComboBoxItem]::new(); $ci.Content = $m.Id; $ci.Tag = $m.Id; $ci.ToolTip = $m.Name
+                $controls.CmbPiModels.Items.Add($ci) | Out-Null
+                if ($m.Id -eq $state.Pi.OrModel) { $controls.CmbPiModels.SelectedItem = $ci }
+            }
+        }
+        else {
+            $controls.TxtPiModel.Text = ''
+            foreach ($m in (Get-PiAgentCliModels -Provider $id)) {
+                $ci = [System.Windows.Controls.ComboBoxItem]::new(); $ci.Content = $(if ($m) { $m } else { $s.PiModelDefault }); $ci.Tag = $m
+                $controls.CmbPiModels.Items.Add($ci) | Out-Null
+            }
+            $controls.CmbPiModels.SelectedIndex = 0
+        }
+        $state.Pi.Suppress = $false
+        $orP = $state.Pi.Providers | Where-Object { $_.Id -eq 'openrouter' } | Select-Object -First 1
+        $controls.BtnPiTerminal.IsEnabled = (-not $isOr) -or [bool]($orP -and $orP.Path)
+        $controls.BtnPiTerminal.ToolTip = if ($isOr -and -not ($orP -and $orP.Path)) { $s.PiNoPi } else { $s.PiTerminalHint }
+    }
+
+    $piRenderProviders = {
+        $s = $state.Strings
+        $cur = if ($controls.CmbPiProvider.SelectedItem) { [string]$controls.CmbPiProvider.SelectedItem.Tag } else { $state.Pi.Cfg.Provider }
+        $state.Pi.Suppress = $true
+        $controls.CmbPiProvider.Items.Clear()
+        foreach ($p in $state.Pi.Providers) {
+            if (-not $p.Available) { continue }
+            $ci = [System.Windows.Controls.ComboBoxItem]::new()
+            $ci.Content = if ($p.Id -eq 'openrouter') { $s.PiProvOpenRouter } else { "$($p.Name) ($($s.PiStLoggedIn))" }
+            $ci.Tag = $p.Id
+            $controls.CmbPiProvider.Items.Add($ci) | Out-Null
+            if ($p.Id -eq $cur) { $controls.CmbPiProvider.SelectedItem = $ci }
+        }
+        if (-not $controls.CmbPiProvider.SelectedItem -and $controls.CmbPiProvider.Items.Count -gt 0) { $controls.CmbPiProvider.SelectedIndex = 0 }
+        $state.Pi.Suppress = $false
+        & $piRenderStatus
+        & $piOnProviderChanged
+    }
+
+    $piDetect = {
+        $state.Pi.Scanned = $false
+        & $piRenderStatus
+        $controls.BtnPiRedetect.IsEnabled = $false
+        & $piBg { param($a) @{ Providers = @(Get-PiAgentProviders) } } @{} {
+            param($res)
+            $controls.BtnPiRedetect.IsEnabled = $true
+            if ($res.PiError) { $controls.TxtPiDetect.Text = "$($state.Strings.PiError): $($res.PiError)"; return }
+            $state.Pi.Providers = @($res.Providers)
+            $state.Pi.Scanned = $true
+            & $piRenderProviders
+            $names = @($state.Pi.Providers | Where-Object { $_.Available } | ForEach-Object { $_.Name }) -join ', '
+            & $writeLog "Pi Agent: available providers: $names" 'INFO'
+        }
+    }
+
+    $piLoadModels = {
+        if ($state.Pi.Loading) { return }
+        $state.Pi.Loading = $true
+        $controls.BtnPiLoadModels.IsEnabled = $false
+        $controls.BtnPiLoadModels.Content = $state.Strings.PiLoading
+        & $piBg { param($a) @{ Models = @(Get-OpenRouterModels -ApiKey $a.Key) } } @{ Key = $controls.TxtPiKey.Password } {
+            param($res)
+            $s = $state.Strings
+            $state.Pi.Loading = $false
+            $controls.BtnPiLoadModels.IsEnabled = $true
+            $controls.BtnPiLoadModels.Content = $s.PiLoadModels
+            if ($res.PiError) { & $writeLog "$($s.PiModelsFailed) $($res.PiError)" 'ERR'; return }
+            $all = @($res.Models)
+            # DeepSeek first (newest first), then everything else newest first
+            $state.Pi.Models = @($all | Where-Object { $_.Id -match 'deepseek' }) + @($all | Where-Object { $_.Id -notmatch 'deepseek' })
+            $def = Select-PiAgentDefaultModel -Models $all
+            if (-not $state.Pi.OrModel -or $state.Pi.OrModel -eq $script:PiAgentDefaultModel) { $state.Pi.OrModel = $def }
+            & $writeLog ($s.PiModelsLoaded -f $all.Count, $def) 'OK'
+            if ((& $piProvider) -eq 'openrouter') { & $piOnProviderChanged }
+        }
+    }
+
+    $piAppend = {
+        param([string]$Who, [string]$Text)
+        $nl = [Environment]::NewLine
+        $tb = $controls.TxtPiChat
+        if ($tb.Text.Length -gt 0) { $tb.AppendText($nl + $nl) }
+        $tb.AppendText($Who + $nl + ($Text -replace '\r?\n', $nl))
+        $tb.ScrollToEnd()
+    }
+
+    $piSend = {
+        if ($state.Pi.Busy) { return }
+        $prompt = $controls.TxtPiPrompt.Text.Trim()
+        if (-not $prompt) { return }
+        $s = $state.Strings
+        $prov = & $piProvider
+        $key = $controls.TxtPiKey.Password
+        if ($prov -eq 'openrouter' -and [string]::IsNullOrWhiteSpace($key)) {
+            [System.Windows.MessageBox]::Show($s.PiNeedKey, $s.AppTitle, 'OK', 'Information') | Out-Null
+            $controls.TxtPiKey.Focus() | Out-Null
+            return
+        }
+        $model = $controls.TxtPiModel.Text.Trim()
+        $state.Pi.Busy = $true
+        $state.Pi.PendingPrompt = $prompt
+        $controls.BtnPiSend.IsEnabled = $false
+        $controls.BtnPiSend.Content = $s.PiThinking
+        $controls.TxtPiPrompt.Text = ''
+        & $piAppend "$($s.PiYou):" $prompt
+        $wargs = @{ Provider = $prov; Model = $model; Key = $key; History = @($state.Pi.History.ToArray()); Prompt = $prompt; Lang = $state.Lang }
+        & $piBg { param($a) @{ Reply = (Invoke-PiAgentChat -Provider $a.Provider -Model $a.Model -ApiKey $a.Key -History $a.History -Prompt $a.Prompt -Lang $a.Lang) } } $wargs {
+            param($res)
+            $s = $state.Strings
+            $state.Pi.Busy = $false
+            $controls.BtnPiSend.IsEnabled = $true
+            $controls.BtnPiSend.Content = $s.PiSend
+            if ($res.PiError) {
+                $msg = if ($res.PiError -eq 'NO_KEY') { $s.PiNeedKey } elseif ($res.PiError -match 'User not found|No auth credentials|Invalid API key|\(401\)') { "$($s.PiBadKey) ($($res.PiError))" } else { [string]$res.PiError }
+                & $piAppend "$([char]0x26A0) $($s.PiError):" $msg
+                & $writeLog "Pi Agent: $msg" 'ERR'
+                return
+            }
+            $r = $res.Reply
+            $state.Pi.History.Add(@{ role = 'user'; content = $state.Pi.PendingPrompt })
+            $state.Pi.History.Add(@{ role = 'assistant'; content = [string]$r.Text })
+            & $piAppend "Pi $([char]0x00B7) $($r.Model):" ([string]$r.Text)
+        }
+    }
+
+    $piSaveCfg = { Save-PiAgentConfig -Provider (& $piProvider) -Model $state.Pi.OrModel -ApiKey $controls.TxtPiKey.Password -RememberKey ([bool]$controls.ChkPiRemember.IsChecked) }
+
+    $controls.CmbPiProvider.Add_SelectionChanged({ if (-not $state.Pi.Suppress) { & $piOnProviderChanged } })
+    $controls.CmbPiModels.Add_SelectionChanged({
+        if ($state.Pi.Suppress -or -not $controls.CmbPiModels.SelectedItem) { return }
+        $state.Pi.Suppress = $true
+        $controls.TxtPiModel.Text = [string]$controls.CmbPiModels.SelectedItem.Tag
+        $state.Pi.Suppress = $false
+        if ((& $piProvider) -eq 'openrouter') { $state.Pi.OrModel = $controls.TxtPiModel.Text }
+    })
+    $controls.TxtPiModel.Add_TextChanged({ if (-not $state.Pi.Suppress -and (& $piProvider) -eq 'openrouter') { $state.Pi.OrModel = $controls.TxtPiModel.Text.Trim() } })
+    $controls.BtnPiLoadModels.Add_Click({ & $piLoadModels })
+    $controls.BtnPiRedetect.Add_Click({ & $piDetect })
+    $controls.BtnPiSend.Add_Click({ & $piSend })
+    $controls.TxtPiPrompt.Add_PreviewKeyDown({
+        param($sender, $e)
+        if ($e.Key -ne 'Return') { return }
+        $e.Handled = $true
+        if ([System.Windows.Input.Keyboard]::Modifiers -band [System.Windows.Input.ModifierKeys]::Shift) {
+            $i = $sender.CaretIndex
+            $sender.Text = $sender.Text.Insert($i, [Environment]::NewLine)
+            $sender.CaretIndex = $i + [Environment]::NewLine.Length
+        }
+        else { & $piSend }
+    })
+    $controls.BtnPiSaveKey.Add_Click({
+        $s = $state.Strings
+        try {
+            & $piSaveCfg
+            & $writeLog $(if ($controls.ChkPiRemember.IsChecked -and $controls.TxtPiKey.Password) { $s.PiKeySaved } else { $s.PiKeySessionOnly }) 'OK'
+            & $piLoadModels
+        }
+        catch { & $writeLog "Pi Agent: $($_.Exception.Message)" 'ERR' }
+    })
+    $controls.BtnPiGetKey.Add_Click({ Start-Process 'https://openrouter.ai/keys' })
+    $controls.BtnPiTerminal.Add_Click({
+        $s = $state.Strings
+        try {
+            Start-PiAgentTerminal -Provider (& $piProvider) -Model $controls.TxtPiModel.Text.Trim() -ApiKey $controls.TxtPiKey.Password
+            & $writeLog "Pi Agent: $($s.PiTerminalStarted)" 'OK'
+        }
+        catch {
+            $m = if ($_.Exception.Message -eq 'NO_PI') { $s.PiNoPi } else { $_.Exception.Message }
+            [System.Windows.MessageBox]::Show($m, $s.AppTitle, 'OK', 'Information') | Out-Null
+        }
+    })
+    $controls.BtnPiCopy.Add_Click({ if ($controls.TxtPiChat.Text -and (& $setClipboardSafe $controls.TxtPiChat.Text)) { & $writeLog $state.Strings.PiCopied 'OK' } })
+    $controls.BtnPiClear.Add_Click({ $state.Pi.History.Clear(); $controls.TxtPiChat.Text = '' })
+    $controls.NavBtnPiAgent.Add_Click({
+        & $setNavHighlight 13
+        if (-not $state.Pi.Opened) {
+            $state.Pi.Opened = $true
+            & $piDetect
+            & $piLoadModels
+        }
+        $controls.TxtPiPrompt.Focus() | Out-Null
+    })
+    # Remember the chosen provider / model (and the key, if "Remember" is on) when the window closes.
+    $window.Add_Closing({ try { if ($state.Pi.Opened) { & $piSaveCfg } } catch { } })
 
     $controls.BtnWinMin.Add_Click({ $window.WindowState = 'Minimized' })
     $controls.BtnWinMax.Add_Click({ $window.WindowState = if ($window.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' } })
