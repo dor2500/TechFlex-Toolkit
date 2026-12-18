@@ -67,6 +67,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.9.1
+
+- **RustDesk on the same screen.** Remote Support now has an **AnyDesk | RustDesk | IP Scanner** switch. RustDesk gets the same page: your ID, status, connect with optional password or file transfer, recent connections (with host name, user and OS), unattended password, and its session shown inside TechFlex without its tab bar.
+- **Closing TechFlex closes AnyDesk/RustDesk:** the live session ends and every AnyDesk/RustDesk window TechFlex opened is closed. The background service that serves incoming connections keeps running.
+- **Missing tools are installed, not just downloaded:** the official signed AnyDesk (or RustDesk from its GitHub releases, signature checked) is installed on first connect or with the new **Install** button. Without admin rights a portable copy is used.
+- AnyDesk's own title bar is now hidden by default inside TechFlex.
+
+| RustDesk | AnyDesk |
+|---|---|
+| ![RustDesk](docs/screenshots/en-rustdesk.png) | ![AnyDesk](docs/screenshots/en-remote.png) |
+
 ## 🆕 What's New in v1.9.0
 
 - **A new Remote Support screen, made by TechFlex.** AnyDesk now works in the background: no AnyDesk window, license banner or news on the page.

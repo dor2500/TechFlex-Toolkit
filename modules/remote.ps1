@@ -353,6 +353,227 @@ function Set-AnyDeskUnattendedPassword {
     return $p.ExitCode
 }
 
+function Test-RemoteAdmin {
+    return ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Install-AnyDesk {
+    # Installs AnyDesk for real (service + Start menu + start with Windows) from the signed official build.
+    # Needs administrator rights; without them TechFlex keeps using the portable copy. Returns the exe to use.
+    param([scriptblock]$LogCallback)
+    $installed = @((Join-Path ${env:ProgramFiles(x86)} 'AnyDesk\AnyDesk.exe'), (Join-Path $env:ProgramFiles 'AnyDesk\AnyDesk.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($installed) { return $installed }
+    $portable = Get-AnyDeskCachePath
+    if (-not (Test-Path -LiteralPath $portable)) { $portable = Get-AnyDeskPath -LogCallback $LogCallback }
+    if (-not (Test-RemoteAdmin)) {
+        if ($LogCallback) { & $LogCallback 'AnyDesk: installing needs administrator rights - using the portable copy.' 'WARN' }
+        return $portable
+    }
+    $target = Join-Path ${env:ProgramFiles(x86)} 'AnyDesk'
+    if ($LogCallback) { & $LogCallback "AnyDesk: installing to $target ..." 'INFO' }
+    $p = Start-Process -FilePath $portable -ArgumentList "--install `"$target`" --start-with-win --create-shortcuts --create-desktop-icon --silent" -PassThru
+    $exe = Join-Path $target 'AnyDesk.exe'
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt 90 -and -not ((Test-Path -LiteralPath $exe) -and (Get-Service -Name 'AnyDesk*' -ErrorAction SilentlyContinue))) { Start-Sleep -Milliseconds 700 }
+    if (Test-Path -LiteralPath $exe) {
+        if ($LogCallback) { & $LogCallback 'AnyDesk installed.' 'OK' }
+        return $exe
+    }
+    if ($LogCallback) { & $LogCallback "AnyDesk: installation did not finish (exit $(if ($p.HasExited) { $p.ExitCode } else { 'still running' })) - using the portable copy." 'WARN' }
+    return $portable
+}
+
+# ===================== RustDesk (open source, same screen as AnyDesk) =====================
+# Learned from RustDesk's own source (src/core_main.rs, flutter/windows/runner):
+#   --connect <id> [--password <pw>] / --file-transfer <id>   new connection (its own window, class RustdeskMultiWindow,
+#                                                             title "<id> - Remote Desktop - RustDesk")
+#   --get-id, --version                                       print through a pipe
+#   --password <pw>                                           permanent (unattended) password: installed + admin
+#   --silent-install                                          install for all users: admin
+# Connection history = %APPDATA%\RustDesk\config\peers\<id>.toml; client log = %APPDATA%\RustDesk\log\flutter_ffi.
+
+function Get-RustDeskCachePath { return (Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\RustDesk\rustdesk.exe') }
+
+function Get-RustDeskExe {
+    foreach ($c in @((Join-Path $env:ProgramFiles 'RustDesk\RustDesk.exe'), (Join-Path ${env:ProgramFiles(x86)} 'RustDesk\RustDesk.exe'), (Get-RustDeskCachePath))) {
+        if ($c -and (Test-Path -LiteralPath $c)) { return $c }
+    }
+    return ''
+}
+
+function Test-RustDeskSignature {
+    param([Parameter(Mandatory)][string]$Path)
+    $sig = Get-AuthenticodeSignature -LiteralPath $Path
+    return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match 'CN=Purslane')
+}
+
+function Get-RustDeskPath {
+    # Installed RustDesk, else TechFlex's copy; else the latest official release from GitHub (signature checked).
+    param([scriptblock]$LogCallback)
+    $exe = Get-RustDeskExe
+    if ($exe) { return $exe }
+    $dest = Get-RustDeskCachePath
+    New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/rustdesk/rustdesk/releases/latest' -Headers @{ 'User-Agent' = 'TechFlex-Toolkit' } -UseBasicParsing
+    $asset = @($rel.assets) | Where-Object { $_.name -match '^rustdesk-[\d\.]+-x86_64\.exe$' } | Select-Object -First 1
+    if (-not $asset) { throw 'No Windows build in the latest RustDesk release.' }
+    if ($LogCallback) { & $LogCallback "RustDesk not found - fetching the official $($asset.name) ($([Math]::Round($asset.size / 1MB)) MB)..." 'INFO' }
+    $tmp = "$dest.download"
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tmp -UseBasicParsing
+    if (-not (Test-RustDeskSignature -Path $tmp)) {
+        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        throw 'The downloaded RustDesk file is not signed by Purslane (RustDesk). Aborted.'
+    }
+    Move-Item -LiteralPath $tmp -Destination $dest -Force
+    if ($LogCallback) { & $LogCallback "RustDesk ready: $dest" 'OK' }
+    return $dest
+}
+
+function Install-RustDesk {
+    param([scriptblock]$LogCallback)
+    $installed = Join-Path $env:ProgramFiles 'RustDesk\RustDesk.exe'
+    if (Test-Path -LiteralPath $installed) { return $installed }
+    $portable = Get-RustDeskPath -LogCallback $LogCallback
+    if (-not (Test-RemoteAdmin)) {
+        if ($LogCallback) { & $LogCallback 'RustDesk: installing needs administrator rights - using the portable copy.' 'WARN' }
+        return $portable
+    }
+    if ($LogCallback) { & $LogCallback 'RustDesk: installing...' 'INFO' }
+    Start-Process -FilePath $portable -ArgumentList '--silent-install' | Out-Null
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt 120 -and -not ((Test-Path -LiteralPath $installed) -and (Get-Service -Name 'RustDesk' -ErrorAction SilentlyContinue))) { Start-Sleep -Milliseconds 800 }
+    if (Test-Path -LiteralPath $installed) {
+        if ($LogCallback) { & $LogCallback 'RustDesk installed.' 'OK' }
+        return $installed
+    }
+    if ($LogCallback) { & $LogCallback 'RustDesk: installation did not finish - using the portable copy.' 'WARN' }
+    return $portable
+}
+
+function Get-RustDeskInfo {
+    $exe = Get-RustDeskExe
+    $svc = Get-Service -Name 'RustDesk' -ErrorAction SilentlyContinue
+    $running = [bool]($svc -and $svc.Status -eq 'Running')
+    $info = [ordered]@{
+        Exe = $exe; Found = [bool]$exe; Installed = [bool]$svc; ServiceRunning = $running; Id = ''; Alias = ''; Status = ''; Version = ''
+    }
+    if ($exe) {
+        $id = Invoke-AnyDeskCli -ExePath $exe -Argument '--get-id'
+        if ($id -match '^\d{6,}$') { $info.Id = $id }
+        $info.Version = Invoke-AnyDeskCli -ExePath $exe -Argument '--version'
+        $info.Status = if ($running -or @(Get-Process -Name 'rustdesk' -ErrorAction SilentlyContinue).Count) { 'online' } else { 'offline' }
+    }
+    return [pscustomobject]$info
+}
+
+function ConvertFrom-RustDeskPeerToml {
+    # The few fields TechFlex shows from a peers\<id>.toml: alias ([options] alias) and [info] hostname/username/platform.
+    param([string[]]$Lines)
+    $o = @{ alias = ''; hostname = ''; username = ''; platform = '' }
+    $section = ''
+    foreach ($l in $Lines) {
+        if ($l -match '^\s*\[([^\]]+)\]\s*$') { $section = $Matches[1]; continue }
+        if ($l -match '^\s*(alias|hostname|username|platform)\s*=\s*[''"](.*)[''"]\s*$') {
+            $k = $Matches[1]
+            if (($k -eq 'alias' -and $section -eq 'options') -or ($k -ne 'alias' -and $section -eq 'info')) { $o[$k] = $Matches[2] }
+        }
+    }
+    return [pscustomobject]$o
+}
+
+function Get-RustDeskRecentConnections {
+    param([int]$Max = 30, [string]$PeersDir = (Join-Path $env:APPDATA 'RustDesk\config\peers'))
+    if (-not (Test-Path -LiteralPath $PeersDir)) { return @() }
+    $files = @(Get-ChildItem -LiteralPath $PeersDir -Filter '*.toml' -File -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -match '^[\w\.\-@:]+$' } | Sort-Object LastWriteTime -Descending | Select-Object -First $Max)
+    foreach ($f in $files) {
+        $p = ConvertFrom-RustDeskPeerToml -Lines @(Get-Content -LiteralPath $f.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)
+        $name = if ($p.alias) { $p.alias } elseif ($p.hostname) { $p.hostname } else { '' }
+        [pscustomobject]@{
+            Id = $f.BaseName; IdText = $(if ($f.BaseName -match '^\d+$') { Format-AnyDeskId $f.BaseName } else { $f.BaseName })
+            Name = $name; User = $p.username; Platform = $p.platform
+            LastTime = $f.LastWriteTime; When = $f.LastWriteTime.ToString('yyyy-MM-dd  HH:mm'); Dir = 'out'; Count = 0
+        }
+    }
+}
+
+function Get-RustDeskLogPath { return (Join-Path $env:APPDATA 'RustDesk\log\flutter_ffi\RustDesk_rCURRENT.log') }
+
+function ConvertFrom-RustDeskLogLines {
+    # Client-side events from RustDesk's flutter_ffi log (lines start "[yyyy-MM-dd HH:mm:ss.fff +hh:mm] LEVEL [file] msg"):
+    #   OutStarted  "peer info ..." (logged in, the remote screen is coming)
+    #   OutError    "Connection closed: <reason>(errno)"
+    # Since is local time.
+    param([string[]]$Lines, [datetime]$Since = [datetime]::MinValue)
+    foreach ($l in $Lines) {
+        if ($l -notmatch '^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)[\.\d]*\s[^\]]*\]\s+(\w+)\s+\[[^\]]*\]\s+(.*)$') { continue }
+        if ($Since -ne [datetime]::MinValue) {
+            $t = [datetime]::MinValue
+            if (-not [datetime]::TryParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$t) -or $t -lt $Since) { continue }
+        }
+        $msg = $Matches[3]
+        if ($msg -match '^Connection closed: (.+?)(\(\-?\d+\))?\s*$') {
+            $why = ($Matches[1] -replace ':\s*Please try later$', '' -replace '^Failed to connect:\s*', '').Trim().TrimEnd('.')
+            [pscustomobject]@{ Type = 'OutError'; Pid = 0; Reason = $why }
+        } elseif ($msg -match '^peer info ') {
+            [pscustomobject]@{ Type = 'OutStarted'; Pid = 0 }
+        }
+    }
+}
+
+function Get-RustDeskSessionArguments {
+    param([Parameter(Mandatory)][string]$Target, [switch]$FileTransfer, [string]$Password = '')
+    $t = ($Target -replace '\s', '')
+    if ($t -notmatch '^[A-Za-z0-9][\w\.\-@:]*$' -or $t -match '--') { throw "Not a valid RustDesk ID or address: $Target" }
+    $a = @($(if ($FileTransfer) { '--file-transfer' } else { '--connect' }), $t)
+    if ($Password) {
+        if ($Password -match '["\r\n]') { throw 'The password cannot contain a double quote.' }
+        $a += '--password', "`"$Password`""
+    }
+    return ($a -join ' ')
+}
+
+function Start-RustDeskSession {
+    # RustDesk only takes a password on the command line (no stdin option in its source).
+    param([Parameter(Mandatory)][string]$ExePath, [Parameter(Mandatory)][string]$Target, [string]$Password = '', [switch]$FileTransfer)
+    $psi = [System.Diagnostics.ProcessStartInfo]::new($ExePath, (Get-RustDeskSessionArguments -Target $Target -FileTransfer:$FileTransfer -Password $Password))
+    $psi.UseShellExecute = $false
+    return [System.Diagnostics.Process]::Start($psi)
+}
+
+function Set-RustDeskPermanentPassword {
+    # Returns 0 when RustDesk answers "Done!". Needs the installed RustDesk and administrator rights.
+    param([Parameter(Mandatory)][string]$ExePath, [Parameter(Mandatory)][string]$Password)
+    if ($Password -match '["\r\n]') { return -2 }
+    $out = Invoke-AnyDeskCli -ExePath $ExePath -Argument "--password `"$Password`"" -TimeoutMs 20000
+    if ($out -match 'Done') { return 0 } else { return -1 }
+}
+
+# ----- one entry point per action, for either tool -----
+function Get-RemoteToolExe { param([ValidateSet('anydesk', 'rustdesk')][string]$Tool) if ($Tool -eq 'rustdesk') { Get-RustDeskExe } else { Get-AnyDeskExe } }
+function Get-RemoteToolInfo { param([string]$Tool) if ($Tool -eq 'rustdesk') { Get-RustDeskInfo } else { Get-AnyDeskInfo } }
+function Get-RemoteToolRecent { param([string]$Tool, [int]$Max = 40) if ($Tool -eq 'rustdesk') { @(Get-RustDeskRecentConnections -Max $Max) } else { @(Get-AnyDeskRecentConnections -Max $Max) } }
+function Install-RemoteTool { param([string]$Tool, [scriptblock]$LogCallback) if ($Tool -eq 'rustdesk') { Install-RustDesk -LogCallback $LogCallback } else { Install-AnyDesk -LogCallback $LogCallback } }
+function Get-RemoteToolProcessName { param([string]$Tool) if ($Tool -eq 'rustdesk') { 'rustdesk' } else { 'AnyDesk' } }
+
+function Stop-RemoteToolProcesses {
+    # When TechFlex closes: stop the tool's windows TechFlex opened (session windows and the main window started
+    # since Since) and everything running from TechFlex's own portable folder. Background parts that serve incoming
+    # connections (--service, --control, --backend, --server, --tray, --cm) and anything older are left alone.
+    param([string]$Tool, [datetime]$Since)
+    $name = Get-RemoteToolProcessName -Tool $Tool
+    $cache = Split-Path $(if ($Tool -eq 'rustdesk') { Get-RustDeskCachePath } else { Get-AnyDeskCachePath })
+    $mySession = (Get-Process -Id $PID).SessionId
+    $keep = '--(service|control|backend|server|tray|cm|install)\b'
+    foreach ($c in @(Get-CimInstance Win32_Process -Filter "Name='$name.exe'" -ErrorAction SilentlyContinue)) {
+        if ($c.SessionId -ne $mySession) { continue }
+        $path = [string]$c.ExecutablePath; $cmd = [string]$c.CommandLine
+        $fromCache = $path -and $path -like "$cache*"
+        $ours = $c.CreationDate -and $c.CreationDate -ge $Since -and $cmd -and $cmd -notmatch $keep
+        if ($fromCache -or $ours) { Stop-Process -Id $c.ProcessId -Force -ErrorAction SilentlyContinue }
+    }
+}
+
 function Get-AnyDeskId {
     foreach ($conf in @((Join-Path $env:ProgramData 'AnyDesk\system.conf'), (Join-Path $env:APPDATA 'AnyDesk\system.conf'))) {
         if (Test-Path -LiteralPath $conf) {

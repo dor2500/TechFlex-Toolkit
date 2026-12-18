@@ -785,7 +785,7 @@ $script:MainWindowXaml = @'
                     <Button x:Name="NavBtnRemote" Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8AF;" Style="{StaticResource NavIcon}"/>
-                            <TextBlock x:Name="TxtNavRemote" Text="Remote Support (AnyDesk)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="TxtNavRemote" Text="Remote Support" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="NavBtnToolbox" Style="{StaticResource NavButton}">
@@ -2203,7 +2203,7 @@ $script:MainWindowXaml = @'
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtRemoteHeader" Text="Remote Support (AnyDesk)" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtRemoteHeader" Text="Remote Support (AnyDesk / RustDesk)" FontSize="23" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="TxtRemoteSubheader" Text="AnyDesk runs right here inside TechFlex." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         <!-- AnyDesk / IP scanner switch -->
@@ -2213,6 +2213,12 @@ $script:MainWindowXaml = @'
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="TxtRemoteTabAnyDesk" Text="AnyDesk" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnRemoteTabRustDesk" Style="{StaticResource SegButton}" Margin="3,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtRemoteTabRustDesk" Text="RustDesk" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="BtnRemoteTabScan" Style="{StaticResource SegButton}" Margin="3,0,0,0">
@@ -2268,6 +2274,12 @@ $script:MainWindowXaml = @'
                                             </Grid>
                                             <TextBlock x:Name="TxtRemoteAlias" Text="" FontSize="12.5" Foreground="{DynamicResource NavText}" FlowDirection="LeftToRight" HorizontalAlignment="Left" Visibility="Collapsed"/>
                                             <TextBlock x:Name="TxtRemoteVersion" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                            <Button x:Name="BtnRemoteInstall" Style="{StaticResource AccentButton}" Padding="12,7" Margin="0,10,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtRemoteInstall" Text="Install" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
                                             <TextBlock x:Name="TxtRemoteShareHint" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
 
                                             <Border x:Name="BannerRemoteIncoming" Background="#1F7F1D1D" BorderBrush="#F87171" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,12,0,0" Visibility="Collapsed">
@@ -2648,7 +2660,7 @@ function Start-TechFlexGui {
 
     $controls = @{}
     foreach ($name in @(
-        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'BtnRemoteFull', 'TxtRemoteFull', 'PanelRemoteIdle', 'BtnRemoteStart', 'TxtRemoteStart', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
+        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'BtnRemoteTabRustDesk', 'TxtRemoteTabRustDesk', 'BtnRemoteInstall', 'TxtRemoteInstall', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'BtnRemoteFull', 'TxtRemoteFull', 'PanelRemoteIdle', 'BtnRemoteStart', 'TxtRemoteStart', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle',
         'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
@@ -3081,7 +3093,6 @@ function Start-TechFlexGui {
         $controls.TxtRemoteTabAnyDesk.Text = $s.RemoteTabAnyDesk
         $controls.TxtRemoteTabScan.Text = $s.RemoteTabScan
         $controls.TxtRemoteMore.Text = $s.RemoteMore
-        $controls.BtnRemoteTabs.Content = if ($state.AnyDeskHideBar) { $s.RemoteShowTabs } else { $s.RemoteHideTabs }
         $controls.LblScanRange.Text = $s.ScanRangeLabel
         $controls.TxtScanStart.Text = $s.ScanStart
         $controls.ChkScanPorts.Content = $s.ScanPorts
@@ -3106,7 +3117,6 @@ function Start-TechFlexGui {
         $controls.TxtSidebarFooter.Text = $s.SidebarFooter
         $controls.TxtRemoteHeader.Text = $s.RemoteHeader
         $controls.TxtRemoteSubheader.Text = $s.RemoteSubheader
-        $controls.LblRemoteMyId.Text = $s.RemoteMyId
         $controls.TxtRemoteConnect.Text = $s.RemoteConnect
         $controls.BtnRemotePopOut.Content = $s.RemotePopOut
         $controls.TxtRemoteFull.Text = $s.RemoteFull
@@ -3125,11 +3135,7 @@ function Start-TechFlexGui {
         $controls.HintRemoteUa.Text = $s.RemoteUaPass
         $controls.HintRemoteUa2.Text = $s.RemoteUaPass2
         $controls.TxtRemoteUaSet.Text = $s.RemoteUaSet
-        $controls.BtnRemoteOpenAnyDesk.Content = $s.RemoteOpenAnyDesk
-        $controls.BtnRemoteSettings.Content = $s.RemoteSettings
         $controls.TxtRemoteConnectTitle.Text = $s.RemoteConnectTitle
-        $controls.TxtRemoteConnectSub.Text = $s.RemoteConnectSub
-        $controls.HintRemoteConnectId.Text = $s.RemoteIdHint
         $controls.HintRemoteConnectPwd.Text = $s.RemotePassHint
         $controls.TxtRemoteFileTransfer.Text = $s.RemoteFileTransfer
         $controls.ChkRemoteAutoFull.Content = $s.RemoteAutoFull
@@ -3619,7 +3625,7 @@ function Start-TechFlexGui {
                 }
                 if ($state.PendingAnyDeskEmbed) {
                     $state.PendingAnyDeskEmbed = $false
-                    & $embedAnyDesk ([string]$state.PendingAnyDeskConnect)
+                    & $embedAnyDesk ([string]$state.PendingAnyDeskConnect) -Tool ([string]$state.PendingRemoteTool) -FileTransfer:([bool]$state.PendingRemoteFileTransfer) -AfterInstall
                 }
                 if ($null -ne $state.PendingAutoFixes) {
                     $fixesToRun = @($state.PendingAutoFixes)
@@ -5111,20 +5117,25 @@ function Start-TechFlexGui {
         }
     })
 
-    # ===== Remote Support: TechFlex's own AnyDesk screen =====
-    # AnyDesk does the work in the background. TechFlex shows its own page (your ID, status, connect, history),
-    # starts sessions with --plain (a window with no AnyDesk frame or menus) and hosts only that remote screen.
-    # Session start/stop comes from AnyDesk's own log (%APPDATA%\AnyDesk\ad.trace).
+    # ===== Remote Support: TechFlex's own screen for AnyDesk and RustDesk =====
+    # The tool works in the background. TechFlex shows its own page (your ID, status, connect, history), starts a
+    # session in the tool's own session window (AnyDesk --plain, RustDesk --connect) and hosts only that window.
+    # AnyDesk session events come from %APPDATA%\AnyDesk\ad.trace, RustDesk's from its flutter_ffi log.
     $remote = @{
         Hwnd = [IntPtr]::Zero; OldStyle = 0L; Host = $null; Panel = $null; Mode = 'home'; Target = ''; Before = @()
-        FrontPid = 0; Started = $false; StartTime = $null; Ticks = 0; Seen = 0L; SeenTicks = 0; TraceOffset = -1L; Incoming = 0
+        FrontPid = 0; Started = $false; StartTime = $null; Ticks = 0; Seen = 0L; TraceOffset = -1L; RdOffset = -1L; Incoming = 0
         Skip = [System.Collections.Generic.List[long]]::new(); IsMain = $false
+        Tool = 'anydesk'; SessionTool = 'anydesk'; AppStart = Get-Date
     }
+    $remoteToolName = @{ anydesk = 'AnyDesk'; rustdesk = 'RustDesk' }
+    $state.RemoteInfoBy = @{}; $state.RemoteRecentBy = @{}; $state.RemoteInfoBusyBy = @{}
+    # Both session windows carry a bar of their own: AnyDesk's 32-DIP title bar (logo, minimize, maximize, close)
+    # and RustDesk's 28-DIP tab bar (kDesktopRemoteTabBarHeight) over a 4-DIP resize edge. Hidden by default;
+    # RustDesk's own session toolbar sits inside the remote screen and stays.
+    $state.RemoteHideBar = @{ anydesk = $true; rustdesk = $true }
     $glyphOut = [string][char]0xE8AF
     $glyphIn = [string][char]0xE7F4
 
-    # AnyDesk's 32-DIP bar can be cut off with "Hide AnyDesk bar" (useful when a session opens in AnyDesk's
-    # main window instead of a plain one); the 1 px frame always falls outside the host panel.
     $fitAnyDesk = {
         if ($remote.Hwnd -eq [IntPtr]::Zero -or -not $remote.Panel -or -not [TechFlexWin32]::IsWindow($remote.Hwnd)) { return }
         $hostPanel = if ($remote.FullPanel) { $remote.FullPanel } else { $remote.Panel }
@@ -5132,8 +5143,15 @@ function Start-TechFlexGui {
             $g = [System.Drawing.Graphics]::FromHwnd($remote.Panel.Handle)
             $remote.Dpi = $g.DpiX; $g.Dispose()
         }
-        $bar = if ($state.AnyDeskHideBar) { [int][Math]::Round(32 * $remote.Dpi / 96) } else { 0 }
-        [TechFlexWin32]::MoveWindow($remote.Hwnd, -1, -1 - $bar, $hostPanel.Width + 2, $hostPanel.Height + $bar + 2, $true) | Out-Null
+        $k = $remote.Dpi / 96
+        if ($remote.SessionTool -eq 'rustdesk') {
+            $edge = [int][Math]::Round(4 * $k)
+            $bar = if ($state.RemoteHideBar.rustdesk) { [int][Math]::Round(28.5 * $k) - $edge } else { 0 }
+        } else {
+            $edge = 1
+            $bar = if ($state.RemoteHideBar.anydesk) { [int][Math]::Round(32 * $k) } else { 0 }
+        }
+        [TechFlexWin32]::MoveWindow($remote.Hwnd, -$edge, -$edge - $bar, $hostPanel.Width + 2 * $edge, $hostPanel.Height + $bar + 2 * $edge, $true) | Out-Null
     }
 
     $ensureRemoteHost = {
@@ -5154,43 +5172,64 @@ function Start-TechFlexGui {
         $window.UpdateLayout()
     }
 
+    # Texts that name the tool (AnyDesk / RustDesk).
+    $state.RemoteToolTexts = {
+        $s = $state.Strings; $n = $remoteToolName[$remote.Tool]
+        $controls.LblRemoteMyId.Text = $s.RemoteMyIdFmt -f $n
+        $controls.HintRemoteConnectId.Text = $s.RemoteIdHint -f $n
+        $controls.TxtRemoteConnectSub.Text = $s.RemoteConnectSub -f $n
+        $controls.BtnRemoteOpenAnyDesk.Content = $s.RemoteOpenAnyDesk -f $n
+        $controls.BtnRemoteSettings.Content = $s.RemoteSettings -f $n
+        $controls.BtnRemoteSettings.Visibility = if ($remote.Tool -eq 'anydesk') { 'Visible' } else { 'Collapsed' }
+        $controls.TxtRemoteInstall.Text = $s.RemoteInstall -f $n
+        $sn = $remoteToolName[$remote.SessionTool]
+        $controls.BtnRemoteTabs.Content = if ($state.RemoteHideBar[$remote.SessionTool]) { $s.RemoteShowTabs -f $sn } else { $s.RemoteHideTabs -f $sn }
+    }
+
     # ----- This computer: ID, alias, online status, version -----
     $state.RemoteApplyInfo = {
-        $i = $state.RemoteInfo; $s = $state.Strings
+        $i = $state.RemoteInfoBy[$remote.Tool]; $s = $state.Strings; $n = $remoteToolName[$remote.Tool]
+        $controls.BannerRemoteIncoming.Visibility = if ($remote.Tool -eq 'anydesk' -and $remote.Incoming -gt 0) { 'Visible' } else { 'Collapsed' }
         if (-not $i) {
             $controls.TxtRemoteStatus.Text = $s.RemoteStatusChecking
             $controls.DotRemoteStatus.Fill = [System.Windows.Media.Brushes]::Gray
+            $controls.ValRemoteMyId.Text = '---'; $controls.TxtRemoteAlias.Visibility = 'Collapsed'
+            $controls.TxtRemoteVersion.Text = ''; $controls.BtnRemoteInstall.Visibility = 'Collapsed'
             return
         }
         $controls.ValRemoteMyId.Text = if ($i.Id) { Format-AnyDeskId $i.Id } else { '---' }
         $controls.TxtRemoteAlias.Text = $i.Alias
         $controls.TxtRemoteAlias.Visibility = if ($i.Alias) { 'Visible' } else { 'Collapsed' }
-        $col, $txt = if (-not $i.Found) { '#8A90A2', $s.RemoteStatusMissing } elseif ($i.Status -eq 'online') { '#3FB950', $s.RemoteStatusOnline } else { '#F5A524', $s.RemoteStatusOffline }
+        $col, $txt = if (-not $i.Found) { '#8A90A2', ($s.RemoteStatusMissing -f $n) } elseif ($i.Status -eq 'online') { '#3FB950', $s.RemoteStatusOnline } else { '#F5A524', $s.RemoteStatusOffline }
         $controls.DotRemoteStatus.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFrom($col)
         $controls.TxtRemoteStatus.Text = $txt
-        $controls.TxtRemoteVersion.Text = if ($i.Found) { $s.RemoteVersionLine -f $i.Version, $(if ($i.Installed) { $s.RemoteInstalled } else { $s.RemotePortable }) } else { $s.RemoteMissingHint }
+        $controls.TxtRemoteVersion.Text = if ($i.Found) { $s.RemoteVersionLine -f $i.Version, $(if ($i.Installed) { $s.RemoteInstalled } else { $s.RemotePortable }), $n } else { $s.RemoteMissingHint -f $n }
+        $controls.BtnRemoteInstall.Visibility = if ($i.Installed -or $state.RemoteInstalling) { 'Collapsed' } else { 'Visible' }
     }
     $refreshRemoteInfo = {
-        if ($state.RemoteInfoBusy) { return }
-        $state.RemoteInfoBusy = $true
+        param([string]$Tool = $remote.Tool)
+        if ($state.RemoteInfoBusyBy[$Tool] -or $state.RemoteInfoLocked) { return }
+        $state.RemoteInfoBusyBy[$Tool] = $true
         & $state.RemoteApplyInfo
-        & $wsFetch { param($a) Get-AnyDeskInfo } @{} {
+        & $wsFetch { param($a) Get-RemoteToolInfo -Tool $a.Tool } @{ Tool = $Tool } {
             param($res, $ctx)
-            $state.RemoteInfoBusy = $false
-            if (-not $res.WsError -and -not $state.RemoteInfoLocked) { $state.RemoteInfo = $res }
-            & $state.RemoteApplyInfo
-        } @{} 'remote.ps1'
+            $state.RemoteInfoBusyBy[$ctx.Tool] = $false
+            if (-not $res.WsError -and -not $state.RemoteInfoLocked) { $state.RemoteInfoBy[$ctx.Tool] = $res }
+            if ($ctx.Tool -eq $remote.Tool) { & $state.RemoteApplyInfo }
+        } @{ Tool = $Tool } 'remote.ps1'
     }
 
-    # ----- recent connections (connection_trace.txt + address book names) -----
+    # ----- recent connections -----
     $state.RemoteShowRecent = {
         $s = $state.Strings
-        $items = @(foreach ($r in @($state.RemoteRecent)) {
+        $items = @(foreach ($r in @($state.RemoteRecentBy[$remote.Tool])) {
+            if (-not $r) { continue }
             $dir = if ($r.Dir -eq 'in') { $s.RemoteRecentIn } else { $s.RemoteRecentOut }
+            $extra = if ($r.Count -gt 0) { $s.RemoteRecentTimes -f $r.Count } else { (@($r.Platform, $r.User) | Where-Object { $_ }) -join ' · ' }
             [pscustomobject]@{
                 Id = $r.Id
                 Title = $(if ($r.Name) { "$($r.Name)  ·  $($r.IdText)" } else { $r.IdText })
-                SubLine = "$dir  ·  $($s.RemoteRecentTimes -f $r.Count)"
+                SubLine = $(if ($extra) { "$dir  ·  $extra" } else { $dir })
                 When = $r.When
                 Glyph = $(if ($r.Dir -eq 'in') { $glyphIn } else { $glyphOut })
                 ConnectText = $s.RemoteConnect
@@ -5200,16 +5239,29 @@ function Start-TechFlexGui {
         $controls.TxtRemoteRecentEmpty.Visibility = if ($items.Count) { 'Collapsed' } else { 'Visible' }
     }
     $refreshRemoteRecent = {
-        & $wsFetch { param($a) [pscustomobject]@{ Rows = @(Get-AnyDeskRecentConnections -Max 40) } } @{} {
+        param([string]$Tool = $remote.Tool)
+        if ($state.RemoteInfoLocked) { return }
+        & $wsFetch { param($a) [pscustomobject]@{ Rows = @(Get-RemoteToolRecent -Tool $a.Tool -Max 40) } } @{ Tool = $Tool } {
             param($res, $ctx)
-            if (-not $res.WsError -and -not $state.RemoteInfoLocked) { $state.RemoteRecent = @($res.Rows) }
-            & $state.RemoteShowRecent
-        } @{} 'remote.ps1'
+            if (-not $res.WsError -and -not $state.RemoteInfoLocked) { $state.RemoteRecentBy[$ctx.Tool] = @($res.Rows) }
+            if ($ctx.Tool -eq $remote.Tool) { & $state.RemoteShowRecent }
+        } @{ Tool = $Tool } 'remote.ps1'
     }
 
     $remoteIncomingBanner = {
-        $controls.BannerRemoteIncoming.Visibility = if ($remote.Incoming -gt 0) { 'Visible' } else { 'Collapsed' }
+        $controls.BannerRemoteIncoming.Visibility = if ($remote.Tool -eq 'anydesk' -and $remote.Incoming -gt 0) { 'Visible' } else { 'Collapsed' }
         $controls.TxtRemoteIncoming.Text = $state.Strings.RemoteIncoming -f $remote.Incoming
+    }
+
+    # Switches the page between AnyDesk and RustDesk (a live session stays on screen until it ends).
+    $setRemoteTool = {
+        param([string]$Tool)
+        $remote.Tool = $Tool
+        $controls.TxtRemoteConnectStatus.Visibility = 'Collapsed'
+        & $state.RemoteToolTexts
+        & $state.RemoteApplyInfo
+        & $state.RemoteShowRecent
+        if (-not $state.RemoteInfoBy[$Tool]) { & $refreshRemoteInfo $Tool; & $refreshRemoteRecent $Tool }
     }
 
     # ----- switching between the home page and a session -----
@@ -5222,10 +5274,10 @@ function Start-TechFlexGui {
     $remoteSessionTexts = {
         $s = $state.Strings
         $idText = Format-AnyDeskId $remote.Target
-        $controls.TxtRemoteSessionTitle.Text = $s.RemoteSessionWith -f $idText
+        $controls.TxtRemoteSessionTitle.Text = ($s.RemoteSessionWith -f $idText) + "  ·  $($remoteToolName[$remote.SessionTool])"
         if ($remote.Mode -eq 'connecting' -or -not $remote.Started) {
             $controls.TxtRemoteSessionSub.Text = $s.RemoteWaiting
-            $controls.TxtRemotePlaceholder.Text = $s.RemoteConnecting -f $idText
+            if (-not $state.RemoteInstalling) { $controls.TxtRemotePlaceholder.Text = $s.RemoteConnecting -f $idText }
         } elseif ($remote.StartTime) {
             $controls.TxtRemoteSessionSub.Text = $s.RemoteSessionTime -f ((Get-Date) - $remote.StartTime).ToString('hh\:mm\:ss')
         } else {
@@ -5234,6 +5286,7 @@ function Start-TechFlexGui {
         $controls.DotRemoteSession.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFrom($(if ($remote.Mode -eq 'session' -and $remote.Started) { '#3FB950' } else { '#F5A524' }))
     }
     $state.RemoteLangChanged = {
+        & $state.RemoteToolTexts
         & $state.RemoteApplyInfo
         & $state.RemoteShowRecent
         & $remoteIncomingBanner
@@ -5241,7 +5294,7 @@ function Start-TechFlexGui {
     }
 
     # ===== TechFlex full screen: the session moves into a borderless form that covers the monitor TechFlex
-    # is on, with TechFlex's own thin bar on top (not AnyDesk's full-screen mode). =====
+    # is on, with TechFlex's own thin bar on top (not the tool's own full-screen mode). =====
     $exitRemoteFull = {
         $f = $remote.FullForm
         if (-not $f) { return }
@@ -5266,7 +5319,7 @@ function Start-TechFlexGui {
         $form = [System.Windows.Forms.Form]::new()
         $form.FormBorderStyle = 'None'; $form.StartPosition = 'Manual'; $form.Bounds = $screen.Bounds
         $form.BackColor = [System.Drawing.Color]::FromArgb(17, 19, 25); $form.ShowInTaskbar = $true
-        $form.Text = 'TechFlex - AnyDesk'; $form.KeyPreview = $true
+        $form.Text = "TechFlex - $($remoteToolName[$remote.SessionTool])"; $form.KeyPreview = $true
         $bar = [System.Windows.Forms.Panel]::new()
         $bar.Dock = 'Top'; $bar.Height = [int](40 * $scale); $bar.BackColor = [System.Drawing.Color]::FromArgb(24, 26, 34)
         $title = [System.Windows.Forms.Label]::new()
@@ -5296,7 +5349,7 @@ function Start-TechFlexGui {
         [TechFlexWin32]::SetForegroundWindow($remote.Hwnd) | Out-Null
     }
 
-    # Hands the session window back to the desktop (pop out, or TechFlex closing): the session keeps running.
+    # Pop out: the session window goes back to the desktop and keeps running.
     $releaseAnyDesk = {
         if ($remote.FullForm) { & $exitRemoteFull }
         if ($remote.Hwnd -ne [IntPtr]::Zero) {
@@ -5306,7 +5359,7 @@ function Start-TechFlexGui {
         & $remoteShowHome
     }
 
-    # The session is over: close its window (the plain session window only), back to the home page.
+    # The session is over: close its window (the session window only), back to the home page.
     $remoteEnded = {
         param([string]$Why = '')
         if ($remote.Mode -eq 'home') { return }
@@ -5321,7 +5374,7 @@ function Start-TechFlexGui {
             }
         }
         elseif ($remote.FrontPid) {
-            # Not hosted yet (e.g. AnyDesk's "could not connect" dialog): close that session process's windows.
+            # Not hosted yet (e.g. a "could not connect" dialog): close that session process's new windows.
             foreach ($w in [TechFlexWin32]::ListWindows([int[]]@($remote.FrontPid))) {
                 if ($remote.Before -notcontains $w) { [TechFlexWin32]::Close([IntPtr]$w) }
             }
@@ -5329,7 +5382,7 @@ function Start-TechFlexGui {
         $remote.Hwnd = [IntPtr]::Zero
         $sp = if ($remote.FrontPid) { Get-Process -Id $remote.FrontPid -ErrorAction SilentlyContinue }
         if ($sp -and $remote.ConnectAt -and $sp.StartTime -ge $remote.ConnectAt.AddSeconds(-2)) {
-            # Only a process this connect started (never the AnyDesk main window): once its window is gone and it
+            # Only a process this connect started (never the tool's main window): once its window is gone and it
             # still lingers hidden, stop it, so the next connect opens a fresh session window.
             $reap = [System.Windows.Threading.DispatcherTimer]::new()
             $reap.Interval = [TimeSpan]::FromSeconds(3)
@@ -5346,13 +5399,14 @@ function Start-TechFlexGui {
         & $remoteShowHome
         if ($wasLive) { & $writeLog ($state.Strings.RemoteEnded -f (Format-AnyDeskId $remote.Target), $dur) 'OK' }
         elseif ($Why) { & $writeLog $Why 'WARN' }
-        & $refreshRemoteRecent
+        & $refreshRemoteRecent $remote.SessionTool
     }
 
     # Looks for the window the new session opened and moves it into TechFlex.
     $remoteTryEmbed = {
         $remote.Ticks++
-        $pids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+        $pname = Get-RemoteToolProcessName -Tool $remote.SessionTool
+        $pids = @(Get-Process -Name $pname -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
         $h = [IntPtr]::Zero; $best = 0L
         if ($pids.Count) {
             foreach ($w in [TechFlexWin32]::ListWindows([int[]]$pids)) {
@@ -5360,11 +5414,13 @@ function Start-TechFlexGui {
                 $hw = [IntPtr]$w
                 if ($remote.FrontPid -and [TechFlexWin32]::WindowPid($hw) -ne $remote.FrontPid) { continue }
                 $a = [TechFlexWin32]::Area($hw)
+                # RustDesk names its session window "<id> - Remote Desktop - RustDesk": prefer that one.
+                if ($remote.SessionTool -eq 'rustdesk' -and $a -gt 0 -and [TechFlexWin32]::Title($hw) -like "$($remote.Target)*") { $a += 1000000000L }
                 if ($a -gt $best) { $best = $a; $h = $hw }
             }
         }
         $isMain = $false
-        if ($h -eq [IntPtr]::Zero -and $remote.Started -and $remote.FrontPid -and $remote.Ticks -gt 6) {
+        if ($h -eq [IntPtr]::Zero -and $remote.SessionTool -eq 'anydesk' -and $remote.Started -and $remote.FrontPid -and $remote.Ticks -gt 6) {
             # No separate session window: the session is a tab in AnyDesk's main window. Host that, bar hidden.
             $h = [TechFlexWin32]::FindMainWindow([int[]]@($remote.FrontPid), [long[]]$remote.Skip.ToArray())
             $isMain = $h -ne [IntPtr]::Zero
@@ -5379,16 +5435,18 @@ function Start-TechFlexGui {
         $window.UpdateLayout()
         $old = [TechFlexWin32]::Embed($h, $remote.Panel.Handle, $remote.Panel.Width, $remote.Panel.Height)
         if ([TechFlexWin32]::GetParent($h) -ne $remote.Panel.Handle) {
-            # Windows refused: that AnyDesk runs as administrator and TechFlex does not.
+            # Windows refused: the tool runs as administrator and TechFlex does not.
             try { [TechFlexWin32]::Release($h, $old) } catch { }
             $remote.Skip.Add($h.ToInt64())
             $remote.Host.Visibility = 'Collapsed'
-            & $writeLog $state.Strings.RemoteElevated 'WARN'
+            & $writeLog ($state.Strings.RemoteElevated -f $remoteToolName[$remote.SessionTool]) 'WARN'
             & $remoteShowHome
             return
         }
         $remote.Hwnd = $h; $remote.OldStyle = $old; $remote.IsMain = $isMain
-        if ($isMain -and -not $state.AnyDeskHideBar) { $state.AnyDeskHideBar = $true; $controls.BtnRemoteTabs.Content = $state.Strings.RemoteShowTabs }
+        if (-not $remote.FrontPid) { $remote.FrontPid = [TechFlexWin32]::WindowPid($h) }
+        if ($isMain) { $state.RemoteHideBar[$remote.SessionTool] = $true }
+        & $state.RemoteToolTexts
         $remote.Mode = 'session'
         & $fitAnyDesk
         & $remoteSessionTexts
@@ -5396,38 +5454,52 @@ function Start-TechFlexGui {
         if ($controls.ChkRemoteAutoFull.IsChecked) { & $enterRemoteFull }
     }
 
-    # One timer follows AnyDesk's log and the session window for the whole time TechFlex is open.
+    $remoteConnectFailed = {
+        param([string]$Reason)
+        $why = $state.Strings.RemoteFailedWhy -f (Format-AnyDeskId $remote.Target), $Reason
+        & $remoteEnded $why
+        $controls.TxtRemoteConnectStatus.Text = $why
+        $controls.TxtRemoteConnectStatus.Visibility = 'Visible'
+    }
+
+    # One timer follows the tools' logs and the session window for the whole time TechFlex is open.
     $remoteWatch = [System.Windows.Threading.DispatcherTimer]::new()
     $remoteWatch.Interval = [TimeSpan]::FromMilliseconds(700)
     $remoteWatch.Add_Tick({
         try {
             $r = Read-AnyDeskTraceTail -Offset $remote.TraceOffset
             $remote.TraceOffset = $r.Offset
-            $since = if ($remote.Mode -ne 'home' -and $remote.ConnectAt) { $remote.ConnectAt.ToUniversalTime().AddSeconds(-2) } else { [datetime]::UtcNow.AddMinutes(-1) }
+            $live = $remote.Mode -ne 'home' -and $remote.SessionTool -eq 'anydesk'
+            $since = if ($live -and $remote.ConnectAt) { $remote.ConnectAt.ToUniversalTime().AddSeconds(-2) } else { [datetime]::UtcNow.AddMinutes(-1) }
             foreach ($e in @(ConvertFrom-AnyDeskTraceLines -Lines $r.Lines -Since $since)) {
                 switch ($e.Type) {
                     'Count' { $remote.Incoming = $e.Incoming; & $remoteIncomingBanner }
-                    'OutRequest' { if ($remote.Mode -eq 'connecting' -and -not $remote.FrontPid) { $remote.FrontPid = $e.Pid } }
-                    'OutError' {
-                        if ($remote.Mode -ne 'home' -and $e.Pid -eq $remote.FrontPid) {
-                            $why = $state.Strings.RemoteFailedWhy -f (Format-AnyDeskId $remote.Target), $e.Reason
-                            $remote.ErrorShown = $true
-                            & $remoteEnded $why
-                            $controls.TxtRemoteConnectStatus.Text = $why
-                            $controls.TxtRemoteConnectStatus.Visibility = 'Visible'
-                        }
-                    }
+                    'OutRequest' { if ($live -and $remote.Mode -eq 'connecting' -and -not $remote.FrontPid) { $remote.FrontPid = $e.Pid } }
+                    'OutError' { if ($live -and $e.Pid -eq $remote.FrontPid) { & $remoteConnectFailed $e.Reason } }
                     'OutStarted' {
-                        if ($remote.Mode -ne 'home' -and -not $remote.Started) {
+                        if ($live -and -not $remote.Started) {
                             $remote.Started = $true; $remote.FrontPid = $e.Pid; $remote.StartTime = Get-Date
                             if ($remote.Mode -eq 'session') { & $remoteSessionTexts }
                         }
                     }
-                    'OutStopped' { if ($remote.Mode -ne 'home' -and ($e.Pid -eq $remote.FrontPid -or ($remote.Started -and -not $remote.FrontPid))) { & $remoteEnded } }
-                    'InStopped' { & $refreshRemoteRecent }
+                    'OutStopped' { if ($live -and ($e.Pid -eq $remote.FrontPid -or ($remote.Started -and -not $remote.FrontPid))) { & $remoteEnded } }
+                    'InStopped' { & $refreshRemoteRecent 'anydesk' }
                 }
             }
         } catch { }
+        if ($remote.Mode -ne 'home' -and $remote.SessionTool -eq 'rustdesk') {
+            try {
+                $r = Read-AnyDeskTraceTail -Path (Get-RustDeskLogPath) -Offset $remote.RdOffset
+                $remote.RdOffset = $r.Offset
+                foreach ($e in @(ConvertFrom-RustDeskLogLines -Lines $r.Lines -Since $remote.ConnectAt.AddSeconds(-2))) {
+                    if ($e.Type -eq 'OutError') { & $remoteConnectFailed $e.Reason; break }
+                    if ($e.Type -eq 'OutStarted' -and -not $remote.Started) {
+                        $remote.Started = $true; $remote.StartTime = Get-Date
+                        if ($remote.Mode -eq 'session') { & $remoteSessionTexts }
+                    }
+                }
+            } catch { }
+        }
         if ($remote.Mode -eq 'connecting') { & $remoteTryEmbed }
         elseif ($remote.Mode -eq 'session') {
             if ($remote.Hwnd -eq [IntPtr]::Zero -or -not [TechFlexWin32]::IsWindow($remote.Hwnd)) { & $remoteEnded }
@@ -5436,57 +5508,81 @@ function Start-TechFlexGui {
     })
     $remoteWatch.Start()
 
-    # Connect (also used by the IP scanner and after the first-use AnyDesk download).
+    # Downloads and installs the tool in the background; when done, connects to PendingAnyDeskConnect (if any).
+    $remoteInstallThen = {
+        param([string]$Tool, [string]$Target = '', [switch]$FileTransfer, [switch]$OpenApp)
+        $state.RemoteInstalling = $true
+        $state.PendingRemoteTool = $Tool; $state.PendingAnyDeskConnect = $Target
+        $state.PendingRemoteFileTransfer = [bool]$FileTransfer; $state.PendingRemoteOpen = [bool]$OpenApp
+        & $state.RemoteApplyInfo
+        & $startAsyncTask {
+            try { Install-RemoteTool -Tool $TaskParams.Tool -LogCallback $logCb | Out-Null }
+            catch { & $logCb "$($TaskParams.Tool): $($_.Exception.Message)" 'ERR' }
+            $SyncWindow.Dispatcher.Invoke([action]{ $SyncState.PendingAnyDeskEmbed = $true })
+        } @{ Tool = $Tool }
+    }
+
+    # Connect (also used by the IP scanner and after the first-use download).
     $embedAnyDesk = {
-        param([string]$ConnectTo = '', [switch]$FileTransfer)
-        $s = $state.Strings
+        param([string]$ConnectTo = '', [switch]$FileTransfer, [string]$Tool = $remote.Tool, [switch]$AfterInstall)
+        $s = $state.Strings; $n = $remoteToolName[$Tool]
+        if ($AfterInstall) {
+            $state.RemoteInstalling = $false
+            $state.RemoteInfoBy[$Tool] = $null
+            & $refreshRemoteInfo $Tool; & $refreshRemoteRecent $Tool
+            if ($state.PendingRemoteOpen) { $state.PendingRemoteOpen = $false; $e = Get-RemoteToolExe -Tool $Tool; if ($e) { Start-Process -FilePath $e } }
+        }
         $target = ($ConnectTo -replace '\s', '')
-        $exe = Get-AnyDeskExe
         if (-not $target) {
-            # "Open AnyDesk" after the first-use download.
-            if ($exe) { Start-Process -FilePath $exe }
-            & $refreshRemoteInfo
+            if ($AfterInstall -and $remote.Mode -eq 'connecting' -and -not $remote.Target) { & $remoteShowHome }
             return
         }
-        if ($remote.Mode -ne 'home') {
+        if ($remote.Mode -ne 'home' -and -not $AfterInstall) {
             [System.Windows.MessageBox]::Show($s.RemoteBusy, $s.AppTitle, 'OK', 'Information') | Out-Null
             return
         }
-        try { Get-AnyDeskSessionArguments -Target $target | Out-Null } catch {
-            [System.Windows.MessageBox]::Show($s.RemoteBadId, $s.AppTitle, 'OK', 'Warning') | Out-Null
+        try {
+            if ($Tool -eq 'rustdesk') { Get-RustDeskSessionArguments -Target $target | Out-Null } else { Get-AnyDeskSessionArguments -Target $target | Out-Null }
+        } catch {
+            [System.Windows.MessageBox]::Show(($s.RemoteBadId -f $n), $s.AppTitle, 'OK', 'Warning') | Out-Null
             return
         }
         & $ensureRemoteHost
         $controls.RemoteHome.Visibility = 'Collapsed'
         $controls.RemoteSession.Visibility = 'Visible'
         $remote.Host.Visibility = 'Collapsed'
+        $remote.SessionTool = $Tool; $remote.Target = $target
+        $exe = Get-RemoteToolExe -Tool $Tool
         if (-not $exe) {
-            # First use on this PC: fetch the official signed portable AnyDesk in the background, then connect.
-            $controls.TxtRemotePlaceholder.Text = $s.RemotePreparing
-            $state.PendingAnyDeskConnect = $target
-            & $startAsyncTask {
-                Get-AnyDeskPath -LogCallback $logCb | Out-Null
-                $SyncWindow.Dispatcher.Invoke([action]{ $SyncState.PendingAnyDeskEmbed = $true })
-            }
+            if ($AfterInstall) { & $remoteShowHome; return }   # the download failed: the log says why
+            # First use on this PC: download the official signed build, install it, then connect.
+            $remote.Mode = 'connecting'; $remote.Ticks = 0
+            $controls.TxtRemotePlaceholder.Text = $s.RemoteInstalling -f $n
+            $controls.TxtRemoteSessionTitle.Text = ($s.RemoteSessionWith -f (Format-AnyDeskId $target)) + "  ·  $n"
+            $controls.TxtRemoteSessionSub.Text = $s.RemoteWaiting
+            & $remoteInstallThen $Tool $target -FileTransfer:$FileTransfer
+            $remote.Mode = 'installing'
             return
         }
-        $pids = @(Get-Process -Name 'AnyDesk' -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+        $pids = @(Get-Process -Name (Get-RemoteToolProcessName -Tool $Tool) -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
         $remote.Before = if ($pids.Count) { @([TechFlexWin32]::ListWindows([int[]]$pids)) } else { @() }
         $pwd = $controls.PwdRemoteConnect.Password
         $remote.ConnectAt = Get-Date
+        if ($Tool -eq 'rustdesk') { $remote.RdOffset = (Read-AnyDeskTraceTail -Path (Get-RustDeskLogPath) -Offset -1).Offset }
         try {
-            Start-AnyDeskSession -ExePath $exe -Target $target -Password $pwd -FileTransfer:$FileTransfer -Plain | Out-Null
+            if ($Tool -eq 'rustdesk') { Start-RustDeskSession -ExePath $exe -Target $target -Password $pwd -FileTransfer:$FileTransfer | Out-Null }
+            else { Start-AnyDeskSession -ExePath $exe -Target $target -Password $pwd -FileTransfer:$FileTransfer -Plain | Out-Null }
         } catch {
             & $remoteShowHome
-            & $writeLog "AnyDesk: $($_.Exception.Message)" 'ERR'
+            & $writeLog "$($n): $($_.Exception.Message)" 'ERR'
             return
         }
         $controls.PwdRemoteConnect.Password = ''
         $controls.TxtRemoteConnectStatus.Visibility = 'Collapsed'
-        $remote.Mode = 'connecting'; $remote.Target = $target; $remote.FrontPid = 0; $remote.Started = $false
+        $remote.Mode = 'connecting'; $remote.FrontPid = 0; $remote.Started = $false
         $remote.StartTime = $null; $remote.Ticks = 0; $remote.Seen = 0L; $remote.Hwnd = [IntPtr]::Zero
         & $remoteSessionTexts
-        & $writeLog ($s.RemoteConnectingLog -f (Format-AnyDeskId $target), $(if ($pwd) { ' (password)' } else { '' })) 'INFO'
+        & $writeLog ($s.RemoteConnectingLog -f (Format-AnyDeskId $target), $(if ($pwd) { ' (password)' } else { '' }), $n) 'INFO'
     }
 
     # ----- buttons -----
@@ -5494,10 +5590,10 @@ function Start-TechFlexGui {
         param([switch]$FileTransfer)
         $target = ($controls.TxtRemoteConnectId.Text -replace '\s', '')
         if (-not $target) {
-            [System.Windows.MessageBox]::Show($state.Strings.RemoteNeedId, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
+            [System.Windows.MessageBox]::Show(($state.Strings.RemoteNeedId -f $remoteToolName[$remote.Tool]), $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
             $controls.TxtRemoteConnectId.Focus() | Out-Null; return
         }
-        & $embedAnyDesk $target -FileTransfer:$FileTransfer
+        & $embedAnyDesk $target -FileTransfer:$FileTransfer -Tool $remote.Tool
     }
     $controls.NavBtnRemote.Add_Click({
         & $setNavHighlight 11
@@ -5517,27 +5613,27 @@ function Start-TechFlexGui {
     })
     $controls.BtnRemoteRecentRefresh.Add_Click({ & $refreshRemoteRecent; & $refreshRemoteInfo })
     $controls.LstRemoteRecent.Add_SelectionChanged({ $it = $controls.LstRemoteRecent.SelectedItem; if ($it) { $controls.TxtRemoteConnectId.Text = Format-AnyDeskId $it.Id } })
-    $controls.LstRemoteRecent.Add_MouseDoubleClick({ $it = $controls.LstRemoteRecent.SelectedItem; if ($it) { & $embedAnyDesk $it.Id } })
+    $controls.LstRemoteRecent.Add_MouseDoubleClick({ $it = $controls.LstRemoteRecent.SelectedItem; if ($it) { & $embedAnyDesk $it.Id -Tool $remote.Tool } })
     $controls.LstRemoteRecent.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [System.Windows.RoutedEventHandler]{
         param($sender, $e)
         $b = $e.OriginalSource
-        if ($b -is [System.Windows.Controls.Button] -and $b.Tag -eq 'connect' -and $b.DataContext) { $e.Handled = $true; & $embedAnyDesk $b.DataContext.Id }
+        if ($b -is [System.Windows.Controls.Button] -and $b.Tag -eq 'connect' -and $b.DataContext) { $e.Handled = $true; & $embedAnyDesk $b.DataContext.Id -Tool $remote.Tool }
     })
     $controls.BtnRemoteStart.Add_Click({
-        # Cancel while connecting (or while AnyDesk is being prepared).
-        if ($remote.Hwnd -ne [IntPtr]::Zero) { & $remoteEnded; return }
-        $state.PendingAnyDeskConnect = ''
+        # Cancel while connecting (or while the tool is being installed).
+        if ($remote.Mode -eq 'installing') { $state.PendingAnyDeskConnect = ''; & $remoteShowHome; return }
+        & $remoteEnded
         & $remoteShowHome
     })
     $controls.BtnRemoteEnd.Add_Click({
         if ($remote.Hwnd -ne [IntPtr]::Zero -and [TechFlexWin32]::IsWindow($remote.Hwnd) -and -not $remote.IsMain) {
-            [TechFlexWin32]::Close($remote.Hwnd)   # AnyDesk ends the session; the log/window check brings us home
+            [TechFlexWin32]::Close($remote.Hwnd)   # the tool ends the session; the log/window check brings us home
         } else { & $remoteEnded }
     })
     $controls.BtnRemoteFull.Add_Click({ & $enterRemoteFull })
     $controls.BtnRemoteTabs.Add_Click({
-        $state.AnyDeskHideBar = -not $state.AnyDeskHideBar
-        $controls.BtnRemoteTabs.Content = if ($state.AnyDeskHideBar) { $state.Strings.RemoteShowTabs } else { $state.Strings.RemoteHideTabs }
+        $state.RemoteHideBar[$remote.SessionTool] = -not $state.RemoteHideBar[$remote.SessionTool]
+        & $state.RemoteToolTexts
         & $fitAnyDesk
     })
     $controls.BtnRemotePopOut.Add_Click({
@@ -5546,32 +5642,51 @@ function Start-TechFlexGui {
         & $writeLog $state.Strings.RemotePoppedOut 'INFO'
     })
     $controls.BtnRemoteOpenAnyDesk.Add_Click({
-        $exe = Get-AnyDeskExe
+        $exe = Get-RemoteToolExe -Tool $remote.Tool
         if ($exe) { Start-Process -FilePath $exe; return }
-        $state.PendingAnyDeskConnect = ''
-        & $startAsyncTask {
-            Get-AnyDeskPath -LogCallback $logCb | Out-Null
-            $SyncWindow.Dispatcher.Invoke([action]{ $SyncState.PendingAnyDeskEmbed = $true })
+        & $remoteInstallThen $remote.Tool -OpenApp
+    })
+    $controls.BtnRemoteInstall.Add_Click({
+        if ($state.RemoteInstalling) { return }
+        if (-not (Test-IsAdmin)) {
+            [System.Windows.MessageBox]::Show(($state.Strings.RemoteInstallNeedAdmin -f $remoteToolName[$remote.Tool]), $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
+            return
         }
+        & $remoteInstallThen $remote.Tool
     })
     $controls.BtnRemoteSettings.Add_Click({ $exe = Get-AnyDeskExe; if ($exe) { Start-Process -FilePath $exe -ArgumentList '--settings' } })
     $controls.BtnRemoteUaSet.Add_Click({
-        $s = $state.Strings
+        $s = $state.Strings; $tool = $remote.Tool; $n = $remoteToolName[$tool]
         $p1 = $controls.PwdRemoteUa.Password; $p2 = $controls.PwdRemoteUa2.Password
-        $exe = Get-AnyDeskExe
-        $msg = if (-not $exe) { $s.RemoteStatusMissing } elseif ($p1.Length -lt 8) { $s.RemoteUaShort } elseif ($p1 -ne $p2) { $s.RemoteUaMismatch } elseif (-not (Test-IsAdmin)) { $s.RemoteUaNeedAdmin } else { $null }
+        $exe = Get-RemoteToolExe -Tool $tool
+        $info = $state.RemoteInfoBy[$tool]
+        $msg = if (-not $exe) { $s.RemoteStatusMissing -f $n } elseif ($p1.Length -lt 8) { $s.RemoteUaShort } elseif ($p1 -ne $p2) { $s.RemoteUaMismatch } elseif (-not (Test-IsAdmin)) { $s.RemoteUaNeedAdmin -f $n } elseif ($tool -eq 'rustdesk' -and $info -and -not $info.Installed) { $s.RemoteUaNeedInstall -f $n } elseif ($tool -eq 'rustdesk' -and $p1 -match '"') { $s.RemoteUaQuote } else { $null }
         if ($msg) { [System.Windows.MessageBox]::Show($msg, $s.AppTitle, 'OK', 'Warning') | Out-Null; return }
         if ([System.Windows.MessageBox]::Show($s.RemoteUaConfirm, $s.AppTitle, 'YesNo', 'Question') -ne 'Yes') { return }
         $controls.PwdRemoteUa.Password = ''; $controls.PwdRemoteUa2.Password = ''
         & $startAsyncTask {
-            $code = Set-AnyDeskUnattendedPassword -ExePath $TaskParams.Exe -Password $TaskParams.P
+            $code = if ($TaskParams.Tool -eq 'rustdesk') { Set-RustDeskPermanentPassword -ExePath $TaskParams.Exe -Password $TaskParams.P } else { Set-AnyDeskUnattendedPassword -ExePath $TaskParams.Exe -Password $TaskParams.P }
             if ($code -eq 0) { & $logCb $TaskParams.Ok 'OK' } else { & $logCb ($TaskParams.Fail -f $code) 'ERR' }
-        } @{ Exe = $exe; P = $p1; Ok = $s.RemoteUaDone; Fail = $s.RemoteUaFailed }
+        } @{ Tool = $tool; Exe = $exe; P = $p1; Ok = ($s.RemoteUaDone -f $n); Fail = ($s.RemoteUaFailed -replace '\{1\}', $n) }
     })
     $controls.BtnRemoteMore.Add_Click({ $controls.PopRemoteMore.IsOpen = -not $controls.PopRemoteMore.IsOpen })
     foreach ($mb in @($controls.BtnRemoteQuickAssist, $controls.BtnRemoteMstsc, $controls.BtnRemoteRdpOn, $controls.BtnRemoteRdpOff)) {
         $mb.Add_Click({ $controls.PopRemoteMore.IsOpen = $false })
     }
+
+    # TechFlex closing: end a live session and close the AnyDesk / RustDesk windows TechFlex opened.
+    $remoteShutdown = {
+        $remoteWatch.Stop()
+        if ($remote.FullForm) { & $exitRemoteFull }
+        if ($remote.Hwnd -ne [IntPtr]::Zero -and [TechFlexWin32]::IsWindow($remote.Hwnd)) {
+            if ($remote.IsMain) { try { [TechFlexWin32]::Release($remote.Hwnd, $remote.OldStyle) } catch { } }
+            else { [TechFlexWin32]::Close($remote.Hwnd) }
+            $remote.Hwnd = [IntPtr]::Zero
+        }
+        foreach ($t in 'anydesk', 'rustdesk') { try { Stop-RemoteToolProcesses -Tool $t -Since $remote.AppStart } catch { } }
+    }
+
+    & $state.RemoteToolTexts
     & $state.RemoteApplyInfo
     & $state.RemoteShowRecent
 
@@ -5581,9 +5696,11 @@ function Start-TechFlexGui {
         $isScan = $Tab -eq 'scan'
         $controls.RemoteAnyDeskPane.Visibility = if ($isScan) { 'Collapsed' } else { 'Visible' }
         $controls.RemoteScanPane.Visibility = if ($isScan) { 'Visible' } else { 'Collapsed' }
-        $controls.BtnRemoteTabAnyDesk.Tag = if ($isScan) { $null } else { 'active' }
+        $controls.BtnRemoteTabAnyDesk.Tag = if ($Tab -eq 'anydesk') { 'active' } else { $null }
+        $controls.BtnRemoteTabRustDesk.Tag = if ($Tab -eq 'rustdesk') { 'active' } else { $null }
         $controls.BtnRemoteTabScan.Tag = if ($isScan) { 'active' } else { $null }
         $state.RemoteTab = $Tab
+        if (-not $isScan -and $remote.Tool -ne $Tab) { & $setRemoteTool $Tab }
         if ($isScan -and -not $controls.TxtScanRange.Text) {
             $r = @(Get-LocalScanRanges)
             if ($r.Count -gt 0) {
@@ -5615,6 +5732,7 @@ function Start-TechFlexGui {
     }
 
     $controls.BtnRemoteTabAnyDesk.Add_Click({ & $setRemoteTab 'anydesk' })
+    $controls.BtnRemoteTabRustDesk.Add_Click({ & $setRemoteTab 'rustdesk' })
     $controls.BtnRemoteTabScan.Add_Click({ & $setRemoteTab 'scan' })
     $controls.BtnScanStart.Add_Click({
         $range = $controls.TxtScanRange.Text.Trim()
@@ -5635,7 +5753,7 @@ function Start-TechFlexGui {
         if ($e.Key -eq 'Return') { $controls.BtnScanStart.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent)) }
     })
     $controls.BtnScanRdp.Add_Click({ $r = & $getScanSelection; if ($r) { Start-Process 'mstsc.exe' -ArgumentList "/v:$($r.IP)" } })
-    $controls.BtnScanAnyDesk.Add_Click({ $r = & $getScanSelection; if ($r) { & $setRemoteTab 'anydesk'; & $embedAnyDesk $r.IP } })
+    $controls.BtnScanAnyDesk.Add_Click({ $r = & $getScanSelection; if ($r) { & $setRemoteTab 'anydesk'; & $embedAnyDesk $r.IP -Tool 'anydesk' } })
     $controls.BtnScanShare.Add_Click({ $r = & $getScanSelection; if ($r) { Start-Process 'explorer.exe' -ArgumentList "\\$($r.IP)" } })
     $controls.BtnScanWeb.Add_Click({
         $r = & $getScanSelection
@@ -5666,7 +5784,8 @@ function Start-TechFlexGui {
     $controls.BtnRemoteRdpOn.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $true -LogCallback $logCb } })
     $controls.BtnRemoteRdpOff.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $false -LogCallback $logCb } })
     # A live session keeps running in its own window when TechFlex closes.
-    $window.Add_Closing({ $remoteWatch.Stop(); if ($remote.Mode -eq 'session') { & $releaseAnyDesk } })
+    # Closing TechFlex ends a live session and closes the AnyDesk / RustDesk windows TechFlex opened.
+    $window.Add_Closing({ & $remoteShutdown })
 
     # ===== Pro Toolbox =====
     $state.ToolboxCat = 'all'

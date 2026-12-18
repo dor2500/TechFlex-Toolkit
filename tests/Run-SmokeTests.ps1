@@ -128,6 +128,15 @@ $adEv = @(ConvertFrom-AnyDeskTraceLines -Lines $adLog)
 Assert-True (($adEv.Type -join ',') -eq 'OutStarted,Count,OutStopped,InStarted,Count' -and $adEv[0].Pid -eq 43104 -and $adEv[4].Incoming -eq 1 -and $adEv[1].Incoming -eq 0) 'AnyDesk: session start/stop events read from its log'
 $adBad = 0; foreach ($t in '1 --remove', '123;calc', '"123"', '-x') { try { Get-AnyDeskSessionArguments -Target $t | Out-Null } catch { $adBad++ } }
 Assert-True ((Get-AnyDeskSessionArguments -Target '123 456 789' -Plain -WithPassword) -eq '123456789 --plain --with-password' -and (Get-AnyDeskSessionArguments -Target '192.168.10.25' -FileTransfer) -eq '192.168.10.25 --file-transfer' -and $adBad -eq 4) 'AnyDesk: connect arguments accept IDs/IPs and reject anything else'
+$rdPeer = ConvertFrom-RustDeskPeerToml -Lines @('password = []', '[options]', "alias = 'Front desk'", '[info]', "username = 'tech'", "hostname = 'BENCH-LAPTOP'", "platform = 'Windows'")
+Assert-True ($rdPeer.alias -eq 'Front desk' -and $rdPeer.hostname -eq 'BENCH-LAPTOP' -and $rdPeer.platform -eq 'Windows' -and $rdPeer.username -eq 'tech') 'RustDesk: peer file gives name, user and platform'
+$rdEv = @(ConvertFrom-RustDeskLogLines -Since ([datetime]'2026-12-18 20:00') -Lines @(
+    '[2026-12-18 19:59:00.100 +02:00] INFO [src\client.rs:3759] peer info old',
+    '[2026-12-18 20:26:57.123 +02:00] ERROR [src\client.rs:5039] Connection closed: Failed to connect: the target device is offline or does not exist.: Please try later(0)',
+    '[2026-12-18 20:27:01.500 +02:00] INFO [src\client.rs:3759] peer info supported_encoding:x'))
+Assert-True ($rdEv.Count -eq 2 -and $rdEv[0].Type -eq 'OutError' -and $rdEv[0].Reason -eq 'the target device is offline or does not exist' -and $rdEv[1].Type -eq 'OutStarted') 'RustDesk: connect errors and logins read from its log'
+$rdBad = 0; foreach ($t in '1 --remove', '"x"', '-x') { try { Get-RustDeskSessionArguments -Target $t | Out-Null } catch { $rdBad++ } }
+Assert-True ((Get-RustDeskSessionArguments -Target '123 456 789' -Password 'p w') -eq '--connect 123456789 --password "p w"' -and (Get-RustDeskSessionArguments -Target '192.168.10.25' -FileTransfer) -eq '--file-transfer 192.168.10.25' -and $rdBad -eq 3) 'RustDesk: connect arguments accept IDs/IPs and reject anything else'
 
 # Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
 # run.ps1 is the exception: it is fetched with `irm ... | iex`, which keeps a BOM as a stray character and fails.
