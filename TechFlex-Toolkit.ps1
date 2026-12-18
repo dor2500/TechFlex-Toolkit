@@ -2467,49 +2467,97 @@ function Start-TechFlexGui {
 
         $popWin.Show()
 
-        $rs = [runspacefactory]::CreateRunspace()
-        $rs.ApartmentState = 'STA'
-        $rs.ThreadOptions = 'ReuseThread'
-        $rs.Open()
-        $rs.SessionStateProxy.SetVariable('ModulesDir', $script:ModulesDir)
-        $rs.SessionStateProxy.SetVariable('PopWin', $popWin)
-        $rs.SessionStateProxy.SetVariable('PopOut', $pOut)
-        $rs.SessionStateProxy.SetVariable('PopStatus', $pStatus)
-        $rs.SessionStateProxy.SetVariable('PopFilter', $pFilter)
-        $rs.SessionStateProxy.SetVariable('PopLines', $popLines)
-        $rs.SessionStateProxy.SetVariable('CmdText', $CommandText)
-        $rs.SessionStateProxy.SetVariable('ShellTyp', $ShellType)
+        if (-not $script:CmdPopPool) {
+            $iss = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
+            $script:CmdPopPool = [runspacefactory]::CreateRunspacePool(1, 4, $iss, $Host)
+            $script:CmdPopPool.ApartmentState = 'MTA'
+            $script:CmdPopPool.Open()
+        }
+
         $ps = [powershell]::Create()
-        $ps.Runspace = $rs
+        $ps.RunspacePool = $script:CmdPopPool
         [void]$ps.AddScript({
-            . (Join-Path $ModulesDir 'cmdhub.ps1')
-            $cb = {
-                param([string]$Msg, [string]$Lvl = 'INFO')
-                if ($PopWin.Dispatcher.HasShutdownStarted) { return }
-                $PopWin.Dispatcher.Invoke([action]{
-                    $PopLines.Add($Msg)
+            param($PopWin, $PopOut, $PopStatus, $PopFilter, $PopLines, $CmdText, $ShellTyp)
+            $flushBatch = {
+                param([string[]]$LinesBatch)
+                if (-not $LinesBatch -or $LinesBatch.Count -eq 0 -or $PopWin.Dispatcher.HasShutdownStarted) { return }
+                $PopWin.Dispatcher.BeginInvoke([action]{
+                    foreach ($m in $LinesBatch) { $PopLines.Add($m) }
                     $q = if ($PopFilter.Text) { $PopFilter.Text.Trim().ToLowerInvariant() } else { '' }
-                    if (-not $q -or $Msg.ToLowerInvariant().Contains($q)) {
-                        $PopOut.AppendText("$Msg`r`n")
-                        $PopOut.ScrollToEnd()
+                    if (-not $q) {
+                        $PopOut.AppendText(($LinesBatch -join "`r`n") + "`r`n")
+                    } else {
+                        $hits = @($LinesBatch | Where-Object { $_.ToLowerInvariant().Contains($q) })
+                        if ($hits.Count -gt 0) { $PopOut.AppendText(($hits -join "`r`n") + "`r`n") }
                     }
-                })
+                    $PopOut.ScrollToEnd()
+                }) | Out-Null
             }
+
             try {
-                Invoke-TechFlexCustomCommand -CommandText $CmdText -ShellType $ShellTyp -LogCallback $cb
+                if ($ShellTyp -eq 'CMD') {
+                    $psi = [System.Diagnostics.ProcessStartInfo]::new('cmd.exe', "/c $CmdText")
+                    $psi.RedirectStandardOutput = $true
+                    $psi.RedirectStandardError = $true
+                    $psi.UseShellExecute = $false
+                    $psi.CreateNoWindow = $true
+                    $proc = [System.Diagnostics.Process]::Start($psi)
+                    $errTask = $proc.StandardError.ReadToEndAsync()
+                    $batch = [System.Collections.Generic.List[string]]::new()
+                    $lastFlush = [System.Diagnostics.Stopwatch]::StartNew()
+                    while (-not $proc.StandardOutput.EndOfStream) {
+                        $ln = ($proc.StandardOutput.ReadLine() -replace "`0", '').TrimEnd()
+                        if ($ln) { $batch.Add($ln) }
+                        if ($batch.Count -ge 20 -or $lastFlush.ElapsedMilliseconds -ge 40) {
+                            & $flushBatch $batch.ToArray()
+                            $batch.Clear()
+                            $lastFlush.Restart()
+                        }
+                    }
+                    $err = $errTask.GetAwaiter().GetResult()
+                    $proc.WaitForExit()
+                    foreach ($eLn in ($err -split "`r?`n")) {
+                        $t = $eLn.TrimEnd()
+                        if ($t) { $batch.Add("[WARN] $t") }
+                    }
+                    if ($batch.Count -gt 0) { & $flushBatch $batch.ToArray() }
+                }
+                else {
+                    $sb = [scriptblock]::Create($CmdText)
+                    $batch = [System.Collections.Generic.List[string]]::new()
+                    & $sb 2>&1 | ForEach-Object {
+                        if ($_ -is [System.Management.Automation.ErrorRecord]) {
+                            $batch.Add("[ERR] $($_.Exception.Message)")
+                        } else {
+                            ($_ | Out-String -Stream) | ForEach-Object {
+                                $t = "$_".TrimEnd()
+                                if ($t) { $batch.Add($t) }
+                            }
+                        }
+                        if ($batch.Count -ge 15) {
+                            & $flushBatch $batch.ToArray()
+                            $batch.Clear()
+                        }
+                    }
+                    if ($batch.Count -gt 0) { & $flushBatch $batch.ToArray() }
+                }
+            }
+            catch {
+                & $flushBatch @("[ERR] $($_.Exception.Message)")
             }
             finally {
                 if (-not $PopWin.Dispatcher.HasShutdownStarted) {
-                    $PopWin.Dispatcher.Invoke([action]{
+                    $PopWin.Dispatcher.BeginInvoke([action]{
                         $PopStatus.Text = 'Completed'
                         $PopStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
-                    })
+                    }) | Out-Null
                 }
             }
-        })
+        }).AddArgument($popWin).AddArgument($pOut).AddArgument($pStatus).AddArgument($pFilter).AddArgument($popLines).AddArgument($CommandText).AddArgument($ShellType)
+
         $ar = $ps.BeginInvoke()
         $popWin.Add_Closed({
-            try { $ps.Dispose(); $rs.Close(); $rs.Dispose() } catch { }
+            try { $ps.Dispose() } catch { }
         }.GetNewClosure())
         & $writeLog "[$ShellType] Opened output window for: $CommandText" 'INFO'
     }
