@@ -1,6 +1,6 @@
 # TechFlex Pro Tools - full list
 
-Extended mode adds **570 tools** in 12 categories. Turn it on with the **Standard / Extended** button in the title bar, or press **Ctrl+K** in any mode.
+Extended mode adds **582 tools** in 12 categories. Turn it on with the **Standard / Extended** button in the title bar, or press **Ctrl+K** in any mode.
 
 - **READ**: only looks at the PC. Pi Agent may run these by itself.
 - **CHANGE**: changes the PC. TechFlex shows the plan and asks first; Dry-run shows the plan only.
@@ -11,19 +11,19 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 
 ## Contents
 
-- [Network / רשת](#network) (88)
+- [Network / רשת](#network) (91)
 - [Security / אבטחה](#security) (85)
-- [Storage & disks / אחסון ודיסקים](#storage) (58)
-- [Hardware & power / חומרה וחשמל](#hardware) (67)
-- [Windows & shell / Windows ומעטפת](#system) (73)
-- [Updates & licensing / עדכונים ורישוי](#updates) (32)
+- [Storage & disks / אחסון ודיסקים](#storage) (59)
+- [Hardware & power / חומרה וחשמל](#hardware) (70)
+- [Windows & shell / Windows ומעטפת](#system) (76)
+- [Updates & licensing / עדכונים ורישוי](#updates) (33)
 - [Apps & runtimes / תוכנות וסביבות ריצה](#apps) (28)
 - [Office & mail / Office ודואר](#office) (24)
 - [Printers & peripherals / מדפסות וציוד היקפי](#print) (18)
-- [Domain & enterprise / דומיין וארגון](#enterprise) (40)
+- [Domain & enterprise / דומיין וארגון](#enterprise) (41)
 - [Backup & migration / גיבוי והעברה](#backup) (19)
 - [Lab & reports / מעבדה ודוחות](#lab) (38)
-- [All 448 ideas: what was built](#ideas)
+- [All 463 ideas: what was built](#ideas)
 
 <a id="network"></a>
 ## Network / רשת
@@ -118,6 +118,9 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `net-privacy-dns` | READ | Privacy DNS (DoH) and telemetry status | מצב DNS פרטי (DoH) וטלמטריה |  |
 | `net-privacy-on` | CHANGE | Turn on privacy DNS over HTTPS + reduce telemetry (with rollback) | הפעלת DNS מוצפן (DoH) והפחתת טלמטריה (עם שחזור) | Provider |
 | `net-privacy-off` | CHANGE | Undo privacy DNS / telemetry changes (restore backup) | ביטול DNS פרטי וטלמטריה (שחזור) |  |
+| `net-wifi-drops` | READ | Wi-Fi drops: disconnect reasons, roaming between access points, nearby networks | ניתוקי Wi-Fi: סיבות ניתוק, מעברים בין נקודות גישה, רשתות סביבה |  |
+| `net-remote-preflight` | READ | Remote support pre-flight: Quick Assist, WebView2, reachability of AnyDesk / TeamViewer / ScreenConnect / RustDesk | בדיקה לפני תמיכה מרחוק: Quick Assist, ‏WebView2 וגישה לשרתי AnyDesk/TeamViewer/RustDesk |  |
+| `net-tls-inspect` | READ | SSL inspection check: who signed the Microsoft / winget certificates this PC sees | בדיקת יירוט SSL: מי חתם על תעודות Microsoft ו-winget שהמחשב רואה |  |
 
 <a id="security"></a>
 ## Security / אבטחה
@@ -273,6 +276,7 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `sto-robocopy` | CHANGE | Fast multithreaded copy / dying-drive rescue (robocopy) | העתקה מהירה מרובת תהליכים / הצלת דיסק גוסס | Source,Destination |
 | `sto-move-userfolders` | CHANGE | Move Desktop/Documents/Downloads/Pictures/Videos to another drive | העברת שולחן עבודה, מסמכים, הורדות, תמונות וסרטונים לכונן אחר | TargetRoot |
 | `sto-raid-ahci` | CHANGE | Prepare RAID/RST <-> AHCI switch (no 0x7B) | הכנה להחלפה בין RAID/RST ל-AHCI (בלי 0x7B) |  |
+| `sto-ntfs-health` | READ | NTFS health: dirty bit, MFT size, USN journal, NTFS corruption events | בריאות NTFS: ביט מלוכלך, גודל MFT, יומן USN ואירועי שחיתות | Drive |
 
 <a id="hardware"></a>
 ## Hardware & power / חומרה וחשמל
@@ -346,6 +350,9 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `hw-qc-screen` | OPENS | Dead pixel / backlight test (full-screen colors) | בדיקת פיקסלים מתים ותאורה (צבעים במסך מלא) |  |
 | `hw-qc-keys` | OPENS | Keyboard tester (every key lights up) | בודק מקלדת (כל מקש נדלק) |  |
 | `hw-qc-checklist` | READ | Refurb QC checklist (auto checks + manual list) | רשימת בדיקות איכות למחשב משופץ |  |
+| `hw-ram-slots` | READ | RAM slots: population, dual channel, rated vs running speed, mixed modules | זיכרון: חריצים, ערוץ כפול, מהירות מדורגת מול בפועל, מודולים מעורבים |  |
+| `hw-frameserver-restart` | CHANGE | Restart the camera Frame Server (camera not found 0xA00F4244) | הפעלה מחדש של שירות המצלמה (מצלמה לא נמצאה 0xA00F4244) |  |
+| `hw-svchost-top` | READ | Busy svchost split into services (CPU, disk I/O) and storage interrupt mode | פירוק svchost עמוס לשירותים (מעבד, דיסק) ומצב פסיקות האחסון |  |
 
 <a id="system"></a>
 ## Windows & shell / Windows ומעטפת
@@ -425,6 +432,9 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `sys-reboot-guard` | CHANGE | Block Windows Update auto-restart during bench work (active hours 8-2) | מניעת אתחול אוטומטי של Windows Update בזמן עבודה |  |
 | `sys-file-lock` | READ | Which process locks this file (cannot delete / in use) | איזה תהליך נועל את הקובץ (לא ניתן למחוק) | Path |
 | `sys-dumps` | READ | Analyze blue-screen dumps (stop code, faulting driver) | ניתוח קבצי מסך כחול (קוד עצירה, דרייבר אשם) | DumpFile |
+| `sys-autologon` | CHANGE | Auto-logon for kiosk / lab PCs (password kept as an LSA secret, not in the registry) | כניסה אוטומטית לקיוסק או מחשב מעבדה (הסיסמה נשמרת כסוד LSA, לא ברג'יסטרי) | User,Password,Domain |
+| `sys-autologon-off` | CHANGE | Turn auto-logon off and erase its saved password | כיבוי כניסה אוטומטית ומחיקת הסיסמה השמורה |  |
+| `sys-delete-on-reboot` | CHANGE | Delete a locked file at the next restart | מחיקת קובץ נעול באתחול הבא | Path |
 
 <a id="updates"></a>
 ## Updates & licensing / עדכונים ורישוי
@@ -463,6 +473,7 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `upd-m365-channel` | READ | Microsoft 365 / Office update channel and version | ערוץ ועדכון של Microsoft 365 / Office |  |
 | `upd-m365-channel-set` | CHANGE | Switch Microsoft 365 channel (Current / MonthlyEnterprise / SemiAnnual) and update | החלפת ערוץ Microsoft 365 ועדכון | Channel |
 | `upd-m365-rollback` | CHANGE | Roll back Microsoft 365 to a specific build | החזרת Microsoft 365 לגרסה מסוימת | Version |
+| `upd-pending` | READ | Pending servicing locks: pending.xml, RebootPending, file renames, CBS sessions | נעילות שירות ממתינות: pending.xml, ‏RebootPending, שינויי שם ממתינים |  |
 
 <a id="apps"></a>
 ## Apps & runtimes / תוכנות וסביבות ריצה
@@ -597,6 +608,7 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `ent-san-cert` | CHANGE ⚠️ | Internal TLS certificate with SAN names (NAS / ERP / RDP), exported as PFX + CER | תעודת TLS פנימית עם שמות SAN ‏(NAS/ERP/RDP) | DnsNames,Years,Password |
 | `ent-asset` | READ | Asset inventory: serials (system, board, RAM, disks), asset tag, warranty links | מלאי ציוד: מספרים סידוריים, תג נכס וקישורי אחריות |  |
 | `ent-asset-tag` | CHANGE | Set an IT asset tag / owner / location on this PC | הגדרת תג נכס, בעלים ומיקום למחשב | Tag,Owner,Location |
+| `ent-temp-admin` | CHANGE ⚠️ | Temporary technician admin that deletes itself after N hours (random password) | מנהל זמני לטכנאי שנמחק מעצמו אחרי N שעות (סיסמה אקראית) | Name,Hours |
 
 <a id="backup"></a>
 ## Backup & migration / גיבוי והעברה
@@ -668,9 +680,9 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `lab-explorer-menu-off` | CHANGE | Remove "Analyze with TechFlex" from the Explorer menu | הסרת "ניתוח עם TechFlex" מתפריט הקליק הימני |  |
 
 <a id="ideas"></a>
-## All 448 ideas: what was built
+## All 463 ideas: what was built
 
-Built: **429**, partial: **17**, not built: **2**.
+Built: **445**, partial: **17**, not built: **1**.
 
 | # | Idea | Status | Where |
 |---|---|---|---|
@@ -682,7 +694,7 @@ Built: **429**, partial: **17**, not built: **2**.
 | 6 | Automatic BitLocker Key Backup + TPM Health Check Before Critical Actions | Built | `sec-bitlocker`, `sec-bitlocker-keys`, `sec-bitlocker-prebios`, `sec-tpm` |
 | 7 | Printer & Print Spooler Rescue & Migration Suite | Built | `prn-list`, `prn-spooler-reset`, `prn-backup`, `prn-restore`, `prn-wsd-to-ip` |
 | 8 | Correlated Incident Timeline | Built | `sys-timeline`, `sys-reliability` |
-| 9 | Native Rust Diagnostic Engine for Instant Response Without PowerShell Overhead | Not built | Not built: TechFlex stays PowerShell. Heavy checks run in background runspaces instead. |
+| 9 | Native Rust Diagnostic Engine for Instant Response Without PowerShell Overhead | Built | Rust UI tab "Fast native checks": system snapshot, disks, heaviest processes, port scan, SHA-256 and largest files run inside the Rust program, no PowerShell |
 | 10 | Fast Browser Bookmark & Profile Backup/Restore (Chrome / Edge / Firefox) | Built | `off-pst-backup`, `ent-wifi-export`, `bak-browsers`, `bak-browsers-export`, `bak-browsers-import`, `bak-preformat` |
 | 11 | Automatic Ventoy USB Sync + `autounattend.xml` Injection | Built | `ent-unattend-gallery`, `ent-ventoy`, `ent-ventoy-sync` |
 | 12 | Local LAN Scanner + Wake-on-LAN (WoL) Sender | Built | `net-wol-send` |
@@ -1122,3 +1134,18 @@ Built: **429**, partial: **17**, not built: **2**.
 | 446 | Group Policy (`GPO`) RSoP & Intune MDM Policy Conflict Diff Inspector (Extended Enterprise / Security) | Built | `sec-gpresult` |
 | 447 | Multi-Browser Profile Migrator, Hijack & Extension Auditor (Chrome/Edge/Firefox) (Extended Backup / Security) | Built | `sec-browser-policies`, `sec-browser-policies-clear` |
 | 448 | Ghost PnP Device Purger, USB Hub Power-Surge & `USBXHCI` Controller Reset (Extended Drivers / Hardware) | Built | `hw-usb-reset`, `hw-ghost`, `hw-ghost-remove` |
+| 449 | Fast Startup (`Hiberboot`) & Fake-Reboot Uptime Diagnostic & Fixer | Built | `hw-faststartup`, `hw-faststartup-off` |
+| 450 | Technician Bench Intake & Post-Repair QA Sign-Off Suite | Built | `lab-before`, `lab-after`, `lab-ticket-open`, `lab-ticket-close`, `lab-qa-signoff` |
+| 451 | Local Admin Account, `Netplwiz` Auto-Logon & OOBE Provisioning Helper | Built | `sec-local-admins`, `ent-kiosk`, `ent-unattend-gallery`, `sys-autologon`, `sys-autologon-off` |
+| 452 | `WinSxS` Component Store Shrinker, `Pending.xml` Lock Breaker & Update Cache Cleaner | Built | `sto-winsxs`, `sto-winsxs-resetbase`, `upd-reset-deep`, `upd-pending` |
+| 453 | Locked File / Open Handle Inspector (`RestartManager`) & Safe Unlocker | Built | `sys-file-lock`, `sys-delete-on-reboot` |
+| 454 | DNS-over-HTTPS (DoH), `hosts` File Hijack & Split-DNS Latency Inspector | Built | `net-hosts-portproxy`, `net-name-matrix`, `net-split-dns`, `net-dns-cache`, `net-dns-flush`, `net-doh-bypass` |
+| 455 | NTFS File/Folder Ownership (`icacls`) & Broken ACL Inheritance Repairer | Built | `sto-takeown` |
+| 456 | Online `CHKDSK /scan`, NTFS Dirty-Bit & `$MFT` File-System Health Auditor | Built | `sto-dirty`, `sto-chkdsk-scan`, `sto-chkdsk-loop-fix`, `sto-ntfs-health` |
+| 457 | M365 / Intune / Teams Enterprise Endpoint Port & TLS 1.2/1.3 Reachability Matrix | Built | `net-port-matrix`, `net-ms-endpoints`, `sec-cert-urlfetch`, `net-tls-inspect` |
+| 458 | RAM Stability, `WHEA` Correctable ECC Error & Pagefile Sizing Tuner | Built | `hw-whea`, `hw-memtest`, `hw-pagefile`, `hw-ram-slots` |
+| 459 | Webcam, Microphone & Windows Privacy Capability (`CapabilityAccessManager`) Auditor | Built | `hw-webcam`, `hw-camera-allow`, `hw-frameserver-restart` |
+| 460 | Wi-Fi 6/6E `netsh wlan` Channel Overlap, Roaming Aggressiveness & Dropouts Tuner | Built | `net-wifi-scan`, `net-wifi-nic`, `net-nic-power`, `net-wifi-drops` |
+| 461 | 100% Disk / High-CPU `svchost` Service Splitter & Bottleneck Profiler | Built | `hw-dpc`, `hw-svchost-top` |
+| 462 | Unattended Remote Support Handoff & Quick Assist / ScreenConnect Pre-Flight Checker | Built | `sec-remote-tools`, `ent-remote-agent`, `net-remote-preflight`, `ent-temp-admin` |
+| 463 | Offline `DISM /RestoreHealth` Source Auto-Matcher (`install.wim` / `install.esd`) | Built | `sto-dism-source` |

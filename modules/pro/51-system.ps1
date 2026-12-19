@@ -289,7 +289,7 @@ Add-TfxPro -Id 'sys-reboot-guard' -Cat $T -Mode change -Refs '125' -En 'Block Wi
     'Auto-restart blocked while someone is signed in.'
 }
 
-Add-TfxPro -Id 'sys-file-lock' -Cat $T -Refs '58' -Params @('Path') -En 'Which process locks this file (cannot delete / in use)' -He 'איזה תהליך נועל את הקובץ (לא ניתן למחוק)' -Run {
+Add-TfxPro -Id 'sys-file-lock' -Cat $T -Refs '58,453' -Params @('Path') -En 'Which process locks this file (cannot delete / in use)' -He 'איזה תהליך נועל את הקובץ (לא ניתן למחוק)' -Run {
     param($a)
     if (-not ('Tfx.RM' -as [type])) {
         Add-Type -Namespace Tfx -Name RM -MemberDefinition @'

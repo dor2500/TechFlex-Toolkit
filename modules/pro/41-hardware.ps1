@@ -17,7 +17,7 @@ Add-TfxPro -Id 'hw-bt-reset' -Cat $T -Mode change -Refs '191,53' -En 'Reset Blue
     Get-PnpDevice -Class Bluetooth -PresentOnly | Where-Object FriendlyName -match 'Radio|Adapter|Wireless Bluetooth|Intel|Realtek|MediaTek|Qualcomm' | Select-Object -First 1 | ForEach-Object { Disable-PnpDevice -InstanceId $_.InstanceId -Confirm:$false; Start-Sleep 2; Enable-PnpDevice -InstanceId $_.InstanceId -Confirm:$false; "Reset $($_.FriendlyName)" }
 }
 
-Add-TfxPro -Id 'hw-webcam' -Cat $T -Refs '402,248' -En 'Camera / mic privacy: global switches and which apps used them' -He 'פרטיות מצלמה ומיקרופון: מתגים ואילו תוכנות השתמשו' -Run {
+Add-TfxPro -Id 'hw-webcam' -Cat $T -Refs '402,248,459' -En 'Camera / mic privacy: global switches and which apps used them' -He 'פרטיות מצלמה ומיקרופון: מתגים ואילו תוכנות השתמשו' -Run {
     foreach ($c in 'webcam', 'microphone') {
         $k = "HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$c"
         "$c - user: $(Get-TfxRegValue $k 'Value')  machine: $(Get-TfxRegValue ("HKLM:" + $k.Substring(5)) 'Value')"
@@ -25,7 +25,7 @@ Add-TfxPro -Id 'hw-webcam' -Cat $T -Refs '402,248' -En 'Camera / mic privacy: gl
     }
     Get-PnpDevice -Class Camera, Image -PresentOnly -ErrorAction SilentlyContinue | Select-Object FriendlyName, Status, Problem
 }
-Add-TfxPro -Id 'hw-camera-allow' -Cat $T -Mode change -Refs '402,248' -En 'Allow camera and microphone (desktop apps too)' -He 'מתן גישה למצלמה ולמיקרופון (גם לתוכנות שולחניות)' -Plan 'ConsentStore webcam / microphone Value=Allow (HKCU and HKLM, incl. NonPackaged)' -Run {
+Add-TfxPro -Id 'hw-camera-allow' -Cat $T -Mode change -Refs '402,248,459' -En 'Allow camera and microphone (desktop apps too)' -He 'מתן גישה למצלמה ולמיקרופון (גם לתוכנות שולחניות)' -Plan 'ConsentStore webcam / microphone Value=Allow (HKCU and HKLM, incl. NonPackaged)' -Run {
     foreach ($c in 'webcam', 'microphone') { foreach ($h in 'HKCU', 'HKLM') { foreach ($k in "${h}:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$c", "${h}:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$c\NonPackaged") { New-Item $k -Force | Out-Null; Set-ItemProperty $k Value 'Allow' } } }
     'Allowed. A physical privacy shutter or Fn key can still block the camera.'
 }
@@ -141,7 +141,7 @@ Add-TfxPro -Id 'hw-spec-cert' -Cat $T -Refs '96,148,195,197' -En 'Spec certifica
     $f = Join-Path (Get-TfxReportDir) "spec-$($b.SerialNumber -replace '\W', '').html"; Set-Content $f $html -Encoding UTF8; "Certificate: $f"
 }
 
-Add-TfxPro -Id 'hw-dpc' -Cat $T -Refs '142,282,190' -En 'DPC / interrupt latency (audio crackle, stutter) 10 s' -He 'השהיית DPC ופסיקות (קרקושים, גמגום) 10 שניות' -Run {
+Add-TfxPro -Id 'hw-dpc' -Cat $T -Refs '142,282,190,461' -En 'DPC / interrupt latency (audio crackle, stutter) 10 s' -He 'השהיית DPC ופסיקות (קרקושים, גמגום) 10 שניות' -Run {
     $c = Get-Counter '\Processor(_Total)\% DPC Time', '\Processor(_Total)\% Interrupt Time', '\Processor(_Total)\DPCs Queued/sec' -SampleInterval 1 -MaxSamples 10 -ErrorAction SilentlyContinue
     $c.CounterSamples | Group-Object Path | ForEach-Object { [PSCustomObject]@{ Counter = ($_.Name -split '\\')[-1]; Avg = [math]::Round(($_.Group.CookedValue | Measure-Object -Average).Average, 2); Max = [math]::Round(($_.Group.CookedValue | Measure-Object -Maximum).Maximum, 2) } }
     'Over 2-3% DPC/interrupt time is high. Usual suspects: Wi-Fi, NVIDIA/AMD, ACPI, storport, USB audio. For per-driver numbers use LatencyMon (Toolbox) or wpr -start CPU.'
@@ -155,7 +155,7 @@ Add-TfxPro -Id 'hw-leaks' -Cat $T -Refs '237,282,66,189,414' -En 'Memory, handle
     'Nonpaged pool over 1-2 GB = a driver leak (poolmon from the WDK shows which tag).'
 }
 
-Add-TfxPro -Id 'hw-pagefile' -Cat $T -Refs '137,30,180' -En 'Page file and crash dump settings' -He 'קובץ החלפה והגדרות Crash Dump' -Run {
+Add-TfxPro -Id 'hw-pagefile' -Cat $T -Refs '137,30,180,458' -En 'Page file and crash dump settings' -He 'קובץ החלפה והגדרות Crash Dump' -Run {
     Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, CurrentUsage, PeakUsage
     "Automatic page file: $((Get-CimInstance Win32_ComputerSystem).AutomaticManagedPagefile)"
     $k = 'HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl'
@@ -177,11 +177,12 @@ Add-TfxPro -Id 'hw-vbs' -Cat $T -Refs '89,375' -En 'VBS / Memory integrity / Hyp
 }
 Add-TfxPro -Id 'hw-hvci' -Cat $T -Mode change -Refs '89' -Params @('OnOff') -En 'Memory integrity (HVCI) on or off' -He 'הפעלה/כיבוי שלמות זיכרון (HVCI)' -Plan 'DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity Enabled = 1/0; reboot. Off = faster games, less protection.' -Run { param($a); $v = if ("$($a.OnOff)" -match '^(on|1|true)$') { 1 } else { 0 }; $k = 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity'; New-Item $k -Force | Out-Null; Set-ItemProperty $k Enabled $v -Type DWord; "HVCI=$v. Reboot." }
 
-Add-TfxPro -Id 'hw-faststartup' -Cat $T -Refs '312,46,151' -En 'Fast Startup state (and real uptime)' -He 'מצב הפעלה מהירה (וזמן פעולה אמיתי)' -Run {
+Add-TfxPro -Id 'hw-faststartup' -Cat $T -Refs '312,46,151,449' -En 'Fast Startup state (and real uptime)' -He 'מצב הפעלה מהירה (וזמן פעולה אמיתי)' -Run {
     "HiberbootEnabled = $(Get-TfxRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' 'HiberbootEnabled')"
     $os = Get-CimInstance Win32_OperatingSystem; "Kernel uptime: $([math]::Round(((Get-Date) - $os.LastBootUpTime).TotalDays, 1)) days (Fast Startup does not reset this - use Restart, not Shut down)"
+    $hf = Get-Item "$env:SystemDrive\hiberfil.sys" -Force -ErrorAction SilentlyContinue; "hiberfil.sys: $(if ($hf) { "$([math]::Round($hf.Length / 1GB, 1)) GB" } else { 'none' })"
 }
-Add-TfxPro -Id 'hw-faststartup-off' -Cat $T -Mode change -Refs '312' -En 'Turn Fast Startup off (dual boot, driver updates, Wake-on-LAN)' -He 'כיבוי הפעלה מהירה (Dual boot, עדכוני דרייברים, WoL)' -Plan 'HKLM\...\Session Manager\Power HiberbootEnabled = 0' -Run { Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' HiberbootEnabled 0 -Type DWord; 'Fast Startup off.' }
+Add-TfxPro -Id 'hw-faststartup-off' -Cat $T -Mode change -Refs '312,449' -En 'Turn Fast Startup off (dual boot, driver updates, Wake-on-LAN)' -He 'כיבוי הפעלה מהירה (Dual boot, עדכוני דרייברים, WoL)' -Plan 'HKLM\...\Session Manager\Power HiberbootEnabled = 0' -Run { Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' HiberbootEnabled 0 -Type DWord; 'Fast Startup off.' }
 
 Add-TfxPro -Id 'hw-qc-screen' -Cat $T -Mode launch -Refs '154,264,18' -En 'Dead pixel / backlight test (full-screen colors)' -He 'בדיקת פיקסלים מתים ותאורה (צבעים במסך מלא)' -Run {
     $s = @'

@@ -119,7 +119,7 @@ Add-TfxPro -Id 'net-smb-sessions' -Cat $T -Refs '230' -En 'SMB open files and se
 
 Add-TfxPro -Id 'net-smb-close' -Cat $T -Mode change -Refs '230' -Params @('FileId') -En 'Close a locked SMB file by id' -He 'סגירת קובץ SMB נעול לפי מזהה' -Plan 'Close-SmbOpenFile -FileId <FileId> -Force' -Run { param($a); Close-SmbOpenFile -FileId ([uint64]$a.FileId) -Force; "Closed SMB file $($a.FileId)." }
 
-Add-TfxPro -Id 'net-wifi-scan' -Cat $T -Refs '48' -En 'Wi-Fi survey: nearby networks and channel congestion' -He 'סקר Wi-Fi: רשתות קרובות ועומס ערוצים' -Run {
+Add-TfxPro -Id 'net-wifi-scan' -Cat $T -Refs '48,460' -En 'Wi-Fi survey: nearby networks and channel congestion' -He 'סקר Wi-Fi: רשתות קרובות ועומס ערוצים' -Run {
     $raw = Invoke-TfxNative netsh 'wlan show networks mode=bssid'
     $rows = [System.Collections.Generic.List[object]]::new(); $ssid = ''
     foreach ($l in $raw -split "`r?`n") {
@@ -135,7 +135,7 @@ Add-TfxPro -Id 'net-wifi-scan' -Cat $T -Refs '48' -En 'Wi-Fi survey: nearby netw
     $rows | ForEach-Object { [PSCustomObject]$_ } | Group-Object Channel | Sort-Object { [int]$_.Name } | ForEach-Object { "  ch $($_.Name): $($_.Count) $('#' * $_.Count)" }
 }
 
-Add-TfxPro -Id 'net-wifi-nic' -Cat $T -Refs '48,344' -En 'Wi-Fi adapter tuning (band, width, roaming)' -He 'כוונון כרטיס Wi-Fi (פס, רוחב ערוץ, נדידה)' -Run {
+Add-TfxPro -Id 'net-wifi-nic' -Cat $T -Refs '48,344,460' -En 'Wi-Fi adapter tuning (band, width, roaming)' -He 'כוונון כרטיס Wi-Fi (פס, רוחב ערוץ, נדידה)' -Run {
     $w = Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.NdisPhysicalMedium -eq 9 -or $_.InterfaceDescription -match 'Wi-?Fi|Wireless|802\.11' }
     foreach ($ad in $w) { Get-NetAdapterAdvancedProperty -Name $ad.Name | Where-Object { $_.DisplayName -match 'Band|Roam|Width|802\.11|Mode|MIMO|Power|Throughput|U-APSD|Preferred' } | Select-Object @{ n = 'Adapter'; e = { $ad.Name } }, DisplayName, DisplayValue }
     (Invoke-TfxNative netsh 'wlan show interfaces') -split "`r?`n" | Where-Object { $_ -match 'Radio type|Band|Channel|Receive rate|Transmit rate|Signal' }
@@ -168,7 +168,7 @@ Add-TfxPro -Id 'net-link-speed' -Cat $T -Refs '182,87' -En 'Ethernet link speed 
     'SMB Multichannel:'; Get-SmbClientConfiguration -ErrorAction SilentlyContinue | Select-Object EnableMultiChannel
 }
 
-Add-TfxPro -Id 'net-nic-power' -Cat $T -Refs '157,416' -En 'NIC power saving (Wi-Fi dead after sleep)' -He 'חיסכון חשמל בכרטיס רשת (Wi-Fi מת אחרי שינה)' -Run {
+Add-TfxPro -Id 'net-nic-power' -Cat $T -Refs '157,416,460' -En 'NIC power saving (Wi-Fi dead after sleep)' -He 'חיסכון חשמל בכרטיס רשת (Wi-Fi מת אחרי שינה)' -Run {
     foreach ($ad in Get-NetAdapter -Physical -ErrorAction SilentlyContinue) {
         $pm = Get-NetAdapterPowerManagement -Name $ad.Name -ErrorAction SilentlyContinue
         [PSCustomObject]@{ Adapter = $ad.Name; AllowComputerToTurnOff = $pm.AllowComputerToTurnOffDevice; SelectiveSuspend = $pm.SelectiveSuspend; EEE = ((Get-NetAdapterAdvancedProperty -Name $ad.Name -ErrorAction SilentlyContinue | Where-Object DisplayName -match 'Energy|Green|EEE' | ForEach-Object { "$($_.DisplayName)=$($_.DisplayValue)" }) -join '; ') }
@@ -218,7 +218,7 @@ Add-TfxPro -Id 'net-excluded-ports' -Cat $T -Refs '164' -En 'Hyper-V / WinNAT re
 
 Add-TfxPro -Id 'net-winnat-restart' -Cat $T -Mode change -Refs '164' -En 'Restart WinNAT to release reserved ports' -He 'הפעלה מחדש של WinNAT לשחרור פורטים' -Plan 'net stop winnat; net start winnat' -Run { Invoke-TfxNative net 'stop winnat'; Invoke-TfxNative net 'start winnat' }
 
-Add-TfxPro -Id 'net-hosts-portproxy' -Cat $T -Refs '199' -En 'hosts file overrides and portproxy rules' -He 'שינויים בקובץ hosts וכללי portproxy' -Run {
+Add-TfxPro -Id 'net-hosts-portproxy' -Cat $T -Refs '199,454' -En 'hosts file overrides and portproxy rules' -He 'שינויים בקובץ hosts וכללי portproxy' -Run {
     $h = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
     $lines = Get-Content -LiteralPath $h -ErrorAction SilentlyContinue | Where-Object { $_ -and $_ -notmatch '^\s*#' }
     "hosts entries: $(@($lines).Count)"; $lines
@@ -260,7 +260,7 @@ Add-TfxPro -Id 'net-rogue-dhcp' -Cat $T -Refs '209,435' -En 'Rogue DHCP server d
     Get-NetNeighbor -AddressFamily IPv4 | Where-Object { $servers.ContainsKey($_.IPAddress) } | Select-Object IPAddress, LinkLayerAddress
 }
 
-Add-TfxPro -Id 'net-name-matrix' -Cat $T -Refs '228' -Params @('Name') -En 'Name resolution matrix (DNS, hosts, LLMNR, NetBIOS, mDNS)' -He 'טבלת זיהוי שמות (DNS, ‏hosts, ‏LLMNR, ‏NetBIOS, ‏mDNS)' -Run {
+Add-TfxPro -Id 'net-name-matrix' -Cat $T -Refs '228,454' -Params @('Name') -En 'Name resolution matrix (DNS, hosts, LLMNR, NetBIOS, mDNS)' -He 'טבלת זיהוי שמות (DNS, ‏hosts, ‏LLMNR, ‏NetBIOS, ‏mDNS)' -Run {
     param($a)
     $n = $a.Name
     $try = { param($s) try { (& $s | Where-Object { $_.IPAddress } | ForEach-Object IPAddress) -join ', ' } catch { "fail: $($_.Exception.Message)" } }
@@ -279,7 +279,7 @@ Add-TfxPro -Id 'net-llmnr-off' -Cat $T -Mode change -Refs '228' -En 'Harden name
     'LLMNR and NetBIOS turned off. Old devices that need NetBIOS names will need DNS entries.'
 }
 
-Add-TfxPro -Id 'net-split-dns' -Cat $T -Refs '341' -Params @('Name') -En 'Split DNS comparator (local DNS vs router vs public)' -He 'השוואת DNS מפוצל (מקומי מול נתב מול ציבורי)' -Run {
+Add-TfxPro -Id 'net-split-dns' -Cat $T -Refs '341,454' -Params @('Name') -En 'Split DNS comparator (local DNS vs router vs public)' -He 'השוואת DNS מפוצל (מקומי מול נתב מול ציבורי)' -Run {
     param($a)
     $servers = @(Get-DnsClientServerAddress -AddressFamily IPv4 | ForEach-Object ServerAddresses | Select-Object -Unique)
     $gw = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1).NextHop
@@ -290,13 +290,13 @@ Add-TfxPro -Id 'net-split-dns' -Cat $T -Refs '341' -Params @('Name') -En 'Split 
     }
 }
 
-Add-TfxPro -Id 'net-dns-cache' -Cat $T -Refs '346' -En 'DNS cache with failed (NXDOMAIN) entries' -He 'מטמון DNS כולל רשומות שנכשלו' -Run {
+Add-TfxPro -Id 'net-dns-cache' -Cat $T -Refs '346,454' -En 'DNS cache with failed (NXDOMAIN) entries' -He 'מטמון DNS כולל רשומות שנכשלו' -Run {
     $c = Get-DnsClientCache -ErrorAction SilentlyContinue
     "Entries: $(@($c).Count)"
     'Negative / failed entries:'; $c | Where-Object { $_.Status -ne 0 } | Select-Object Entry, Status, TimeToLive | Select-Object -First 30
 }
 
-Add-TfxPro -Id 'net-dns-flush' -Cat $T -Mode change -Refs '346' -En 'Flush DNS cache' -He 'ניקוי מטמון DNS' -Plan 'Clear-DnsClientCache' -Run { Clear-DnsClientCache; 'DNS cache flushed.' }
+Add-TfxPro -Id 'net-dns-flush' -Cat $T -Mode change -Refs '346,454' -En 'Flush DNS cache' -He 'ניקוי מטמון DNS' -Plan 'Clear-DnsClientCache' -Run { Clear-DnsClientCache; 'DNS cache flushed.' }
 
 Add-TfxPro -Id 'net-nrpt' -Cat $T -Refs '290' -En 'VPN split DNS (NRPT) and DNS suffixes' -He 'DNS מפוצל של VPN ‏(NRPT) וסיומות DNS' -Run {
     'NRPT rules:'; Get-DnsClientNrptPolicy -ErrorAction SilentlyContinue | Select-Object Namespace, NameServers
@@ -314,7 +314,7 @@ Add-TfxPro -Id 'net-public-ip' -Cat $T -Refs '328' -En 'Public IP, ISP location 
     try { 'Egress DNS resolver: ' + ((Resolve-DnsName whoami.akamai.net -Type A -ErrorAction Stop | Where-Object IPAddress | ForEach-Object IPAddress) -join ', ') } catch { }
 }
 
-Add-TfxPro -Id 'net-port-matrix' -Cat $T -Refs '239,227,316' -Params @('Host') -En 'Port reachability matrix (AD, SMB, RDP, mail, web, RMM)' -He 'טבלת זמינות פורטים (AD, ‏SMB, ‏RDP, דואר, ווב, ניטור)' -Run {
+Add-TfxPro -Id 'net-port-matrix' -Cat $T -Refs '239,227,316,457' -Params @('Host') -En 'Port reachability matrix (AD, SMB, RDP, mail, web, RMM)' -He 'טבלת זמינות פורטים (AD, ‏SMB, ‏RDP, דואר, ווב, ניטור)' -Run {
     param($a)
     $ports = [ordered]@{ 53 = 'DNS'; 88 = 'Kerberos'; 135 = 'RPC'; 139 = 'NetBIOS'; 389 = 'LDAP'; 443 = 'HTTPS'; 445 = 'SMB'; 465 = 'SMTPS'; 587 = 'Submission'; 636 = 'LDAPS'; 993 = 'IMAPS'; 1433 = 'SQL'; 3389 = 'RDP'; 5985 = 'WinRM'; 9100 = 'Printer RAW'; 10050 = 'Zabbix' }
     $jobs = foreach ($p in $ports.Keys) { $c = [System.Net.Sockets.TcpClient]::new(); @{ P = $p; C = $c; A = $c.BeginConnect($a.Host, $p, $null, $null) } }
@@ -689,7 +689,7 @@ Add-TfxPro -Id 'net-tz-auto' -Cat $T -Mode change -Refs '351' -En 'Turn on autom
     'Automatic time zone enabled (needs location services on).'
 }
 
-Add-TfxPro -Id 'net-ms-endpoints' -Cat $T -Refs '316' -En 'Microsoft endpoints test (winget, Store, Windows Update, M365)' -He 'בדיקת שרתי Microsoft ‏(winget, חנות, עדכונים, M365)' -Run {
+Add-TfxPro -Id 'net-ms-endpoints' -Cat $T -Refs '316,457' -En 'Microsoft endpoints test (winget, Store, Windows Update, M365)' -He 'בדיקת שרתי Microsoft ‏(winget, חנות, עדכונים, M365)' -Run {
     foreach ($u in 'https://cdn.winget.microsoft.com/cache/source.msix', 'https://storeedgefd.dsx.mp.microsoft.com', 'https://dl.delivery.mp.microsoft.com', 'https://fe2.update.microsoft.com', 'https://login.microsoftonline.com', 'https://outlook.office365.com', 'https://go.microsoft.com', 'https://github.com') {
         $sw = [Diagnostics.Stopwatch]::StartNew()
         $r = try { $q = [System.Net.HttpWebRequest]::Create($u); $q.Method = 'HEAD'; $q.Timeout = 7000; $q.AllowAutoRedirect = $false; $resp = $q.GetResponse(); $c = [int]$resp.StatusCode; $resp.Close(); "HTTP $c" } catch [System.Net.WebException] { if ($_.Exception.Response) { "HTTP $([int]$_.Exception.Response.StatusCode)" } else { "FAIL: $($_.Exception.Status)" } }
@@ -744,7 +744,7 @@ Add-TfxPro -Id 'net-firewall-drops' -Cat $T -Mode change -Refs '245' -Params @('
     } | Group-Object App, Direction, Dest | Sort-Object Count -Descending | Select-Object -First 30 Count, Name
 }
 
-Add-TfxPro -Id 'net-doh-bypass' -Cat $T -Refs '356' -En 'Browser secure-DNS (DoH) bypass check' -He 'בדיקת עקיפת DNS בדפדפן (DoH)' -Run {
+Add-TfxPro -Id 'net-doh-bypass' -Cat $T -Refs '356,454' -En 'Browser secure-DNS (DoH) bypass check' -He 'בדיקת עקיפת DNS בדפדפן (DoH)' -Run {
     foreach ($b in @(@{ N = 'Chrome'; K = 'HKLM:\SOFTWARE\Policies\Google\Chrome' }, @{ N = 'Edge'; K = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' })) {
         "$($b.N) policy DnsOverHttpsMode = $(Get-TfxRegValue $b.K 'DnsOverHttpsMode') (off = uses the office DNS/filter; unset = browser may bypass it)"
     }

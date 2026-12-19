@@ -17,7 +17,7 @@ Add-TfxPro -Id 'sec-applocker' -Cat $T -Refs '167' -En 'AppLocker, WDAC and Smar
     Get-TfxEvents -Log 'Microsoft-Windows-AppLocker/EXE and DLL' -Ids 8004, 8007 -Days 7 -Max 15
 }
 
-Add-TfxPro -Id 'sec-local-admins' -Cat $T -Refs '210,171' -En 'Local admins, RDP users and password policy' -He 'מנהלים מקומיים, משתמשי RDP ומדיניות סיסמאות' -Run {
+Add-TfxPro -Id 'sec-local-admins' -Cat $T -Refs '210,171,451' -En 'Local admins, RDP users and password policy' -He 'מנהלים מקומיים, משתמשי RDP ומדיניות סיסמאות' -Run {
     foreach ($g in 'Administrators', 'Remote Desktop Users') { $sid = if ($g -eq 'Administrators') { 'S-1-5-32-544' } else { 'S-1-5-32-555' }; try { Get-LocalGroupMember -SID $sid -ErrorAction Stop | Select-Object @{ n = 'Group'; e = { $g } }, Name, ObjectClass, PrincipalSource } catch { (Invoke-TfxNative net "localgroup `"$g`"") } }
     Get-LocalUser | Select-Object Name, Enabled, PasswordRequired, PasswordExpires, LastLogon
     Invoke-TfxNative net 'accounts'
@@ -97,7 +97,7 @@ Add-TfxPro -Id 'sec-certs' -Cat $T -Refs '242,436,309' -En 'Certificates expirin
     'WinRM HTTPS listeners:'; (Invoke-TfxNative winrm 'enumerate winrm/config/listener') -split "`r?`n" | Where-Object { $_ -match 'Transport|CertificateThumbprint' }
 }
 
-Add-TfxPro -Id 'sec-cert-urlfetch' -Cat $T -Refs '436' -Params @('Thumbprint') -En 'Check a certificate chain and CRL/OCSP reachability' -He 'בדיקת שרשרת תעודה וזמינות CRL/OCSP' -Run {
+Add-TfxPro -Id 'sec-cert-urlfetch' -Cat $T -Refs '436,457' -Params @('Thumbprint') -En 'Check a certificate chain and CRL/OCSP reachability' -He 'בדיקת שרשרת תעודה וזמינות CRL/OCSP' -Run {
     param($a)
     $c = Get-ChildItem Cert:\LocalMachine\My, Cert:\CurrentUser\My | Where-Object Thumbprint -eq $a.Thumbprint | Select-Object -First 1
     if (-not $c) { throw 'Certificate not found in My stores.' }

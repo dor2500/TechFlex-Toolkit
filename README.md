@@ -71,6 +71,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.12.1
+
+- **15 more ideas (#449-#463)** added to Pro Tools, now **582 tools**: auto-logon with the password kept as an LSA secret, pending servicing locks (pending.xml, RebootPending), delete a locked file at restart, NTFS health (MFT, USN journal, corruption events), RAM slots and dual-channel check, camera Frame Server restart, Wi-Fi drop reasons, busy `svchost` split into services, remote-support pre-flight, a temporary admin that deletes itself, and an SSL-inspection check. `sto-takeown` now backs up permissions first; `sto-dism-source` finds a matching ISO in `OfflineISOs` by itself.
+- **Rust UI: "Fast native checks" tab** (idea #9). System snapshot, disks, heaviest processes, port scan, SHA-256 and largest files run inside the Rust program, with no PowerShell.
+- The ideas table in [docs/PRO_TOOLS.md](docs/PRO_TOOLS.md#ideas) now covers all 463 ideas: 445 built, 17 partial, 1 not built (#61, a Linux edition).
+
 ## 🆕 What's New in v1.12.0: Extended mode with 570 Pro Tools
 
 - **Standard / Extended switch** in the title bar. Standard looks as before. Extended adds a **Pro Tools** page with **570 technician tools** in 12 categories: network, security, storage, hardware, Windows, updates and licensing, apps, Office, printers, domain and enterprise, backup and migration, lab and reports. The full list is in **[docs/PRO_TOOLS.md](docs/PRO_TOOLS.md)**.

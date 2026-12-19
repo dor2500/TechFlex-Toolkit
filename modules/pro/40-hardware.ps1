@@ -161,14 +161,14 @@ Add-TfxPro -Id 'hw-ddu-pipeline' -Cat $T -Mode change -Refs '51' -En 'Clean GPU 
     "Restarting in 15 s. DDU cleans $gpu and restarts normally."
 }
 
-Add-TfxPro -Id 'hw-whea' -Cat $T -Refs '255,347' -En 'Hardware errors (WHEA: RAM, CPU cache, PCIe)' -He 'שגיאות חומרה (WHEA: זיכרון, מטמון מעבד, PCIe)' -Run {
+Add-TfxPro -Id 'hw-whea' -Cat $T -Refs '255,347,458' -En 'Hardware errors (WHEA: RAM, CPU cache, PCIe)' -He 'שגיאות חומרה (WHEA: זיכרון, מטמון מעבד, PCIe)' -Run {
     $ev = Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WHEA-Logger'; StartTime = (Get-Date).AddDays(-60) } -MaxEvents 200 -ErrorAction SilentlyContinue
     "WHEA events (60 days): $(@($ev).Count)"
     $ev | Group-Object Id | ForEach-Object { [PSCustomObject]@{ Id = $_.Name; Count = $_.Count; Meaning = @{ '17' = 'Corrected PCIe error (often a bad slot/riser/ASPM)'; '18' = 'FATAL machine check (CPU/RAM/overclock)'; '19' = 'Corrected machine check (cache/memory)'; '47' = 'Corrected memory error (RAM)'; '1' = 'Fatal hardware error' }[$_.Name]; Last = ($_.Group | Select-Object -First 1).TimeCreated } }
     'Memory diagnostic results:'; Get-TfxEvents -Log System -Provider 'Microsoft-Windows-MemoryDiagnostics-Results' -Days 365 -Max 3
     Get-CimInstance Win32_PhysicalMemoryArray | Select-Object @{ n = 'ECC'; e = { @{ 3 = 'None'; 4 = 'Parity'; 5 = 'Single-bit ECC'; 6 = 'Multi-bit ECC' }[[int]$_.MemoryErrorCorrection] } }, MaxCapacity
 }
-Add-TfxPro -Id 'hw-memtest' -Cat $T -Mode change -Refs '255' -En 'Schedule Windows Memory Diagnostic at next restart' -He 'תזמון בדיקת זיכרון של Windows באתחול הבא' -Plan 'Launch mdsched.exe (choose "check at next restart")' -Run { Start-Process mdsched.exe; 'Choose when to restart. Results appear in hw-whea.' }
+Add-TfxPro -Id 'hw-memtest' -Cat $T -Mode change -Refs '255,458' -En 'Schedule Windows Memory Diagnostic at next restart' -He 'תזמון בדיקת זיכרון של Windows באתחול הבא' -Plan 'Launch mdsched.exe (choose "check at next restart")' -Run { Start-Process mdsched.exe; 'Choose when to restart. Results appear in hw-whea.' }
 
 Add-TfxPro -Id 'hw-rma' -Cat $T -Refs '347' -En 'Warranty / RMA evidence report' -He 'דוח ראיות לאחריות / RMA' -Run {
     $cs = Get-CimInstance Win32_ComputerSystem; $bios = Get-CimInstance Win32_BIOS; $bb = Get-CimInstance Win32_BaseBoard

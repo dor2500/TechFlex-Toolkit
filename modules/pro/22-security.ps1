@@ -53,7 +53,7 @@ Add-TfxPro -Id 'sec-wsh-off' -Cat $T -Mode change -Refs '383' -En 'Block .vbs/.j
     'Scripts now open in Notepad. Admin scripts still run with cscript if WSH is re-enabled.'
 }
 
-Add-TfxPro -Id 'sec-remote-tools' -Cat $T -Refs '399' -En 'Remote-access tools on this PC (scam check)' -He 'כלי שליטה מרחוק במחשב (בדיקת הונאה)' -Run {
+Add-TfxPro -Id 'sec-remote-tools' -Cat $T -Refs '399,462' -En 'Remote-access tools on this PC (scam check)' -He 'כלי שליטה מרחוק במחשב (בדיקת הונאה)' -Run {
     $pat = 'AnyDesk|TeamViewer|ScreenConnect|ConnectWise|UltraViewer|Supremo|RustDesk|LogMeIn|GoTo|Splashtop|RemotePC|Ammyy|AeroAdmin|Zoho Assist|Atera|NinjaRMM|Chrome Remote Desktop|DWAgent|Action1|Radmin|VNC|SimpleHelp|MeshAgent|N-able|Kaseya'
     $tfx = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
     $apps = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match $pat }

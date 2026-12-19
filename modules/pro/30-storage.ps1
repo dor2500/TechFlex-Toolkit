@@ -207,19 +207,19 @@ Add-TfxPro -Id 'sto-vss-schedule' -Cat $T -Mode change -Refs '321' -En 'Previous
     'Scheduled. Users can right-click a file > Properties > Previous Versions.'
 }
 
-Add-TfxPro -Id 'sto-dirty' -Cat $T -Refs '177,196,393' -En 'Dirty bit, boot-time CHKDSK loop and last CHKDSK result' -He 'סימון "מלוכלך", לולאת CHKDSK ותוצאת CHKDSK אחרונה' -Run {
+Add-TfxPro -Id 'sto-dirty' -Cat $T -Refs '177,196,393,456' -En 'Dirty bit, boot-time CHKDSK loop and last CHKDSK result' -He 'סימון "מלוכלך", לולאת CHKDSK ותוצאת CHKDSK אחרונה' -Run {
     Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Fixed' } | ForEach-Object { "$($_.DriveLetter): $((Invoke-TfxNative fsutil "dirty query $($_.DriveLetter):") -replace '\s+', ' ')" }
     "BootExecute: $((Get-TfxRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' 'BootExecute') -join ' | ')  (normal: autocheck autochk *)"
     'Last CHKDSK results (Wininit 1001):'
     Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Microsoft-Windows-Wininit', 'Chkdsk'; Id = 1001, 26226 } -MaxEvents 2 -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.TimeCreated)"; ($_.Message -split "`r?`n" | Where-Object { $_ -match 'found|fixed|bad|error|problem|corrupt|KB in' } | Select-Object -First 15) }
 }
-Add-TfxPro -Id 'sto-chkdsk-scan' -Cat $T -Mode change -Refs '196,393' -Params @('Drive') -En 'Online CHKDSK scan (+ spot fix)' -He 'סריקת CHKDSK בזמן עבודה (ותיקון נקודתי)' -Plan "chkdsk <Drive> /scan`r`nIf problems: chkdsk <Drive> /spotfix (system drive: scheduled at next boot)" -Run {
+Add-TfxPro -Id 'sto-chkdsk-scan' -Cat $T -Mode change -Refs '196,393,456' -Params @('Drive') -En 'Online CHKDSK scan (+ spot fix)' -He 'סריקת CHKDSK בזמן עבודה (ותיקון נקודתי)' -Plan "chkdsk <Drive> /scan`r`nIf problems: chkdsk <Drive> /spotfix (system drive: scheduled at next boot)" -Run {
     param($a); $d = if ($a.Drive) { $a.Drive.TrimEnd('\') } else { 'C:' }
     $r = Invoke-TfxNative chkdsk "$d /scan" 3600; ($r -split "`r?`n" | Select-Object -Last 25)
     if ($r -match 'found problems|נמצאו בעיות|errors') { Invoke-TfxNative cmd.exe "/c echo Y| chkdsk $d /spotfix" 600 }
 }
 Add-TfxPro -Id 'sto-chkdsk-boot' -Cat $T -Mode change -Refs '393' -Params @('Drive') -En 'Schedule full CHKDSK /f at next boot' -He 'תזמון CHKDSK /f מלא באתחול הבא' -Plan 'echo Y | chkdsk <Drive> /f (runs at next restart). Read the result afterwards with sto-dirty.' -Run { param($a); $d = if ($a.Drive) { $a.Drive.TrimEnd('\') } else { 'C:' }; Invoke-TfxNative cmd.exe "/c echo Y| chkdsk $d /f" 60 }
-Add-TfxPro -Id 'sto-chkdsk-loop-fix' -Cat $T -Mode change -Refs '177' -En 'Stop endless boot-time CHKDSK' -He 'עצירת CHKDSK שרץ בכל אתחול' -Plan "BootExecute = 'autocheck autochk *'`r`nchkntfs /d (default), then run sto-chkdsk-scan to see if the disk really has errors" -Run {
+Add-TfxPro -Id 'sto-chkdsk-loop-fix' -Cat $T -Mode change -Refs '177,456' -En 'Stop endless boot-time CHKDSK' -He 'עצירת CHKDSK שרץ בכל אתחול' -Plan "BootExecute = 'autocheck autochk *'`r`nchkntfs /d (default), then run sto-chkdsk-scan to see if the disk really has errors" -Run {
     Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name BootExecute -Value ([string[]]@('autocheck autochk *')) -Type MultiString
     Invoke-TfxNative chkntfs '/d'; 'Done.'
 }
@@ -230,14 +230,28 @@ Add-TfxPro -Id 'sto-sfc-verify' -Cat $T -Refs '196,233' -En 'Read-only integrity
     'Files SFC could not repair (CBS.log):'
     Select-String -Path "$env:SystemRoot\Logs\CBS\CBS.log" -Pattern 'Cannot repair member file' -ErrorAction SilentlyContinue | Select-Object -Last 15 | ForEach-Object { ($_.Line -replace '^.*Cannot repair member file ', '').Substring(0, [math]::Min(160, ($_.Line -replace '^.*Cannot repair member file ', '').Length)) }
 }
-Add-TfxPro -Id 'sto-dism-source' -Cat $T -Mode change -Refs '233,37' -En 'DISM RestoreHealth from a mounted ISO, then SFC' -He 'DISM RestoreHealth ממקור ISO מחובר ואז SFC' -Plan "Find sources\install.wim or install.esd on a mounted drive`r`nDISM /Online /Cleanup-Image /RestoreHealth /Source:wim:<file>:<index matching edition> /LimitAccess`r`nsfc /scannow" -Run {
+Add-TfxPro -Id 'sto-dism-source' -Cat $T -Mode change -Refs '233,37,463' -En 'DISM RestoreHealth from a mounted ISO, then SFC' -He 'DISM RestoreHealth ממקור ISO מחובר ואז SFC' -Plan "Find sources\install.wim or install.esd on a mounted drive or USB; if none, mount (read-only) a Windows ISO from OfflineISOs whose build matches this PC`r`nDISM /Online /Cleanup-Image /RestoreHealth /Source:wim:<file>:<index matching edition> /LimitAccess`r`nsfc /scannow" -Run {
     $src = Get-PSDrive -PSProvider FileSystem | ForEach-Object { foreach ($n in 'install.wim', 'install.esd') { $p = Join-Path $_.Root "sources\$n"; if (Test-Path $p) { $p } } } | Select-Object -First 1
-    if (-not $src) { 'Mount a Windows ISO of the same version first.'; return }
+    $mounted = $null
+    if (-not $src) {
+        $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+        foreach ($iso in Get-ChildItem (Join-Path $root 'OfflineISOs') -Filter *.iso -Recurse -ErrorAction SilentlyContinue) {
+            $img = Mount-DiskImage -ImagePath $iso.FullName -Access ReadOnly -PassThru -ErrorAction SilentlyContinue; if (-not $img) { continue }
+            $dl = ($img | Get-Volume).DriveLetter
+            $f = foreach ($n in 'install.wim', 'install.esd') { $p = "${dl}:\sources\$n"; if (Test-Path $p) { $p } }
+            $build = [Environment]::OSVersion.Version.Build
+            $ok = $f -and (Get-WindowsImage -ImagePath $f[0] -Index 1 -ErrorAction SilentlyContinue).Version -match "\.$build\."
+            if ($ok) { $src = $f[0]; $mounted = $iso.FullName; "Using $($iso.Name) (build $build)"; break }
+            Dismount-DiskImage -ImagePath $iso.FullName | Out-Null
+        }
+    }
+    if (-not $src) { 'No matching source. Mount a Windows ISO of the same version (or put one in OfflineISOs) first.'; return }
     $ed = (Get-TfxRegValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'EditionID')
     $idx = (Get-WindowsImage -ImagePath $src | Where-Object { (Get-WindowsImage -ImagePath $src -Index $_.ImageIndex).EditionId -eq $ed } | Select-Object -First 1).ImageIndex; if (-not $idx) { $idx = 1 }
     $kind = if ($src -like '*.esd') { 'esd' } else { 'wim' }
     Invoke-TfxNative dism "/Online /Cleanup-Image /RestoreHealth /Source:${kind}:`"$src`":$idx /LimitAccess" 7200
     (Invoke-TfxNative sfc '/scannow' 7200) -replace "`0", '' -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -Last 4
+    if ($mounted) { Dismount-DiskImage -ImagePath $mounted | Out-Null }
 }
 
 Add-TfxPro -Id 'sto-write-protect' -Cat $T -Refs '238' -En 'Write-protected disk / USB check' -He 'בדיקת דיסק או USB מוגן מכתיבה' -Run {
@@ -271,11 +285,15 @@ Add-TfxPro -Id 'sto-bitlocker-to-go' -Cat $T -Mode change -Sensitive -Refs '258,
     "Encrypting $d. Recovery key: $(($r.KeyProtector | Where-Object KeyProtectorType -eq 'RecoveryPassword' | Select-Object -Last 1).RecoveryPassword)"
 }
 
-Add-TfxPro -Id 'sto-takeown' -Cat $T -Mode change -Refs '234' -Params @('Path') -En 'Take ownership and reset permissions on a rescued folder' -He 'לקיחת בעלות ואיפוס הרשאות לתיקייה משוחזרת' -Plan "takeown /f <Path> /r /d y`r`nicacls <Path> /reset /t /c /q`r`nicacls <Path> /grant Administrators:F /t /c /q" -Run {
+Add-TfxPro -Id 'sto-takeown' -Cat $T -Mode change -Refs '234,455' -Params @('Path') -En 'Take ownership and reset permissions on a rescued folder' -He 'לקיחת בעלות ואיפוס הרשאות לתיקייה משוחזרת' -Plan "icacls <Path> /save <reports>\acl-backup-<time>.txt /t (restore: icacls <parent> /restore <file>)`r`ntakeown /f <Path> /r /d y`r`nicacls <Path> /reset /t /c /q (re-enables inheritance)`r`nicacls <Path> /grant Administrators:F SYSTEM:F <you>:F /t /c /q" -Run {
     param($a)
+    if (-not $a.Path -or -not (Test-Path -LiteralPath $a.Path)) { 'Path not found.'; return }
+    $bk = Join-Path (Get-TfxReportDir) "acl-backup-$(Get-Date -Format yyyyMMdd-HHmmss).txt"
+    Invoke-TfxNative icacls "`"$($a.Path)`" /save `"$bk`" /t /c /q" 3600 | Out-Null
+    "ACL backup: $bk  (undo: icacls `"$(Split-Path $a.Path -Parent)`" /restore `"$bk`")"
     Invoke-TfxNative takeown "/f `"$($a.Path)`" /r /d y" 3600 | Select-Object -Last 2
     Invoke-TfxNative icacls "`"$($a.Path)`" /reset /t /c /q" 3600
-    Invoke-TfxNative icacls "`"$($a.Path)`" /grant Administrators:F /t /c /q" 3600
+    Invoke-TfxNative icacls "`"$($a.Path)`" /grant *S-1-5-32-544:F *S-1-5-18:F `"$env:USERDOMAIN\$env:USERNAME`":F /t /c /q" 3600
 }
 
 Add-TfxPro -Id 'sto-longpaths' -Cat $T -Refs '235' -Params @('Path') -En 'Long paths (>260) and broken junctions before migration' -He 'נתיבים ארוכים (מעל 260) וקיצורי NTFS שבורים לפני העברה' -Run {
@@ -322,8 +340,8 @@ Add-TfxPro -Id 'sto-driverstore-prune' -Cat $T -Mode change -Refs '279' -En 'Del
     foreach ($o in $old) { $r = Invoke-TfxNative pnputil "/delete-driver $($o.Driver)"; "$($o.Driver) $($o.OriginalFileName) $($o.Version): $(if ($r -match 'deleted|נמחק') { 'deleted' } else { 'kept (in use)' })" }
 }
 
-Add-TfxPro -Id 'sto-winsxs' -Cat $T -Refs '280' -En 'WinSxS real size vs reclaimable' -He 'הגודל האמיתי של WinSxS ומה אפשר לפנות' -Run { Invoke-TfxNative dism '/Online /Cleanup-Image /AnalyzeComponentStore' 900 }
-Add-TfxPro -Id 'sto-winsxs-resetbase' -Cat $T -Mode change -Refs '280' -En 'Deep component cleanup (ResetBase - updates cannot be uninstalled)' -He 'ניקוי רכיבים עמוק (‏ResetBase - אי אפשר להסיר עדכונים)' -Plan 'DISM /Online /Cleanup-Image /StartComponentCleanup /ResetBase' -Run { Invoke-TfxNative dism '/Online /Cleanup-Image /StartComponentCleanup /ResetBase' 3600 }
+Add-TfxPro -Id 'sto-winsxs' -Cat $T -Refs '280,452' -En 'WinSxS real size vs reclaimable' -He 'הגודל האמיתי של WinSxS ומה אפשר לפנות' -Run { Invoke-TfxNative dism '/Online /Cleanup-Image /AnalyzeComponentStore' 900 }
+Add-TfxPro -Id 'sto-winsxs-resetbase' -Cat $T -Mode change -Refs '280,452' -En 'Deep component cleanup (ResetBase - updates cannot be uninstalled)' -He 'ניקוי רכיבים עמוק (‏ResetBase - אי אפשר להסיר עדכונים)' -Plan 'DISM /Online /Cleanup-Image /StartComponentCleanup /ResetBase' -Run { Invoke-TfxNative dism '/Online /Cleanup-Image /StartComponentCleanup /ResetBase' 3600 }
 
 Add-TfxPro -Id 'sto-storage-sense' -Cat $T -Mode change -Refs '390' -En 'Storage Sense: temp > 7 days, Recycle Bin > 14 days, keep Downloads' -He 'חוש אחסון: זמניים מעל 7 ימים, סל מחזור מעל 14, בלי הורדות' -Plan 'HKCU StorageSense\Parameters\StoragePolicy: 01=1, 04=1 (temp), 08=1 + 256=14 (recycle bin), 32=0 + 512=0 (Downloads never), 2048=7 (run weekly)' -Run {
     $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy'; New-Item $k -Force | Out-Null

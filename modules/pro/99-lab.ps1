@@ -17,8 +17,8 @@ function Get-TfxHealthSnapshot {
     }
 }
 
-Add-TfxPro -Id 'lab-before' -Cat $T -Refs '4,40' -En 'Before-repair snapshot (free space, startup, services, DNS, errors)' -He 'צילום מצב לפני תיקון (מקום, הפעלה, שירותים, DNS, שגיאות)' -Run { $s = Get-TfxHealthSnapshot; $s | ConvertTo-Json | Set-Content (Join-Path (Get-TfxStateDir) 'before.json') -Encoding UTF8; [PSCustomObject]$s; 'Saved. After the repair run lab-after.' }
-Add-TfxPro -Id 'lab-after' -Cat $T -Refs '4,27' -En 'After-repair report (compare with the before snapshot, HTML)' -He 'דוח אחרי תיקון (השוואה לצילום הקודם, HTML)' -Run {
+Add-TfxPro -Id 'lab-before' -Cat $T -Refs '4,40,450' -En 'Before-repair snapshot (free space, startup, services, DNS, errors)' -He 'צילום מצב לפני תיקון (מקום, הפעלה, שירותים, DNS, שגיאות)' -Run { $s = Get-TfxHealthSnapshot; $s | ConvertTo-Json | Set-Content (Join-Path (Get-TfxStateDir) 'before.json') -Encoding UTF8; [PSCustomObject]$s; 'Saved. After the repair run lab-after.' }
+Add-TfxPro -Id 'lab-after' -Cat $T -Refs '4,27,450' -En 'After-repair report (compare with the before snapshot, HTML)' -He 'דוח אחרי תיקון (השוואה לצילום הקודם, HTML)' -Run {
     $f = Join-Path (Get-TfxStateDir) 'before.json'; if (-not (Test-Path $f)) { 'Run lab-before first.'; return }
     $b = Get-Content $f -Raw | ConvertFrom-Json; $a = Get-TfxHealthSnapshot
     $better = @{ FreeGB = 1; Startup = -1; AutoServicesStopped = -1; DeviceErrors = -1; DnsMs = -1; RamUsedPct = -1; Errors24h = -1; Processes = -1 }
@@ -28,13 +28,13 @@ Add-TfxPro -Id 'lab-after' -Cat $T -Refs '4,27' -En 'After-repair report (compar
     $r = Join-Path (Get-TfxReportDir) "repair-report-$env:COMPUTERNAME-$(Get-Date -Format yyyyMMdd-HHmm).html"; Set-Content $r $html -Encoding UTF8; "Report: $r"
 }
 
-Add-TfxPro -Id 'lab-ticket-open' -Cat $T -Mode change -Refs '27' -Params @('Customer', 'Problem', 'Technician') -En 'Open a service ticket (time tracking + action log + before snapshot)' -He 'פתיחת כרטיס שירות (מעקב זמן, יומן פעולות, צילום לפני)' -Plan 'Write ticket.json (customer, problem, technician, start time) in the TechFlex state folder; every Pro action is logged to ticket-actions.log until lab-ticket-close; runs lab-before' -Run {
+Add-TfxPro -Id 'lab-ticket-open' -Cat $T -Mode change -Refs '27,450' -Params @('Customer', 'Problem', 'Technician') -En 'Open a service ticket (time tracking + action log + before snapshot)' -He 'פתיחת כרטיס שירות (מעקב זמן, יומן פעולות, צילום לפני)' -Plan 'Write ticket.json (customer, problem, technician, start time) in the TechFlex state folder; every Pro action is logged to ticket-actions.log until lab-ticket-close; runs lab-before' -Run {
     param($a)
     $st = Get-TfxStateDir; Remove-Item (Join-Path $st 'ticket-actions.log') -ErrorAction SilentlyContinue
     [ordered]@{ Id = "TFX-$(Get-Date -Format yyyyMMdd-HHmm)"; Customer = $a.Customer; Problem = $a.Problem; Technician = $a.Technician; PC = $env:COMPUTERNAME; Opened = (Get-Date).ToString('s') } | ConvertTo-Json | Set-Content (Join-Path $st 'ticket.json') -Encoding UTF8
     Invoke-TfxPro -Id 'lab-before' | Out-Null; "Ticket opened. Actions are logged; close with lab-ticket-close."
 }
-Add-TfxPro -Id 'lab-ticket-close' -Cat $T -Mode change -Refs '27,139,4' -Params @('Resolution', 'Company') -En 'Close the ticket: branded HTML customer report (time, actions, before/after, notes)' -He 'סגירת כרטיס: דוח ללקוח (זמן, פעולות, לפני/אחרי, הערות)' -Plan 'Build TechFlex-Reports\ticket-<id>.html with duration, actions from ticket-actions.log, before/after table, technician notes (sys-notes) and <Resolution>; header shows <Company>; then remove ticket.json' -Run {
+Add-TfxPro -Id 'lab-ticket-close' -Cat $T -Mode change -Refs '27,139,4,450' -Params @('Resolution', 'Company') -En 'Close the ticket: branded HTML customer report (time, actions, before/after, notes)' -He 'סגירת כרטיס: דוח ללקוח (זמן, פעולות, לפני/אחרי, הערות)' -Plan 'Build TechFlex-Reports\ticket-<id>.html with duration, actions from ticket-actions.log, before/after table, technician notes (sys-notes) and <Resolution>; header shows <Company>; then remove ticket.json' -Run {
     param($a)
     $st = Get-TfxStateDir; $tf = Join-Path $st 'ticket.json'; if (-not (Test-Path $tf)) { 'No open ticket.'; return }
     $t = Get-Content $tf -Raw | ConvertFrom-Json; $dur = (Get-Date) - [datetime]$t.Opened
@@ -47,7 +47,7 @@ Add-TfxPro -Id 'lab-ticket-close' -Cat $T -Mode change -Refs '27,139,4' -Params 
     Remove-Item $tf; Move-Item (Join-Path $st 'ticket-actions.log') (Join-Path (Get-TfxReportDir) "ticket-$($t.Id)-actions.log") -Force -ErrorAction SilentlyContinue
     "Report: $f (time $([int]$dur.TotalMinutes) min, $(@($acts).Count) actions)"
 }
-Add-TfxPro -Id 'lab-qa-signoff' -Cat $T -Refs '288,154' -En 'Ready-for-customer QA sign-off audit' -He 'בדיקת איכות לפני מסירה ללקוח' -Run {
+Add-TfxPro -Id 'lab-qa-signoff' -Cat $T -Refs '288,154,450' -En 'Ready-for-customer QA sign-off audit' -He 'בדיקת איכות לפני מסירה ללקוח' -Run {
     $c = [ordered]@{
         'Windows activated' = ((Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f'" -ErrorAction SilentlyContinue | Select-Object -First 1).LicenseStatus -eq 1)
         'No pending reboot' = -not ((Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'))

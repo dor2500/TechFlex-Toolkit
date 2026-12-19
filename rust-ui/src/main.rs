@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod native;
+
 use eframe::egui;
 use std::io::{BufRead, BufReader};
 use std::os::windows::process::CommandExt;
@@ -24,6 +26,7 @@ enum Tab {
     Offline,
     SystemUpdates,
     Pro,
+    Native,
 }
 
 // One Pro tool, read from modules/pro.ps1 (the same 570 tools as the WPF Pro Tools page).
@@ -61,6 +64,7 @@ struct SharedState {
     pro_items: Vec<ProItem>,
     pro_loading: bool,
     pro_error: String,
+    native_busy: bool,
 }
 
 struct TechFlexRustApp {
@@ -104,6 +108,11 @@ struct TechFlexRustApp {
     pro_args: Vec<(String, String)>,
     pro_confirm: bool,
     pro_focus: bool,
+    // Native checks
+    nat_host: String,
+    nat_ports: String,
+    nat_file: String,
+    nat_dir: String,
 }
 
 impl TechFlexRustApp {
@@ -138,7 +147,7 @@ impl TechFlexRustApp {
         cc.egui_ctx.set_fonts(fonts);
 
         let shared = Arc::new(Mutex::new(SharedState {
-            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.12.0) | Root: {}", app_root.display())],
+            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.12.1) | Root: {}", app_root.display())],
             is_running: false,
             task_started: None,
             status: "Ready".to_string(),
@@ -151,6 +160,7 @@ impl TechFlexRustApp {
             pro_items: Vec::new(),
             pro_loading: false,
             pro_error: String::new(),
+            native_busy: false,
         }));
 
         let app = Self {
@@ -187,6 +197,10 @@ impl TechFlexRustApp {
             pro_args: Vec::new(),
             pro_confirm: false,
             pro_focus: false,
+            nat_host: "127.0.0.1".to_string(),
+            nat_ports: "21,22,53,80,135,139,443,445,3389,5985,8080,9100".to_string(),
+            nat_file: String::new(),
+            nat_dir: std::env::var("USERPROFILE").unwrap_or_else(|_| "C:\\".to_string()),
         };
         app.refresh_sysinfo();
         app
@@ -285,6 +299,27 @@ impl TechFlexRustApp {
                     ctx.request_repaint();
                 }
             }
+        });
+    }
+
+    fn run_native<F: FnOnce() -> Vec<String> + Send + 'static>(&self, label: &str, f: F) {
+        {
+            let mut st = self.shared.lock().unwrap();
+            if st.native_busy { st.logs.push("[WARN] A native check is already running.".into()); return; }
+            st.native_busy = true;
+            st.logs.push(format!("[Native] {} ...", label));
+        }
+        let shared = Arc::clone(&self.shared);
+        let ctx = self.ctx.clone();
+        let label = label.to_string();
+        thread::spawn(move || {
+            let t0 = std::time::Instant::now();
+            let lines = f();
+            let mut st = shared.lock().unwrap();
+            for l in lines { st.logs.push(l); }
+            st.logs.push(format!("[OK] [Native] {} done in {:.1} s", label, t0.elapsed().as_secs_f32()));
+            st.native_busy = false;
+            ctx.request_repaint();
         });
     }
 
@@ -432,7 +467,7 @@ impl eframe::App for TechFlexRustApp {
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.heading(egui::RichText::new("TechFlex Toolkit v1.12.0 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
+                ui.heading(egui::RichText::new("TechFlex Toolkit v1.12.1 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button(if he { "English / EN" } else { "עברית / HE" }).clicked() {
                         self.lang_he = !self.lang_he;
@@ -525,6 +560,7 @@ impl eframe::App for TechFlexRustApp {
             (Tab::Offline, if he { "תיקיית אופליין" } else { "Offline Repository" }),
             (Tab::SystemUpdates, if he { "מערכת, עדכונים ודיבלוט" } else { "System, Updates & Debloat" }),
             (Tab::Pro, if he { "כלי Pro (Ctrl+K)" } else { "Pro Tools (Ctrl+K)" }),
+            (Tab::Native, if he { "בדיקות מהירות (Rust)" } else { "Fast native checks" }),
         ];
         let side_panel = if he { egui::SidePanel::right("sidebar") } else { egui::SidePanel::left("sidebar") };
         side_panel.min_width(210.0).show(ctx, |ui| {
@@ -842,6 +878,51 @@ impl eframe::App for TechFlexRustApp {
                             if ui.button("Deep Cache Cleanup").clicked() { self.run_ps("Deep Cache", "Invoke-DeepCacheCleanup -LogCallback $logCb".into()); }
                             if ui.button("Safe Windows Debloat").clicked() { self.run_ps("Debloat", "Invoke-WindowsDebloat -LogCallback $logCb".into()); }
                             if ui.button("Restore Debloat Defaults").clicked() { self.run_ps("Restore Debloat", "Restore-WindowsDebloatDefaults -LogCallback $logCb".into()); }
+                        });
+                    }
+                    Tab::Native => {
+                        let busy = self.shared.lock().unwrap().native_busy;
+                        ui.heading(if he { "בדיקות מהירות בלי PowerShell" } else { "Fast checks without PowerShell" });
+                        ui.label(if he { "הבדיקות רצות בתוך התוכנה עצמה (Rust) ורק קוראות. התוצאות בקונסולה." } else { "These run inside this program (Rust) and only read. Results go to the console." });
+                        if busy { ui.horizontal(|ui| { ui.spinner(); ui.label(if he { "בודק..." } else { "Checking..." }); }); }
+                        ui.add_space(6.0);
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.button(if he { "מצב מערכת" } else { "System snapshot" }).clicked() { self.run_native("System snapshot", native::system_snapshot); }
+                            if ui.button(if he { "דיסקים ומקום פנוי" } else { "Disks and free space" }).clicked() { self.run_native("Disks", native::disks); }
+                            if ui.button(if he { "תהליכים כבדים" } else { "Heaviest processes" }).clicked() { self.run_native("Top processes", native::top_processes); }
+                        });
+                        ui.separator();
+                        ui.label(egui::RichText::new(if he { "סריקת פורטים" } else { "Port scan" }).strong());
+                        ui.horizontal(|ui| {
+                            ui.label(if he { "כתובת:" } else { "Host:" });
+                            ui.add(egui::TextEdit::singleline(&mut self.nat_host).desired_width(160.0));
+                            ui.label(if he { "פורטים:" } else { "Ports:" });
+                            ui.add(egui::TextEdit::singleline(&mut self.nat_ports).desired_width(320.0));
+                            if ui.button(if he { "סרוק" } else { "Scan" }).clicked() {
+                                let host = self.nat_host.trim().to_string();
+                                let ports = native::parse_ports(&self.nat_ports);
+                                self.run_native("Port scan", move || native::port_scan(&host, &ports));
+                            }
+                        });
+                        ui.separator();
+                        ui.label(egui::RichText::new("SHA-256").strong());
+                        ui.horizontal(|ui| {
+                            ui.label(if he { "קובץ:" } else { "File:" });
+                            ui.add(egui::TextEdit::singleline(&mut self.nat_file).desired_width(480.0));
+                            if ui.button(if he { "חשב" } else { "Hash" }).clicked() {
+                                let p = PathBuf::from(self.nat_file.trim().trim_matches('"'));
+                                self.run_native("SHA-256", move || native::sha256_file(&p));
+                            }
+                        });
+                        ui.separator();
+                        ui.label(egui::RichText::new(if he { "קבצים ותיקיות גדולים" } else { "Largest files and folders" }).strong());
+                        ui.horizontal(|ui| {
+                            ui.label(if he { "תיקייה:" } else { "Folder:" });
+                            ui.add(egui::TextEdit::singleline(&mut self.nat_dir).desired_width(480.0));
+                            if ui.button(if he { "סרוק" } else { "Scan" }).clicked() {
+                                let p = PathBuf::from(self.nat_dir.trim().trim_matches('"'));
+                                self.run_native("Largest files", move || native::largest_files(&p));
+                            }
                         });
                     }
                     Tab::Pro => {
