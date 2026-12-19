@@ -22,7 +22,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 code,.mono{font-family:"Cascadia Code",Consolas,"SF Mono",monospace}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:3px;border-radius:6px}
@@ -96,7 +96,9 @@ h2{font-size:clamp(26px,3.2vw,36px);margin:0 0 8px;letter-spacing:-.3px}
 .tab{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:8px 14px;border-radius:99px;font:inherit;font-size:14px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .viewer{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--bg2)}
-.viewer img{width:100%;aspect-ratio:1300/860;object-fit:cover}
+.viewer img{width:100%;height:auto;aspect-ratio:auto}
+.swipe{display:none;color:var(--mut);font-size:13px;margin-top:8px}
+@media (max-width:700px){.viewer{overflow-x:auto;-webkit-overflow-scrolling:touch}.viewer img{width:780px;max-width:none}.swipe{display:block}}
 .cap{color:var(--mut);font-size:14.5px;margin-top:12px}
 
 /* how */
@@ -207,6 +209,7 @@ footer a:hover{color:var(--txt)}
     <p class="sub" data-en="The screenshots use demo data.">בצילומים מופיעים נתוני הדגמה.</p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="viewer"><img id="view" src="" width="1300" height="860" alt=""></div>
+    <p class="swipe" data-en="Swipe sideways to see the whole screen.">החליקו הצידה כדי לראות את כל המסך.</p>
     <p class="cap" id="cap"></p>
   </div>
 </section>
