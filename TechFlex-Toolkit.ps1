@@ -1267,7 +1267,7 @@ $script:MainWindowXaml = @'
                                     <!-- App card, like the tiles on winstall.app: icon, name, publisher, description, add button -->
                                     <DataTemplate x:Key="WsAppCard">
                                         <Border Style="{StaticResource WsCardBorder}" Width="{DynamicResource WsCardW}" Height="98" Margin="0,0,10,10" Padding="12,10,8,10">
-                                            <Grid FlowDirection="LeftToRight">
+                                            <Grid FlowDirection="{Binding CardDir, FallbackValue=LeftToRight}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="44"/>
                                                     <ColumnDefinition Width="*"/>
@@ -1277,10 +1277,10 @@ $script:MainWindowXaml = @'
                                                     <Border CornerRadius="10" Background="{DynamicResource AccentSoft}" Visibility="{Binding LetterVis}">
                                                         <TextBlock Text="{Binding Letter}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="18" Foreground="{DynamicResource AccentBrush}"/>
                                                     </Border>
-                                                    <Image Source="{Binding IconUrl}" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    <Image Source="{Binding IconUrl}" Width="42" Height="42" FlowDirection="LeftToRight" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                 </Grid>
                                                 <StackPanel Grid.Column="1" Margin="11,0,4,0">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Name}" FlowDirection="LeftToRight" HorizontalAlignment="Left" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding Publisher}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                                                     <TextBlock Text="{Binding Desc}" FontSize="11.5" Foreground="{DynamicResource NavText}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="31" Margin="0,4,0,0"/>
                                                 </StackPanel>
@@ -4791,11 +4791,15 @@ function Start-TechFlexGui {
     $wsCardFromRow = {
         param($r)
         $n = if ($r.Name) { [string]$r.Name } else { [string]$r.Id }
+        $ico = Get-TfxAppIcon ([string]$r.Id); if ($ico) { $ico = [string]$ico }
+        $dsc = Get-TfxAppDesc ([string]$r.Id) $state.Lang
+        if ($dsc -and $state.Lang -eq 'he') { $dsc = ConvertTo-TfxBidiSafe $dsc }
         [PSCustomObject]@{
             Id = [string]$r.Id; Name = $n; Publisher = $(if ($r.Source -eq 'msstore') { 'Microsoft Store' } else { 'winget' })
-            Desc = [string]$r.Id; FullDesc = ''; Version = $(if ($r.Version -and $r.Version -ne 'Unknown') { [string]$r.Version } else { '' })
-            IconUrl = $script:TfxAppIcons[[string]$r.Id]; Letter = $n.Trim().Substring(0, 1).ToUpper(); LetterVis = $(if ($script:TfxAppIcons[[string]$r.Id]) { 'Collapsed' } else { 'Visible' }); Source = $(if ($r.Source -eq 'msstore') { 'msstore' } else { 'winget' })
+            Desc = $(if ($dsc) { $dsc } else { [string]$r.Id }); FullDesc = $(if ($dsc) { [string]$r.Id } else { '' }); Version = $(if ($r.Version -and $r.Version -ne 'Unknown') { [string]$r.Version } else { '' })
+            IconUrl = $ico; Letter = $n.Trim().Substring(0, 1).ToUpper(); LetterVis = $(if ($ico) { 'Collapsed' } else { 'Visible' }); Source = $(if ($r.Source -eq 'msstore') { 'msstore' } else { 'winget' })
             Downloads = 0; Tags = @(); AddGlyph = $glyphAdd
+            CardDir = $(if ($state.Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' })
         }
     }
     # Keeps the +/check on every visible card in step with "My pack".
@@ -4967,12 +4971,13 @@ function Start-TechFlexGui {
         $controls.LstWsApps.Visibility = 'Visible'; $controls.LstWsPacks.Visibility = 'Collapsed'
         $controls.BtnWsMore.Visibility = 'Collapsed'
         & $wsShow 'browse'
-        $cat = @{ 'oss-system' = 'OssSystem'; 'oss-security' = 'OssSecurity'; 'oss-dev' = 'OssDev'; 'oss-media' = 'OssMedia' }[$Key]
+        $cat = @{ 'oss-system' = 'OssSystem'; 'oss-desktop' = 'OssDesktop'; 'oss-security' = 'OssSecurity'; 'oss-net' = 'OssNet'; 'oss-cli' = 'OssCli'; 'oss-dev' = 'OssDev'; 'oss-office' = 'OssOffice'; 'oss-media' = 'OssMedia' }[$Key]
         $rows = if ($Key -eq 'oss-rec') { @(Get-TechFlexAppCatalog | Where-Object { $script:TfxRecommendedApps -contains $_.WingetId }) }
                 else { @(Get-TechFlexAppCatalog | Where-Object { $_.Category -eq $cat }) }
         foreach ($r in $rows) {
             $card = & $wsCardFromRow ([PSCustomObject]@{ Name = $r.Name; Id = $r.WingetId; Source = $r.Source; Version = '' })
             $card.Publisher = $(if ($script:TfxRecommendedApps -contains $r.WingetId) { [char]0x2605 + ' ' + $state.Strings.WsOssRecommended } else { $state.Strings.WsOssBadge })
+            if ($state.Lang -eq 'he') { $card.Publisher = ConvertTo-TfxBidiSafe $card.Publisher }
             $state.WsApps.Add($card)
         }
         $state.WsView.Total = $state.WsApps.Count
@@ -4984,7 +4989,8 @@ function Start-TechFlexGui {
     # ----- left menu -----
     $wsNavDefs = @(
         @{ K = 'all'; G = 0xE71D }, @{ K = 'trending'; G = 0xE734 }, @{ K = 'packs'; G = 0xE7B8 }, @{ K = 'packs-trending'; G = 0xE728 },
-        @{ K = 'oss-rec'; G = 0xE735 }, @{ K = 'oss-system'; G = 0xE770 }, @{ K = 'oss-security'; G = 0xE8D7 }, @{ K = 'oss-dev'; G = 0xE756 }, @{ K = 'oss-media'; G = 0xE786 },
+        @{ K = 'oss-rec'; G = 0xE735 }, @{ K = 'oss-system'; G = 0xE770 }, @{ K = 'oss-desktop'; G = 0xE771 }, @{ K = 'oss-security'; G = 0xE8D7 },
+        @{ K = 'oss-net'; G = 0xE968 }, @{ K = 'oss-cli'; G = 0xE756 }, @{ K = 'oss-dev'; G = 0xE943 }, @{ K = 'oss-office'; G = 0xE8A5 }, @{ K = 'oss-media'; G = 0xE786 },
         @{ K = 'browser'; G = 0xE774 }, @{ K = 'ai'; G = 0xE945 }, @{ K = 'communication'; G = 0xE8BD }, @{ K = 'collaboration'; G = 0xE716 },
         @{ K = 'development'; G = 0xE943 }, @{ K = 'documents'; G = 0xE8A5 }, @{ K = 'entertainment'; G = 0xE714 }, @{ K = 'game'; G = 0xE7FC },
         @{ K = 'photo'; G = 0xEB9F }, @{ K = 'productivity'; G = 0xE9D5 }, @{ K = 'cloud_storage'; G = 0xE753 }, @{ K = 'screenshots'; G = 0xE722 },

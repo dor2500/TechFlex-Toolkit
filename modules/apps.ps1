@@ -2,34 +2,58 @@
 # Hybrid Software & Microsoft Store installation engine (OfflineApps first, then winget).
 # Expanded v1.3.0 catalog with 35+ verified IT technician, Sysinternals, hardware, network, and rescue tools.
 
-# Icons for TechFlex's own app lists (winstall.app's icon, else the project's site or GitHub organisation logo).
+# Icons for TechFlex's own app lists: winstall.app's icon, else the project's own icon on GitHub, its site icon or
+# its GitHub organisation logo. 'tfx:<file>' is a TechFlex icon in assets\appicons (tools that have no icon of their own).
 $script:TfxAppIcons = @{
     '7zip.7zip' = 'https://api.winstall.app/icons/7zip.7zip.png'
     '9WZDNCRFJ3PZ' = 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=64'
     'Adobe.Acrobat.Reader.64-bit' = 'https://www.google.com/s2/favicons?domain=adobe.com&sz=64'
+    'ajeetdsouza.zoxide' = 'tfx:cli.png'
     'Alacritty.Alacritty' = 'https://www.google.com/s2/favicons?domain=alacritty.org&sz=64'
+    'AltSnap.AltSnap' = 'https://raw.githubusercontent.com/RamonUnch/AltSnap/main/media/AltSnap-128.png'
+    'angryziber.AngryIPScanner' = 'https://api.winstall.app/icons/angryziber.AngryIPScanner.png'
     'AntibodySoftware.WizTree' = 'https://api.winstall.app/icons/AntibodySoftware.WizTree.png'
+    'AntoineAflalo.SoundSwitch' = 'https://api.winstall.app/icons/AntoineAflalo.SoundSwitch.png'
     'AnyDeskSoftwareGmbH.AnyDesk' = 'https://www.google.com/s2/favicons?domain=anydesk.com&sz=64'
+    'AppFlowy.AppFlowy' = 'https://raw.githubusercontent.com/AppFlowy-IO/AppFlowy/main/frontend/appflowy_flutter/web/icons/Icon-512.png'
+    'ar51an.iPerf3' = 'https://www.google.com/s2/favicons?domain=iperf.fr&sz=64'
+    'aristocratos.btop4win' = 'tfx:cli.png'
+    'astral-sh.uv' = 'https://api.winstall.app/icons/astral-sh.uv.png'
     'Audacity.Audacity' = 'https://api.winstall.app/icons/Audacity.Audacity.png'
     'AutoHotkey.AutoHotkey' = 'https://www.google.com/s2/favicons?domain=autohotkey.com&sz=64'
     'Balena.Etcher' = 'https://api.winstall.app/icons/Balena.Etcher.png'
     'Bitwarden.Bitwarden' = 'https://api.winstall.app/icons/Bitwarden.Bitwarden.png'
     'BleachBit.BleachBit' = 'https://api.winstall.app/icons/BleachBit.BleachBit.png'
     'BlenderFoundation.Blender' = 'https://www.google.com/s2/favicons?domain=blender.org&sz=64'
+    'bootandy.dust' = 'tfx:cli.png'
     'Brave.Brave' = 'https://api.winstall.app/icons/Brave.Brave.png'
+    'Bruno.Bruno' = 'https://api.winstall.app/icons/Bruno.Bruno.png'
+    'BurntSushi.ripgrep.MSVC' = 'tfx:cli.png'
+    'calibre.calibre' = 'https://api.winstall.app/icons/calibre.calibre.png'
     'CGSecurity.TestDisk' = 'https://api.winstall.app/icons/CGSecurity.TestDisk.png'
-    'CPUID.CPU-Z' = 'https://api.winstall.app/icons/CPUID.CPU-Z.png'
     'CharlesMilette.TranslucentTB' = 'https://github.com/TranslucentTB.png?size=96'
     'Chocolatey.Chocolatey' = 'https://www.google.com/s2/favicons?domain=chocolatey.org&sz=64'
+    'chrisant996.Clink' = 'https://raw.githubusercontent.com/chrisant996/clink/master/clink/app/resources/clink.ico'
     'Cisco.ClamAV' = 'https://www.google.com/s2/favicons?domain=clamav.net&sz=64'
+    'clsid2.mpc-hc' = 'https://raw.githubusercontent.com/clsid2/mpc-hc/develop/src/mpc-hc/res/icon.ico'
     'CodeSector.TeraCopy' = 'https://api.winstall.app/icons/CodeSector.TeraCopy.png'
+    'CPUID.CPU-Z' = 'https://api.winstall.app/icons/CPUID.CPU-Z.png'
     'Cryptomator.Cryptomator' = 'https://api.winstall.app/icons/Cryptomator.Cryptomator.png'
     'CrystalDewWorld.CrystalDiskInfo' = 'https://api.winstall.app/icons/CrystalDewWorld.CrystalDiskInfo.png'
     'CrystalDewWorld.CrystalDiskMark' = 'https://api.winstall.app/icons/CrystalDewWorld.CrystalDiskMark.png'
+    'cURL.cURL' = 'https://api.winstall.app/icons/cURL.cURL.png'
+    'darktable.darktable' = 'https://api.winstall.app/icons/darktable.darktable.png'
+    'DenoLand.Deno' = 'https://api.winstall.app/icons/DenoLand.Deno.png'
+    'DigitalScholar.Zotero' = 'https://api.winstall.app/icons/DigitalScholar.Zotero.png'
+    'Ditto.Ditto' = 'https://raw.githubusercontent.com/sabrogden/Ditto/master/DittoSetup/appx/ditto.png'
+    'dnSpyEx.dnSpy' = 'https://github.com/dnSpyEx.png?size=96'
     'DominikReichl.KeePass' = 'https://api.winstall.app/icons/DominikReichl.KeePass.png'
     'Duplicati.Duplicati' = 'https://api.winstall.app/icons/Duplicati.Duplicati.png'
+    'emoacht.Monitorian' = 'https://raw.githubusercontent.com/emoacht/Monitorian/master/Source/Monitorian/Resources/Icons/AppIcon.ico'
+    'ente-io.auth-desktop' = 'https://www.google.com/s2/favicons?domain=ente.io&sz=64'
     'Espanso.Espanso' = 'https://api.winstall.app/icons/Espanso.Espanso.png'
     'Eugeny.Tabby' = 'https://api.winstall.app/icons/Eugeny.Tabby.png'
+    'eza-community.eza' = 'tfx:cli.png'
     'Fastfetch-cli.Fastfetch' = 'https://github.com/fastfetch-cli.png?size=96'
     'File-New-Project.EarTrumpet' = 'https://github.com/File-New-Project.png?size=96'
     'FilesCommunity.Files' = 'https://www.google.com/s2/favicons?domain=files.community&sz=64'
@@ -37,30 +61,55 @@ $script:TfxAppIcons = @{
     'Flow-Launcher.Flow-Launcher' = 'https://www.google.com/s2/favicons?domain=flowlauncher.com&sz=64'
     'Foxit.FoxitReader' = 'https://api.winstall.app/icons/Foxit.FoxitReader.png'
     'FujiApple.Trippy' = 'https://api.winstall.app/icons/FujiApple.Trippy.png'
+    'gerardog.gsudo' = 'https://api.winstall.app/icons/gerardog.gsudo.png'
     'GIMP.GIMP.3' = 'https://api.winstall.app/icons/GIMP.GIMP.3.png'
     'Giorgiotani.Peazip' = 'https://api.winstall.app/icons/Giorgiotani.Peazip.png'
     'Git.Git' = 'https://api.winstall.app/icons/Git.Git.png'
-    'GitHub.GitHubDesktop' = 'https://api.winstall.app/icons/GitHub.GitHubDesktop.png'
+    'GitExtensionsTeam.GitExtensions' = 'https://api.winstall.app/icons/GitExtensionsTeam.GitExtensions.png'
     'GitHub.cli' = 'https://www.google.com/s2/favicons?domain=cli.github.com&sz=64'
+    'GitHub.GitHubDesktop' = 'https://api.winstall.app/icons/GitHub.GitHubDesktop.png'
+    'GlavSoft.TightVNC' = 'https://api.winstall.app/icons/GlavSoft.TightVNC.png'
+    'glzr-io.glazewm' = 'https://www.google.com/s2/favicons?domain=glzr.io&sz=64'
+    'GnuPG.Gpg4win' = 'https://api.winstall.app/icons/GnuPG.Gpg4win.png'
+    'GoLang.Go' = 'https://api.winstall.app/icons/GoLang.Go.png'
     'Google.Chrome' = 'https://api.winstall.app/icons/Google.Chrome.png'
     'Greenshot.Greenshot' = 'https://api.winstall.app/icons/Greenshot.Greenshot.png'
     'Gyan.FFmpeg' = 'https://api.winstall.app/icons/Gyan.FFmpeg.png'
     'HandBrake.HandBrake' = 'https://api.winstall.app/icons/HandBrake.HandBrake.png'
-    'IDRIX.VeraCrypt' = 'https://api.winstall.app/icons/IDRIX.VeraCrypt.png'
+    'HeidiSQL.HeidiSQL' = 'https://api.winstall.app/icons/HeidiSQL.HeidiSQL.png'
+    'Helix.Helix' = 'https://api.winstall.app/icons/Helix.Helix.png'
+    'hellzerg.optimizer' = 'https://raw.githubusercontent.com/hellzerg/optimizer/master/Optimizer/Resources/Assets/logo.png'
+    'Henry++.MemReduct' = 'https://raw.githubusercontent.com/henrypp/memreduct/master/src/res/100.ico'
+    'Henry++.simplewall' = 'https://raw.githubusercontent.com/henrypp/simplewall/master/src/res/100.ico'
+    'hluk.CopyQ' = 'https://raw.githubusercontent.com/hluk/CopyQ/master/src/images/icon_256x256.png'
+    'IDRIX.VeraCrypt' = 'https://raw.githubusercontent.com/veracrypt/VeraCrypt/master/src/Resources/Icons/VeraCrypt-128x128.png'
     'ImageGlass.ImageGlass' = 'https://www.google.com/s2/favicons?domain=imageglass.org&sz=64'
+    'ImageMagick.ImageMagick' = 'https://api.winstall.app/icons/ImageMagick.ImageMagick.png'
     'Inkscape.Inkscape' = 'https://api.winstall.app/icons/Inkscape.Inkscape.png'
     'Insecure.Nmap' = 'https://api.winstall.app/icons/Insecure.Nmap.png'
     'JAMSoftware.TreeSize.Free' = 'https://api.winstall.app/icons/JAMSoftware.TreeSize.Free.png'
+    'Jan.Jan' = 'https://api.winstall.app/icons/Jan.Jan.png'
+    'JanDeDobbeleer.OhMyPosh' = 'https://api.winstall.app/icons/JanDeDobbeleer.OhMyPosh.png'
+    'JesseDuffield.lazygit' = 'tfx:cli.png'
+    'JGraph.Draw' = 'https://raw.githubusercontent.com/jgraph/drawio-desktop/dev/build/icon.png'
     'Joplin.Joplin' = 'https://api.winstall.app/icons/Joplin.Joplin.png'
+    'jqlang.jq' = 'https://www.google.com/s2/favicons?domain=jqlang.org&sz=64'
+    'junegunn.fzf' = 'https://www.google.com/s2/favicons?domain=junegunn.github.io&sz=64'
+    'KDE.Filelight' = 'https://api.winstall.app/icons/KDE.Filelight.png'
+    'KDE.Kate' = 'https://api.winstall.app/icons/KDE.Kate.png'
     'KDE.Kdenlive' = 'https://api.winstall.app/icons/KDE.Kdenlive.png'
     'KDE.Krita' = 'https://api.winstall.app/icons/KDE.Krita.png'
+    'KDE.Okular' = 'https://api.winstall.app/icons/KDE.Okular.png'
     'KeePassXCTeam.KeePassXC' = 'https://api.winstall.app/icons/KeePassXCTeam.KeePassXC.png'
+    'Kitware.CMake' = 'https://api.winstall.app/icons/Kitware.CMake.png'
     'Klocman.BulkCrapUninstaller' = 'https://api.winstall.app/icons/Klocman.BulkCrapUninstaller.png'
     'Kopia.KopiaUI' = 'https://www.google.com/s2/favicons?domain=kopia.io&sz=64'
     'LibreHardwareMonitor.LibreHardwareMonitor' = 'https://github.com/LibreHardwareMonitor.png?size=96'
     'LibreWolf.LibreWolf' = 'https://api.winstall.app/icons/LibreWolf.LibreWolf.png'
+    'LizardByte.Sunshine' = 'https://raw.githubusercontent.com/LizardByte/Sunshine/master/sunshine.png'
     'LocalSend.LocalSend' = 'https://api.winstall.app/icons/LocalSend.LocalSend.png'
     'Logseq.Logseq' = 'https://api.winstall.app/icons/Logseq.Logseq.png'
+    'lostindark.DriverStoreExplorer' = 'https://raw.githubusercontent.com/lostindark/DriverStoreExplorer/master/Rapr/icon.ico'
     'M2Team.NanaZip' = 'https://github.com/M2Team.png?size=96'
     'Marticliment.UniGetUI' = 'https://www.google.com/s2/favicons?domain=marticliment.com&sz=64'
     'Meltytech.Shotcut' = 'https://api.winstall.app/icons/Meltytech.Shotcut.png'
@@ -77,81 +126,347 @@ $script:TfxAppIcons = @{
     'Microsoft.VisualStudioCode' = 'https://api.winstall.app/icons/Microsoft.VisualStudioCode.png'
     'Microsoft.WindowsTerminal' = 'https://api.winstall.app/icons/Microsoft.WindowsTerminal.png'
     'Mobatek.MobaXterm' = 'https://api.winstall.app/icons/Mobatek.MobaXterm.png'
+    'MoonlightGameStreamingProject.Moonlight' = 'https://api.winstall.app/icons/MoonlightGameStreamingProject.Moonlight.png'
     'Mozilla.Firefox' = 'https://api.winstall.app/icons/Mozilla.Firefox.png'
     'Mozilla.Thunderbird' = 'https://api.winstall.app/icons/Mozilla.Thunderbird.png'
+    'mRemoteNG.mRemoteNG' = 'https://www.google.com/s2/favicons?domain=mremoteng.org&sz=64'
+    'mtkennerly.ludusavi' = 'https://raw.githubusercontent.com/mtkennerly/ludusavi/master/assets/icon.png'
+    'MullvadVPN.MullvadVPN' = 'https://api.winstall.app/icons/MullvadVPN.MullvadVPN.png'
+    'Musescore.Musescore' = 'https://api.winstall.app/icons/Musescore.Musescore.png'
     'Neovim.Neovim' = 'https://api.winstall.app/icons/Neovim.Neovim.png'
+    'Netbird.Netbird' = 'https://api.winstall.app/icons/Netbird.Netbird.png'
+    'Nextcloud.NextcloudDesktop' = 'https://api.winstall.app/icons/Nextcloud.NextcloudDesktop.png'
     'NickeManarin.ScreenToGif' = 'https://api.winstall.app/icons/NickeManarin.ScreenToGif.png'
+    'Nikse.SubtitleEdit' = 'https://api.winstall.app/icons/Nikse.SubtitleEdit.png'
     'Nilesoft.Shell' = 'https://api.winstall.app/icons/Nilesoft.Shell.png'
     'NirSoft.BlueScreenView' = 'https://api.winstall.app/icons/NirSoft.BlueScreenView.png'
     'NirSoft.CurrPorts' = 'https://www.google.com/s2/favicons?domain=nirsoft.net&sz=64'
     'NirSoft.USBDeview' = 'https://api.winstall.app/icons/NirSoft.USBDeview.png'
     'NirSoft.WifiInfoView' = 'https://api.winstall.app/icons/NirSoft.WifiInfoView.png'
+    'nomic.gpt4all' = 'https://www.google.com/s2/favicons?domain=nomic.ai&sz=64'
     'Notepad++.Notepad++' = 'https://api.winstall.app/icons/Notepad++.Notepad++.png'
     'OBSProject.OBSStudio' = 'https://api.winstall.app/icons/OBSProject.OBSStudio.png'
     'OCBase.OCCT.Personal' = 'https://api.winstall.app/icons/OCBase.OCCT.Personal.png'
     'Ollama.Ollama' = 'https://api.winstall.app/icons/Ollama.Ollama.png'
+    'OnionShare.OnionShare' = 'https://api.winstall.app/icons/OnionShare.OnionShare.png'
+    'ONLYOFFICE.DesktopEditors' = 'https://api.winstall.app/icons/ONLYOFFICE.DesktopEditors.png'
     'Open-Shell.Open-Shell-Menu' = 'https://github.com/Open-Shell.png?size=96'
+    'OpenHashTab.OpenHashTab' = 'https://raw.githubusercontent.com/namazso/OpenHashTab/master/OpenHashTab/OpenHashTab/icons/icon.png'
     'OpenJS.NodeJS.LTS' = 'https://api.winstall.app/icons/OpenJS.NodeJS.LTS.png'
     'OpenRGB.OpenRGB' = 'https://api.winstall.app/icons/OpenRGB.OpenRGB.png'
     'OpenVPNTechnologies.OpenVPN' = 'https://api.winstall.app/icons/OpenVPNTechnologies.OpenVPN.png'
     'OpenWhisperSystems.Signal' = 'https://api.winstall.app/icons/OpenWhisperSystems.Signal.png'
     'Oracle.VirtualBox' = 'https://api.winstall.app/icons/Oracle.VirtualBox.png'
+    'Oven-sh.Bun' = 'https://api.winstall.app/icons/Oven-sh.Bun.png'
     'PDFsam.PDFsam' = 'https://api.winstall.app/icons/PDFsam.PDFsam.png'
+    'Pinta.Pinta' = 'https://raw.githubusercontent.com/PintaProject/Pinta/master/Pinta.Resources/icons/hicolor/96x96/apps/com.github.PintaProject.Pinta.png'
+    'Proton.ProtonVPN' = 'https://api.winstall.app/icons/Proton.ProtonVPN.png'
+    'Pulsar-Edit.Pulsar' = 'https://raw.githubusercontent.com/pulsar-edit/pulsar/master/resources/icons/256x256.png'
     'PuTTY.PuTTY' = 'https://api.winstall.app/icons/PuTTY.PuTTY.png'
     'Python.Python.3.13' = 'https://api.winstall.app/icons/Python.Python.3.13.png'
-    'RARLab.WinRAR' = 'https://api.winstall.app/icons/RARLab.WinRAR.png'
-    'REALiX.HWiNFO' = 'https://www.google.com/s2/favicons?domain=hwinfo.com&sz=64'
+    'qarmin.czkawka.gui' = 'https://raw.githubusercontent.com/qarmin/czkawka/master/czkawka_gui/icons/icon_about.png'
+    'qBittorrent.qBittorrent' = 'https://api.winstall.app/icons/qBittorrent.qBittorrent.png'
+    'QL-Win.QuickLook' = 'https://raw.githubusercontent.com/QL-Win/QuickLook/master/QuickLook.Appx/Images/Square44x44Logo.targetsize-256.png'
     'Rainmeter.Rainmeter' = 'https://api.winstall.app/icons/Rainmeter.Rainmeter.png'
     'RamenSoftware.Windhawk' = 'https://api.winstall.app/icons/RamenSoftware.Windhawk.png'
+    'Raphire.Win11Debloat' = 'tfx:tweak.png'
+    'RARLab.WinRAR' = 'https://api.winstall.app/icons/RARLab.WinRAR.png'
+    'RawTherapee.RawTherapee' = 'https://api.winstall.app/icons/RawTherapee.RawTherapee.png'
     'Rclone.Rclone' = 'https://api.winstall.app/icons/Rclone.Rclone.png'
+    'REALiX.HWiNFO' = 'https://www.google.com/s2/favicons?domain=hwinfo.com&sz=64'
     'RedHat.Podman-Desktop' = 'https://www.google.com/s2/favicons?domain=podman-desktop.io&sz=64'
     'Rem0o.FanControl' = 'https://api.winstall.app/icons/Rem0o.FanControl.png'
+    'restic.restic' = 'https://www.google.com/s2/favicons?domain=restic.net&sz=64'
     'RevoUninstaller.RevoUninstaller' = 'https://api.winstall.app/icons/RevoUninstaller.RevoUninstaller.png'
+    'rocksdanister.LivelyWallpaper' = 'https://www.google.com/s2/favicons?domain=rocksdanister.com&sz=64'
     'Rufus.Rufus' = 'https://api.winstall.app/icons/Rufus.Rufus.png'
     'RustDesk.RustDesk' = 'https://www.google.com/s2/favicons?domain=rustdesk.com&sz=64'
+    'Rustlang.Rustup' = 'https://api.winstall.app/icons/Rustlang.Rustup.png'
     'Safing.Portmaster' = 'https://api.winstall.app/icons/Safing.Portmaster.png'
+    'schollz.croc' = 'https://raw.githubusercontent.com/schollz/croc/main/web/public/branding/croc-head-favicon-256.png'
     'ShareX.ShareX' = 'https://api.winstall.app/icons/ShareX.ShareX.png'
+    'sharkdp.bat' = 'tfx:cli.png'
+    'sharkdp.fd' = 'tfx:cli.png'
+    'sharkdp.hyperfine' = 'tfx:cli.png'
+    'smartmontools.smartmontools' = 'https://github.com/smartmontools.png?size=96'
     'SoftwareFreedomConservancy.QEMU' = 'https://api.winstall.app/icons/SoftwareFreedomConservancy.QEMU.png'
+    'Starship.Starship' = 'https://api.winstall.app/icons/Starship.Starship.png'
     'SumatraPDF.SumatraPDF' = 'https://www.google.com/s2/favicons?domain=sumatrapdfreader.org&sz=64'
-    'SyncTrayzor.SyncTrayzor' = 'https://github.com/syncthing.png?size=96'
+    'SUSE.RancherDesktop' = 'https://api.winstall.app/icons/SUSE.RancherDesktop.png'
     'Syncthing.Syncthing' = 'https://www.google.com/s2/favicons?domain=syncthing.net&sz=64'
+    'SyncTrayzor.SyncTrayzor' = 'https://github.com/syncthing.png?size=96'
     'Tailscale.Tailscale' = 'https://api.winstall.app/icons/Tailscale.Tailscale.png'
     'TeamViewer.TeamViewer' = 'https://api.winstall.app/icons/TeamViewer.TeamViewer.png'
     'TechPowerUp.GPU-Z' = 'https://api.winstall.app/icons/TechPowerUp.GPU-Z.png'
     'TheDocumentFoundation.LibreOffice' = 'https://api.winstall.app/icons/TheDocumentFoundation.LibreOffice.png'
+    'TigerVNC.TigerVNC' = 'https://api.winstall.app/icons/TigerVNC.TigerVNC.png'
+    'TorProject.TorBrowser' = 'https://api.winstall.app/icons/TorProject.TorBrowser.png'
+    'TortoiseGit.TortoiseGit' = 'https://api.winstall.app/icons/TortoiseGit.TortoiseGit.png'
+    'undergroundwires.privacy.sexy' = 'https://www.google.com/s2/favicons?domain=privacy.sexy&sz=64'
     'Upscayl.Upscayl' = 'https://api.winstall.app/icons/Upscayl.Upscayl.png'
+    'valinet.ExplorerPatcher' = 'tfx:tweak.png'
     'Ventoy.Ventoy' = 'https://api.winstall.app/icons/Ventoy.Ventoy.png'
     'VideoLAN.VLC' = 'https://api.winstall.app/icons/VideoLAN.VLC.png'
+    'voidtools.Everything' = 'https://api.winstall.app/icons/voidtools.Everything.png'
+    'VSCodium.VSCodium' = 'https://api.winstall.app/icons/VSCodium.VSCodium.png'
     'Wagnardsoft.DisplayDriverUninstaller' = 'https://api.winstall.app/icons/Wagnardsoft.DisplayDriverUninstaller.png'
     'WerWolv.ImHex' = 'https://www.google.com/s2/favicons?domain=imhex.werwolv.net&sz=64'
+    'wez.wezterm' = 'https://api.winstall.app/icons/wez.wezterm.png'
     'WinDirStat.WinDirStat' = 'https://www.google.com/s2/favicons?domain=windirstat.net&sz=64'
     'WinMerge.WinMerge' = 'https://api.winstall.app/icons/WinMerge.WinMerge.png'
     'WinSCP.WinSCP' = 'https://api.winstall.app/icons/WinSCP.WinSCP.png'
     'WinsiderSS.SystemInformer' = 'https://api.winstall.app/icons/WinsiderSS.SystemInformer.png'
     'WireGuard.WireGuard' = 'https://api.winstall.app/icons/WireGuard.WireGuard.png'
     'WiresharkFoundation.Wireshark' = 'https://api.winstall.app/icons/WiresharkFoundation.Wireshark.png'
-    'Zettlr.Zettlr' = 'https://api.winstall.app/icons/Zettlr.Zettlr.png'
-    'angryziber.AngryIPScanner' = 'https://api.winstall.app/icons/angryziber.AngryIPScanner.png'
-    'ar51an.iPerf3' = 'https://www.google.com/s2/favicons?domain=iperf.fr&sz=64'
-    'cURL.cURL' = 'https://api.winstall.app/icons/cURL.cURL.png'
-    'calibre.calibre' = 'https://api.winstall.app/icons/calibre.calibre.png'
-    'dnSpyEx.dnSpy' = 'https://github.com/dnSpyEx.png?size=96'
-    'ente-io.auth-desktop' = 'https://www.google.com/s2/favicons?domain=ente.io&sz=64'
-    'glzr-io.glazewm' = 'https://www.google.com/s2/favicons?domain=glzr.io&sz=64'
-    'jqlang.jq' = 'https://www.google.com/s2/favicons?domain=jqlang.org&sz=64'
-    'junegunn.fzf' = 'https://www.google.com/s2/favicons?domain=junegunn.github.io&sz=64'
-    'mRemoteNG.mRemoteNG' = 'https://www.google.com/s2/favicons?domain=mremoteng.org&sz=64'
-    'nomic.gpt4all' = 'https://www.google.com/s2/favicons?domain=nomic.ai&sz=64'
-    'qBittorrent.qBittorrent' = 'https://api.winstall.app/icons/qBittorrent.qBittorrent.png'
-    'restic.restic' = 'https://www.google.com/s2/favicons?domain=restic.net&sz=64'
-    'rocksdanister.LivelyWallpaper' = 'https://www.google.com/s2/favicons?domain=rocksdanister.com&sz=64'
-    'smartmontools.smartmontools' = 'https://github.com/smartmontools.png?size=96'
-    'undergroundwires.privacy.sexy' = 'https://www.google.com/s2/favicons?domain=privacy.sexy&sz=64'
-    'voidtools.Everything' = 'https://api.winstall.app/icons/voidtools.Everything.png'
-    'wez.wezterm' = 'https://api.winstall.app/icons/wez.wezterm.png'
     'x64dbg.x64dbg' = 'https://www.google.com/s2/favicons?domain=x64dbg.com&sz=64'
     'xanderfrangos.twinkletray' = 'https://www.google.com/s2/favicons?domain=twinkletray.com&sz=64'
+    'XBMCFoundation.Kodi' = 'https://api.winstall.app/icons/XBMCFoundation.Kodi.png'
+    'Xournal++.Xournal++' = 'https://api.winstall.app/icons/Xournal++.Xournal++.png'
     'yt-dlp.yt-dlp' = 'https://github.com/yt-dlp.png?size=96'
+    'ZedIndustries.Zed' = 'https://api.winstall.app/icons/ZedIndustries.Zed.png'
+    'Zettlr.Zettlr' = 'https://api.winstall.app/icons/Zettlr.Zettlr.png'
+}
+
+# One short line per app for the cards, in both languages.
+$script:TfxAppDesc = @{
+    '9WZDNCRFJ3PZ' = @('פורטל החברה של Intune לניהול מכשירים', 'Intune Company Portal for managed PCs')
+    'Adobe.Acrobat.Reader.64-bit' = @('קורא PDF הרשמי של Adobe', 'The official Adobe PDF reader')
+    'Microsoft.Sysinternals.Suite' = @('כל כלי האבחון של Sysinternals בחבילה אחת', 'Every Sysinternals diagnostic tool in one pack')
+    'Microsoft.Sysinternals.ProcessExplorer' = @('מנהל משימות מתקדם: תהליכים, DLL וידיות', 'Advanced Task Manager: processes, DLLs, handles')
+    'Microsoft.Sysinternals.Autoruns' = @('כל מה שעולה עם Windows, ומה אפשר לכבות', 'Everything that starts with Windows')
+    'Microsoft.Sysinternals.TCPView' = @('חיבורי רשת פתוחים לפי תוכנה, בזמן אמת', 'Live network connections per program')
+    'Microsoft.Sysinternals.RAMMap' = @('לאן הולך הזיכרון (RAM) במחשב', 'Where your RAM is actually going')
+    'Microsoft.Sysinternals.ProcessMonitor' = @('מעקב אחרי קבצים, רישום ותהליכים בזמן אמת', 'Live file, registry and process activity')
+    'Microsoft.Sysinternals.Sysmon' = @('רישום אירועי אבטחה מפורט ליומן Windows', 'Detailed security event logging')
+    'NirSoft.BlueScreenView' = @('מציג קריסות מסך כחול ואיזה דרייבר אשם', 'Shows blue-screen crashes and the driver behind them')
+    'NirSoft.WifiInfoView' = @('סורק רשתות Wi-Fi: עוצמה, ערוץ והצפנה', 'Wi-Fi scanner: signal, channel, security')
+    'NirSoft.CurrPorts' = @('פורטים פתוחים וחיבורים לפי תוכנה', 'Open ports and connections per program')
+    'NirSoft.USBDeview' = @('כל התקני ה-USB שחוברו אי פעם', 'Every USB device ever connected')
+    'lostindark.DriverStoreExplorer' = @('ניקוי דרייברים ישנים ממאגר הדרייברים', 'Clean old drivers out of the driver store')
+    'Wagnardsoft.DisplayDriverUninstaller' = @('הסרה נקייה של דרייבר כרטיס מסך', 'Clean removal of graphics drivers')
+    'CrystalDewWorld.CrystalDiskInfo' = @('בריאות וטמפרטורה של הדיסקים (SMART)', 'Disk health and temperature (SMART)')
+    'REALiX.HWiNFO' = @('מידע מלא על החומרה וחיישנים בזמן אמת', 'Full hardware info and live sensors')
+    'CPUID.CPU-Z' = @('פרטי מעבד, לוח אם וזיכרון', 'CPU, motherboard and memory details')
+    'TechPowerUp.GPU-Z' = @('פרטי כרטיס המסך וחיישנים', 'Graphics card details and sensors')
+    'OCBase.OCCT.Personal' = @('מבחן עומס ויציבות למעבד, זיכרון וספק', 'Stress and stability test for CPU, RAM, PSU')
+    'AntibodySoftware.WizTree' = @('מה תופס מקום בדיסק, תוך שניות', 'What fills your disk, in seconds')
+    'JAMSoftware.TreeSize.Free' = @('גודל תיקיות כעץ, למצוא מה תופס מקום', 'Folder sizes as a tree')
+    'Rufus.Rufus' = @('יצירת דיסק און קי להתקנת Windows', 'Make bootable Windows USB drives')
+    'Ventoy.Ventoy' = @('דיסק און קי אחד עם הרבה קבצי ISO', 'One USB stick, many ISO files')
+    'WiresharkFoundation.Wireshark' = @('הקלטה וניתוח של תעבורת רשת', 'Capture and analyse network traffic')
+    'Insecure.Nmap' = @('סריקת רשת: מכשירים ופורטים פתוחים', 'Network scan: devices and open ports')
+    'angryziber.AngryIPScanner' = @('סורק IP מהיר לכל המכשירים ברשת', 'Fast IP scanner for your network')
+    'WinSCP.WinSCP' = @('העברת קבצים ב-SFTP, FTP ו-SCP', 'File transfer over SFTP, FTP, SCP')
+    'PuTTY.PuTTY' = @('לקוח SSH וטלנט קלאסי', 'Classic SSH and Telnet client')
+    'Mobatek.MobaXterm' = @('מסוף SSH עם X11, SFTP וכלים לטכנאים', 'SSH terminal with X11, SFTP and more')
+    'AnyDeskSoftwareGmbH.AnyDesk' = @('שליטה מרחוק מהירה', 'Fast remote desktop')
+    'RustDesk.RustDesk' = @('שליטה מרחוק בקוד פתוח, אפשר שרת משלך', 'Open-source remote desktop, self-hostable')
+    'TeamViewer.TeamViewer' = @('שליטה מרחוק ותמיכה', 'Remote control and support')
+    'Tailscale.Tailscale' = @('רשת פרטית בין כל המכשירים שלך', 'Private network between all your devices')
+    'WireGuard.WireGuard' = @('VPN מהיר ופשוט', 'Fast, simple VPN')
+    'OpenVPNTechnologies.OpenVPN' = @('לקוח VPN לחיבור לרשת העבודה', 'VPN client for work networks')
+    'ar51an.iPerf3' = @('בדיקת מהירות בין שני מחשבים ברשת', 'Speed test between two PCs')
+    'Microsoft.PowerToys' = @('כלי עזר של Microsoft: חלונות, קיצורים ועוד', 'Microsoft''s utilities: windows, shortcuts, more')
+    'Microsoft.WindowsTerminal' = @('המסוף המודרני של Windows עם לשוניות', 'Modern tabbed Windows terminal')
+    'Microsoft.PowerShell' = @('הגרסה החדשה של PowerShell', 'The newest PowerShell')
+    'Marticliment.UniGetUI' = @('ממשק גרפי ל-winget ולשאר מנהלי החבילות', 'A GUI for winget and other package managers')
+    'hellzerg.optimizer' = @('שיפורי Windows ופרטיות בלחיצה', 'One-click Windows and privacy tweaks')
+    'Raphire.Win11Debloat' = @('הסרת תוכנות מיותרות ופרסומות מ-Windows', 'Remove bloat and ads from Windows')
+    'Rem0o.FanControl' = @('שליטה במהירות המאווררים לפי טמפרטורה', 'Control fan speed by temperature')
+    'LibreHardwareMonitor.LibreHardwareMonitor' = @('טמפרטורות, מתחים ומאווררים', 'Temperatures, voltages and fans')
+    'Klocman.BulkCrapUninstaller' = @('הסרת הרבה תוכנות בבת אחת, כולל שאריות', 'Remove many programs at once, leftovers too')
+    'M2Team.NanaZip' = @('פותח ZIP, 7z ו-RAR, משולב ב-Windows 11', 'ZIP, 7z and RAR, built into Windows 11')
+    'LocalSend.LocalSend' = @('שליחת קבצים בין מחשב לטלפון ברשת הביתית', 'Send files between PC and phone on your LAN')
+    'ShareX.ShareX' = @('צילומי מסך, הקלטה וזיהוי טקסט', 'Screenshots, recording and OCR')
+    'IDRIX.VeraCrypt' = @('הצפנת דיסקים ותיקיות', 'Encrypt disks and folders')
+    'KeePassXCTeam.KeePassXC' = @('מנהל סיסמאות מקומי ומאובטח', 'Local, secure password manager')
+    'Bitwarden.Bitwarden' = @('מנהל סיסמאות עם סנכרון', 'Password manager with sync')
+    'OpenHashTab.OpenHashTab' = @('בדיקת SHA-256 ו-MD5 מתוך מאפייני הקובץ', 'Check SHA-256 and MD5 from file Properties')
+    'Git.Git' = @('ניהול גרסאות לקוד', 'Version control for code')
+    'Microsoft.VisualStudioCode' = @('עורך קוד חינמי של Microsoft', 'Microsoft''s free code editor')
+    'SumatraPDF.SumatraPDF' = @('קורא PDF וספרים קל ומהיר', 'Light, fast PDF and eBook reader')
+    'ImageGlass.ImageGlass' = @('מציג תמונות מהיר', 'Fast image viewer')
+    'File-New-Project.EarTrumpet' = @('עוצמת שמע נפרדת לכל תוכנה', 'Volume control per app')
+    'xanderfrangos.twinkletray' = @('בהירות לכל מסך משורת המשימות', 'Brightness for every monitor from the tray')
+    'Google.Chrome' = @('הדפדפן של Google', 'Google''s web browser')
+    'Mozilla.Firefox' = @('דפדפן מהיר ששומר על פרטיות', 'Fast, private web browser')
+    '7zip.7zip' = @('דחיסה ופתיחה של קבצי ZIP ו-7z', 'Compress and open ZIP and 7z files')
+    'RARLab.WinRAR' = @('פתיחה ויצירה של קבצי RAR', 'Open and create RAR files')
+    'VideoLAN.VLC' = @('נגן שמנגן כל סוג וידאו ושמע', 'Plays any video or audio')
+    'Notepad++.Notepad++' = @('עורך טקסט וקוד קל', 'Light text and code editor')
+    'Foxit.FoxitReader' = @('קורא PDF עם הערות וחתימה', 'PDF reader with notes and signing')
+    'voidtools.Everything' = @('חיפוש קבצים מיידי בכל המחשב', 'Instant file search across your PC')
+    'Greenshot.Greenshot' = @('צילום מסך עם סימון וחיצים', 'Screenshots with arrows and highlights')
+    'BleachBit.BleachBit' = @('ניקוי קבצים זמניים ומטמון', 'Clean temp files and caches')
+    'RevoUninstaller.RevoUninstaller' = @('הסרת תוכנות כולל שאריות ברישום', 'Uninstall programs with registry leftovers')
+    'CodeSector.TeraCopy' = @('העתקת קבצים מהירה ובטוחה', 'Fast, verified file copying')
+    'WinsiderSS.SystemInformer' = @('מנהל משימות מתקדם (Process Hacker)', 'Advanced Task Manager (Process Hacker)')
+    'WinDirStat.WinDirStat' = @('מפה צבעונית של מה שתופס מקום בדיסק', 'Colour map of what fills your disk')
+    'qarmin.czkawka.gui' = @('מוצא קבצים כפולים ותמונות דומות', 'Finds duplicate files and similar photos')
+    'CGSecurity.TestDisk' = @('שחזור מחיצות וקבצים שנמחקו', 'Recover partitions and deleted files')
+    'smartmontools.smartmontools' = @('בדיקת בריאות דיסקים משורת הפקודה', 'Disk health checks from the command line')
+    'CrystalDewWorld.CrystalDiskMark' = @('בדיקת מהירות קריאה וכתיבה של דיסק', 'Disk read and write speed test')
+    'Balena.Etcher' = @('צריבת קובץ ISO או IMG לדיסק און קי', 'Flash ISO or IMG files to USB')
+    'Henry++.MemReduct' = @('שחרור זיכרון RAM בלחיצה', 'Free up RAM in one click')
+    'OpenRGB.OpenRGB' = @('שליטה בתאורת RGB של כל היצרנים', 'RGB lighting for every brand')
+    'KDE.Filelight' = @('מפת עיגולים של נפח התיקיות', 'Ring chart of folder sizes')
+    'Flow-Launcher.Flow-Launcher' = @('משגר מהיר: Alt+Space ומקלידים', 'Quick launcher: Alt+Space and type')
+    'FilesCommunity.Files' = @('סייר קבצים מודרני עם לשוניות', 'Modern file manager with tabs')
+    'valinet.ExplorerPatcher' = @('מחזיר שורת משימות ותפריט התחל קלאסיים', 'Brings back the classic taskbar and Start')
+    'Open-Shell.Open-Shell-Menu' = @('תפריט התחל בסגנון Windows 7', 'Windows 7-style Start menu')
+    'Nilesoft.Shell' = @('תפריט לחצן ימני מסודר וניתן לעריכה', 'Tidy, editable right-click menu')
+    'RamenSoftware.Windhawk' = @('חנות שינויים קטנים ל-Windows', 'A store of small Windows mods')
+    'CharlesMilette.TranslucentTB' = @('שורת משימות שקופה', 'Transparent taskbar')
+    'AltSnap.AltSnap' = @('גרירת חלונות עם Alt מכל מקום', 'Drag windows with Alt from anywhere')
+    'glzr-io.glazewm' = @('סידור חלונות אוטומטי כמו פסיפס', 'Automatic tiling of windows')
+    'Ditto.Ditto' = @('היסטוריית לוח (העתק/הדבק)', 'Clipboard history')
+    'hluk.CopyQ' = @('היסטוריית לוח עם חיפוש ותגיות', 'Clipboard history with search and tags')
+    'Espanso.Espanso' = @('מקלידים קיצור ומקבלים טקסט מלא', 'Type a shortcut, get the full text')
+    'AutoHotkey.AutoHotkey' = @('קיצורי מקשים ואוטומציה משלך', 'Your own hotkeys and automation')
+    'Rainmeter.Rainmeter' = @('ווידג׳טים לשולחן העבודה', 'Desktop widgets')
+    'rocksdanister.LivelyWallpaper' = @('רקע חי: וידאו ואתרים כרקע', 'Live wallpapers: video and web pages')
+    'QL-Win.QuickLook' = @('תצוגה מקדימה של קובץ במקש רווח', 'Preview any file with the Space key')
+    'emoacht.Monitorian' = @('בהירות לכמה מסכים מהמגש', 'Brightness for several monitors')
+    'AntoineAflalo.SoundSwitch' = @('החלפת רמקולים/אוזניות בקיצור מקשים', 'Switch speakers/headset with a hotkey')
+    'Henry++.simplewall' = @('חומת אש פשוטה: מה מותר לצאת לאינטרנט', 'Simple firewall: who may go online')
+    'Safing.Portmaster' = @('חומת אש לפי תוכנה עם חסימת מעקב', 'Per-app firewall that blocks trackers')
+    'Cisco.ClamAV' = @('אנטי-וירוס לסריקה ידנית', 'Antivirus for on-demand scans')
+    'undergroundwires.privacy.sexy' = @('סקריפטים לפרטיות ב-Windows עם הסבר', 'Windows privacy scripts, explained')
+    'DominikReichl.KeePass' = @('מנהל סיסמאות קלאסי ומקומי', 'Classic local password manager')
+    'ente-io.auth-desktop' = @('קודי אימות דו-שלבי (2FA) מגובים', 'Backed-up two-factor (2FA) codes')
+    'Cryptomator.Cryptomator' = @('הצפנת קבצים לפני העלאה לענן', 'Encrypt files before they reach the cloud')
+    'OpenWhisperSystems.Signal' = @('מסרים מוצפנים', 'Encrypted messaging')
+    'Brave.Brave' = @('דפדפן שחוסם פרסומות ומעקב', 'Browser that blocks ads and trackers')
+    'LibreWolf.LibreWolf' = @('פיירפוקס עם הגדרות פרטיות מוכנות', 'Firefox with privacy already set')
+    'GnuPG.Gpg4win' = @('הצפנה וחתימה של קבצים ומיילים', 'Encrypt and sign files and email')
+    'OnionShare.OnionShare' = @('שיתוף קבצים אנונימי דרך Tor', 'Anonymous file sharing over Tor')
+    'TorProject.TorBrowser' = @('גלישה אנונימית ברשת Tor', 'Anonymous browsing over Tor')
+    'Proton.ProtonVPN' = @('VPN עם גרסה חינמית', 'VPN with a free plan')
+    'MullvadVPN.MullvadVPN' = @('VPN פרטי בלי חשבון אישי', 'Private VPN, no personal account')
+    'Kopia.KopiaUI' = @('גיבוי מוצפן לדיסק או לענן', 'Encrypted backups to disk or cloud')
+    'Duplicati.Duplicati' = @('גיבוי מתוזמן לענן, דרך הדפדפן', 'Scheduled cloud backups, from the browser')
+    'restic.restic' = @('גיבוי מהיר משורת הפקודה', 'Fast backups from the command line')
+    'Rclone.Rclone' = @('סנכרון קבצים עם 70+ שירותי ענן', 'Sync files with 70+ cloud services')
+    'Syncthing.Syncthing' = @('סנכרון תיקיות ישיר בין מכשירים', 'Direct folder sync between devices')
+    'SyncTrayzor.SyncTrayzor' = @('ממשק Windows ל-Syncthing', 'Windows app for Syncthing')
+    'mRemoteNG.mRemoteNG' = @('ניהול חיבורי RDP, SSH ו-VNC בלשוניות', 'RDP, SSH and VNC connections in tabs')
+    'FujiApple.Trippy' = @('Traceroute ו-ping חכם במסוף', 'Smart traceroute and ping in the terminal')
+    'TigerVNC.TigerVNC' = @('צפייה ושליטה במחשבים דרך VNC', 'View and control PCs over VNC')
+    'GlavSoft.TightVNC' = @('שרת ולקוח VNC לשליטה מרחוק', 'VNC server and viewer')
+    'MoonlightGameStreamingProject.Moonlight' = @('הזרמת משחקים ושולחן עבודה ממחשב אחר', 'Stream games and desktop from another PC')
+    'LizardByte.Sunshine' = @('שרת הזרמה בשביל Moonlight', 'Streaming host for Moonlight')
+    'Netbird.Netbird' = @('רשת פרטית בין מכשירים, אפשר שרת משלך', 'Private mesh network, self-hostable')
+    'schollz.croc' = @('שליחת קבצים בין מחשבים עם קוד קצר', 'Send files between PCs with a short code')
+    'Nextcloud.NextcloudDesktop' = @('סנכרון עם ענן Nextcloud משלך', 'Sync with your own Nextcloud')
+    'mtkennerly.ludusavi' = @('גיבוי שמירות של משחקים', 'Back up game saves')
+    'Microsoft.Edit' = @('עורך טקסט פשוט בתוך המסוף', 'Simple text editor inside the terminal')
+    'Eugeny.Tabby' = @('מסוף עם SSH, Serial ולשוניות', 'Terminal with SSH, serial and tabs')
+    'wez.wezterm' = @('מסוף מהיר עם פיצול חלונות', 'Fast terminal with split panes')
+    'Alacritty.Alacritty' = @('המסוף המהיר ביותר, בלי תוספות', 'The fastest no-frills terminal')
+    'GitHub.cli' = @('עבודה עם GitHub משורת הפקודה', 'Work with GitHub from the command line')
+    'JesseDuffield.lazygit' = @('ממשק Git נוח בתוך המסוף', 'Friendly Git UI in the terminal')
+    'Neovim.Neovim' = @('עורך Vim מודרני', 'Modern Vim editor')
+    'cURL.cURL' = @('הורדה ובדיקת כתובות משורת הפקודה', 'Fetch and test URLs from the command line')
+    'jqlang.jq' = @('סינון ועיצוב של JSON', 'Filter and format JSON')
+    'BurntSushi.ripgrep.MSVC' = @('חיפוש טקסט מהיר מאוד בתוך קבצים', 'Very fast text search inside files')
+    'junegunn.fzf' = @('בחירה מרשימות בהקלדה חלקית', 'Pick from lists by fuzzy typing')
+    'Fastfetch-cli.Fastfetch' = @('סיכום מידע על המחשב במסוף', 'System summary in the terminal')
+    'aristocratos.btop4win' = @('מעבד, זיכרון ורשת בגרפים במסוף', 'CPU, RAM and network graphs in the terminal')
+    'gerardog.gsudo' = @('הרצת פקודה כמנהל באותו חלון', 'Run a command as admin in the same window')
+    'chrisant996.Clink' = @('השלמה והיסטוריה חכמה ל-CMD', 'Smart completion and history for CMD')
+    'JanDeDobbeleer.OhMyPosh' = @('שורת פקודה יפה עם מידע', 'Pretty, informative prompt')
+    'Starship.Starship' = @('שורת פקודה מהירה לכל מסוף', 'Fast prompt for any shell')
+    'ajeetdsouza.zoxide' = @('קפיצה לתיקיות לפי שם חלקי', 'Jump to folders by partial name')
+    'sharkdp.bat' = @('הצגת קבצים עם צבעים ומספרי שורות', 'Show files with colours and line numbers')
+    'sharkdp.fd' = @('חיפוש קבצים לפי שם, מהיר ופשוט', 'Find files by name, fast and simple')
+    'sharkdp.hyperfine' = @('מדידת זמן ריצה של פקודות', 'Time how long commands take')
+    'eza-community.eza' = @('רשימת קבצים צבעונית עם פרטים', 'Colourful file listings with details')
+    'bootandy.dust' = @('מה תופס מקום, כעץ במסוף', 'What fills the disk, as a tree')
+    'Helix.Helix' = @('עורך קוד מודרני במסוף', 'Modern code editor in the terminal')
+    'WinMerge.WinMerge' = @('השוואה ומיזוג של קבצים ותיקיות', 'Compare and merge files and folders')
+    'GitHub.GitHubDesktop' = @('Git ו-GitHub בממשק גרפי', 'Git and GitHub with a GUI')
+    'Python.Python.3.13' = @('שפת התכנות Python', 'The Python language')
+    'OpenJS.NodeJS.LTS' = @('הרצת JavaScript מחוץ לדפדפן', 'Run JavaScript outside the browser')
+    'Chocolatey.Chocolatey' = @('מנהל חבילות נוסף ל-Windows', 'Another package manager for Windows')
+    'Oracle.VirtualBox' = @('הרצת מחשבים וירטואליים', 'Run virtual machines')
+    'SoftwareFreedomConservancy.QEMU' = @('אמולטור ומכונות וירטואליות', 'Emulator and virtual machines')
+    'RedHat.Podman-Desktop' = @('קונטיינרים בלי Docker Desktop', 'Containers without Docker Desktop')
+    'Ollama.Ollama' = @('הרצת מודלי AI על המחשב שלך', 'Run AI models on your own PC')
+    'nomic.gpt4all' = @('צ׳אט AI שרץ מקומית', 'AI chat that runs locally')
+    'WerWolv.ImHex' = @('עורך הקסה למהנדסים', 'Hex editor for engineers')
+    'dnSpyEx.dnSpy' = @('דיבאגר ודה-קומפיילר ל-.NET', '.NET debugger and decompiler')
+    'x64dbg.x64dbg' = @('דיבאגר לתוכנות Windows', 'Debugger for Windows programs')
+    'VSCodium.VSCodium' = @('VS Code בלי איסוף נתונים', 'VS Code without telemetry')
+    'ZedIndustries.Zed' = @('עורך קוד מהיר מאוד עם AI', 'Very fast code editor with AI')
+    'GitExtensionsTeam.GitExtensions' = @('ממשק Git מלא ל-Windows', 'Full Git GUI for Windows')
+    'TortoiseGit.TortoiseGit' = @('פקודות Git מתוך לחצן ימני', 'Git commands from the right-click menu')
+    'GoLang.Go' = @('שפת התכנות Go', 'The Go language')
+    'Rustlang.Rustup' = @('התקנה של שפת Rust', 'Installs the Rust language')
+    'DenoLand.Deno' = @('סביבת JavaScript ו-TypeScript מאובטחת', 'Secure JavaScript/TypeScript runtime')
+    'Oven-sh.Bun' = @('סביבת JavaScript מהירה מאוד', 'Very fast JavaScript runtime')
+    'astral-sh.uv' = @('ניהול Python וחבילות, מהיר מאוד', 'Very fast Python and package manager')
+    'HeidiSQL.HeidiSQL' = @('ניהול מסדי נתונים MySQL, SQL Server ועוד', 'Manage MySQL, SQL Server and more')
+    'Bruno.Bruno' = @('בדיקת API, חלופה ל-Postman', 'API testing, a Postman alternative')
+    'SUSE.RancherDesktop' = @('Docker ו-Kubernetes על המחשב', 'Docker and Kubernetes on your PC')
+    'Jan.Jan' = @('צ׳אט AI פרטי שרץ על המחשב', 'Private AI chat on your PC')
+    'Kitware.CMake' = @('בניית פרויקטים ב-C ו-C++', 'Build C and C++ projects')
+    'Pulsar-Edit.Pulsar' = @('ממשיכו של עורך Atom', 'The successor to the Atom editor')
+    'KDE.Kate' = @('עורך טקסט וקוד חזק', 'Powerful text and code editor')
+    'TheDocumentFoundation.LibreOffice' = @('חבילת משרד חינמית: מסמכים, גיליונות, מצגות', 'Free office suite: docs, sheets, slides')
+    'PDFsam.PDFsam' = @('פיצול, מיזוג וסיבוב של קובצי PDF', 'Split, merge and rotate PDFs')
+    'Giorgiotani.Peazip' = @('פתיחה ודחיסה של כל סוגי הארכיונים', 'Open and create any archive')
+    'calibre.calibre' = @('ניהול והמרה של ספרים דיגיטליים', 'Manage and convert eBooks')
+    'Joplin.Joplin' = @('פתקים עם סנכרון והצפנה', 'Notes with sync and encryption')
+    'Logseq.Logseq' = @('פתקים ויומן מחוברים', 'Linked notes and journal')
+    'Zettlr.Zettlr' = @('כתיבה ב-Markdown לעבודות ומאמרים', 'Markdown writing for papers')
+    'Mozilla.Thunderbird' = @('תוכנת דואר ויומן', 'Email and calendar')
+    'ONLYOFFICE.DesktopEditors' = @('חבילת משרד שתואמת לקבצי Office', 'Office suite that matches Word/Excel files')
+    'KDE.Okular' = @('קורא PDF ומסמכים עם הערות', 'PDF and document reader with notes')
+    'Xournal++.Xournal++' = @('כתיבה ביד וסימון על PDF', 'Handwriting and PDF annotation')
+    'JGraph.Draw' = @('תרשימי זרימה ודיאגרמות רשת', 'Flowcharts and network diagrams')
+    'DigitalScholar.Zotero' = @('ניהול מקורות וציטוטים', 'Manage sources and citations')
+    'AppFlowy.AppFlowy' = @('פתקים, משימות ומסדי נתונים, חלופה ל-Notion', 'Notes, tasks and databases, like Notion')
+    'Flameshot.Flameshot' = @('צילום מסך עם עריכה מהירה', 'Screenshots with quick editing')
+    'NickeManarin.ScreenToGif' = @('הקלטת מסך לקובץ GIF', 'Record the screen to a GIF')
+    'OBSProject.OBSStudio' = @('הקלטה ושידור חי של המסך', 'Screen recording and live streaming')
+    'clsid2.mpc-hc' = @('נגן וידאו קל וקלאסי', 'Light, classic video player')
+    'HandBrake.HandBrake' = @('המרה ודחיסה של סרטונים', 'Convert and shrink videos')
+    'Audacity.Audacity' = @('הקלטה ועריכת שמע', 'Record and edit audio')
+    'GIMP.GIMP.3' = @('עריכת תמונות מתקדמת', 'Advanced photo editing')
+    'Inkscape.Inkscape' = @('גרפיקה וקטורית ולוגואים', 'Vector graphics and logos')
+    'KDE.Krita' = @('ציור דיגיטלי', 'Digital painting')
+    'Meltytech.Shotcut' = @('עריכת וידאו פשוטה', 'Simple video editing')
+    'KDE.Kdenlive' = @('עריכת וידאו מקצועית', 'Professional video editing')
+    'BlenderFoundation.Blender' = @('תלת-ממד, אנימציה ועריכת וידאו', '3D, animation and video editing')
+    'Upscayl.Upscayl' = @('הגדלת תמונות בעזרת AI', 'Upscale images with AI')
+    'qBittorrent.qBittorrent' = @('הורדת טורנטים בלי פרסומות', 'Ad-free torrent client')
+    'yt-dlp.yt-dlp' = @('הורדת וידאו משורת הפקודה', 'Download video from the command line')
+    'Gyan.FFmpeg' = @('המרת וידאו ושמע משורת הפקודה', 'Convert video and audio from the command line')
+    'Pinta.Pinta' = @('עורך תמונות פשוט כמו Paint.NET', 'Simple image editor like Paint.NET')
+    'darktable.darktable' = @('עריכת תמונות RAW כמו Lightroom', 'RAW photo editing, like Lightroom')
+    'RawTherapee.RawTherapee' = @('פיתוח תמונות RAW', 'Develop RAW photos')
+    'XBMCFoundation.Kodi' = @('מרכז מדיה לסרטים, סדרות ומוזיקה', 'Media centre for films, shows, music')
+    'Nikse.SubtitleEdit' = @('יצירה ותיקון של כתוביות', 'Create and fix subtitles')
+    'Musescore.Musescore' = @('כתיבת תווים ונגינתם', 'Write and play sheet music')
+    'ImageMagick.ImageMagick' = @('המרה ועיבוד תמונות משורת הפקודה', 'Convert and process images from the CLI')
+}
+
+function Get-TfxAppIcon {
+    param([string]$Id)
+    $u = $script:TfxAppIcons[$Id]
+    if ($u -and $u.StartsWith('tfx:')) {
+        $f = Join-Path (Split-Path -Parent $PSScriptRoot) ('assets\appicons\' + $u.Substring(4))
+        if (Test-Path -LiteralPath $f) { return [string]$f }   # a plain string: WPF cannot turn a wrapped PSObject into an image
+        return $null
+    }
+    $u
+}
+
+function Get-TfxAppDesc {
+    param([string]$Id, [string]$Lang = 'en')
+    $d = $script:TfxAppDesc[$Id]
+    if (-not $d) { return $null }
+    if ($Lang -eq 'he') { $d[0] } else { $d[1] }
 }
 
 # Recommended open-source picks: marked with a star and selected by the "Recommended" button.
@@ -189,7 +504,12 @@ $script:TfxRecommendedApps = @(
     'LocalSend.LocalSend',
     'Rufus.Rufus',
     'Ventoy.Ventoy',
-    'RustDesk.RustDesk'
+    'RustDesk.RustDesk',
+    'QL-Win.QuickLook',
+    'gerardog.gsudo',
+    'ONLYOFFICE.DesktopEditors',
+    'JGraph.Draw',
+    'schollz.croc'
 )
 
 function Get-TechFlexAppCatalog {
@@ -276,7 +596,7 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'BleachBit'; Name = 'BleachBit Cleaner'; Category = 'Freeware'; WingetId = 'BleachBit.BleachBit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*BleachBit*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'RevoUninstaller'; Name = 'Revo Uninstaller'; Category = 'Freeware'; WingetId = 'RevoUninstaller.RevoUninstaller'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Revo*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'TeraCopy'; Name = 'TeraCopy Fast Copy'; Category = 'Freeware'; WingetId = 'CodeSector.TeraCopy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeraCopy*'; TechPack = $true },
-        # === Open source: system, disks & Windows tweaks (from GitHub, checked in winget) ===
+        # === Open source: system & disks (from GitHub, checked in winget) ===
         [PSCustomObject]@{ Id = 'OssWinsiderSSSystemInformer'; Name = 'System Informer (Process Hacker)'; Category = 'OssSystem'; WingetId = 'WinsiderSS.SystemInformer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SystemInform*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssWinDirStatWinDirStat'; Name = 'WinDirStat'; Category = 'OssSystem'; WingetId = 'WinDirStat.WinDirStat'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WinDirStat*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Ossqarminczkawkagui'; Name = 'Czkawka (Duplicate Finder)'; Category = 'OssSystem'; WingetId = 'qarmin.czkawka.gui'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Czkawka*'; TechPack = $false },
@@ -284,27 +604,29 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'Osssmartmontoolssmartmontools'; Name = 'smartmontools (SMART CLI)'; Category = 'OssSystem'; WingetId = 'smartmontools.smartmontools'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*smartmontool*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssCrystalDewWorldCrystalDiskMark'; Name = 'CrystalDiskMark'; Category = 'OssSystem'; WingetId = 'CrystalDewWorld.CrystalDiskMark'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*CrystalDiskM*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssBalenaEtcher'; Name = 'balenaEtcher (USB Flasher)'; Category = 'OssSystem'; WingetId = 'Balena.Etcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*balenaEtcher*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssFlowLauncherFlowLauncher'; Name = 'Flow Launcher'; Category = 'OssSystem'; WingetId = 'Flow-Launcher.Flow-Launcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FlowLauncher*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssFilesCommunityFiles'; Name = 'Files (Modern Explorer)'; Category = 'OssSystem'; WingetId = 'FilesCommunity.Files'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Files*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssvalinetExplorerPatcher'; Name = 'ExplorerPatcher (Classic Taskbar)'; Category = 'OssSystem'; WingetId = 'valinet.ExplorerPatcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ExplorerPatc*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssOpenShellOpenShellMenu'; Name = 'Open-Shell (Classic Start)'; Category = 'OssSystem'; WingetId = 'Open-Shell.Open-Shell-Menu'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OpenShell*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssNilesoftShell'; Name = 'Nilesoft Shell (Context Menu)'; Category = 'OssSystem'; WingetId = 'Nilesoft.Shell'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NilesoftShel*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssRamenSoftwareWindhawk'; Name = 'Windhawk (Windows Mods)'; Category = 'OssSystem'; WingetId = 'RamenSoftware.Windhawk'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Windhawk*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssCharlesMiletteTranslucentTB'; Name = 'TranslucentTB'; Category = 'OssSystem'; WingetId = 'CharlesMilette.TranslucentTB'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TranslucentT*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssAltSnapAltSnap'; Name = 'AltSnap (Window Drag)'; Category = 'OssSystem'; WingetId = 'AltSnap.AltSnap'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AltSnap*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Ossglzrioglazewm'; Name = 'GlazeWM (Tiling)'; Category = 'OssSystem'; WingetId = 'glzr-io.glazewm'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*GlazeWM*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssHenryMemReduct'; Name = 'Mem Reduct'; Category = 'OssSystem'; WingetId = 'Henry++.MemReduct'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MemReduct*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssDittoDitto'; Name = 'Ditto Clipboard'; Category = 'OssSystem'; WingetId = 'Ditto.Ditto'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DittoClipboa*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OsshlukCopyQ'; Name = 'CopyQ Clipboard'; Category = 'OssSystem'; WingetId = 'hluk.CopyQ'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*CopyQClipboa*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssEspansoEspanso'; Name = 'Espanso (Text Expander)'; Category = 'OssSystem'; WingetId = 'Espanso.Espanso'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Espanso*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssAutoHotkeyAutoHotkey'; Name = 'AutoHotkey'; Category = 'OssSystem'; WingetId = 'AutoHotkey.AutoHotkey'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AutoHotkey*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssRainmeterRainmeter'; Name = 'Rainmeter'; Category = 'OssSystem'; WingetId = 'Rainmeter.Rainmeter'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Rainmeter*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssrocksdanisterLivelyWallpaper'; Name = 'Lively Wallpaper'; Category = 'OssSystem'; WingetId = 'rocksdanister.LivelyWallpaper'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LivelyWallpa*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssOpenRGBOpenRGB'; Name = 'OpenRGB (RGB Control)'; Category = 'OssSystem'; WingetId = 'OpenRGB.OpenRGB'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OpenRGB*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssFastfetchcliFastfetch'; Name = 'Fastfetch (System Info CLI)'; Category = 'OssSystem'; WingetId = 'Fastfetch-cli.Fastfetch'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Fastfetch*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Ossaristocratosbtop4win'; Name = 'btop4win (Resource Monitor)'; Category = 'OssSystem'; WingetId = 'aristocratos.btop4win'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*btop4win*'; TechPack = $false },
-
-        # === Open source: security, privacy, VPN & backup (from GitHub, checked in winget) ===
+        [PSCustomObject]@{ Id = 'OssKDEFilelight'; Name = 'Filelight (Disk Usage)'; Category = 'OssSystem'; WingetId = 'KDE.Filelight'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Filelight*'; TechPack = $false },
+        # === Open source: desktop & Windows tweaks (from GitHub, checked in winget) ===
+        [PSCustomObject]@{ Id = 'OssFlowLauncherFlowLauncher'; Name = 'Flow Launcher'; Category = 'OssDesktop'; WingetId = 'Flow-Launcher.Flow-Launcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FlowLauncher*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssFilesCommunityFiles'; Name = 'Files (Modern Explorer)'; Category = 'OssDesktop'; WingetId = 'FilesCommunity.Files'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Files*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssvalinetExplorerPatcher'; Name = 'ExplorerPatcher (Classic Taskbar)'; Category = 'OssDesktop'; WingetId = 'valinet.ExplorerPatcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ExplorerPatc*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssOpenShellOpenShellMenu'; Name = 'Open-Shell (Classic Start)'; Category = 'OssDesktop'; WingetId = 'Open-Shell.Open-Shell-Menu'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OpenShell*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssNilesoftShell'; Name = 'Nilesoft Shell (Context Menu)'; Category = 'OssDesktop'; WingetId = 'Nilesoft.Shell'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NilesoftShel*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssRamenSoftwareWindhawk'; Name = 'Windhawk (Windows Mods)'; Category = 'OssDesktop'; WingetId = 'RamenSoftware.Windhawk'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Windhawk*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssCharlesMiletteTranslucentTB'; Name = 'TranslucentTB'; Category = 'OssDesktop'; WingetId = 'CharlesMilette.TranslucentTB'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TranslucentT*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssAltSnapAltSnap'; Name = 'AltSnap (Window Drag)'; Category = 'OssDesktop'; WingetId = 'AltSnap.AltSnap'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AltSnap*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossglzrioglazewm'; Name = 'GlazeWM (Tiling)'; Category = 'OssDesktop'; WingetId = 'glzr-io.glazewm'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*GlazeWM*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssDittoDitto'; Name = 'Ditto Clipboard'; Category = 'OssDesktop'; WingetId = 'Ditto.Ditto'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DittoClipboa*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OsshlukCopyQ'; Name = 'CopyQ Clipboard'; Category = 'OssDesktop'; WingetId = 'hluk.CopyQ'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*CopyQClipboa*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssEspansoEspanso'; Name = 'Espanso (Text Expander)'; Category = 'OssDesktop'; WingetId = 'Espanso.Espanso'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Espanso*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssAutoHotkeyAutoHotkey'; Name = 'AutoHotkey'; Category = 'OssDesktop'; WingetId = 'AutoHotkey.AutoHotkey'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AutoHotkey*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssRainmeterRainmeter'; Name = 'Rainmeter'; Category = 'OssDesktop'; WingetId = 'Rainmeter.Rainmeter'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Rainmeter*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssrocksdanisterLivelyWallpaper'; Name = 'Lively Wallpaper'; Category = 'OssDesktop'; WingetId = 'rocksdanister.LivelyWallpaper'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LivelyWallpa*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssQLWinQuickLook'; Name = 'QuickLook (Space Preview)'; Category = 'OssDesktop'; WingetId = 'QL-Win.QuickLook'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*QuickLook*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssemoachtMonitorian'; Name = 'Monitorian (Brightness)'; Category = 'OssDesktop'; WingetId = 'emoacht.Monitorian'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Monitorian*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssAntoineAflaloSoundSwitch'; Name = 'SoundSwitch (Audio Device Hotkey)'; Category = 'OssDesktop'; WingetId = 'AntoineAflalo.SoundSwitch'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SoundSwitch*'; TechPack = $false },
+        # === Open source: security & privacy (from GitHub, checked in winget) ===
         [PSCustomObject]@{ Id = 'OssHenrysimplewall'; Name = 'simplewall (Firewall)'; Category = 'OssSecurity'; WingetId = 'Henry++.simplewall'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*simplewall*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssSafingPortmaster'; Name = 'Portmaster (App Firewall)'; Category = 'OssSecurity'; WingetId = 'Safing.Portmaster'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Portmaster*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssCiscoClamAV'; Name = 'ClamAV Antivirus'; Category = 'OssSecurity'; WingetId = 'Cisco.ClamAV'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ClamAVAntivi*'; TechPack = $false },
@@ -312,33 +634,59 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'OssDominikReichlKeePass'; Name = 'KeePass'; Category = 'OssSecurity'; WingetId = 'DominikReichl.KeePass'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*KeePass*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Ossenteioauthdesktop'; Name = 'Ente Auth (2FA)'; Category = 'OssSecurity'; WingetId = 'ente-io.auth-desktop'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*EnteAuth*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssCryptomatorCryptomator'; Name = 'Cryptomator (Cloud Encryption)'; Category = 'OssSecurity'; WingetId = 'Cryptomator.Cryptomator'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Cryptomator*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssKopiaKopiaUI'; Name = 'KopiaUI (Backup)'; Category = 'OssSecurity'; WingetId = 'Kopia.KopiaUI'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*KopiaUI*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssDuplicatiDuplicati'; Name = 'Duplicati (Backup)'; Category = 'OssSecurity'; WingetId = 'Duplicati.Duplicati'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Duplicati*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Ossresticrestic'; Name = 'restic (Backup CLI)'; Category = 'OssSecurity'; WingetId = 'restic.restic'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*restic*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssRcloneRclone'; Name = 'Rclone (Cloud Sync CLI)'; Category = 'OssSecurity'; WingetId = 'Rclone.Rclone'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Rclone*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssSyncthingSyncthing'; Name = 'Syncthing (P2P Sync)'; Category = 'OssSecurity'; WingetId = 'Syncthing.Syncthing'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Syncthing*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssSyncTrayzorSyncTrayzor'; Name = 'SyncTrayzor (Syncthing GUI)'; Category = 'OssSecurity'; WingetId = 'SyncTrayzor.SyncTrayzor'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SyncTrayzor*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssmRemoteNGmRemoteNG'; Name = 'mRemoteNG (RDP/SSH Manager)'; Category = 'OssSecurity'; WingetId = 'mRemoteNG.mRemoteNG'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*mRemoteNG*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssFujiAppleTrippy'; Name = 'Trippy (Traceroute TUI)'; Category = 'OssSecurity'; WingetId = 'FujiApple.Trippy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Trippy*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssOpenWhisperSystemsSignal'; Name = 'Signal'; Category = 'OssSecurity'; WingetId = 'OpenWhisperSystems.Signal'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Signal*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssBraveBrave'; Name = 'Brave Browser'; Category = 'OssSecurity'; WingetId = 'Brave.Brave'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*BraveBrowser*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssLibreWolfLibreWolf'; Name = 'LibreWolf Browser'; Category = 'OssSecurity'; WingetId = 'LibreWolf.LibreWolf'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LibreWolfBro*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssMozillaThunderbird'; Name = 'Thunderbird Mail'; Category = 'OssSecurity'; WingetId = 'Mozilla.Thunderbird'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ThunderbirdM*'; TechPack = $false },
-
-        # === Open source: developer, terminal & local AI (from GitHub, checked in winget) ===
+        [PSCustomObject]@{ Id = 'OssGnuPGGpg4win'; Name = 'Gpg4win (Email & File Encryption)'; Category = 'OssSecurity'; WingetId = 'GnuPG.Gpg4win'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Gpg4win*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssOnionShareOnionShare'; Name = 'OnionShare (Anonymous Sharing)'; Category = 'OssSecurity'; WingetId = 'OnionShare.OnionShare'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OnionShare*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssTorProjectTorBrowser'; Name = 'Tor Browser'; Category = 'OssSecurity'; WingetId = 'TorProject.TorBrowser'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TorBrowser*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssProtonProtonVPN'; Name = 'Proton VPN'; Category = 'OssSecurity'; WingetId = 'Proton.ProtonVPN'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ProtonVPN*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssMullvadVPNMullvadVPN'; Name = 'Mullvad VPN'; Category = 'OssSecurity'; WingetId = 'MullvadVPN.MullvadVPN'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MullvadVPN*'; TechPack = $false },
+        # === Open source: network, remote, sync & backup (from GitHub, checked in winget) ===
+        [PSCustomObject]@{ Id = 'OssKopiaKopiaUI'; Name = 'KopiaUI (Backup)'; Category = 'OssNet'; WingetId = 'Kopia.KopiaUI'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*KopiaUI*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssDuplicatiDuplicati'; Name = 'Duplicati (Backup)'; Category = 'OssNet'; WingetId = 'Duplicati.Duplicati'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Duplicati*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossresticrestic'; Name = 'restic (Backup CLI)'; Category = 'OssNet'; WingetId = 'restic.restic'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*restic*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssRcloneRclone'; Name = 'Rclone (Cloud Sync CLI)'; Category = 'OssNet'; WingetId = 'Rclone.Rclone'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Rclone*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssSyncthingSyncthing'; Name = 'Syncthing (P2P Sync)'; Category = 'OssNet'; WingetId = 'Syncthing.Syncthing'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Syncthing*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssSyncTrayzorSyncTrayzor'; Name = 'SyncTrayzor (Syncthing GUI)'; Category = 'OssNet'; WingetId = 'SyncTrayzor.SyncTrayzor'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SyncTrayzor*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssmRemoteNGmRemoteNG'; Name = 'mRemoteNG (RDP/SSH Manager)'; Category = 'OssNet'; WingetId = 'mRemoteNG.mRemoteNG'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*mRemoteNG*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssFujiAppleTrippy'; Name = 'Trippy (Traceroute TUI)'; Category = 'OssNet'; WingetId = 'FujiApple.Trippy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Trippy*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssTigerVNCTigerVNC'; Name = 'TigerVNC Viewer'; Category = 'OssNet'; WingetId = 'TigerVNC.TigerVNC'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TigerVNCView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssGlavSoftTightVNC'; Name = 'TightVNC'; Category = 'OssNet'; WingetId = 'GlavSoft.TightVNC'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TightVNC*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssMoonlightGameStreamingProjectMoonlight'; Name = 'Moonlight (Game Streaming)'; Category = 'OssNet'; WingetId = 'MoonlightGameStreamingProject.Moonlight'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Moonlight*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssLizardByteSunshine'; Name = 'Sunshine (Streaming Host)'; Category = 'OssNet'; WingetId = 'LizardByte.Sunshine'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Sunshine*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssNetbirdNetbird'; Name = 'NetBird (Mesh VPN)'; Category = 'OssNet'; WingetId = 'Netbird.Netbird'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NetBird*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossschollzcroc'; Name = 'croc (Send Files)'; Category = 'OssNet'; WingetId = 'schollz.croc'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*croc*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssNextcloudNextcloudDesktop'; Name = 'Nextcloud Desktop'; Category = 'OssNet'; WingetId = 'Nextcloud.NextcloudDesktop'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NextcloudDes*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossmtkennerlyludusavi'; Name = 'Ludusavi (Game Save Backup)'; Category = 'OssNet'; WingetId = 'mtkennerly.ludusavi'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Ludusavi*'; TechPack = $false },
+        # === Open source: terminal & command line (from GitHub, checked in winget) ===
+        [PSCustomObject]@{ Id = 'OssMicrosoftEdit'; Name = 'Microsoft Edit (Terminal Editor)'; Category = 'OssCli'; WingetId = 'Microsoft.Edit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MicrosoftEdi*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssEugenyTabby'; Name = 'Tabby Terminal (SSH/Serial)'; Category = 'OssCli'; WingetId = 'Eugeny.Tabby'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TabbyTermina*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Osswezwezterm'; Name = 'WezTerm'; Category = 'OssCli'; WingetId = 'wez.wezterm'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WezTerm*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssAlacrittyAlacritty'; Name = 'Alacritty'; Category = 'OssCli'; WingetId = 'Alacritty.Alacritty'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Alacritty*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssGitHubcli'; Name = 'GitHub CLI'; Category = 'OssCli'; WingetId = 'GitHub.cli'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*GitHubCLI*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssJesseDuffieldlazygit'; Name = 'lazygit'; Category = 'OssCli'; WingetId = 'JesseDuffield.lazygit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*lazygit*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssNeovimNeovim'; Name = 'Neovim'; Category = 'OssCli'; WingetId = 'Neovim.Neovim'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Neovim*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OsscURLcURL'; Name = 'cURL'; Category = 'OssCli'; WingetId = 'cURL.cURL'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*cURL*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossjqlangjq'; Name = 'jq (JSON CLI)'; Category = 'OssCli'; WingetId = 'jqlang.jq'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*jq*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssBurntSushiripgrepMSVC'; Name = 'ripgrep'; Category = 'OssCli'; WingetId = 'BurntSushi.ripgrep.MSVC'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ripgrep*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossjunegunnfzf'; Name = 'fzf'; Category = 'OssCli'; WingetId = 'junegunn.fzf'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*fzf*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssFastfetchcliFastfetch'; Name = 'Fastfetch (System Info CLI)'; Category = 'OssCli'; WingetId = 'Fastfetch-cli.Fastfetch'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Fastfetch*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossaristocratosbtop4win'; Name = 'btop4win (Resource Monitor)'; Category = 'OssCli'; WingetId = 'aristocratos.btop4win'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*btop4win*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossgerardoggsudo'; Name = 'gsudo (sudo for Windows)'; Category = 'OssCli'; WingetId = 'gerardog.gsudo'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*gsudo*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Osschrisant996Clink'; Name = 'Clink (Better CMD)'; Category = 'OssCli'; WingetId = 'chrisant996.Clink'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Clink*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssJanDeDobbeleerOhMyPosh'; Name = 'Oh My Posh (Prompt Themes)'; Category = 'OssCli'; WingetId = 'JanDeDobbeleer.OhMyPosh'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OhMyPosh*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssStarshipStarship'; Name = 'Starship (Prompt)'; Category = 'OssCli'; WingetId = 'Starship.Starship'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Starship*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossajeetdsouzazoxide'; Name = 'zoxide (Smart cd)'; Category = 'OssCli'; WingetId = 'ajeetdsouza.zoxide'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*zoxide*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Osssharkdpbat'; Name = 'bat (cat with colours)'; Category = 'OssCli'; WingetId = 'sharkdp.bat'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*bat*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Osssharkdpfd'; Name = 'fd (Find Files)'; Category = 'OssCli'; WingetId = 'sharkdp.fd'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*fd*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Osssharkdphyperfine'; Name = 'hyperfine (Benchmark)'; Category = 'OssCli'; WingetId = 'sharkdp.hyperfine'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*hyperfine*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossezacommunityeza'; Name = 'eza (Better ls)'; Category = 'OssCli'; WingetId = 'eza-community.eza'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*eza*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossbootandydust'; Name = 'dust (Disk Usage CLI)'; Category = 'OssCli'; WingetId = 'bootandy.dust'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*dust*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssHelixHelix'; Name = 'Helix Editor'; Category = 'OssCli'; WingetId = 'Helix.Helix'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*HelixEditor*'; TechPack = $false },
+        # === Open source: development & local AI (from GitHub, checked in winget) ===
         [PSCustomObject]@{ Id = 'OssWinMergeWinMerge'; Name = 'WinMerge (Diff/Merge)'; Category = 'OssDev'; WingetId = 'WinMerge.WinMerge'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WinMerge*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssMicrosoftEdit'; Name = 'Microsoft Edit (Terminal Editor)'; Category = 'OssDev'; WingetId = 'Microsoft.Edit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MicrosoftEdi*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssEugenyTabby'; Name = 'Tabby Terminal (SSH/Serial)'; Category = 'OssDev'; WingetId = 'Eugeny.Tabby'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TabbyTermina*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Osswezwezterm'; Name = 'WezTerm'; Category = 'OssDev'; WingetId = 'wez.wezterm'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WezTerm*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssAlacrittyAlacritty'; Name = 'Alacritty'; Category = 'OssDev'; WingetId = 'Alacritty.Alacritty'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Alacritty*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssGitHubcli'; Name = 'GitHub CLI'; Category = 'OssDev'; WingetId = 'GitHub.cli'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*GitHubCLI*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssGitHubGitHubDesktop'; Name = 'GitHub Desktop'; Category = 'OssDev'; WingetId = 'GitHub.GitHubDesktop'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*GitHubDeskto*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssJesseDuffieldlazygit'; Name = 'lazygit'; Category = 'OssDev'; WingetId = 'JesseDuffield.lazygit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*lazygit*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssNeovimNeovim'; Name = 'Neovim'; Category = 'OssDev'; WingetId = 'Neovim.Neovim'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Neovim*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OsscURLcURL'; Name = 'cURL'; Category = 'OssDev'; WingetId = 'cURL.cURL'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*cURL*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Ossjqlangjq'; Name = 'jq (JSON CLI)'; Category = 'OssDev'; WingetId = 'jqlang.jq'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*jq*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssBurntSushiripgrepMSVC'; Name = 'ripgrep'; Category = 'OssDev'; WingetId = 'BurntSushi.ripgrep.MSVC'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ripgrep*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Ossjunegunnfzf'; Name = 'fzf'; Category = 'OssDev'; WingetId = 'junegunn.fzf'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*fzf*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssPythonPython313'; Name = 'Python 3.13'; Category = 'OssDev'; WingetId = 'Python.Python.3.13'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Python313*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssOpenJSNodeJSLTS'; Name = 'Node.js LTS'; Category = 'OssDev'; WingetId = 'OpenJS.NodeJS.LTS'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NodejsLTS*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssChocolateyChocolatey'; Name = 'Chocolatey'; Category = 'OssDev'; WingetId = 'Chocolatey.Chocolatey'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Chocolatey*'; TechPack = $false },
@@ -350,11 +698,38 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'OssWerWolvImHex'; Name = 'ImHex (Hex Editor)'; Category = 'OssDev'; WingetId = 'WerWolv.ImHex'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ImHex*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssdnSpyExdnSpy'; Name = 'dnSpyEx (.NET Debugger)'; Category = 'OssDev'; WingetId = 'dnSpyEx.dnSpy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*dnSpyEx*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Ossx64dbgx64dbg'; Name = 'x64dbg (Debugger)'; Category = 'OssDev'; WingetId = 'x64dbg.x64dbg'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*x64dbg*'; TechPack = $false },
-
-        # === Open source: office, media & creative (from GitHub, checked in winget) ===
-        [PSCustomObject]@{ Id = 'OssTheDocumentFoundationLibreOffice'; Name = 'LibreOffice'; Category = 'OssMedia'; WingetId = 'TheDocumentFoundation.LibreOffice'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LibreOffice*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssPDFsamPDFsam'; Name = 'PDFsam Basic (PDF Split/Merge)'; Category = 'OssMedia'; WingetId = 'PDFsam.PDFsam'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PDFsamBasic*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssGiorgiotaniPeazip'; Name = 'PeaZip'; Category = 'OssMedia'; WingetId = 'Giorgiotani.Peazip'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PeaZip*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssVSCodiumVSCodium'; Name = 'VSCodium'; Category = 'OssDev'; WingetId = 'VSCodium.VSCodium'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*VSCodium*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssZedIndustriesZed'; Name = 'Zed Editor'; Category = 'OssDev'; WingetId = 'ZedIndustries.Zed'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ZedEditor*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssGitExtensionsTeamGitExtensions'; Name = 'Git Extensions'; Category = 'OssDev'; WingetId = 'GitExtensionsTeam.GitExtensions'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*GitExtension*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssTortoiseGitTortoiseGit'; Name = 'TortoiseGit'; Category = 'OssDev'; WingetId = 'TortoiseGit.TortoiseGit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TortoiseGit*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssGoLangGo'; Name = 'Go'; Category = 'OssDev'; WingetId = 'GoLang.Go'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Go*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssRustlangRustup'; Name = 'Rustup (Rust)'; Category = 'OssDev'; WingetId = 'Rustlang.Rustup'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Rustup*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssDenoLandDeno'; Name = 'Deno'; Category = 'OssDev'; WingetId = 'DenoLand.Deno'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Deno*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssOvenshBun'; Name = 'Bun'; Category = 'OssDev'; WingetId = 'Oven-sh.Bun'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Bun*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossastralshuv'; Name = 'uv (Python Manager)'; Category = 'OssDev'; WingetId = 'astral-sh.uv'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*uv*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssHeidiSQLHeidiSQL'; Name = 'HeidiSQL'; Category = 'OssDev'; WingetId = 'HeidiSQL.HeidiSQL'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*HeidiSQL*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssBrunoBruno'; Name = 'Bruno (API Client)'; Category = 'OssDev'; WingetId = 'Bruno.Bruno'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Bruno*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssSUSERancherDesktop'; Name = 'Rancher Desktop'; Category = 'OssDev'; WingetId = 'SUSE.RancherDesktop'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*RancherDeskt*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssJanJan'; Name = 'Jan (Local AI)'; Category = 'OssDev'; WingetId = 'Jan.Jan'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Jan*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssKitwareCMake'; Name = 'CMake'; Category = 'OssDev'; WingetId = 'Kitware.CMake'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*CMake*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssPulsarEditPulsar'; Name = 'Pulsar (Atom)'; Category = 'OssDev'; WingetId = 'Pulsar-Edit.Pulsar'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Pulsar*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssKDEKate'; Name = 'Kate'; Category = 'OssDev'; WingetId = 'KDE.Kate'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Kate*'; TechPack = $false },
+        # === Open source: office & documents (from GitHub, checked in winget) ===
+        [PSCustomObject]@{ Id = 'OssTheDocumentFoundationLibreOffice'; Name = 'LibreOffice'; Category = 'OssOffice'; WingetId = 'TheDocumentFoundation.LibreOffice'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LibreOffice*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssPDFsamPDFsam'; Name = 'PDFsam Basic (PDF Split/Merge)'; Category = 'OssOffice'; WingetId = 'PDFsam.PDFsam'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PDFsamBasic*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssGiorgiotaniPeazip'; Name = 'PeaZip'; Category = 'OssOffice'; WingetId = 'Giorgiotani.Peazip'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PeaZip*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Osscalibrecalibre'; Name = 'calibre (eBooks)'; Category = 'OssOffice'; WingetId = 'calibre.calibre'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*calibre*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssJoplinJoplin'; Name = 'Joplin Notes'; Category = 'OssOffice'; WingetId = 'Joplin.Joplin'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*JoplinNotes*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssLogseqLogseq'; Name = 'Logseq'; Category = 'OssOffice'; WingetId = 'Logseq.Logseq'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Logseq*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssZettlrZettlr'; Name = 'Zettlr (Markdown)'; Category = 'OssOffice'; WingetId = 'Zettlr.Zettlr'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Zettlr*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssMozillaThunderbird'; Name = 'Thunderbird Mail'; Category = 'OssOffice'; WingetId = 'Mozilla.Thunderbird'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ThunderbirdM*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssONLYOFFICEDesktopEditors'; Name = 'ONLYOFFICE'; Category = 'OssOffice'; WingetId = 'ONLYOFFICE.DesktopEditors'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ONLYOFFICE*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssKDEOkular'; Name = 'Okular (Document Viewer)'; Category = 'OssOffice'; WingetId = 'KDE.Okular'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Okular*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssXournalXournal'; Name = 'Xournal++ (Handwriting & PDF)'; Category = 'OssOffice'; WingetId = 'Xournal++.Xournal++'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Xournal*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssJGraphDraw'; Name = 'draw.io (Diagrams)'; Category = 'OssOffice'; WingetId = 'JGraph.Draw'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*drawio*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssDigitalScholarZotero'; Name = 'Zotero (References)'; Category = 'OssOffice'; WingetId = 'DigitalScholar.Zotero'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Zotero*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssAppFlowyAppFlowy'; Name = 'AppFlowy (Notion Alternative)'; Category = 'OssOffice'; WingetId = 'AppFlowy.AppFlowy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AppFlowy*'; TechPack = $false },
+        # === Open source: media & graphics (from GitHub, checked in winget) ===
         [PSCustomObject]@{ Id = 'OssFlameshotFlameshot'; Name = 'Flameshot (Screenshots)'; Category = 'OssMedia'; WingetId = 'Flameshot.Flameshot'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Flameshot*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssNickeManarinScreenToGif'; Name = 'ScreenToGif'; Category = 'OssMedia'; WingetId = 'NickeManarin.ScreenToGif'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ScreenToGif*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssOBSProjectOBSStudio'; Name = 'OBS Studio'; Category = 'OssMedia'; WingetId = 'OBSProject.OBSStudio'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OBSStudio*'; TechPack = $false },
@@ -368,13 +743,16 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'OssKDEKdenlive'; Name = 'Kdenlive'; Category = 'OssMedia'; WingetId = 'KDE.Kdenlive'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Kdenlive*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssBlenderFoundationBlender'; Name = 'Blender'; Category = 'OssMedia'; WingetId = 'BlenderFoundation.Blender'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Blender*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssUpscaylUpscayl'; Name = 'Upscayl (AI Upscaler)'; Category = 'OssMedia'; WingetId = 'Upscayl.Upscayl'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Upscayl*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Osscalibrecalibre'; Name = 'calibre (eBooks)'; Category = 'OssMedia'; WingetId = 'calibre.calibre'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*calibre*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssJoplinJoplin'; Name = 'Joplin Notes'; Category = 'OssMedia'; WingetId = 'Joplin.Joplin'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*JoplinNotes*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssLogseqLogseq'; Name = 'Logseq'; Category = 'OssMedia'; WingetId = 'Logseq.Logseq'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Logseq*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssZettlrZettlr'; Name = 'Zettlr (Markdown)'; Category = 'OssMedia'; WingetId = 'Zettlr.Zettlr'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Zettlr*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssqBittorrentqBittorrent'; Name = 'qBittorrent'; Category = 'OssMedia'; WingetId = 'qBittorrent.qBittorrent'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*qBittorrent*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Ossytdlpytdlp'; Name = 'yt-dlp (Video Download CLI)'; Category = 'OssMedia'; WingetId = 'yt-dlp.yt-dlp'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ytdlp*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssGyanFFmpeg'; Name = 'FFmpeg'; Category = 'OssMedia'; WingetId = 'Gyan.FFmpeg'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FFmpeg*'; TechPack = $false }
+        [PSCustomObject]@{ Id = 'OssGyanFFmpeg'; Name = 'FFmpeg'; Category = 'OssMedia'; WingetId = 'Gyan.FFmpeg'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FFmpeg*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssPintaPinta'; Name = 'Pinta (Simple Paint)'; Category = 'OssMedia'; WingetId = 'Pinta.Pinta'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Pinta*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ossdarktabledarktable'; Name = 'darktable (RAW Photos)'; Category = 'OssMedia'; WingetId = 'darktable.darktable'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*darktable*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssRawTherapeeRawTherapee'; Name = 'RawTherapee'; Category = 'OssMedia'; WingetId = 'RawTherapee.RawTherapee'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*RawTherapee*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssXBMCFoundationKodi'; Name = 'Kodi (Media Center)'; Category = 'OssMedia'; WingetId = 'XBMCFoundation.Kodi'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Kodi*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssNikseSubtitleEdit'; Name = 'Subtitle Edit'; Category = 'OssMedia'; WingetId = 'Nikse.SubtitleEdit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SubtitleEdit*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssMusescoreMusescore'; Name = 'MuseScore (Sheet Music)'; Category = 'OssMedia'; WingetId = 'Musescore.Musescore'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MuseScore*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OssImageMagickImageMagick'; Name = 'ImageMagick'; Category = 'OssMedia'; WingetId = 'ImageMagick.ImageMagick'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ImageMagick*'; TechPack = $false }
     )
 }
 
@@ -740,7 +1118,7 @@ function ConvertTo-WinstallApp {
     $id = [string]$App._id
     $name = if ($App.name) { [string]$App.name } else { $id }
     $ver = if ($App.latestVersion) { [string]$App.latestVersion } elseif ($App.appVersion) { [string]$App.appVersion } else { '' }
-    $icon = if ($App.icon) { "$($script:WinstallApi)/icons/$([uri]::EscapeDataString([string]$App.icon))" } else { $null }
+    $icon = if ($App.icon) { "$($script:WinstallApi)/icons/$([uri]::EscapeDataString([string]$App.icon))" } else { Get-TfxAppIcon $id }
     $letter = if ($name.Trim()) { $name.Trim().Substring(0, 1).ToUpper() } else { '?' }
     [PSCustomObject]@{
         Id        = $id

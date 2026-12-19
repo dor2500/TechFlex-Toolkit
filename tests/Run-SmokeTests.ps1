@@ -108,7 +108,7 @@ $wsSample = '{"total":2,"data":[{"_id":"VideoLAN.VLC","name":"VLC media player",
 $wsCards = @(foreach ($a in $wsSample.data) { ConvertTo-WinstallApp $a })
 Assert-True ($wsCards[0].IconUrl -eq 'https://api.winstall.app/icons/VideoLAN.VLC.png' -and $wsCards[0].LetterVis -eq 'Collapsed' -and $wsCards[0].Desc -eq 'Plays everything.' -and $wsCards[1].IconUrl -eq $null -and $wsCards[1].Letter -eq 'N' -and $wsCards[1].LetterVis -eq 'Visible') 'winstall.app: API apps become cards with icons or letter tiles'
 $wsPackObj = ConvertTo-WinstallPack ('{"_id":"abc","name":"Essentials","description":"d","appCount":14,"apps":[{"_id":"Google.Chrome","name":"Chrome","icon":"Google.Chrome.png"},{"_id":"7zip.7zip","name":"7-Zip"}]}' | ConvertFrom-Json)
-Assert-True ($wsPackObj.AppCount -eq 14 -and @($wsPackObj.Apps).Count -eq 2 -and @($wsPackObj.Icons).Count -eq 1) 'winstall.app: community packs keep their apps and icons'
+Assert-True ($wsPackObj.AppCount -eq 14 -and @($wsPackObj.Apps).Count -eq 2 -and @($wsPackObj.Icons).Count -eq 2 -and @($wsPackObj.Apps)[1].IconUrl -eq (Get-TfxAppIcon '7zip.7zip')) 'winstall.app: community packs keep their apps and icons (TechFlex icon when winstall has none)'
 $wsPin = $wsCards[0].PSObject.Copy(); $wsPin | Add-Member PinVersion '3.0.20'
 $wsLine = Get-WinstallInstallLine -App $wsPin
 Assert-True ($wsLine -match '--id=VideoLAN\.VLC -e -v "3\.0\.20" --source winget' -and (Get-WinstallInstallLine -App $wsCards[0]) -notmatch ' -v ' -and @(Resolve-WinstallPackageIds -InputText $wsLine) -contains 'VideoLAN.VLC') 'winstall.app: install lines pin a chosen version and still parse'

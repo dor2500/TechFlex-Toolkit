@@ -82,7 +82,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 ## 🆕 What's New in v1.12.1
 
 - **12 colour themes:** Dark, Light, Midnight, Nord, Dracula, Forest, Ocean, Sunset, Rose, Paper, Mint and High contrast. Pick one from the theme button in the header; it is remembered.
-- **92 open-source tools from GitHub** in the Apps page side menu: *★ Recommended open source* (34 picks) plus system & disks, security & backup, dev & local AI, and office & media. Every ID was checked in winget.
+- **149 open-source tools from GitHub** in the Apps page side menu, in 8 clear groups plus *★ Recommended open source* (39 picks): system & disks, desktop & comfort, security & privacy, network/remote & backup, terminal & CLI, dev & local AI, office & documents, media & graphics. Every ID was checked in winget.
+- **Every app card has an icon and a one-line description** in Hebrew or English. In Hebrew the cards read right to left.
 - **The Rust edition is paused:** `TechFlex-Toolkit-Rust.exe` is no longer in the release or the ZIP. Its source stays in `rust-ui/`.
 - **TechFlex-Online.exe:** a small EXE that opens PowerShell and runs the short command. It is also in the portable ZIP.
 - **15 more ideas (#449-#463)** added to Pro Tools, now **582 tools**: auto-logon with the password kept as an LSA secret, pending servicing locks (pending.xml, RebootPending), delete a locked file at restart, NTFS health (MFT, USN journal, corruption events), RAM slots and dual-channel check, camera Frame Server restart, Wi-Fi drop reasons, busy `svchost` split into services, remote-support pre-flight, a temporary admin that deletes itself, and an SSL-inspection check. `sto-takeown` now backs up permissions first; `sto-dism-source` finds a matching ISO in `OfflineISOs` by itself.
