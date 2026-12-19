@@ -37,6 +37,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 | :---: | :---: |
 | ![English Network](docs/screenshots/en-network.png) | ![Hebrew Network](docs/screenshots/he-network.png) |
 
+| Pro Tools - Extended mode (EN) | כלי Pro - מצב מורחב (עברית) |
+| :---: | :---: |
+| ![Pro Tools](docs/screenshots/en-protools.png) | ![כלי Pro](docs/screenshots/he-protools.png) |
+
 | Pi Agent - AI (EN) | סוכן Pi - AI (עברית) |
 | :---: | :---: |
 | ![English Pi Agent](docs/screenshots/en-piagent.png) | ![Hebrew Pi Agent](docs/screenshots/he-piagent.png) |
@@ -66,6 +70,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 | ![IP Scanner](docs/screenshots/en-ipscanner.png) | ![סורק רשת](docs/screenshots/he-ipscanner.png) |
 
 ---
+
+## 🆕 What's New in v1.12.0: Extended mode with 570 Pro Tools
+
+- **Standard / Extended switch** in the title bar. Standard looks as before. Extended adds a **Pro Tools** page with **570 technician tools** in 12 categories: network, security, storage, hardware, Windows, updates and licensing, apps, Office, printers, domain and enterprise, backup and migration, lab and reports. The full list is in **[docs/PRO_TOOLS.md](docs/PRO_TOOLS.md)**.
+- Every tool is marked **READ** (only looks), **CHANGE** (TechFlex shows exactly what it will change and asks first) or **OPENS**. A **Dry-run** checkbox and a **Preview plan** button show the plan without changing anything. Tools whose output contains secrets (BitLocker keys, Wi-Fi keys, license keys) are marked ⚠️ and ask before showing them.
+- **Ctrl+K** search works in both modes, in English or Hebrew, by name, category or idea number. Also: **Enter** runs, **Ctrl+R** repeats the last tool, **Esc** cancels, **Ctrl+1..9** switches pages, **F5** refreshes.
+- **Suggested for this PC**: a quick read-only scan offers the tools that fit (low disk space, device errors, Defender off, pending restart, Fast Startup with long uptime, recent crashes). Also favorites, recent tools, and profiles (field tech / enterprise / lab).
+- Output can be copied as is, **copied with private details hidden** (names, IPs, MACs, emails, keys), or saved to a file.
+- **Pi Agent** can now run any of the **221 read-only Pro tools** by itself, with private details masked before they reach the model. It never gets change tools or sensitive tools. Pi also works with a **local AI server** (Ollama, LM Studio, llama.cpp, Jan) with no internet and no key.
+- **Command line** for RMM / Intune / scheduled tasks: `TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Json` (`-DryRun`, `-ProArgs "Name=value"`, `-ProList`).
+- Highlights: service tickets with time tracking and an HTML customer report, before/after report, QA sign-off before handing back a PC, rescue bundle before formatting, encrypted RDP/SSH pack and technician vault (AES-256), workflows that continue after a restart, Ventoy and autounattend templates, Wi-Fi export and import, privacy DNS (DoH) with undo, internal TLS certificates, crash alerts to Teams / Slack / Discord, a phone status page, plugins (`plugins\*.ps1`), and an "Analyze with TechFlex" Explorer right-click menu.
+- Language packs: any `languages\<code>.json` file is picked up by the language button.
+- **Honest status:** of the 448 ideas in the plan, 429 are built and 17 are partly built. The table at the end of [docs/PRO_TOOLS.md](docs/PRO_TOOLS.md) says what each partial one does. Two are not built: a native Rust check engine and a Linux live-USB edition.
 
 ## 🆕 What's New in v1.11.0
 

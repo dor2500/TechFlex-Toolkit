@@ -173,7 +173,7 @@ Assert-True ((Select-PiAgentDefaultModel -Models $piModels) -eq 'deepseek/deepse
 $piModels += [PSCustomObject]@{ Id = '~deepseek/deepseek-flash-latest'; Created = 50 }
 Assert-True ((Select-PiAgentDefaultModel -Models $piModels) -eq '~deepseek/deepseek-flash-latest') 'Pi Agent: the DeepSeek Flash "latest" alias wins when OpenRouter has it'
 $piProv = @(Get-PiAgentProviders)
-Assert-True (@($piProv | Where-Object { $_.Id -eq 'openrouter' -and $_.Available }).Count -eq 1 -and @($piProv | Where-Object { $_.Id -notin 'openrouter', 'claude', 'codex', 'gemini' }).Count -eq 0) 'Pi Agent: OpenRouter is always offered; only known CLIs are detected'
+Assert-True (@($piProv | Where-Object { $_.Id -eq 'openrouter' -and $_.Available }).Count -eq 1 -and @($piProv | Where-Object { $_.Id -notin 'openrouter', 'claude', 'codex', 'gemini', 'local' }).Count -eq 0) 'Pi Agent: OpenRouter is always offered; only known CLIs and local AI are detected'
 $piTranscript = ConvertTo-PiAgentTranscript -System 'SYS' -History @(@{ role = 'user'; content = 'hi' }, @{ role = 'assistant'; content = 'hello' }) -Prompt 'next'
 Assert-True ($piTranscript -match 'SYS' -and $piTranscript -match '\[assistant\]: hello' -and $piTranscript.TrimEnd().EndsWith('next')) 'Pi Agent: CLI transcript keeps the conversation and ends with the new prompt'
 
@@ -183,6 +183,21 @@ $piSys = Get-PiAgentSystemPrompt -Lang 'he'
 Assert-True ($piSys -match 'RUN: id1' -and $piSys -match '- speed:' -and $piSys -match 'Hebrew') 'Pi Agent: the system prompt lists the checks and the RUN format'
 $piSysOut = Invoke-PiAgentCheck -Id 'system'
 Assert-True ($piSysOut -match '^OS: ' -and $piSysOut -match 'RAM: ' -and (Invoke-PiAgentCheck -Id 'nope') -match 'Unknown') 'Pi Agent: the system check reads OS and RAM; unknown ids do nothing'
+
+# Pro Tools (Extended mode) catalog
+. (Join-Path $root 'modules\pro.ps1')
+$proAll = @(Get-TfxProFeatures)
+Assert-True ($proAll.Count -ge 560 -and @($script:TfxProLoadErrors).Count -eq 0) "Pro: catalog loads $($proAll.Count) tools with no load errors"
+Assert-True (@($proAll.Id | Sort-Object -Unique).Count -eq $proAll.Count) 'Pro: tool ids are unique'
+Assert-True (@($proAll | Where-Object { $_.Mode -eq 'change' -and -not $_.Plan }).Count -eq 0) 'Pro: every change tool has a plan'
+Assert-True (@($proAll | Where-Object { -not $_.He -or -not $_.En }).Count -eq 0) 'Pro: every tool has English and Hebrew names'
+$proPi = @(Get-TfxProPiList)
+Assert-True ($proPi.Count -gt 100 -and @($proPi | Where-Object { $_.Mode -ne 'read' -or $_.Sensitive -or $_.Params.Count }).Count -eq 0) 'Pro: Pi gets only read-only, non-sensitive tools'
+Assert-True ((Invoke-TfxPro -Id 'net-privacy-on' -DryRun) -match '^DRY-RUN') 'Pro: dry-run of a change tool only returns its plan'
+Assert-True ((@(Find-TfxPro -Query '#75').Id -contains 'net-privacy-on') -and @(Find-TfxPro -Query 'סוללה').Count -gt 0) 'Pro: search by idea number and in Hebrew'
+$red = ConvertTo-TfxRedacted 'mail a@b.com ip 10.1.2.3 mac 00-11-22-33-44-55'
+Assert-True ($red -notmatch 'a@b\.com|10\.1\.2\.3|00-11-22') 'Pro: redaction hides email, IP and MAC'
+Assert-True ((@(Get-PiAgentCheckRequest -Text 'RUN: sto-bloat, sec-wifi-key') -join ',') -eq 'sto-bloat') 'Pi Agent: Pro read tools allowed, sensitive tools refused'
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."

@@ -102,6 +102,20 @@ function Invoke-PiAgentProcess {
     return [PSCustomObject]@{ ExitCode = $p.ExitCode; StdOut = $outTask.Result; StdErr = $errTask.Result }
 }
 
+# Local AI (#23): an OpenAI-compatible server on this PC (Ollama, LM Studio, llama.cpp, Jan). No key, nothing leaves the PC.
+function Find-PiAgentLocalAi {
+    foreach ($u in 'http://127.0.0.1:11434', 'http://127.0.0.1:1234', 'http://127.0.0.1:8080', 'http://127.0.0.1:1337') {
+        try {
+            $req = [System.Net.HttpWebRequest]::Create("$u/v1/models"); $req.Timeout = 700; $req.ReadWriteTimeout = 1500; $req.Proxy = $null
+            $resp = $req.GetResponse(); $rd = [System.IO.StreamReader]::new($resp.GetResponseStream()); $j = $rd.ReadToEnd() | ConvertFrom-Json; $rd.Close(); $resp.Close()
+            $ids = @($j.data | ForEach-Object { [string]$_.id } | Where-Object { $_ })
+            if ($ids.Count) { return [PSCustomObject]@{ Url = $u; Models = $ids } }
+        }
+        catch { }
+    }
+    return $null
+}
+
 # Which agents can be used on this PC. Claude Code, Codex and Gemini appear only when installed and logged in.
 function Get-PiAgentProviders {
     $list = [System.Collections.Generic.List[psobject]]::new()
@@ -139,6 +153,8 @@ function Get-PiAgentProviders {
         $ok = [bool]($env:GEMINI_API_KEY -or $env:GOOGLE_API_KEY -or (Test-Path -LiteralPath (Join-Path $gdir 'oauth_creds.json')))
         $list.Add([PSCustomObject]@{ Id = 'gemini'; Name = 'Gemini CLI'; Path = $gemini; Available = $ok; Note = $(if ($ok) { 'logged in' } else { 'not logged in' }) })
     }
+    $local = Find-PiAgentLocalAi
+    if ($local) { $list.Add([PSCustomObject]@{ Id = 'local'; Name = 'Local AI (offline)'; Path = $local.Url; Available = $true; Note = "$($local.Models.Count) models" }) }
     return $list.ToArray()
 }
 
@@ -369,7 +385,14 @@ function Invoke-PiAgentChecks {
     $sb = [System.Text.StringBuilder]::new()
     foreach ($id in $Ids) {
         $sw = [Diagnostics.Stopwatch]::StartNew()
-        $out = try { Invoke-PiAgentCheck -Id $id } catch { "Check failed: $($_.Exception.Message)" }
+        $out = try {
+            if (-not $script:PiAgentChecks.Contains($id) -and (Get-Command Get-TfxProPiList -ErrorAction SilentlyContinue)) {
+                # Pro Tools (Extended mode): read-only, non-sensitive tools only. Private details are masked before they reach the model.
+                if (@(Get-TfxProPiList).Id -notcontains $id) { "Not allowed: $id" }
+                else { $o = ConvertTo-TfxRedacted (Invoke-TfxPro -Id $id); if ($o.Length -gt 6000) { $o.Substring(0, 6000) + "`n...(cut)" } else { $o } }
+            }
+            else { Invoke-PiAgentCheck -Id $id }
+        } catch { "Check failed: $($_.Exception.Message)" }
         [void]$sb.AppendLine("### $id ($([math]::Round($sw.Elapsed.TotalSeconds, 1)) s)").AppendLine($out).AppendLine()
     }
     return $sb.ToString().TrimEnd()
@@ -379,10 +402,11 @@ function Invoke-PiAgentChecks {
 function Get-PiAgentCheckRequest {
     param([string]$Text)
     $ids = [System.Collections.Generic.List[string]]::new()
-    foreach ($m in [regex]::Matches([string]$Text, '(?im)^\s*[`*]*RUN\s*:\s*([a-z_,\s]+?)[`*]*\s*$')) {
+    $pro = if (Get-Command Get-TfxProPiList -ErrorAction SilentlyContinue) { @(Get-TfxProPiList).Id } else { @() }
+    foreach ($m in [regex]::Matches([string]$Text, '(?im)^\s*[`*]*RUN\s*:\s*([a-z0-9_\-,\s]+?)[`*]*\s*$')) {
         foreach ($id in ($m.Groups[1].Value -split '[,\s]+')) {
             $id = $id.Trim().ToLowerInvariant()
-            if ($id -and $script:PiAgentChecks.Contains($id) -and -not $ids.Contains($id)) { $ids.Add($id) }
+            if ($id -and ($script:PiAgentChecks.Contains($id) -or $pro -contains $id) -and -not $ids.Contains($id)) { $ids.Add($id) }
         }
     }
     return @($ids | Select-Object -First 6)
@@ -399,6 +423,11 @@ function Get-PiAgentSystemPrompt {
     'You then get the results and may run more checks, up to 3 rounds in all. After that, explain what you found, the likely cause and the fix step by step. ' +
     'Ask the user only what the checks cannot tell you. Never claim results of a check you did not run. Do not use any other tools. Available checks:'
     foreach ($k in $script:PiAgentChecks.Keys) { $p += "`n- $k`: $($script:PiAgentChecks[$k])" }
+    if (Get-Command Get-TfxProPiList -ErrorAction SilentlyContinue) {
+        $p += "`n`nMore read-only checks from TechFlex Pro Tools (same RUN line; output has private details masked):"
+        foreach ($g in (Get-TfxProPiList | Group-Object Cat)) { $p += "`n[$($g.Name)] " + (($g.Group | ForEach-Object { "$($_.Id) ($($_.En))" }) -join '; ') }
+        $p += "`nFor fixes that change the PC, name the Pro tool id so the user can run it from Pro Tools (Ctrl+K); never claim you ran it."
+    }
     if ($Lang -eq 'he') { $p += "`n`nAnswer in Hebrew unless the user writes in another language. Keep the RUN line itself in English." }
     return $p
 }
@@ -479,6 +508,18 @@ function Invoke-PiAgentChat {
             if ($r.ExitCode -ne 0 -and -not $r.StdOut.Trim()) { throw "Gemini CLI: $($r.StdErr.Trim())" }
             return [PSCustomObject]@{ Text = $r.StdOut.Trim(); Model = $(if ($Model) { $Model } else { 'Gemini CLI' }) }
         }
+        'local' {
+            $l = Find-PiAgentLocalAi
+            if (-not $l) { throw 'No local AI server is running (Ollama, LM Studio, llama.cpp or Jan).' }
+            if (-not $Model) { $Model = $l.Models[0] }
+            $msgs = [System.Collections.Generic.List[object]]::new()
+            $msgs.Add(@{ role = 'system'; content = $system })
+            foreach ($t in @($History | Select-Object -Last 16)) { $msgs.Add(@{ role = [string]$t.role; content = [string]$t.content }) }
+            $msgs.Add(@{ role = 'user'; content = $Prompt })
+            $body = @{ model = $Model; messages = $msgs.ToArray(); stream = $false } | ConvertTo-Json -Depth 6
+            $resp = Invoke-PiAgentHttp -Uri "$($l.Url)/v1/chat/completions" -Method 'POST' -Body $body -TimeoutSec ([math]::Max($TimeoutSec, 600))
+            return [PSCustomObject]@{ Text = ([string]$resp.choices[0].message.content).Trim(); Model = "Local: $Model" }
+        }
         default { throw "Unknown provider: $Provider" }
     }
 }
@@ -490,6 +531,7 @@ function Get-PiAgentCliModels {
         'claude' { return @('', 'sonnet', 'opus', 'haiku') }
         'codex' { return @('') }
         'gemini' { return @('', 'gemini-2.5-pro', 'gemini-2.5-flash') }
+        'local' { $l = Find-PiAgentLocalAi; return @(if ($l) { $l.Models } else { '' }) }
         default { return @() }
     }
 }
@@ -510,6 +552,7 @@ function Start-PiAgentTerminal {
         'claude' { 'claude' + $(if ($Model) { ' --model ' + (& $q $Model) } else { '' }) }
         'codex' { 'codex' + $(if ($Model) { ' -m ' + (& $q $Model) } else { '' }) }
         'gemini' { 'gemini' + $(if ($Model) { ' -m ' + (& $q $Model) } else { '' }) }
+        'local' { if (Get-Command ollama -ErrorAction SilentlyContinue) { 'ollama run ' + (& $q $(if ($Model) { $Model } else { 'llama3.2' })) } else { throw 'The local AI server has no terminal of its own. Use the chat here.' } }
     }
     $old = $env:OPENROUTER_API_KEY
     try {

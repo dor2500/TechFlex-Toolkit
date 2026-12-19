@@ -3,8 +3,14 @@
 
 param(
     [switch]$SkipElevation,
-    [ValidateSet('', 'he', 'en')]
-    [string]$InitialLanguage = ''
+    [ValidatePattern('^[a-zA-Z\-]{0,8}$')]
+    [string]$InitialLanguage = '',
+    # Headless mode (#39): -Pro id[,id] [-ProArgs "Name=value;Name2=value"] [-DryRun] [-Json] runs Pro tools without the window.
+    [string]$Pro = '',
+    [string]$ProArgs = '',
+    [switch]$DryRun,
+    [switch]$Json,
+    [switch]$ProList
 )
 
 $ErrorActionPreference = 'Stop'
@@ -68,6 +74,26 @@ catch {
 . (Join-Path $script:ModulesDir 'toolbox.ps1')
 . (Join-Path $script:ModulesDir 'netscan.ps1')
 . (Join-Path $script:ModulesDir 'piagent.ps1')
+. (Join-Path $script:ModulesDir 'pro.ps1')
+
+if ($Pro -or $ProList) {
+    if ($ProList) {
+        $list = @(Get-TfxProFeatures | Select-Object Id, Cat, Mode, Sensitive, Refs, En, He, @{ n = 'Params'; e = { $_.Params -join ',' } })
+        if ($Json) { $list | ConvertTo-Json -Depth 3 } else { $list | Format-Table Id, Cat, Mode, En -AutoSize | Out-String -Width 220 }
+        return
+    }
+    $h = @{}
+    foreach ($pair in ($ProArgs -split ';')) { if ($pair -match '^\s*([^=]+?)\s*=(.*)$') { $h[$Matches[1]] = $Matches[2] } }
+    $isAdm = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    $results = foreach ($id in ($Pro -split '[,; ]+' | Where-Object { $_ })) {
+        $f = Get-TfxProFeatures | Where-Object Id -eq $id | Select-Object -First 1
+        $warn = if ($f -and $f.Mode -eq 'change' -and -not $isAdm -and -not $DryRun) { 'WARNING: not running as administrator; this change may fail.' } else { '' }
+        $out = Invoke-TfxPro -Id $id -DryRun:$DryRun -Arguments $h
+        [PSCustomObject]@{ Id = $id; Mode = $(if ($f) { $f.Mode } else { 'unknown' }); Computer = $env:COMPUTERNAME; Time = (Get-Date).ToString('s'); DryRun = [bool]$DryRun; Output = ("$warn`r`n$out").Trim() }
+    }
+    if ($Json) { ConvertTo-Json @($results) -Depth 3 } else { foreach ($r in $results) { "===== $($r.Id)"; $r.Output } }
+    return
+}
 
 # Auto-elevate to Administrator unless -SkipElevation is passed
 if (-not $SkipElevation -and -not (Test-IsAdmin)) {
@@ -109,10 +135,26 @@ Add-Type -AssemblyName WindowsFormsIntegration
 Add-Type -AssemblyName System.Drawing
 
 function Get-LocalizationStrings {
-    param([Parameter(Mandatory)][ValidateSet('en', 'he')][string]$Lang)
+    # Any languages\<code>.json works (community packs, #129); keys it lacks fall back to English.
+    param([Parameter(Mandatory)][string]$Lang)
     $path = Join-Path $script:LangDir "$Lang.json"
-    $raw = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
-    return $raw | ConvertFrom-Json
+    if (-not (Test-Path -LiteralPath $path)) { $path = Join-Path $script:LangDir 'en.json' }
+    $obj = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+    if ($Lang -ne 'en') {
+        $en = [System.IO.File]::ReadAllText((Join-Path $script:LangDir 'en.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+        foreach ($p in $en.PSObject.Properties) { if ($null -eq $obj.PSObject.Properties[$p.Name]) { $obj | Add-Member -NotePropertyName $p.Name -NotePropertyValue $p.Value } }
+    }
+    return $obj
+}
+
+function Get-TechFlexLanguages {
+    @(Get-ChildItem -LiteralPath $script:LangDir -Filter '*.json' | ForEach-Object { $_.BaseName } | Sort-Object { if ($_ -eq 'he') { 0 } elseif ($_ -eq 'en') { 1 } else { 2 } }, { $_ })
+}
+
+function Test-TechFlexRtl {
+    param([string]$Lang, $Strings)
+    if ($Strings -and $null -ne $Strings.PSObject.Properties['_rtl']) { return [bool]$Strings._rtl }
+    return $Lang -in 'he', 'ar', 'fa', 'ur', 'yi'
 }
 
 $script:MainWindowXaml = @'
@@ -802,6 +844,12 @@ $script:MainWindowXaml = @'
                             <TextBlock x:Name="TxtNavPiAgent" Text="Pi Agent (AI)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
+                    <Button x:Name="NavBtnPro" Style="{StaticResource NavButton}" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE721;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavPro" Text="Pro Tools" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
                     <TextBlock x:Name="TxtNavGrpDeploy" Text="INSTALL &amp; DEPLOY" Style="{StaticResource NavGroupHeader}" Margin="10,16,0,6"/>
                     <Button x:Name="NavBtnSoftware" Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
@@ -906,6 +954,12 @@ $script:MainWindowXaml = @'
                             <TextBlock x:Name="TxtNetworkBadge" Text="ONLINE" FontSize="11.5" FontWeight="SemiBold" Foreground="#DCFCE7" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
+                    <Button x:Name="BtnModeToggle" Style="{StaticResource PillButton}" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtModeToggle" Text="Standard" FontSize="12" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="BtnThemeToggle" Style="{StaticResource PillButton}" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="IconThemeToggle" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
@@ -2637,6 +2691,82 @@ $script:MainWindowXaml = @'
                         </Grid>
                     </Grid>
                 </Border>
+
+                <!-- PAGE 15: PRO TOOLS (Extended mode, Ctrl+K) -->
+                <Border x:Name="PagePro" Style="{StaticResource PageSurface}" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock x:Name="TxtProHeader" Text="Pro Tools" FontSize="23" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TxtProSubheader" Text="" FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Grid Grid.Row="1" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="190"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtProSearch" Grid.Column="0" Height="36" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="10,5" FontSize="13" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="CmbProCat" Grid.Column="1" Margin="0,0,8,0" VerticalContentAlignment="Center"/>
+                            <ComboBox x:Name="CmbProProfile" Grid.Column="2" Margin="0,0,8,0" VerticalContentAlignment="Center"/>
+                            <CheckBox x:Name="ChkProDryRun" Grid.Column="3" Content="Dry-run" VerticalAlignment="Center"/>
+                        </Grid>
+                        <StackPanel Grid.Row="2" Margin="0,0,0,6">
+                            <WrapPanel x:Name="PanelProSuggest" Margin="0,0,0,4"/>
+                            <WrapPanel x:Name="PanelProFav"/>
+                        </StackPanel>
+                        <Grid Grid.Row="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Margin="0,0,10,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtProCount" Grid.Row="0" Text="" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="2,0,0,4"/>
+                                <ListBox x:Name="LstPro" Grid.Row="1" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"/>
+                            </Grid>
+                            <Grid Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock x:Name="TxtProTitle" Text="" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="TxtProMeta" Text="" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                        <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                                            <TextBlock x:Name="TxtProPlan" Text="" FontSize="11.5" FontFamily="Consolas" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" FlowDirection="LeftToRight"/>
+                                        </ScrollViewer>
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel x:Name="PanelProParams" Grid.Row="1" Margin="0,0,0,4"/>
+                                <WrapPanel Grid.Row="2" Margin="0,0,0,8">
+                                    <Button x:Name="BtnProRun" Style="{StaticResource AccentButton}" Content="Run" Padding="16,7" Margin="0,0,6,4"/>
+                                    <Button x:Name="BtnProPreview" Style="{StaticResource FluentButton}" Content="Preview" Padding="12,7" Margin="0,0,6,4"/>
+                                    <Button x:Name="BtnProCancel" Style="{StaticResource FluentButton}" Content="Cancel" Padding="12,7" Margin="0,0,6,4" IsEnabled="False"/>
+                                    <Button x:Name="BtnProFav" Style="{StaticResource FluentButton}" Content="Favorite" Padding="12,7" Margin="0,0,6,4"/>
+                                    <Button x:Name="BtnProCopy" Style="{StaticResource FluentButton}" Content="Copy" Padding="12,7" Margin="0,0,6,4"/>
+                                    <Button x:Name="BtnProCopyRedacted" Style="{StaticResource FluentButton}" Content="Copy (private hidden)" Padding="12,7" Margin="0,0,6,4"/>
+                                    <Button x:Name="BtnProSave" Style="{StaticResource FluentButton}" Content="Save" Padding="12,7" Margin="0,0,0,4"/>
+                                </WrapPanel>
+                                <Border Grid.Row="3" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="4">
+                                    <TextBox x:Name="TxtProOut" IsReadOnly="True" TextWrapping="NoWrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="Transparent" Foreground="{DynamicResource TextPrimary}" BorderThickness="0" Padding="8,6" FontSize="12" FontFamily="Consolas" FlowDirection="LeftToRight"/>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Border>
             </Grid>
 
         <!-- LIVE CONSOLE / LOG PANEL -->
@@ -2729,7 +2859,9 @@ function Start-TechFlexGui {
     $controls = @{}
     foreach ($name in @(
         'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'BtnRemoteTabRustDesk', 'TxtRemoteTabRustDesk', 'BtnRemoteInstall', 'TxtRemoteInstall', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'BtnRemoteFull', 'TxtRemoteFull', 'PanelRemoteIdle', 'BtnRemoteStart', 'TxtRemoteStart', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
-        'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle',
+        'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle', 'BtnModeToggle', 'TxtModeToggle',
+        'NavBtnPro', 'TxtNavPro', 'PagePro', 'TxtProHeader', 'TxtProSubheader', 'TxtProSearch', 'CmbProCat', 'CmbProProfile', 'ChkProDryRun', 'PanelProSuggest', 'PanelProFav', 'TxtProCount', 'LstPro',
+        'TxtProTitle', 'TxtProMeta', 'TxtProPlan', 'PanelProParams', 'BtnProRun', 'BtnProPreview', 'BtnProCancel', 'BtnProFav', 'BtnProCopy', 'BtnProCopyRedacted', 'BtnProSave', 'TxtProOut',
         'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
         'LblMAC', 'ValMAC', 'BtnCopyMAC', 'BtnRefreshAll3',
@@ -2844,15 +2976,15 @@ function Start-TechFlexGui {
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 140 } else { 250 })) }
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox, $controls.PagePiAgent)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
             $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
         }
         # Breadcrumb: "<group> > <page>" in the title bar
-        $grp = if ($Index -in 0, 1, 11, 12, 13) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
-        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavRemote, $controls.TxtNavToolbox, $controls.TxtNavPiAgent)
+        $grp = if ($Index -in 0, 1, 11, 12, 13, 14) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
+        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavRemote, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro)
         if ($controls.TxtPageTitle) {
             $g = "$($grp.Text)"
             $controls.TxtPageGroup.Text = if ($g.Length -gt 1) { $g.Substring(0, 1) + $g.Substring(1).ToLowerInvariant() } else { $g }
@@ -3126,7 +3258,7 @@ function Start-TechFlexGui {
         $s = Get-LocalizationStrings -Lang $Lang
         $state.Strings = $s
 
-        $controls.RootGrid.FlowDirection = if ($Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' }
+        $controls.RootGrid.FlowDirection = if (Test-TechFlexRtl $Lang $s) { 'RightToLeft' } else { 'LeftToRight' }
         $controls.TxtConsole.FlowDirection = 'LeftToRight'
         $window.UpdateLayout()
 
@@ -3223,6 +3355,7 @@ function Start-TechFlexGui {
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
         if ($state.ActivePage -eq 12) { & $refreshToolbox }
         $controls.TxtPiHeader.Text = $s.PiHeader
+        if ($proApplyLang) { & $proApplyLang }
         $controls.TxtPiSubheader.Text = $s.PiSubheader
         $controls.LblPiProvider.Text = $s.PiProvider
         $controls.LblPiModel.Text = $s.PiModel
@@ -4484,7 +4617,9 @@ function Start-TechFlexGui {
         & $applyTheme $nextTheme
     })
     $controls.BtnLangToggle.Add_Click({
-        $next = if ($state.Lang -eq 'he') { 'en' } else { 'he' }
+        $langs = @(Get-TechFlexLanguages)
+        $i = [array]::IndexOf($langs, $state.Lang)
+        $next = $langs[($i + 1) % $langs.Count]
         & $applyLanguage $next
     })
     foreach ($b in @($controls.BtnRefreshAll1, $controls.BtnRefreshAll2, $controls.BtnRefreshAll3, $controls.BtnRefreshAll4)) {
@@ -6006,6 +6141,7 @@ function Start-TechFlexGui {
         $bg.AddScript({
             param($m, $work, $a)
             . (Join-Path $m 'piagent.ps1')
+            try { . (Join-Path $m 'pro.ps1') } catch { }
             try { & ([scriptblock]::Create($work)) $a } catch { @{ PiError = $_.Exception.Message } }
         }).AddArgument($script:ModulesDir).AddArgument($Work.ToString()).AddArgument($WorkArgs) | Out-Null
         $t = [System.Windows.Threading.DispatcherTimer]::new()
@@ -6079,7 +6215,7 @@ function Start-TechFlexGui {
         foreach ($p in $state.Pi.Providers) {
             if (-not $p.Available) { continue }
             $ci = [System.Windows.Controls.ComboBoxItem]::new()
-            $ci.Content = if ($p.Id -eq 'openrouter') { $s.PiProvOpenRouter } else { "$($p.Name) ($($s.PiStLoggedIn))" }
+            $ci.Content = if ($p.Id -eq 'openrouter') { $s.PiProvOpenRouter } elseif ($p.Id -eq 'local') { "$($p.Name) - $($p.Note)" } else { "$($p.Name) ($($s.PiStLoggedIn))" }
             $ci.Tag = $p.Id
             $controls.CmbPiProvider.Items.Add($ci) | Out-Null
             if ($p.Id -eq $cur) { $controls.CmbPiProvider.SelectedItem = $ci }
@@ -6277,6 +6413,416 @@ function Start-TechFlexGui {
     })
     # Remember the chosen provider / model (and the key, if "Remember" is on) when the window closes.
     $window.Add_Closing({ try { if ($state.Pi.Opened) { & $piSaveCfg } } catch { } })
+
+    # ---------- Pro Tools page, Standard / Extended mode, Ctrl+K palette (#114, #115, #119, #121, #124, #135, #140, #165) ----------
+    $state.Pro = @{ Ui = $null; Busy = $false; PS = $null; Timer = $null; Last = $null; Sel = $null; Boxes = @{}; Suggest = @(); SuggestDone = $false; Suppress = $false; RunStart = $null }
+    $proUiPath = Join-Path (Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit') 'ui.json'
+    $state.Pro.Ui = @{ Mode = 'Standard'; Profile = 'all'; Favorites = @(); Recent = @() }
+    try {
+        if (Test-Path -LiteralPath $proUiPath) {
+            $j = [System.IO.File]::ReadAllText($proUiPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+            if ($j.Mode) { $state.Pro.Ui.Mode = [string]$j.Mode }
+            if ($j.Profile) { $state.Pro.Ui.Profile = [string]$j.Profile }
+            if ($j.Favorites) { $state.Pro.Ui.Favorites = @($j.Favorites | ForEach-Object { [string]$_ }) }
+            if ($j.Recent) { $state.Pro.Ui.Recent = @($j.Recent | ForEach-Object { [string]$_ }) }
+        }
+    }
+    catch { }
+    # A new session log, so "save workflow" (lab-flow-save) picks up only this session's actions.
+    try { Remove-Item -LiteralPath (Join-Path (Get-TfxStateDir) 'session-actions.log') -Force -ErrorAction SilentlyContinue } catch { }
+
+    $proSaveUi = {
+        try {
+            $d = Split-Path -Parent $proUiPath
+            if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
+            [System.IO.File]::WriteAllText($proUiPath, ($state.Pro.Ui | ConvertTo-Json -Depth 3), [System.Text.UTF8Encoding]::new($false))
+        }
+        catch { }
+    }
+    $proProfiles = [ordered]@{
+        all        = @()
+        field      = @('network', 'hardware', 'system', 'storage', 'print', 'office', 'apps')
+        enterprise = @('enterprise', 'security', 'updates', 'apps', 'network', 'backup', 'office')
+        lab        = @('lab', 'hardware', 'storage', 'backup', 'system', 'security')
+    }
+    $proName = { param($f) if ($state.Lang -eq 'he') { $f.He } else { $f.En } }
+    $proModeText = {
+        param($f)
+        $s = $state.Strings
+        $m = switch ($f.Mode) { 'change' { $s.ProModeChange } 'launch' { $s.ProModeLaunch } default { $s.ProModeRead } }
+        if ($f.Sensitive) { $m += " | $($s.ProSensitive)" }
+        $m
+    }
+
+    $proApplyMode = {
+        $s = $state.Strings
+        $ext = $state.Pro.Ui.Mode -eq 'Extended'
+        $controls.NavBtnPro.Visibility = if ($ext) { 'Visible' } else { 'Collapsed' }
+        if ($s) {
+            $controls.TxtModeToggle.Text = if ($ext) { $s.ModeExtended } else { $s.ModeStandard }
+            $controls.BtnModeToggle.ToolTip = $s.ModeHint
+        }
+    }
+
+    $proRenderFav = {
+        $s = $state.Strings
+        $controls.PanelProFav.Children.Clear()
+        $make = {
+            param([string]$Label, [string[]]$Ids)
+            if (-not $Ids -or $Ids.Count -eq 0) { return }
+            $t = [System.Windows.Controls.TextBlock]::new(); $t.Text = $Label; $t.VerticalAlignment = 'Center'; $t.Margin = [System.Windows.Thickness]::new(0, 0, 8, 4); $t.FontSize = 11.5
+            $t.SetResourceReference([System.Windows.Controls.TextBlock]::ForegroundProperty, 'TextMuted')
+            $controls.PanelProFav.Children.Add($t) | Out-Null
+            foreach ($id in $Ids) {
+                $f = Get-TfxProFeatures | Where-Object Id -eq $id | Select-Object -First 1
+                if (-not $f) { continue }
+                $b = [System.Windows.Controls.Button]::new(); $b.Style = $window.FindResource('FluentButton')
+                $b.Content = & $proName $f; $b.Tag = $id; $b.Padding = [System.Windows.Thickness]::new(10, 3, 10, 3); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 4); $b.FontSize = 11.5
+                $b.ToolTip = $id
+                $b.Add_Click({ param($sender, $e) & $proSelect ([string]$sender.Tag) })
+                $controls.PanelProFav.Children.Add($b) | Out-Null
+            }
+        }
+        & $make $s.ProFavorites @($state.Pro.Ui.Favorites | Select-Object -First 8)
+        & $make $s.ProRecent @($state.Pro.Ui.Recent | Where-Object { $_ -notin $state.Pro.Ui.Favorites } | Select-Object -First 5)
+    }
+
+    $proRenderSuggest = {
+        $s = $state.Strings
+        $controls.PanelProSuggest.Children.Clear()
+        if (-not $state.Pro.Suggest -or $state.Pro.Suggest.Count -eq 0) { return }
+        $t = [System.Windows.Controls.TextBlock]::new(); $t.Text = $s.ProSuggested; $t.VerticalAlignment = 'Center'; $t.Margin = [System.Windows.Thickness]::new(0, 0, 8, 4); $t.FontSize = 11.5; $t.FontWeight = 'SemiBold'
+        $t.SetResourceReference([System.Windows.Controls.TextBlock]::ForegroundProperty, 'AccentBrush')
+        $controls.PanelProSuggest.Children.Add($t) | Out-Null
+        foreach ($sg in $state.Pro.Suggest) {
+            $f = Get-TfxProFeatures | Where-Object Id -eq $sg.Id | Select-Object -First 1
+            if (-not $f) { continue }
+            $b = [System.Windows.Controls.Button]::new(); $b.Style = $window.FindResource('AccentButton')
+            $b.Content = & $proName $f; $b.Tag = $sg.Id; $b.ToolTip = $sg.Why
+            $b.Padding = [System.Windows.Thickness]::new(10, 3, 10, 3); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 4); $b.FontSize = 11.5
+            $b.Add_Click({ param($sender, $e) & $proSelect ([string]$sender.Tag) })
+            $controls.PanelProSuggest.Children.Add($b) | Out-Null
+        }
+    }
+
+    $proRefresh = {
+        if ($state.Pro.Suppress) { return }
+        $s = $state.Strings
+        $q = $controls.TxtProSearch.Text
+        $cat = if ($controls.CmbProCat.SelectedItem) { [string]$controls.CmbProCat.SelectedItem.Tag } else { '' }
+        $cats = $proProfiles[$state.Pro.Ui.Profile]
+        $list = @(Find-TfxPro -Query $q | Where-Object { (-not $cat -or $_.Cat -eq $cat) -and (-not $cats -or $cats.Count -eq 0 -or $_.Cat -in $cats) })
+        $bc = [System.Windows.Media.BrushConverter]::new()
+        $controls.LstPro.Items.Clear()
+        foreach ($f in $list) {
+            $row = [System.Windows.Controls.StackPanel]::new(); $row.Orientation = 'Horizontal'
+            $badge = [System.Windows.Controls.Border]::new(); $badge.CornerRadius = [System.Windows.CornerRadius]::new(4); $badge.Padding = [System.Windows.Thickness]::new(5, 0, 5, 0); $badge.Margin = [System.Windows.Thickness]::new(0, 2, 8, 2); $badge.MinWidth = 54
+            $badge.Background = $bc.ConvertFromString($(switch ($f.Mode) { 'change' { '#7C2D12' } 'launch' { '#1E3A8A' } default { '#14532D' } }))
+            $bt = [System.Windows.Controls.TextBlock]::new(); $bt.FontSize = 10; $bt.FontWeight = 'SemiBold'; $bt.Foreground = $bc.ConvertFromString('#F8FAFC'); $bt.HorizontalAlignment = 'Center'
+            $bt.Text = switch ($f.Mode) { 'change' { $s.ProModeChange } 'launch' { $s.ProModeLaunch } default { $s.ProModeRead } }
+            $badge.Child = $bt
+            $tx = [System.Windows.Controls.TextBlock]::new(); $tx.Text = (& $proName $f) + $(if ($f.Sensitive) { '  ' + [char]0x26A0 } else { '' }); $tx.FontSize = 12.5; $tx.TextTrimming = 'CharacterEllipsis'; $tx.VerticalAlignment = 'Center'
+            $row.Children.Add($badge) | Out-Null; $row.Children.Add($tx) | Out-Null
+            $li = [System.Windows.Controls.ListBoxItem]::new(); $li.Content = $row; $li.Tag = $f.Id; $li.ToolTip = "$($f.Id)  |  $($script:TfxProCats[$f.Cat].En)"
+            if ($state.Pro.Ui.Favorites -contains $f.Id) { $tx.FontWeight = 'SemiBold' }
+            $controls.LstPro.Items.Add($li) | Out-Null
+            if ($state.Pro.Sel -and $f.Id -eq $state.Pro.Sel.Id) { $controls.LstPro.SelectedItem = $li }
+        }
+        $controls.TxtProCount.Text = [string]::Format($s.ProCount, $list.Count, @(Get-TfxProFeatures).Count)
+    }
+
+    $proShow = {
+        param($f)
+        $s = $state.Strings
+        $state.Pro.Sel = $f
+        $controls.PanelProParams.Children.Clear()
+        $state.Pro.Boxes = @{}
+        if (-not $f) { $controls.TxtProTitle.Text = $s.ProNoSelection; $controls.TxtProMeta.Text = ''; $controls.TxtProPlan.Text = ''; return }
+        $controls.TxtProTitle.Text = & $proName $f
+        $catName = if ($state.Lang -eq 'he') { $script:TfxProCats[$f.Cat].He } else { $script:TfxProCats[$f.Cat].En }
+        $controls.TxtProMeta.Text = "$(& $proModeText $f)  |  $catName  |  $($f.Id)$(if ($f.Refs) { "  |  #$($f.Refs -replace ',', ' #')" })"
+        $controls.TxtProPlan.Text = if ($f.Mode -eq 'change') { "$($s.ProPlanLabel)`r`n$($f.Plan)" } elseif ($f.Sensitive) { $s.ProSensitiveWarn } else { $s.ProReadNote }
+        $controls.BtnProPreview.IsEnabled = $f.Mode -eq 'change'
+        $controls.BtnProFav.Content = if ($state.Pro.Ui.Favorites -contains $f.Id) { $s.ProFavRemove } else { $s.ProFavAdd }
+        foreach ($p in $f.Params) {
+            $g = [System.Windows.Controls.Grid]::new(); $g.Margin = [System.Windows.Thickness]::new(0, 0, 0, 4)
+            $c1 = [System.Windows.Controls.ColumnDefinition]::new(); $c1.Width = [System.Windows.GridLength]::new(130)
+            $g.ColumnDefinitions.Add($c1); $g.ColumnDefinitions.Add([System.Windows.Controls.ColumnDefinition]::new())
+            $l = [System.Windows.Controls.TextBlock]::new(); $l.Text = $p; $l.VerticalAlignment = 'Center'; $l.FontSize = 12
+            $secret = $p -match 'Pass|Secret|Key$'
+            $box = if ($secret) { [System.Windows.Controls.PasswordBox]::new() } else { [System.Windows.Controls.TextBox]::new() }
+            $box.Height = 30; $box.FlowDirection = 'LeftToRight'; $box.Padding = [System.Windows.Thickness]::new(6, 3, 6, 3)
+            $box.SetResourceReference([System.Windows.Controls.Control]::BackgroundProperty, 'BgInput')
+            $box.SetResourceReference([System.Windows.Controls.Control]::ForegroundProperty, 'TextPrimary')
+            $box.SetResourceReference([System.Windows.Controls.Control]::BorderBrushProperty, 'BorderBrushSubtle')
+            if (-not $secret -and $state.Pro.Last -and $state.Pro.Last.Id -eq $f.Id -and $state.Pro.Last.Args.ContainsKey($p)) { $box.Text = [string]$state.Pro.Last.Args[$p] }
+            [System.Windows.Controls.Grid]::SetColumn($box, 1)
+            $g.Children.Add($l) | Out-Null; $g.Children.Add($box) | Out-Null
+            $controls.PanelProParams.Children.Add($g) | Out-Null
+            $state.Pro.Boxes[$p] = $box
+        }
+    }
+
+    $proSelect = {
+        param([string]$Id)
+        $f = Get-TfxProFeatures | Where-Object Id -eq $Id | Select-Object -First 1
+        if (-not $f) { return }
+        & $proOpen
+        foreach ($it in $controls.LstPro.Items) { if ($it.Tag -eq $Id) { $controls.LstPro.SelectedItem = $it; $controls.LstPro.ScrollIntoView($it); break } }
+        if (-not $state.Pro.Sel -or $state.Pro.Sel.Id -ne $Id) { & $proShow $f }
+    }
+
+    $proCollectArgs = {
+        $h = @{}
+        foreach ($k in $state.Pro.Boxes.Keys) {
+            $b = $state.Pro.Boxes[$k]
+            $v = if ($b -is [System.Windows.Controls.PasswordBox]) { $b.Password } else { $b.Text.Trim() }
+            if ($v) { $h[$k] = $v }
+        }
+        $h
+    }
+
+    $proSetBusy = {
+        param([bool]$Busy)
+        $state.Pro.Busy = $Busy
+        $controls.BtnProRun.IsEnabled = -not $Busy
+        $controls.BtnProPreview.IsEnabled = (-not $Busy) -and $state.Pro.Sel -and $state.Pro.Sel.Mode -eq 'change'
+        $controls.BtnProCancel.IsEnabled = $Busy
+    }
+
+    $proRun = {
+        param([string]$Id, [bool]$Dry, [hashtable]$ArgsH)
+        $s = $state.Strings
+        if ($state.Pro.Busy) { & $writeLog $s.ProBusy 'WARN'; return }
+        $f = Get-TfxProFeatures | Where-Object Id -eq $Id | Select-Object -First 1
+        if (-not $f) { return }
+        if (-not $ArgsH) { $ArgsH = @{} }
+        $missing = @($f.Params | Where-Object { -not $ArgsH.ContainsKey($_) })
+        if ($missing.Count -gt 0 -and $f.Mode -ne 'read' -and -not $Dry) {
+            $r = [System.Windows.MessageBox]::Show(([string]::Format($s.ProParamsMissing, ($missing -join ', '))), $s.AppTitle, 'YesNo', 'Question')
+            if ($r -ne 'Yes') { return }
+        }
+        if ($f.Mode -eq 'change' -and -not $Dry) {
+            $msg = "$($s.ProConfirm)`r`n`r`n$($f.Plan)"
+            if ($f.Sensitive) { $msg += "`r`n`r`n$($s.ProSensitiveWarn)" }
+            if ([System.Windows.MessageBox]::Show($msg, "$($s.AppTitle) - $(& $proName $f)", 'YesNo', 'Warning') -ne 'Yes') { return }
+        }
+        elseif ($f.Sensitive -and -not $Dry) {
+            if ([System.Windows.MessageBox]::Show($s.ProSensitiveWarn, $s.AppTitle, 'OKCancel', 'Warning') -ne 'OK') { return }
+        }
+        $state.Pro.Last = @{ Id = $Id; Dry = $Dry; Args = $ArgsH }
+        $state.Pro.Ui.Recent = @(@($Id) + @($state.Pro.Ui.Recent | Where-Object { $_ -ne $Id }) | Select-Object -First 12)
+        & $proSaveUi
+        & $proRenderFav
+        & $proSetBusy $true
+        $controls.TxtProOut.Text = [string]::Format($s.ProRunning, (& $proName $f)) + $(if ($Dry) { "  [$($s.ProDryRunTag)]" } else { '' })
+        & $writeLog ("Pro: " + [string]::Format($s.ProRunning, $Id)) 'INFO'
+        $bg = [powershell]::Create()
+        $bg.AddScript({
+            param($m, $id, $dry, $a)
+            . (Join-Path $m 'pro.ps1')
+            try { Invoke-TfxPro -Id $id -DryRun:$dry -Arguments $a } catch { "ERROR: $($_.Exception.Message)" }
+        }).AddArgument($script:ModulesDir).AddArgument($Id).AddArgument($Dry).AddArgument($ArgsH) | Out-Null
+        $state.Pro.PS = $bg
+        $state.Pro.RunStart = Get-Date
+        $t = [System.Windows.Threading.DispatcherTimer]::new()
+        $t.Interval = [TimeSpan]::FromMilliseconds(200)
+        $t.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke(); Id = $Id; Sens = [bool]$f.Sensitive }
+        $state.Pro.Timer = $t
+        $t.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            $s = $state.Strings
+            if (-not $tg.Handle.IsCompleted) {
+                $sec = [int]((Get-Date) - $state.Pro.RunStart).TotalSeconds
+                if ($sec -gt 0 -and $controls.TxtProOut.Text -notmatch "`n") { $controls.TxtProOut.Text = ($controls.TxtProOut.Text -replace '\s+\(\d+ s\)$', '') + " ($sec s)" }
+                return
+            }
+            $sender.Stop()
+            $txt = ''
+            try { $txt = (@($tg.PS.EndInvoke($tg.Handle)) | ForEach-Object { "$_" }) -join "`r`n" }
+            catch { $txt = if ($state.Pro.Cancelled) { '' } else { "ERROR: $($_.Exception.Message)" } }
+            try { $tg.PS.Dispose() } catch { }
+            $state.Pro.PS = $null
+            if ($state.Pro.Cancelled) { $txt = "$txt`r`n$($s.ProCancelled)".Trim(); $state.Pro.Cancelled = $false }
+            $controls.TxtProOut.Text = $txt
+            & $proSetBusy $false
+            & $writeLog ("Pro: " + [string]::Format($s.ProDone, $tg.Id)) $(if ($txt -match '^ERROR:') { 'ERR' } else { 'OK' })
+        })
+        $t.Start()
+    }
+
+    $proCancel = {
+        if (-not $state.Pro.Busy -or -not $state.Pro.PS) { return }
+        $state.Pro.Cancelled = $true
+        try { $state.Pro.PS.BeginStop($null, $null) | Out-Null } catch { }
+        & $writeLog $state.Strings.ProCancelled 'WARN'
+    }
+
+    $proSuggestScan = {
+        # Background read-only sampling at first open (#115, #131): a few cheap signals that point at a Pro tool.
+        $bg = [powershell]::Create()
+        $bg.AddScript({
+            $out = [System.Collections.Generic.List[object]]::new()
+            try { $c = Get-Volume -DriveLetter C -ErrorAction Stop; if ($c.SizeRemaining / $c.Size -lt 0.15) { $out.Add(@{ Id = 'sto-bloat'; Why = "C: $([math]::Round($c.SizeRemaining / 1GB, 1)) GB free" }) } } catch { }
+            try { if (@(Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object ConfigManagerErrorCode).Count) { $out.Add(@{ Id = 'hw-pnp-errors'; Why = 'Device Manager errors' }) } } catch { }
+            try { $d = Get-MpComputerStatus -ErrorAction Stop; if (-not $d.RealTimeProtectionEnabled -or $d.AntivirusSignatureAge -gt 3) { $out.Add(@{ Id = 'sec-defender'; Why = 'Defender off or out of date' }) } } catch { }
+            try {
+                $os = Get-CimInstance Win32_OperatingSystem
+                $hb = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -ErrorAction SilentlyContinue).HiberbootEnabled
+                if (((Get-Date) - $os.LastBootUpTime).TotalDays -gt 14 -and $hb -eq 1) { $out.Add(@{ Id = 'hw-faststartup'; Why = 'Kernel uptime over 14 days with Fast Startup on' }) }
+                if ($os.FreePhysicalMemory / $os.TotalVisibleMemorySize -lt 0.1) { $out.Add(@{ Id = 'hw-leaks'; Why = 'RAM over 90% used' }) }
+            }
+            catch { }
+            if ((Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')) { $out.Add(@{ Id = 'sys-reboots'; Why = 'Restart pending' }) }
+            try { if (@(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 41, 1001; StartTime = (Get-Date).AddDays(-7) } -MaxEvents 3 -ErrorAction Stop).Count) { $out.Add(@{ Id = 'sys-dumps'; Why = 'Crash or power loss in the last 7 days' }) } } catch { }
+            , $out.ToArray()
+        }) | Out-Null
+        $t = [System.Windows.Threading.DispatcherTimer]::new()
+        $t.Interval = [TimeSpan]::FromMilliseconds(300)
+        $t.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke() }
+        $t.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            if (-not $tg.Handle.IsCompleted) { return }
+            $sender.Stop()
+            try { $state.Pro.Suggest = @($tg.PS.EndInvoke($tg.Handle) | ForEach-Object { $_ }) } catch { $state.Pro.Suggest = @() }
+            $tg.PS.Dispose()
+            & $proRenderSuggest
+        })
+        $t.Start()
+    }
+
+    $proOpen = {
+        & $setNavHighlight 14
+        if (-not $state.Pro.SuggestDone) { $state.Pro.SuggestDone = $true; & $proSuggestScan }
+        if ($controls.LstPro.Items.Count -eq 0) { & $proRefresh }
+    }
+
+    $proApplyLang = {
+        $s = $state.Strings
+        $state.Pro.Suppress = $true
+        $controls.TxtNavPro.Text = $s.ProNav
+        $controls.TxtProHeader.Text = $s.ProHeader
+        $controls.TxtProSubheader.Text = $s.ProSubheader
+        $controls.TxtProSearch.ToolTip = $s.ProSearchHint
+        $controls.ChkProDryRun.Content = $s.ProDryRun
+        $controls.ChkProDryRun.ToolTip = $s.ProDryRunHint
+        $controls.BtnProRun.Content = $s.ProRun
+        $controls.BtnProPreview.Content = $s.ProPreview
+        $controls.BtnProCancel.Content = $s.ProCancel
+        $controls.BtnProCopy.Content = $s.ProCopy
+        $controls.BtnProCopyRedacted.Content = $s.ProCopyRedacted
+        $controls.BtnProSave.Content = $s.ProSave
+        $selCat = if ($controls.CmbProCat.SelectedItem) { [string]$controls.CmbProCat.SelectedItem.Tag } else { '' }
+        $controls.CmbProCat.Items.Clear()
+        $ci = [System.Windows.Controls.ComboBoxItem]::new(); $ci.Content = $s.ProCatAll; $ci.Tag = ''; $controls.CmbProCat.Items.Add($ci) | Out-Null
+        foreach ($k in $script:TfxProCats.Keys) {
+            $ci = [System.Windows.Controls.ComboBoxItem]::new(); $ci.Tag = $k
+            $ci.Content = "$(if ($state.Lang -eq 'he') { $script:TfxProCats[$k].He } else { $script:TfxProCats[$k].En }) ($(@(Get-TfxProFeatures -Cat $k).Count))"
+            $controls.CmbProCat.Items.Add($ci) | Out-Null
+            if ($k -eq $selCat) { $controls.CmbProCat.SelectedItem = $ci }
+        }
+        if (-not $controls.CmbProCat.SelectedItem) { $controls.CmbProCat.SelectedIndex = 0 }
+        $controls.CmbProProfile.Items.Clear()
+        foreach ($k in $proProfiles.Keys) {
+            $ci = [System.Windows.Controls.ComboBoxItem]::new(); $ci.Tag = $k
+            $ci.Content = switch ($k) { 'field' { $s.ProProfileField } 'enterprise' { $s.ProProfileEnterprise } 'lab' { $s.ProProfileLab } default { $s.ProProfileAll } }
+            $controls.CmbProProfile.Items.Add($ci) | Out-Null
+            if ($k -eq $state.Pro.Ui.Profile) { $controls.CmbProProfile.SelectedItem = $ci }
+        }
+        $controls.CmbProProfile.ToolTip = $s.ProProfileHint
+        $state.Pro.Suppress = $false
+        & $proApplyMode
+        & $proRenderFav
+        & $proRenderSuggest
+        if ($controls.LstPro.Items.Count -gt 0) { & $proRefresh }
+        & $proShow $state.Pro.Sel
+        if ($state.ActivePage -eq 14) { & $setNavHighlight 14 }
+    }
+
+    $controls.BtnModeToggle.Add_Click({
+        $state.Pro.Ui.Mode = if ($state.Pro.Ui.Mode -eq 'Extended') { 'Standard' } else { 'Extended' }
+        & $proSaveUi
+        & $proApplyMode
+        if ($state.Pro.Ui.Mode -eq 'Extended') { & $proOpen; $controls.TxtProSearch.Focus() | Out-Null }
+        elseif ($state.ActivePage -eq 14) { & $setNavHighlight 0 }
+    })
+    $controls.NavBtnPro.Add_Click({ & $proOpen; $controls.TxtProSearch.Focus() | Out-Null })
+    $controls.TxtProSearch.Add_TextChanged({ & $proRefresh })
+    $controls.TxtProSearch.Add_PreviewKeyDown({
+        param($sender, $e)
+        if ($e.Key -eq 'Down' -and $controls.LstPro.Items.Count -gt 0) { $controls.LstPro.SelectedIndex = 0; ($controls.LstPro.ItemContainerGenerator.ContainerFromIndex(0)).Focus() | Out-Null; $e.Handled = $true }
+        elseif ($e.Key -eq 'Return' -and $controls.LstPro.Items.Count -gt 0) { $controls.LstPro.SelectedIndex = 0; $e.Handled = $true }
+    })
+    $controls.CmbProCat.Add_SelectionChanged({ & $proRefresh })
+    $controls.CmbProProfile.Add_SelectionChanged({
+        if ($state.Pro.Suppress -or -not $controls.CmbProProfile.SelectedItem) { return }
+        $state.Pro.Ui.Profile = [string]$controls.CmbProProfile.SelectedItem.Tag
+        & $proSaveUi
+        & $proRefresh
+    })
+    $controls.LstPro.Add_SelectionChanged({
+        $it = $controls.LstPro.SelectedItem
+        if (-not $it) { return }
+        $f = Get-TfxProFeatures | Where-Object Id -eq ([string]$it.Tag) | Select-Object -First 1
+        if (-not $state.Pro.Sel -or $state.Pro.Sel.Id -ne $f.Id) { & $proShow $f }
+    })
+    $controls.LstPro.Add_MouseDoubleClick({ if ($state.Pro.Sel) { & $proRun $state.Pro.Sel.Id ([bool]$controls.ChkProDryRun.IsChecked) (& $proCollectArgs) } })
+    $controls.LstPro.Add_PreviewKeyDown({
+        param($sender, $e)
+        if ($e.Key -eq 'Return' -and $state.Pro.Sel) { $e.Handled = $true; & $proRun $state.Pro.Sel.Id ([bool]$controls.ChkProDryRun.IsChecked) (& $proCollectArgs) }
+    })
+    $controls.BtnProRun.Add_Click({ if ($state.Pro.Sel) { & $proRun $state.Pro.Sel.Id ([bool]$controls.ChkProDryRun.IsChecked) (& $proCollectArgs) } else { $controls.TxtProOut.Text = $state.Strings.ProNoSelection } })
+    $controls.BtnProPreview.Add_Click({ if ($state.Pro.Sel) { & $proRun $state.Pro.Sel.Id $true (& $proCollectArgs) } })
+    $controls.BtnProCancel.Add_Click({ & $proCancel })
+    $controls.BtnProFav.Add_Click({
+        $f = $state.Pro.Sel; if (-not $f) { return }
+        if ($state.Pro.Ui.Favorites -contains $f.Id) { $state.Pro.Ui.Favorites = @($state.Pro.Ui.Favorites | Where-Object { $_ -ne $f.Id }) }
+        else { $state.Pro.Ui.Favorites = @(@($state.Pro.Ui.Favorites) + $f.Id | Select-Object -Last 8) }
+        & $proSaveUi
+        $controls.BtnProFav.Content = if ($state.Pro.Ui.Favorites -contains $f.Id) { $state.Strings.ProFavRemove } else { $state.Strings.ProFavAdd }
+        & $proRenderFav
+    })
+    $controls.BtnProCopy.Add_Click({
+        if ($state.Pro.Last -and (Get-TfxProFeatures | Where-Object { $_.Id -eq $state.Pro.Last.Id -and $_.Sensitive })) {
+            if ([System.Windows.MessageBox]::Show($state.Strings.ProSensitiveWarn, $state.Strings.AppTitle, 'OKCancel', 'Warning') -ne 'OK') { return }
+        }
+        if (& $setClipboardSafe $controls.TxtProOut.Text) { & $writeLog $state.Strings.ProCopied 'OK' }
+    })
+    $controls.BtnProCopyRedacted.Add_Click({ if (& $setClipboardSafe (ConvertTo-TfxRedacted $controls.TxtProOut.Text)) { & $writeLog $state.Strings.ProCopiedRedacted 'OK' } })
+    $controls.BtnProSave.Add_Click({
+        if (-not $controls.TxtProOut.Text) { return }
+        $id = if ($state.Pro.Last) { $state.Pro.Last.Id } else { 'pro' }
+        $f = Join-Path (Get-TfxReportDir) ("{0}-{1}.txt" -f $id, (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        [System.IO.File]::WriteAllText($f, $controls.TxtProOut.Text, [System.Text.UTF8Encoding]::new($true))
+        & $writeLog "$($state.Strings.ProSaved) $f" 'OK'
+    })
+
+    # Keyboard-first workflow (#135): Ctrl+K search, Ctrl+R repeat, Esc cancel, Ctrl+1..9 pages, F5 refresh.
+    $window.Add_PreviewKeyDown({
+        param($sender, $e)
+        $ctrl = ([System.Windows.Input.Keyboard]::Modifiers -band [System.Windows.Input.ModifierKeys]::Control) -ne 0
+        $k = if ($e.Key -eq 'System') { $e.SystemKey } else { $e.Key }
+        if ($ctrl -and $k -eq 'K') {
+            $e.Handled = $true
+            & $proOpen
+            $controls.TxtProSearch.Focus() | Out-Null
+            $controls.TxtProSearch.SelectAll()
+        }
+        elseif ($ctrl -and $k -eq 'R') {
+            $e.Handled = $true
+            if ($state.Pro.Last -and -not $state.Pro.Busy) { & $proSelect $state.Pro.Last.Id; & $proRun $state.Pro.Last.Id $state.Pro.Last.Dry $state.Pro.Last.Args }
+        }
+        elseif ($k -eq 'Escape' -and $state.Pro.Busy) { $e.Handled = $true; & $proCancel }
+        elseif ($k -eq 'F5') { $e.Handled = $true; & $refreshSysInfo; & $writeLog 'System info refreshed.' 'INFO' }
+        elseif ($ctrl -and $k -ge [System.Windows.Input.Key]::D1 -and $k -le [System.Windows.Input.Key]::D9) {
+            $order = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnSysTools)
+            $b = $order[[int]$k - [int][System.Windows.Input.Key]::D1]
+            if ($b) { $e.Handled = $true; $b.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)) }
+        }
+    })
+    $window.Add_Closing({ try { if ($state.Pro.PS) { $state.Pro.PS.Stop() } } catch { } })
 
     $controls.BtnWinMin.Add_Click({ $window.WindowState = 'Minimized' })
     $controls.BtnWinMax.Add_Click({ $window.WindowState = if ($window.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' } })
