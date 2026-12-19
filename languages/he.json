@@ -247,7 +247,7 @@
   "SysWuNoReboot": "בטל אתחול אוטומטי",
   "SysWingetUpgrade": "עדכן את כל התוכנות (winget)",
   "CmdHeader": "מרכז פקודות CMD ו-PowerShell",
-  "CmdSubheader": "480+ פקודות נבחרות, ועוד כל פקודת PowerShell ו-CMD שקיימת במחשב (3,000+). חיפוש, עזרה לכל פקודה, הרצה ישירה ושורת פקודה חופשית.",
+  "CmdSubheader": "800+ פקודות נבחרות, ועוד כל פקודת PowerShell ו-CMD שקיימת במחשב (3,000+). חיפוש, עזרה לכל פקודה, הרצה ישירה ושורת פקודה חופשית.",
   "CmdBtnRunSelected": "הרץ פקודה נבחרת",
   "CmdBtnCopy": "העתק פקודה",
   "CmdBtnRunCustomPs": "הרץ PowerShell",

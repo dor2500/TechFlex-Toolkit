@@ -53,7 +53,6 @@ Network & DNS	PowerShell	Get-SmbConnection	Open SMB connections to servers
 Network & DNS	PowerShell	Get-SmbShare	Shares on this PC
 Network & DNS	PowerShell	Get-SmbClientConfiguration | Format-List EnableInsecureGuestLogons,RequireSecuritySignature,EnableSMB1Protocol	SMB client security settings
 Network & DNS	PowerShell	Get-SmbServerConfiguration | Format-List EnableSMB1Protocol,EnableSMB2Protocol,RequireSecuritySignature	SMB server settings
-Network & DNS	PowerShell	Get-NetFirewallProfile | Format-Table Name,Enabled,DefaultInboundAction,DefaultOutboundAction -AutoSize	Firewall profiles
 Network & DNS	PowerShell	Get-VpnConnection	Built-in Windows VPN connections
 Network & DNS	PowerShell	Get-NetRoute | Sort-Object RouteMetric | Format-Table DestinationPrefix,NextHop,InterfaceAlias,RouteMetric -AutoSize	All routes by metric
 Wi-Fi	CMD	netsh wlan show networks mode=bssid	Nearby networks with signal and channel
@@ -202,7 +201,6 @@ Processes & Services	PowerShell	Restart-Service Spooler -Force	Restart a service
 Processes & Services	PowerShell	Get-ScheduledTask | Where-Object { $_.State -ne 'Disabled' -and $_.TaskPath -notlike '\Microsoft\*' } | Format-Table TaskName,TaskPath,State -AutoSize	Non-Microsoft scheduled tasks
 Processes & Services	PowerShell	Get-CimInstance Win32_StartupCommand | Format-Table Name,Command,Location -Wrap	Startup programs
 Processes & Services	PowerShell	Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Run, HKCU:\Software\Microsoft\Windows\CurrentVersion\Run	Run keys (startup programs)
-Users & Accounts	CMD	net user	Local users
 Users & Accounts	CMD	net user %USERNAME%	Details of the current user
 Users & Accounts	CMD	net localgroup administrators	Members of Administrators
 Users & Accounts	CMD	net localgroup	Local groups
@@ -258,7 +256,6 @@ Remote & RDP	PowerShell	Get-Item WSMan:\localhost\Client\TrustedHosts	WinRM trus
 Remote & RDP	PowerShell	Get-Service sshd -ErrorAction SilentlyContinue	OpenSSH server
 Remote & RDP	PowerShell	Get-ItemProperty 'HKCU:\Software\Microsoft\Terminal Server Client\Servers\*' -ErrorAction SilentlyContinue | Select-Object PSChildName,UsernameHint	Remote Desktop history
 Processes & Services	CMD	sc query wuauserv	Windows Update service state
-Event Logs & Updates	CMD	wevtutil el	All event logs
 Event Logs & Updates	CMD	wevtutil qe System /c:20 /rd:true /f:text	Last 20 System events
 Event Logs & Updates	CMD	wevtutil qe Application /q:"*[System[(Level=2)]]" /c:20 /rd:true /f:text	Last 20 application errors
 Event Logs & Updates	CMD	wevtutil gli System	System log size and record count
@@ -281,11 +278,9 @@ Event Logs & Updates	PowerShell	Get-WindowsUpdateLog	Build WindowsUpdate.log on 
 Event Logs & Updates	PowerShell	(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().Search("IsInstalled=0").Updates | Select-Object Title	Pending Windows updates
 Event Logs & Updates	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -ErrorAction SilentlyContinue	Windows Update policies (WSUS, pause)
 Event Logs & Updates	PowerShell	Get-DeliveryOptimizationStatus	Delivery Optimization downloads
-Security & Firewall	CMD	netsh advfirewall show allprofiles	Firewall state per profile
 Security & Firewall	CMD	netsh advfirewall reset	Reset the firewall to defaults
 Security & Firewall	CMD	netsh advfirewall firewall show rule name=all dir=in	Inbound firewall rules
 Security & Firewall	CMD	netsh advfirewall set allprofiles state on	Turn the firewall on
-Security & Firewall	CMD	manage-bde -status	BitLocker state of every drive
 Security & Firewall	CMD	manage-bde -protectors -get C:	BitLocker protectors of C: (shows the recovery key)
 Security & Firewall	CMD	"%ProgramFiles%\Windows Defender\MpCmdRun.exe" -SignatureUpdate	Update Defender signatures
 Security & Firewall	CMD	"%ProgramFiles%\Windows Defender\MpCmdRun.exe" -Scan -ScanType 1	Defender quick scan
@@ -336,7 +331,7 @@ Printers	CMD	printmanagement.msc	Print Management (Pro)
 Printers	CMD	rundll32 printui.dll,PrintUIEntry /s	Print server properties (drivers, ports)
 Printers	CMD	net stop spooler && del /q /f %windir%\System32\spool\PRINTERS\*.* && net start spooler	Clear stuck print jobs
 Printers	CMD	cscript %windir%\System32\Printing_Admin_Scripts\en-US\prnmngr.vbs -l	List printers (script)
-Printers	CMD	printbrm -b -f %USERPROFILE%\Desktop\printers.printerExport	Back up all printers to the desktop
+Printers	CMD	%windir%\System32\spool\tools\PrintBrm.exe -b -f %USERPROFILE%\Desktop\printers.printerExport	Back up all printers to the desktop
 Printers	PowerShell	Get-Printer | Format-Table Name,DriverName,PortName,Shared,PrinterStatus -AutoSize	Installed printers
 Printers	PowerShell	Get-PrinterDriver | Format-Table Name,MajorVersion,Manufacturer -AutoSize	Printer drivers
 Printers	PowerShell	Get-PrinterPort | Format-Table Name,PrinterHostAddress,PortNumber -AutoSize	Printer ports and IPs
@@ -346,10 +341,10 @@ Printers	PowerShell	Add-PrinterPort -Name "IP_192.168.1.50" -PrinterHostAddress 
 Printers	PowerShell	Remove-Printer -Name "Printer name"	Remove a printer (edit name)
 Office & Apps	CMD	"%ProgramFiles%\Common Files\microsoft shared\ClickToRun\OfficeC2RClient.exe" /update user	Update Office now
 Office & Apps	CMD	cscript "%ProgramFiles%\Microsoft Office\Office16\OSPP.VBS" /dstatus	Office license status
-Office & Apps	CMD	outlook.exe /safe	Start Outlook in safe mode
-Office & Apps	CMD	outlook.exe /resetnavpane	Reset the Outlook folder pane
-Office & Apps	CMD	winword.exe /safe	Start Word in safe mode
-Office & Apps	CMD	excel.exe /safe	Start Excel in safe mode
+Office & Apps	CMD	start outlook.exe /safe	Start Outlook in safe mode
+Office & Apps	CMD	start outlook.exe /resetnavpane	Reset the Outlook folder pane
+Office & Apps	CMD	start winword.exe /safe	Start Word in safe mode
+Office & Apps	CMD	start excel.exe /safe	Start Excel in safe mode
 Office & Apps	CMD	appwiz.cpl	Programs and Features
 Office & Apps	CMD	optionalfeatures	Windows Features window
 Office & Apps	PowerShell	Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName | Sort-Object DisplayName | Format-Table DisplayName,DisplayVersion,Publisher -AutoSize	Installed programs
@@ -412,7 +407,364 @@ Windows Settings	CMD	start ms-settings:activation	Settings: Activation
 Windows Settings	CMD	slmgr /dlv	Windows license details
 Windows Settings	CMD	slmgr /xpr	Is Windows permanently activated
 Windows Settings	CMD	slmgr /ato	Activate Windows now
-Windows Settings	CMD	shell:startup	Startup folder (run in Explorer address bar)
+Windows Settings	CMD	explorer shell:startup	Startup folder (run in Explorer address bar)
 Windows Settings	CMD	explorer shell:AppsFolder	All apps folder
 Windows Settings	CMD	explorer %APPDATA%	AppData\Roaming folder
 Windows Settings	CMD	explorer %TEMP%	Temp folder
+Tweaks & Explorer	CMD	reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced /v HideFileExt /t REG_DWORD /d 0 /f	Show file extensions in Explorer
+Tweaks & Explorer	CMD	reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced /v Hidden /t REG_DWORD /d 1 /f	Show hidden files in Explorer
+Tweaks & Explorer	CMD	reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced /v LaunchTo /t REG_DWORD /d 1 /f	Explorer opens to This PC
+Tweaks & Explorer	CMD	reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced /v TaskbarAl /t REG_DWORD /d 0 /f	Taskbar icons to the left (Windows 11)
+Tweaks & Explorer	CMD	reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings /v TaskbarEndTask /t REG_DWORD /d 1 /f	"End task" on taskbar right-click
+Tweaks & Explorer	CMD	reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve	Classic right-click menu (Windows 11, restart Explorer)
+Tweaks & Explorer	CMD	reg delete "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" /f	New Windows 11 right-click menu again
+Tweaks & Explorer	CMD	reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize /v AppsUseLightTheme /t REG_DWORD /d 0 /f	Dark mode for apps
+Tweaks & Explorer	CMD	reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize /v SystemUsesLightTheme /t REG_DWORD /d 0 /f	Dark mode for Windows
+Tweaks & Explorer	CMD	reg add HKLM\SYSTEM\CurrentControlSet\Control\CrashControl /v DisplayParameters /t REG_DWORD /d 1 /f	Detailed blue screen (BSoD) text
+Tweaks & Explorer	CMD	reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v VerboseStatus /t REG_DWORD /d 1 /f	Detailed messages at startup and shutdown
+Tweaks & Explorer	CMD	reg add "HKU\.DEFAULT\Control Panel\Keyboard" /v InitialKeyboardIndicators /t REG_SZ /d 2 /f	Num Lock on at the sign-in screen
+Tweaks & Explorer	CMD	reg add "HKCU\Control Panel\Accessibility\StickyKeys" /v Flags /t REG_SZ /d 506 /f	Turn off the Sticky Keys shortcut (5x Shift)
+Tweaks & Explorer	CMD	reg add HKCU\Software\Policies\Microsoft\Windows\Explorer /v DisableSearchBoxSuggestions /t REG_DWORD /d 1 /f	No Bing web results in Start search
+Tweaks & Explorer	CMD	reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent /v DisableWindowsConsumerFeatures /t REG_DWORD /d 1 /f	Stop promoted app installs (consumer features)
+Tweaks & Explorer	CMD	reg add HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation /v RealTimeIsUniversal /t REG_DWORD /d 1 /f	Clock in UTC (dual boot with Linux)
+Tweaks & Explorer	CMD	reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager" /v DisableWpbtExecution /t REG_DWORD /d 1 /f	Block vendor software from the BIOS (WPBT)
+Tweaks & Explorer	CMD	reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager" /v EnablePeriodicBackup /t REG_DWORD /d 1 /f	Turn the automatic registry backup back on
+Tweaks & Explorer	CMD	bcdedit /set {default} bootmenupolicy legacy	F8 boot menu (Safe Mode) at startup
+Tweaks & Explorer	CMD	bcdedit /set {default} bootmenupolicy standard	Normal boot menu (undo F8)
+Tweaks & Explorer	CMD	bcdedit /timeout 5	Boot menu wait time (seconds)
+Tweaks & Explorer	CMD	DISM /Online /Get-ReservedStorageState	Is reserved storage (7 GB for updates) on
+Tweaks & Explorer	CMD	DISM /Online /Set-ReservedStorageState /State:Disabled	Turn off reserved storage
+Tweaks & Explorer	CMD	explorer shell:::{ED7BA470-8E54-465E-825C-99712043E01C}	"God Mode" - every Control Panel setting in one folder
+Tweaks & Explorer	CMD	explorer shell:::{A8A91A66-3A7D-4424-8D24-04E180695C7A}	Devices and Printers (classic)
+Tweaks & Explorer	CMD	explorer shell:sendto	Send To folder
+Tweaks & Explorer	CMD	explorer "shell:common startup"	Startup folder for all users
+Tweaks & Explorer	CMD	explorer shell:fonts	Fonts folder
+Tweaks & Explorer	CMD	explorer shell:recent	Recent files folder
+Tweaks & Explorer	CMD	explorer shell:downloads	Downloads folder
+Tweaks & Explorer	CMD	explorer shell:RecycleBinFolder	Recycle Bin
+Tweaks & Explorer	PowerShell	Get-Process *Widget* | Stop-Process -Force; winget uninstall "Windows Web Experience Pack"	Remove Windows Widgets
+Tweaks & Explorer	PowerShell	Set-ItemProperty 'HKCU:\Control Panel\Mouse' MouseSpeed 0; Set-ItemProperty 'HKCU:\Control Panel\Mouse' MouseThreshold1 0; Set-ItemProperty 'HKCU:\Control Panel\Mouse' MouseThreshold2 0	Turn off mouse acceleration (sign out after)
+Tweaks & Explorer	PowerShell	Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Search SearchboxTaskbarMode 0	Hide the search box on the taskbar
+Tweaks & Explorer	PowerShell	Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced ShowTaskViewButton 0	Hide the Task View button
+Tweaks & Explorer	PowerShell	Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced | Format-List HideFileExt,Hidden,LaunchTo,TaskbarAl,ShowTaskViewButton	Current Explorer and taskbar settings
+Network & DNS	CMD	netsh interface ip set dns "Wi-Fi" static 1.1.1.1	Set DNS to Cloudflare (edit adapter name)
+Network & DNS	CMD	netsh interface ip set dns "Wi-Fi" dhcp	DNS back to automatic (edit adapter name)
+Network & DNS	CMD	netsh interface ip set address "Ethernet" dhcp	IP back to automatic (edit adapter name)
+Network & DNS	CMD	netsh interface ipv4 set subinterface "Ethernet" mtu=1500 store=persistent	Set MTU (edit adapter name)
+Network & DNS	CMD	netsh interface teredo show state	Teredo (IPv6 tunnel) state
+Network & DNS	CMD	netsh interface teredo set state disabled	Turn off Teredo
+Network & DNS	CMD	netsh interface ipv6 show prefixpolicies	IPv4 / IPv6 preference order
+Network & DNS	CMD	netsh int tcp set global autotuninglevel=normal	TCP auto-tuning back to normal
+Network & DNS	CMD	netsh trace start capture=yes tracefile=%USERPROFILE%\Desktop\net.etl maxsize=200	Start a network capture to the desktop
+Network & DNS	CMD	netsh trace stop	Stop the network capture
+Network & DNS	CMD	pktmon start --capture --pkt-size 0 -f %USERPROFILE%\Desktop\pktmon.etl	Start a packet capture (pktmon)
+Network & DNS	CMD	pktmon stop	Stop the packet capture
+Network & DNS	CMD	netsh lan show interfaces	Wired 802.1X state
+Network & DNS	CMD	netsh wlan show blockednetworks	Blocked Wi-Fi networks
+Network & DNS	CMD	netsh branchcache show status all	BranchCache state
+Network & DNS	CMD	arp -d *	Clear the ARP cache (admin)
+Network & DNS	CMD	ftp	FTP client
+Network & DNS	CMD	ssh user@192.168.10.25	SSH to a host (edit user and IP)
+Network & DNS	CMD	scp file.txt user@192.168.10.25:/tmp/	Copy a file over SSH (edit)
+Network & DNS	CMD	curl -o %USERPROFILE%\Desktop\file.zip https://example.com/file.zip	Download a file with curl (edit URL)
+Network & DNS	CMD	curl -w "%{time_total}s\n" -o nul -s https://www.google.com	How long a site takes to load
+Network & DNS	PowerShell	Set-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -ServerAddresses 1.1.1.1,1.0.0.1	Set DNS (edit adapter name)
+Network & DNS	PowerShell	Set-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -ResetServerAddresses	DNS back to automatic (edit adapter name)
+Network & DNS	PowerShell	Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private	Make a network Private (edit adapter name)
+Network & DNS	PowerShell	Restart-NetAdapter -Name "Ethernet"	Restart an adapter (edit name)
+Network & DNS	PowerShell	Disable-NetAdapterBinding -Name * -ComponentID ms_tcpip6	Turn off IPv6 on every adapter
+Network & DNS	PowerShell	Enable-NetAdapterBinding -Name * -ComponentID ms_tcpip6	Turn IPv6 back on
+Network & DNS	PowerShell	Get-NetAdapterBinding -ComponentID ms_tcpip6 | Format-Table Name,Enabled -AutoSize	Is IPv6 on per adapter
+Network & DNS	PowerShell	Get-NetIPInterface | Sort-Object InterfaceMetric | Format-Table InterfaceAlias,AddressFamily,InterfaceMetric,Dhcp -AutoSize	Which adapter Windows prefers (metric)
+Network & DNS	PowerShell	1..254 | ForEach-Object { $ip = "192.168.10.$_"; if (Test-Connection $ip -Count 1 -Quiet) { $ip } }	Ping sweep a subnet (edit, slow)
+Network & DNS	PowerShell	Get-NetFirewallPortFilter | Where-Object LocalPort -eq 3389 | Get-NetFirewallRule | Format-Table DisplayName,Enabled,Action -AutoSize	Firewall rules for a port (edit port)
+Network & DNS	PowerShell	New-NetFirewallRule -DisplayName "Allow TCP 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow	Open an inbound port (edit port)
+Network & DNS	PowerShell	Invoke-WebRequest https://www.google.com -UseBasicParsing | Select-Object StatusCode,StatusDescription	Does a website answer
+Network & DNS	PowerShell	[System.Net.Dns]::GetHostAddresses('google.com')	Resolve a name with .NET
+Network & DNS	PowerShell	Get-Content $env:SystemRoot\System32\drivers\etc\hosts	Show the hosts file
+Network & DNS	PowerShell	Get-NetIPHttpsState	IP-HTTPS (DirectAccess) state
+Files & Text	CMD	fc file1.txt file2.txt	Compare two text files (edit)
+Files & Text	CMD	comp file1.bin file2.bin	Compare two files byte by byte (edit)
+Files & Text	CMD	find /i "error" C:\path\log.txt	Find text in a file (edit)
+Files & Text	CMD	findstr /s /i /m "error" C:\Scripts\*.*	Files that contain a word (edit)
+Files & Text	CMD	expand C:\path\file.cab -F:* C:\Out	Extract a .cab file (edit)
+Files & Text	CMD	tar -xf archive.zip -C C:\Out	Extract a zip with tar (edit)
+Files & Text	CMD	tar -acf archive.zip C:\Folder	Create a zip with tar (edit)
+Files & Text	CMD	openfiles /query /fo table	Files opened by network users (admin)
+Files & Text	CMD	mklink /J C:\Link D:\Target	Create a folder junction (edit)
+Files & Text	CMD	subst X: C:\Folder	Map a folder to a drive letter (edit)
+Files & Text	CMD	subst X: /d	Remove a mapped folder letter
+Files & Text	CMD	clip < C:\path\file.txt	Copy a file's text to the clipboard (edit)
+Files & Text	CMD	sort C:\path\file.txt	Sort the lines of a file (edit)
+Files & Text	CMD	certutil -encode file.bin file.b64	Base64-encode a file (edit)
+Files & Text	CMD	certutil -decode file.b64 file.bin	Base64-decode a file (edit)
+Files & Text	CMD	fsutil file createnew C:\test.bin 1073741824	Create a 1 GB test file
+Files & Text	CMD	fsutil 8dot3name query C:	Short (8.3) names on C:
+Files & Text	CMD	icacls C:\Folder /grant %USERNAME%:F /t	Give yourself full control (edit)
+Files & Text	CMD	del /f /s /q C:\Folder\*.tmp	Delete .tmp files in a folder (edit)
+Files & Text	CMD	rd /s /q C:\Folder	Delete a folder and everything in it (edit, careful)
+Files & Text	CMD	dir /s /b C:\Users\*.pst	Find all Outlook .pst files
+Files & Text	PowerShell	Compress-Archive -Path C:\Folder -DestinationPath $env:USERPROFILE\Desktop\folder.zip	Zip a folder (edit)
+Files & Text	PowerShell	Expand-Archive -Path C:\path\file.zip -DestinationPath C:\Out	Unzip (edit)
+Files & Text	PowerShell	Get-ChildItem C:\Folder -Recurse | Select-String -Pattern "error" -List | Select-Object Path	Files containing a word (edit)
+Files & Text	PowerShell	Get-Content C:\path\log.txt -Tail 50	Last 50 lines of a log file (edit)
+Files & Text	PowerShell	Get-ChildItem C:\Folder -Recurse -File | Group-Object Extension | Sort-Object Count -Descending | Select-Object Name,Count	File types in a folder (edit)
+Files & Text	PowerShell	Get-ChildItem C:\Folder -Recurse -File | Get-FileHash | Group-Object Hash | Where-Object Count -gt 1 | ForEach-Object { $_.Group.Path; '' }	Duplicate files in a folder (edit, slow)
+Files & Text	PowerShell	Get-ChildItem $env:USERPROFILE -Recurse -File -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt (Get-Date).AddDays(-1) | Select-Object FullName,LastWriteTime	Files changed in the last 24 hours
+Files & Text	PowerShell	Get-Acl C:\Folder | Format-List	Folder permissions and owner (edit)
+Files & Text	PowerShell	(Get-Item C:\path\file.exe).VersionInfo | Format-List	Version details of an .exe or .dll (edit)
+Files & Text	PowerShell	Get-ChildItem -Path C:\ -Filter *.log -Recurse -ErrorAction SilentlyContinue | Where-Object Length -gt 100MB	Log files over 100 MB
+WSL & Virtualization	CMD	wsl --list --verbose	WSL distributions and their state
+WSL & Virtualization	CMD	wsl --status	WSL version and default distro
+WSL & Virtualization	CMD	wsl --update	Update WSL
+WSL & Virtualization	CMD	wsl --shutdown	Stop all WSL distributions
+WSL & Virtualization	CMD	wsl --list --online	Distributions you can install
+WSL & Virtualization	CMD	wsl --install	Install WSL with Ubuntu
+WSL & Virtualization	CMD	systeminfo | findstr /i "Hyper-V virtualization"	Is CPU virtualization on in the BIOS
+WSL & Virtualization	CMD	bcdedit /set hypervisorlaunchtype off	Turn off the hypervisor (for VMware / emulators)
+WSL & Virtualization	CMD	bcdedit /set hypervisorlaunchtype auto	Turn the hypervisor back on
+WSL & Virtualization	PowerShell	Get-WindowsOptionalFeature -Online | Where-Object FeatureName -match 'Hyper-V|VirtualMachinePlatform|Subsystem-Linux|Containers-DisposableClientVM' | Format-Table FeatureName,State -AutoSize	Hyper-V, WSL and Sandbox features
+WSL & Virtualization	PowerShell	Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -All	Install Hyper-V (Pro, restart)
+WSL & Virtualization	PowerShell	Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All	Install Windows Sandbox (Pro, restart)
+WSL & Virtualization	PowerShell	Get-VM -ErrorAction SilentlyContinue | Format-Table Name,State,CPUUsage,MemoryAssigned,Uptime -AutoSize	Hyper-V virtual machines
+WSL & Virtualization	PowerShell	Get-VMSwitch -ErrorAction SilentlyContinue	Hyper-V virtual switches
+WSL & Virtualization	PowerShell	(Get-CimInstance Win32_Processor).VirtualizationFirmwareEnabled	Virtualization on in the BIOS (true/false)
+WSL & Virtualization	PowerShell	(Get-CimInstance Win32_ComputerSystem).HypervisorPresent	Is a hypervisor running
+Display & Audio	CMD	DisplaySwitch /extend	Extend to the second screen
+Display & Audio	CMD	DisplaySwitch /clone	Duplicate to the second screen
+Display & Audio	CMD	DisplaySwitch /internal	Only the laptop screen
+Display & Audio	CMD	DisplaySwitch /external	Only the external screen
+Display & Audio	CMD	desk.cpl	Display settings
+Display & Audio	CMD	dccw	Calibrate display colors
+Display & Audio	CMD	cttune	ClearType text tuner
+Display & Audio	CMD	start ms-settings:sound	Settings: Sound
+Display & Audio	CMD	start ms-settings:bluetooth	Settings: Bluetooth
+Display & Audio	PowerShell	Get-CimInstance -Namespace root\wmi WmiMonitorID | ForEach-Object { ($_.UserFriendlyName | Where-Object { $_ } | ForEach-Object { [char]$_ }) -join '' }	Monitor models
+Display & Audio	PowerShell	Get-CimInstance -Namespace root\wmi WmiMonitorBasicDisplayParams | Select-Object InstanceName,MaxHorizontalImageSize,MaxVerticalImageSize	Monitor sizes (cm)
+Display & Audio	PowerShell	Get-PnpDevice -Class AudioEndpoint -PresentOnly | Format-Table FriendlyName,Status -AutoSize	Speakers and microphones
+Display & Audio	PowerShell	Restart-Service Audiosrv -Force	Restart the Windows audio service
+Display & Audio	PowerShell	Get-CimInstance Win32_VideoController | Select-Object Name,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate	GPU resolution and refresh rate
+Performance & Diagnostics	CMD	typeperf "\Processor(_Total)\% Processor Time" -sc 10	CPU use, 10 samples
+Performance & Diagnostics	CMD	typeperf "\Memory\Available MBytes" -sc 5	Free memory, 5 samples
+Performance & Diagnostics	CMD	typeperf "\PhysicalDisk(_Total)\% Disk Time" -sc 10	Disk busy time, 10 samples
+Performance & Diagnostics	CMD	wpr -start GeneralProfile	Start a performance recording (WPR)
+Performance & Diagnostics	CMD	wpr -stop %USERPROFILE%\Desktop\trace.etl	Stop the recording to the desktop
+Performance & Diagnostics	CMD	msinfo32 /report %USERPROFILE%\Desktop\msinfo.txt	Save System Information to the desktop
+Performance & Diagnostics	CMD	dxdiag /t %USERPROFILE%\Desktop\dxdiag.txt	Save the DirectX report to the desktop
+Performance & Diagnostics	CMD	systeminfo /fo csv > %USERPROFILE%\Desktop\systeminfo.csv	Save systeminfo to the desktop
+Performance & Diagnostics	CMD	psr	Steps Recorder (record what the user does)
+Performance & Diagnostics	CMD	verifier /query	Driver Verifier state
+Performance & Diagnostics	CMD	verifier /reset	Turn off Driver Verifier
+Performance & Diagnostics	CMD	winsat formal	Windows performance test (WinSAT)
+Performance & Diagnostics	CMD	winsat disk -drive c	Disk speed test on C:
+Performance & Diagnostics	CMD	logman query	Running performance traces
+Performance & Diagnostics	PowerShell	Get-Counter '\Processor(_Total)\% Processor Time','\Memory\Available MBytes','\PhysicalDisk(_Total)\% Disk Time' -SampleInterval 2 -MaxSamples 5	CPU, memory and disk counters
+Performance & Diagnostics	PowerShell	Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | Where-Object Name -notmatch '^(_Total|Idle)$' | Sort-Object PercentProcessorTime -Descending | Select-Object -First 10 Name,PercentProcessorTime,IDProcess	Live top CPU processes
+Performance & Diagnostics	PowerShell	Get-CimInstance Win32_PageFileUsage | Format-List Name,AllocatedBaseSize,CurrentUsage,PeakUsage	Page file size and use
+Performance & Diagnostics	PowerShell	Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';Id=100} -MaxEvents 10 -ErrorAction SilentlyContinue | ForEach-Object { [PSCustomObject]@{ Time=$_.TimeCreated; BootMs=$_.Properties[1].Value } }	How long the last boots took
+Performance & Diagnostics	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Resource-Exhaustion-Detector'} -MaxEvents 10 -ErrorAction SilentlyContinue | Format-Table TimeCreated,Message -Wrap	Low memory warnings
+Performance & Diagnostics	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-WHEA-Logger'} -MaxEvents 20 -ErrorAction SilentlyContinue | Format-Table TimeCreated,Id,Message -Wrap	Hardware errors (WHEA: CPU, RAM, PCIe)
+Performance & Diagnostics	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Kernel-Power';Id=41} -MaxEvents 10 -ErrorAction SilentlyContinue | Format-Table TimeCreated,Message -Wrap	Sudden power losses / hard resets
+Performance & Diagnostics	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';Id=7,51,153} -MaxEvents 20 -ErrorAction SilentlyContinue | Format-Table TimeCreated,ProviderName,Id,Message -Wrap	Disk errors (bad blocks, timeouts)
+Performance & Diagnostics	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Display';Id=4101} -MaxEvents 10 -ErrorAction SilentlyContinue | Format-Table TimeCreated,Message -Wrap	Graphics driver crashes (TDR)
+Performance & Diagnostics	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-MemoryDiagnostics-Results/Debug' -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated,Message	Memory Diagnostic results
+Event Logs & Updates	CMD	wevtutil epl System %USERPROFILE%\Desktop\System.evtx	Export the System log to the desktop
+Event Logs & Updates	CMD	wevtutil cl Application	Clear the Application log (careful)
+Event Logs & Updates	CMD	msdt.exe -id WindowsUpdateDiagnostic	Windows Update troubleshooter (older Windows)
+Event Logs & Updates	CMD	msdt.exe -id NetworkDiagnosticsNetworkAdapter	Network adapter troubleshooter (older Windows)
+Event Logs & Updates	CMD	msdt.exe -id AudioPlaybackDiagnostic	Sound troubleshooter (older Windows)
+Event Logs & Updates	CMD	msdt.exe -id PrinterDiagnostic	Printer troubleshooter (older Windows)
+Event Logs & Updates	CMD	usoclient RestartDevice	Restart to finish updates
+Event Logs & Updates	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-WindowsUpdateClient'} -MaxEvents 20 | Format-Table TimeCreated,Id,Message -Wrap	Windows Update history (events)
+Event Logs & Updates	PowerShell	(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().QueryHistory(0,30) | Select-Object Date,Title,ResultCode	Last 30 update attempts and results
+Event Logs & Updates	PowerShell	Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'	Is a restart pending for updates
+Event Logs & Updates	PowerShell	Get-WinEvent -ListLog * -ErrorAction SilentlyContinue | Where-Object RecordCount -gt 0 | Sort-Object LastWriteTime -Descending | Select-Object -First 20 LogName,RecordCount,LastWriteTime	Most recently active logs
+Security & Firewall	CMD	"%ProgramFiles%\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File C:\path	Defender scan of one folder (edit)
+Security & Firewall	CMD	"%ProgramFiles%\Windows Defender\MpCmdRun.exe" -RemoveDefinitions -All	Reset Defender signatures (then update)
+Security & Firewall	CMD	"%ProgramFiles%\Windows Defender\MpCmdRun.exe" -GetFiles	Collect Defender logs for support
+Security & Firewall	CMD	mrt	Microsoft Malicious Software Removal Tool
+Security & Firewall	CMD	netsh advfirewall export %USERPROFILE%\Desktop\firewall.wfw	Back up firewall rules to the desktop
+Security & Firewall	CMD	manage-bde -protectors -disable C: -RebootCount 1	Suspend BitLocker for one restart (BIOS update)
+Security & Firewall	CMD	manage-bde -resume C:	Resume BitLocker
+Security & Firewall	CMD	certutil -urlcache * delete	Clear the certificate URL cache
+Security & Firewall	CMD	wscui.cpl	Security and Maintenance
+Security & Firewall	CMD	start windowsdefender:	Windows Security app
+Security & Firewall	PowerShell	Get-MpComputerStatus | Format-List IsTamperProtected,AntivirusEnabled,BehaviorMonitorEnabled,IoavProtectionEnabled,NISEnabled	Defender protection parts on/off
+Security & Firewall	PowerShell	Get-MpPreference | Format-List EnableControlledFolderAccess,PUAProtection,EnableNetworkProtection,AttackSurfaceReductionRules_Ids	Ransomware, PUA and ASR settings
+Security & Firewall	PowerShell	Set-MpPreference -PUAProtection Enabled	Block unwanted apps (PUA)
+Security & Firewall	PowerShell	Get-ChildItem Cert:\CurrentUser\Root | Where-Object { $_.NotAfter -lt (Get-Date) } | Format-Table Subject,NotAfter -AutoSize	Expired root certificates (user)
+Security & Firewall	PowerShell	Get-ChildItem Cert:\LocalMachine\Root | Where-Object Issuer -notmatch 'Microsoft|DigiCert|GlobalSign|Entrust|Sectigo|USERTrust|ISRG|VeriSign|GoDaddy|Starfield|Baltimore|Comodo|Thawte|QuoVadis|Certum|Amazon|Google' | Format-Table Subject,NotAfter -Wrap	Unusual trusted root certificates
+Security & Firewall	PowerShell	Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\Microsoft\*' -and ($_.Actions.Execute -match 'powershell|cmd|wscript|mshta|rundll32') } | Select-Object TaskName,@{n='Run';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}}	Suspicious scheduled tasks (scripts)
+Security & Firewall	PowerShell	Get-CimInstance -Namespace root\subscription -ClassName __EventConsumer -ErrorAction SilentlyContinue	WMI persistence (malware hiding spot)
+Security & Firewall	PowerShell	Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup","$env:ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp"	Files in the Startup folders
+Security & Firewall	PowerShell	Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Operational';Id=1116,1117} -MaxEvents 20 -ErrorAction SilentlyContinue | Format-Table TimeCreated,Message -Wrap	Defender detections log
+Users & Accounts	CMD	net user TechUser * /add	Add a local user (asks for a password, edit name)
+Users & Accounts	CMD	net localgroup administrators TechUser /add	Make a user an administrator (edit)
+Users & Accounts	CMD	net user TechUser /active:no	Disable a user (edit)
+Users & Accounts	CMD	whoami /user	Your SID
+Users & Accounts	CMD	logoff	Sign out
+Users & Accounts	CMD	tsdiscon	Disconnect this session (stay signed in)
+Users & Accounts	CMD	rundll32 keymgr.dll,KRShowKeyMgr	Stored user names and passwords window
+Users & Accounts	CMD	control /name Microsoft.CredentialManager	Credential Manager
+Users & Accounts	PowerShell	Get-LocalUser | Where-Object { $_.Enabled -and -not $_.PasswordRequired } | Select-Object Name	Enabled users with no password required
+Users & Accounts	PowerShell	Get-ChildItem C:\Users -Directory | Select-Object Name,LastWriteTime	Profile folders on the disk
+Domain & Enterprise	CMD	gpupdate /target:computer /force	Refresh computer policy only
+Domain & Enterprise	CMD	gpresult /r /scope user	User policies only
+Domain & Enterprise	CMD	dsregcmd /refreshprt	Refresh the Entra sign-in token (PRT)
+Domain & Enterprise	CMD	dsregcmd /leave	Leave Entra ID (careful)
+Domain & Enterprise	CMD	start ms-settings:workplace	Settings: Access work or school
+Domain & Enterprise	CMD	whoami /fqdn	Your name in Active Directory (domain only)
+Domain & Enterprise	CMD	nltest /dclist:%USERDNSDOMAIN%	All domain controllers
+Domain & Enterprise	CMD	repadmin /replsummary	AD replication summary (RSAT)
+Domain & Enterprise	CMD	dcdiag /q	Domain controller health (RSAT)
+Domain & Enterprise	PowerShell	Reset-ComputerMachinePassword -Credential (Get-Credential)	Fix "trust relationship failed" without leaving the domain
+Domain & Enterprise	PowerShell	Add-Computer -DomainName corp.example.com -Restart	Join a domain (edit)
+Domain & Enterprise	PowerShell	Rename-Computer -NewName "PC-001" -Restart	Rename this PC (edit)
+Domain & Enterprise	PowerShell	Get-ADUser -Identity jdoe -Properties LockedOut,LastLogonDate,PasswordLastSet	Domain user details (RSAT, edit)
+Domain & Enterprise	PowerShell	Search-ADAccount -LockedOut | Select-Object Name,SamAccountName	Locked-out domain users (RSAT)
+Domain & Enterprise	PowerShell	Unlock-ADAccount -Identity jdoe	Unlock a domain user (RSAT, edit)
+Domain & Enterprise	PowerShell	Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Enrollments\* -ErrorAction SilentlyContinue | Where-Object ProviderID | Select-Object ProviderID,UPN	MDM enrollments (Intune)
+Domain & Enterprise	PowerShell	Get-ScheduledTask -TaskPath '\Microsoft\Windows\EnterpriseMgmt\*' -ErrorAction SilentlyContinue | Format-Table TaskName,State -AutoSize	Intune sync tasks
+Remote & RDP	CMD	mstsc /v:192.168.10.25 /f	Full-screen Remote Desktop (edit)
+Remote & RDP	CMD	mstsc /v:192.168.10.25 /multimon	Remote Desktop on all monitors (edit)
+Remote & RDP	CMD	shutdown /r /m \\PC-001 /t 0	Restart a remote PC (edit)
+Remote & RDP	CMD	shutdown /i	Remote shutdown window
+Remote & RDP	CMD	tasklist /s PC-001	Processes on a remote PC (edit)
+Remote & RDP	CMD	systeminfo /s PC-001	System info of a remote PC (edit)
+Remote & RDP	CMD	msg * "Restart in 5 minutes"	Message to all users on this PC
+Remote & RDP	CMD	reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" /v PortNumber	Remote Desktop port
+Remote & RDP	PowerShell	Enable-PSRemoting -Force	Turn on PowerShell remoting
+Remote & RDP	PowerShell	Enter-PSSession -ComputerName PC-001	Remote PowerShell session (edit)
+Remote & RDP	PowerShell	Invoke-Command -ComputerName PC-001 -ScriptBlock { Get-Service Spooler }	Run a command on a remote PC (edit)
+Remote & RDP	PowerShell	Get-NetTCPConnection -LocalPort 3389 -ErrorAction SilentlyContinue	Who is connected over RDP
+Remote & RDP	PowerShell	Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational';Id=21,24,25} -MaxEvents 20 -ErrorAction SilentlyContinue | Format-Table TimeCreated,Id,Message -Wrap	Remote Desktop logon / logoff history
+Packages & PowerShell	CMD	winget list --upgrade-available	Apps that have updates
+Packages & PowerShell	CMD	winget show --id VideoLAN.VLC	Details of an app (edit ID)
+Packages & PowerShell	CMD	winget settings	Open winget settings
+Packages & PowerShell	CMD	winget --info	winget version and paths
+Packages & PowerShell	CMD	winget repair --id VideoLAN.VLC	Repair an app (edit ID)
+Packages & PowerShell	CMD	winget download --id VideoLAN.VLC -d %USERPROFILE%\Desktop	Download an installer without installing (edit ID)
+Packages & PowerShell	PowerShell	Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe	Fix / reinstall winget (App Installer)
+Packages & PowerShell	PowerShell	Get-AppxPackage *Xbox* | Select-Object Name,Version	Find a Store app (edit name)
+Packages & PowerShell	PowerShell	Get-AppxPackage *Microsoft.BingWeather* | Remove-AppxPackage	Remove a Store app (edit name)
+Packages & PowerShell	PowerShell	Get-AppxProvisionedPackage -Online | Select-Object DisplayName,Version	Apps built into new user profiles
+Packages & PowerShell	PowerShell	$PROFILE; Test-Path $PROFILE	Your PowerShell profile file
+Packages & PowerShell	PowerShell	Set-ExecutionPolicy RemoteSigned -Scope CurrentUser	Allow local scripts for your user
+Packages & PowerShell	PowerShell	Update-Help -ErrorAction SilentlyContinue	Download the latest PowerShell help
+Packages & PowerShell	PowerShell	Get-PSRepository	Module sources (PSGallery)
+Packages & PowerShell	PowerShell	Get-InstalledModule	Modules installed from the Gallery
+Packages & PowerShell	PowerShell	Get-Alias | Sort-Object Name	All PowerShell aliases (e.g. ls, cat)
+Power & Battery	CMD	powercfg /srumutil /output %USERPROFILE%\Desktop\srum.csv /csv	App energy and data use history
+Power & Battery	CMD	powercfg /systempowerreport	System power report
+Power & Battery	CMD	powercfg /qh scheme_current sub_processor	Processor power settings (current plan)
+Power & Battery	CMD	powercfg /setactive SCHEME_MIN	Switch to High performance plan
+Power & Battery	CMD	powercfg /setactive SCHEME_BALANCED	Switch to Balanced plan
+Power & Battery	CMD	powercfg /h /type reduced	Smaller hibernation file
+Power & Battery	CMD	shutdown /s /t 3600	Shut down in one hour
+Printers	CMD	rundll32 printui.dll,PrintUIEntry /il	Add printer wizard
+Printers	CMD	rundll32 printui.dll,PrintUIEntry /y /n "Printer name"	Make a printer the default (edit)
+Printers	CMD	rundll32 printui.dll,PrintUIEntry /dl /n "Printer name"	Delete a printer (edit)
+Printers	CMD	rundll32 printui.dll,PrintUIEntry /ga /n "\\server\printer"	Add a shared printer for all users (edit)
+Printers	PowerShell	Add-Printer -ConnectionName "\\server\printer"	Connect a shared printer (edit)
+Printers	PowerShell	Get-PrintJob -PrinterName "Printer name" | Remove-PrintJob	Clear one printer's queue (edit)
+Printers	PowerShell	Get-WinEvent -LogName Microsoft-Windows-PrintService/Admin -MaxEvents 20 -ErrorAction SilentlyContinue | Format-Table TimeCreated,Id,Message -Wrap	Printer errors log
+Office & Apps	CMD	"%ProgramFiles%\Common Files\microsoft shared\ClickToRun\OfficeClickToRun.exe" scenario=Repair platform=x64 culture=en-us forceappshutdown=True RepairType=QuickRepair	Office quick repair
+Office & Apps	CMD	start outlook.exe /cleanviews	Reset Outlook views
+Office & Apps	CMD	start outlook.exe /profiles	Choose an Outlook profile at start
+Office & Apps	CMD	start powerpnt.exe /safe	Start PowerPoint in safe mode
+Office & Apps	CMD	start msedge --inprivate	Open Edge in InPrivate
+Office & Apps	CMD	start chrome --incognito	Open Chrome incognito
+Office & Apps	PowerShell	Get-Process ms-teams,Teams -ErrorAction SilentlyContinue | Stop-Process -Force; Remove-Item "$env:LOCALAPPDATA\Packages\MSTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams\*" -Recurse -Force -ErrorAction SilentlyContinue	Clear the new Teams cache
+Office & Apps	PowerShell	Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process "$env:LOCALAPPDATA\Microsoft\OneDrive\OneDrive.exe" -ArgumentList '/reset'	Reset OneDrive
+Office & Apps	PowerShell	Get-Process | Where-Object Name -match '^(chrome|msedge|firefox)$' | Group-Object Name | Select-Object Name,Count,@{n='MB';e={[int](($_.Group | Measure-Object WorkingSet64 -Sum).Sum/1MB)}}	Browser memory use
+Repair & Disk	CMD	sfc /scanfile=C:\Windows\System32\kernel32.dll	Check and fix one system file (edit)
+Repair & Disk	CMD	DISM /Online /Cleanup-Image /RestoreHealth /Source:D:\sources\install.wim /LimitAccess	Repair Windows from an ISO (edit drive)
+Repair & Disk	CMD	DISM /Image:C:\ /Cleanup-Image /RestoreHealth	Repair an offline Windows (from WinRE)
+Repair & Disk	CMD	sfc /scannow /offbootdir=C:\ /offwindir=C:\Windows	SFC on an offline Windows (from WinRE)
+Repair & Disk	CMD	chkntfs C:	Is a disk check scheduled at startup
+Repair & Disk	CMD	recdisc	Create a system repair disc
+Repair & Disk	CMD	RecoveryDrive	Create a recovery USB drive
+Repair & Disk	CMD	reagentc /disable	Turn WinRE off (before fixing it)
+Repair & Disk	CMD	netsh int ipv6 reset	Reset IPv6 settings
+Repair & Disk	CMD	ie4uinit.exe -show	Refresh icons without restarting
+Repair & Disk	CMD	lodctr /r	Rebuild performance counters
+Repair & Disk	PowerShell	Stop-Service wuauserv,bits,cryptsvc -Force; Remove-Item "$env:windir\SoftwareDistribution\Download\*" -Recurse -Force -ErrorAction SilentlyContinue; Start-Service wuauserv,bits,cryptsvc	Clear the Windows Update download cache
+Repair & Disk	PowerShell	Stop-Service cryptsvc -Force; Rename-Item "$env:windir\System32\catroot2" catroot2.old; Start-Service cryptsvc	Reset catroot2 (update signature errors)
+Repair & Disk	PowerShell	Restart-Service WSearch -Force	Restart Windows Search
+Repair & Disk	PowerShell	Remove-Item "$env:LOCALAPPDATA\Microsoft\Windows\Explorer\thumbcache_*.db" -Force -ErrorAction SilentlyContinue	Clear the thumbnail cache
+Storage & Files	CMD	fsutil storagereserve query C:	Reserved storage on C:
+Storage & Files	CMD	label C: System	Change a drive label (edit)
+Storage & Files	CMD	format F: /FS:exFAT /Q /V:USB	Quick-format a USB stick as exFAT (edit drive, careful)
+Storage & Files	CMD	convert F: /FS:NTFS	Convert a FAT32 drive to NTFS without data loss (edit)
+Storage & Files	CMD	vssadmin resize shadowstorage /for=C: /on=C: /maxsize=10%	Limit restore points to 10% of C:
+Storage & Files	CMD	compact /compactos:always	Compress Windows to save space
+Storage & Files	CMD	cleanmgr /d C: /VERYLOWDISK	Disk Cleanup with all items, no questions
+Storage & Files	PowerShell	Get-StorageJob	Running storage jobs (repairs, optimize)
+Storage & Files	PowerShell	Get-PhysicalDisk | Select-Object FriendlyName,BusType,MediaType,FirmwareVersion,HealthStatus	Disk firmware version
+Storage & Files	PowerShell	Get-Disk | Where-Object BusType -eq USB | Format-Table Number,FriendlyName,@{n='GB';e={[int]($_.Size/1GB)}} -AutoSize	USB disks
+Storage & Files	PowerShell	Get-ChildItem "$env:windir\SoftwareDistribution\Download" -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum | Select-Object @{n='MB';e={[int]($_.Sum/1MB)}}	Size of downloaded update files
+Storage & Files	PowerShell	Test-Path C:\Windows.old	Is there a Windows.old folder
+Wi-Fi	CMD	netsh wlan show profile name="WiFiName"	Details of one Wi-Fi profile, no password (edit)
+Wi-Fi	CMD	netsh wlan delete profile name="WiFiName"	Forget a Wi-Fi network (edit)
+Wi-Fi	CMD	netsh wlan connect name="WiFiName"	Connect to a saved network (edit)
+Wi-Fi	CMD	start ms-availablenetworks:	Show the list of Wi-Fi networks
+Wi-Fi	PowerShell	(netsh wlan show interfaces) -match 'Signal|SSID|Channel|Receive rate|Transmit rate|Radio type'	Short Wi-Fi status (signal, speed, band)
+Wi-Fi	PowerShell	1..10 | ForEach-Object { ((netsh wlan show interfaces) -match '^\s+Signal') -replace '\s+',' '; Start-Sleep 1 }	Watch Wi-Fi signal for 10 seconds
+Windows Settings	CMD	start ms-settings:windowsupdate-history	Settings: Update history
+Windows Settings	CMD	start ms-settings:windowsupdate-options	Settings: Advanced update options
+Windows Settings	CMD	start ms-settings:optionalfeatures	Settings: Optional features
+Windows Settings	CMD	start ms-settings:signinoptions	Settings: Sign-in options (PIN, Hello)
+Windows Settings	CMD	start ms-settings:otherusers	Settings: Other users
+Windows Settings	CMD	start ms-settings:regionlanguage	Settings: Language
+Windows Settings	CMD	start ms-settings:printers	Settings: Printers
+Windows Settings	CMD	start ms-settings:storagesense	Settings: Storage
+Windows Settings	CMD	start ms-settings:startupapps	Settings: Startup apps
+Windows Settings	CMD	start ms-settings:troubleshoot	Settings: Troubleshoot
+Windows Settings	CMD	start ms-settings:about	Settings: About this PC
+Windows Settings	CMD	start ms-settings:proxy	Settings: Proxy
+Windows Settings	CMD	start ms-settings:dateandtime	Settings: Date and time
+Windows Settings	CMD	start ms-settings:powersleep	Settings: Power and sleep
+Windows Settings	CMD	start ms-settings:gaming-gamemode	Settings: Game Mode
+Windows Settings	CMD	start ms-settings:personalization-colors	Settings: Colors (dark mode)
+Windows Settings	CMD	start ms-settings:taskbar	Settings: Taskbar
+Windows Settings	CMD	start ms-settings:notifications	Settings: Notifications
+Windows Settings	CMD	start ms-settings:privacy	Settings: Privacy
+Windows Settings	CMD	start ms-settings:backup	Settings: Backup
+Windows Settings	CMD	start ms-settings:network-vpn	Settings: VPN
+Windows Settings	CMD	start ms-settings:remotedesktop	Settings: Remote Desktop
+Windows Settings	CMD	start ms-settings:clipboard	Settings: Clipboard history
+Windows Settings	CMD	slmgr /dli	Short license info
+Windows Settings	CMD	changepk	Change the product key window
+Windows Settings	CMD	charmap	Character map
+Windows Settings	CMD	osk	On-screen keyboard
+Windows Settings	CMD	magnify	Magnifier
+Windows Settings	CMD	odbcad32	ODBC data sources
+Windows Settings	CMD	iexpress	Make a self-extracting package
+Windows Settings	CMD	colorcpl	Color management
+Windows Settings	CMD	joy.cpl	Game controllers
+Windows Settings	CMD	hdwwiz	Add legacy hardware wizard
+Windows Settings	CMD	fsmgmt.msc	Shared folders and open files
+Windows Settings	CMD	perfmon.msc	Performance Monitor
+Windows Settings	CMD	rsop.msc	Resultant Set of Policy
+Windows Settings	CMD	tpm.msc	TPM management
+Windows Settings	CMD	wmimgmt.msc	WMI control
+Windows Settings	CMD	comexp.msc	Component Services
+Windows Settings	CMD	certlm.msc	Certificates (computer)
+Windows Settings	CMD	dfrgui	Optimize drives
+Windows Settings	CMD	SystemPropertiesAdvanced	Advanced system settings (page file, environment)
+Windows Settings	CMD	SystemPropertiesPerformance	Performance options (visual effects)
+Windows Settings	CMD	SystemPropertiesProtection	System Protection (restore points)
+Windows Settings	CMD	SystemPropertiesRemote	Remote settings
+Windows Settings	CMD	SystemPropertiesComputerName	Computer name and domain
+Windows Settings	CMD	rundll32 sysdm.cpl,EditEnvironmentVariables	Environment variables
+Windows Settings	CMD	netplwiz	User accounts (auto sign-in)
+Windows Settings	CMD	UserAccountControlSettings	UAC slider
+Windows Settings	CMD	wiaacmgr	Scanner wizard
+Windows Settings	CMD	setx PATH "%PATH%;C:\Tools"	Add a folder to PATH (edit, careful with length)
+Windows Settings	PowerShell	$env:Path -split ';'	Folders in PATH, one per line
+Windows Settings	PowerShell	[Environment]::GetEnvironmentVariables('Machine')	Machine environment variables
+Windows Settings	PowerShell	Get-TimeZone	Time zone
+Windows Settings	PowerShell	Set-TimeZone -Id "Israel Standard Time"	Set the time zone to Israel
+Windows Settings	PowerShell	Get-WinUserLanguageList	Keyboard languages
+Windows Settings	PowerShell	Get-Culture; Get-WinSystemLocale	Format and system locale (Hebrew in old apps)
+Windows Settings	PowerShell	Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL" | Where-Object Name -like 'Windows*' | Select-Object Name,LicenseStatus,Description	Windows activation state

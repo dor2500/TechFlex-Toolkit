@@ -67,9 +67,12 @@ function Invoke-TechFlexOfficeScrub {
 </Configuration>
 "@
 
+    # Not "& $log" here: Install-OfficeDeploymentTool has its own $log, and PowerShell's dynamic
+    # scoping would make the callback call that one -> endless recursion (call depth overflow).
+    $scrubOuterLog = $LogCallback
     $setupExe = Install-OfficeDeploymentTool -WorkDir $WorkDir -Engine 'ODT' -LogCallback {
         param($m)
-        & $log $m 'INFO'
+        if ($scrubOuterLog) { & $scrubOuterLog $m 'INFO' }
     }
 
     $removePath = Join-Path $WorkDir 'remove-office.xml'

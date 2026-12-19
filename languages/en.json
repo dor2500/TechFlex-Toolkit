@@ -247,7 +247,7 @@
   "SysWuNoReboot": "Disable Auto-Reboot",
   "SysWingetUpgrade": "Update All Apps (winget)",
   "CmdHeader": "CMD & PowerShell Technician Hub",
-  "CmdSubheader": "480+ hand-picked commands plus every PowerShell and CMD command on this PC (3,000+). Search, filter, read help, or run any command live.",
+  "CmdSubheader": "800+ hand-picked commands plus every PowerShell and CMD command on this PC (3,000+). Search, filter, read help, or run any command live.",
   "CmdBtnRunSelected": "Run Selected",
   "CmdBtnCopy": "Copy Command",
   "CmdBtnRunCustomPs": "Run PowerShell",

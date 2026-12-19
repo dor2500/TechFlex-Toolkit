@@ -4283,24 +4283,12 @@ function Start-TechFlexGui {
 
         $ps = [powershell]::Create()
         $ps.RunspacePool = $script:CmdPopPool
+        # The background runspace only queues text lines. A timer on this window's own thread
+        # moves them to the screen (WPF controls must not be touched from another thread).
+        $popQueue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+        $popState = [hashtable]::Synchronized(@{ Done = $false })
         [void]$ps.AddScript({
-            param($PopWin, $PopOut, $PopStatus, $PopFilter, $PopLines, $CmdText, $ShellTyp)
-            $flushBatch = {
-                param([string[]]$LinesBatch)
-                if (-not $LinesBatch -or $LinesBatch.Count -eq 0 -or $PopWin.Dispatcher.HasShutdownStarted) { return }
-                $PopWin.Dispatcher.BeginInvoke([action]{
-                    foreach ($m in $LinesBatch) { $PopLines.Add($m) }
-                    $q = if ($PopFilter.Text) { $PopFilter.Text.Trim().ToLowerInvariant() } else { '' }
-                    if (-not $q) {
-                        $PopOut.AppendText(($LinesBatch -join "`r`n") + "`r`n")
-                    } else {
-                        $hits = @($LinesBatch | Where-Object { $_.ToLowerInvariant().Contains($q) })
-                        if ($hits.Count -gt 0) { $PopOut.AppendText(($hits -join "`r`n") + "`r`n") }
-                    }
-                    $PopOut.ScrollToEnd()
-                }) | Out-Null
-            }
-
+            param($Queue, $State, $CmdText, $ShellTyp)
             try {
                 if ($ShellTyp -eq 'CMD') {
                     $psi = [System.Diagnostics.ProcessStartInfo]::new('cmd.exe', "/c $CmdText")
@@ -4310,60 +4298,57 @@ function Start-TechFlexGui {
                     $psi.CreateNoWindow = $true
                     $proc = [System.Diagnostics.Process]::Start($psi)
                     $errTask = $proc.StandardError.ReadToEndAsync()
-                    $batch = [System.Collections.Generic.List[string]]::new()
-                    $lastFlush = [System.Diagnostics.Stopwatch]::StartNew()
                     while (-not $proc.StandardOutput.EndOfStream) {
                         $ln = ($proc.StandardOutput.ReadLine() -replace "`0", '').TrimEnd()
-                        if ($ln) { $batch.Add($ln) }
-                        if ($batch.Count -ge 20 -or $lastFlush.ElapsedMilliseconds -ge 40) {
-                            & $flushBatch $batch.ToArray()
-                            $batch.Clear()
-                            $lastFlush.Restart()
-                        }
+                        if ($ln) { $Queue.Enqueue($ln) }
                     }
                     $err = $errTask.GetAwaiter().GetResult()
                     $proc.WaitForExit()
                     foreach ($eLn in ($err -split "`r?`n")) {
                         $t = $eLn.TrimEnd()
-                        if ($t) { $batch.Add("[WARN] $t") }
+                        if ($t) { $Queue.Enqueue("[WARN] $t") }
                     }
-                    if ($batch.Count -gt 0) { & $flushBatch $batch.ToArray() }
+                    $State.ExitCode = $proc.ExitCode
                 }
                 else {
                     $sb = [scriptblock]::Create($CmdText)
-                    $batch = [System.Collections.Generic.List[string]]::new()
+                    # One Out-String for the whole stream: Format-Table/List output breaks when formatted object by object.
                     & $sb 2>&1 | ForEach-Object {
-                        if ($_ -is [System.Management.Automation.ErrorRecord]) {
-                            $batch.Add("[ERR] $($_.Exception.Message)")
-                        } else {
-                            ($_ | Out-String -Stream) | ForEach-Object {
-                                $t = "$_".TrimEnd()
-                                if ($t) { $batch.Add($t) }
-                            }
-                        }
-                        if ($batch.Count -ge 15) {
-                            & $flushBatch $batch.ToArray()
-                            $batch.Clear()
-                        }
+                        if ($_ -is [System.Management.Automation.ErrorRecord]) { $Queue.Enqueue("[ERR] $($_.Exception.Message)") } else { $_ }
+                    } | Out-String -Stream -Width 250 | ForEach-Object {
+                        $t = "$_".TrimEnd()
+                        if ($t) { $Queue.Enqueue($t) }
                     }
-                    if ($batch.Count -gt 0) { & $flushBatch $batch.ToArray() }
                 }
             }
-            catch {
-                & $flushBatch @("[ERR] $($_.Exception.Message)")
+            catch { $Queue.Enqueue("[ERR] $($_.Exception.Message)") }
+            finally { $State.Done = $true }
+        }).AddArgument($popQueue).AddArgument($popState).AddArgument($CommandText).AddArgument($ShellType)
+
+        $popTimer = [System.Windows.Threading.DispatcherTimer]::new()
+        $popTimer.Interval = [TimeSpan]::FromMilliseconds(80)
+        $popTimer.Add_Tick({
+            $new = [System.Collections.Generic.List[string]]::new()
+            $line = $null
+            while ($new.Count -lt 2000 -and $popQueue.TryDequeue([ref]$line)) { $new.Add($line) }
+            if ($new.Count -gt 0) {
+                $popLines.AddRange($new)
+                $q = if ($pFilter.Text) { $pFilter.Text.Trim().ToLowerInvariant() } else { '' }
+                $show = if ($q) { @($new | Where-Object { $_.ToLowerInvariant().Contains($q) }) } else { $new }
+                if ($show.Count -gt 0) { $pOut.AppendText(($show -join "`r`n") + "`r`n"); $pOut.ScrollToEnd() }
             }
-            finally {
-                if (-not $PopWin.Dispatcher.HasShutdownStarted) {
-                    $PopWin.Dispatcher.BeginInvoke([action]{
-                        $PopStatus.Text = 'Completed'
-                        $PopStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
-                    }) | Out-Null
-                }
+            elseif ($popState.Done) {
+                $popTimer.Stop()
+                $pStatus.Text = 'Completed'
+                $pStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
             }
-        }).AddArgument($popWin).AddArgument($pOut).AddArgument($pStatus).AddArgument($pFilter).AddArgument($popLines).AddArgument($CommandText).AddArgument($ShellType)
+        }.GetNewClosure())
+        $popTimer.Start()
 
         $ar = $ps.BeginInvoke()
         $popWin.Add_Closed({
+            try { $popTimer.Stop() } catch { }
+            try { if (-not $popState.Done) { $ps.Stop() } } catch { }
             try { $ps.Dispose() } catch { }
         }.GetNewClosure())
         & $writeLog "[$ShellType] Opened output window for: $CommandText" 'INFO'

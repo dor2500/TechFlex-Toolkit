@@ -229,17 +229,16 @@ function Invoke-TechFlexCustomCommand {
         else {
             $sb = [scriptblock]::Create($CommandText)
             $errCount = 0
+            # One Out-String for the whole stream: Format-Table/List output breaks when formatted object by object.
             & $sb 2>&1 | ForEach-Object {
                 if ($_ -is [System.Management.Automation.ErrorRecord]) {
                     $errCount++
                     & $log "  $($_.Exception.Message)" 'ERR'
                 }
-                else {
-                    ($_ | Out-String -Stream) | ForEach-Object {
-                        $t = "$_".TrimEnd()
-                        if ($t) { & $log "  $t" 'INFO' }
-                    }
-                }
+                else { $_ }
+            } | Out-String -Stream -Width 250 | ForEach-Object {
+                $t = "$_".TrimEnd()
+                if ($t) { & $log "  $t" 'INFO' }
             }
             if ($errCount -gt 0) {
                 & $log "PowerShell command finished with $errCount error(s)." 'WARN'
