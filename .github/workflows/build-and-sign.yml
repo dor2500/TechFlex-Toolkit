@@ -1,0 +1,99 @@
+# Builds the EXE files and the Portable ZIP on GitHub's own Windows runners, so every
+# release binary comes straight from the code in this repository.
+#
+# Code signing (SignPath Foundation) stays off until these repository settings exist:
+#   secret    SIGNPATH_API_TOKEN        (Settings > Secrets and variables > Actions > Secrets)
+#   variable  SIGNPATH_ORGANIZATION_ID  (Settings > Secrets and variables > Actions > Variables)
+#   variable  SIGNPATH_PROJECT_SLUG     (optional, default TechFlex-Toolkit)
+#   variable  SIGNPATH_POLICY_SLUG      (optional, default release-signing)
+# With them set, the EXE files are sent to SignPath, wait for manual approval there, and
+# the signed files are packed into the ZIP. On a tag push the signed files are then
+# uploaded to that tag's GitHub release. See CODE_SIGNING_POLICY.md.
+
+name: Build and sign
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # upload the signed files to the release
+  actions: read     # SignPath downloads the unsigned artifact from this run
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      SIGNING: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'
+          if ($v -notmatch '^v\d+\.\d+\.\d+$') {
+            # manual run: use the version written in build.ps1
+            $v = 'v' + ([regex]::Match((Get-Content build.ps1 -Raw), '\[string\]\$Version = ''([\d.]+)''').Groups[1].Value)
+          }
+          "version=$($v.TrimStart('v'))" >> $env:GITHUB_OUTPUT
+          "Version: $v"
+
+      - name: Build EXE files and ZIP
+        shell: powershell
+        run: ./build.ps1 -Version '${{ steps.ver.outputs.version }}'
+
+      - name: Upload unsigned EXE files
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-exe
+          path: |
+            dist/TechFlex-Toolkit.exe
+            dist/TechFlex-Online.exe
+          if-no-files-found: error
+
+      - name: Sign with SignPath (waits for approval)
+        if: env.SIGNING == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'TechFlex-Toolkit' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 20000   # GitHub stops a job after 6 hours
+          output-artifact-directory: signed
+          parameters: |
+            version: "${{ steps.ver.outputs.version }}.0"
+
+      - name: Pack the signed EXE files into the ZIP
+        if: env.SIGNING == 'true'
+        shell: powershell
+        run: |
+          Copy-Item signed\TechFlex-Toolkit.exe, signed\TechFlex-Online.exe dist\ -Force
+          foreach ($f in 'dist\TechFlex-Toolkit.exe', 'dist\TechFlex-Online.exe') {
+            $sig = Get-AuthenticodeSignature $f
+            "$f : $($sig.Status) / $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { throw "$f is not validly signed" }
+          }
+          ./build.ps1 -Version '${{ steps.ver.outputs.version }}' -PackageOnly
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: TechFlex-Toolkit-${{ steps.ver.outputs.version }}${{ env.SIGNING == 'true' && '-signed' || '-unsigned' }}
+          path: |
+            dist/TechFlex-Toolkit.exe
+            dist/TechFlex-Online.exe
+            dist/TechFlex-Toolkit-Portable.zip
+
+      - name: Upload signed files to the release
+        if: env.SIGNING == 'true' && startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload '${{ github.ref_name }}' dist/TechFlex-Toolkit.exe dist/TechFlex-Online.exe dist/TechFlex-Toolkit-Portable.zip --clobber
