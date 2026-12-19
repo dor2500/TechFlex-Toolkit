@@ -83,9 +83,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 - **12 colour themes:** Dark, Light, Midnight, Nord, Dracula, Forest, Ocean, Sunset, Rose, Paper, Mint and High contrast. Pick one from the theme button in the header; it is remembered.
 - **92 open-source tools from GitHub** in the Apps page side menu: *★ Recommended open source* (34 picks) plus system & disks, security & backup, dev & local AI, and office & media. Every ID was checked in winget.
+- **The Rust edition is paused:** `TechFlex-Toolkit-Rust.exe` is no longer in the release or the ZIP. Its source stays in `rust-ui/`.
 - **TechFlex-Online.exe:** a small EXE that opens PowerShell and runs the short command. It is also in the portable ZIP.
 - **15 more ideas (#449-#463)** added to Pro Tools, now **582 tools**: auto-logon with the password kept as an LSA secret, pending servicing locks (pending.xml, RebootPending), delete a locked file at restart, NTFS health (MFT, USN journal, corruption events), RAM slots and dual-channel check, camera Frame Server restart, Wi-Fi drop reasons, busy `svchost` split into services, remote-support pre-flight, a temporary admin that deletes itself, and an SSL-inspection check. `sto-takeown` now backs up permissions first; `sto-dism-source` finds a matching ISO in `OfflineISOs` by itself.
-- **Rust UI: "Fast native checks" tab** (idea #9). System snapshot, disks, heaviest processes, port scan, SHA-256 and largest files run inside the Rust program, with no PowerShell.
 - The ideas table in [docs/PRO_TOOLS.md](docs/PRO_TOOLS.md#ideas) now covers all 463 ideas: 445 built, 17 partial, 1 not built (#61, a Linux edition).
 
 ## 🆕 What's New in v1.12.0: Extended mode with 570 Pro Tools
@@ -99,7 +99,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 - **Command line** for RMM / Intune / scheduled tasks: `TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Json` (`-DryRun`, `-ProArgs "Name=value"`, `-ProList`).
 - Highlights: service tickets with time tracking and an HTML customer report, before/after report, QA sign-off before handing back a PC, rescue bundle before formatting, encrypted RDP/SSH pack and technician vault (AES-256), workflows that continue after a restart, Ventoy and autounattend templates, Wi-Fi export and import, privacy DNS (DoH) with undo, internal TLS certificates, crash alerts to Teams / Slack / Discord, a phone status page, plugins (`plugins\*.ps1`), and an "Analyze with TechFlex" Explorer right-click menu.
 - Language packs: any `languages\<code>.json` file is picked up by the language button.
-- The **Rust UI** (`TechFlex-Toolkit-Rust.exe`) has a **Pro Tools (Ctrl+K)** tab with the same 570 tools: search, category, dry-run, plan and confirmation before changes.
 - **Honest status:** of the 448 ideas in the plan, 429 are built and 17 are partly built. The table at the end of [docs/PRO_TOOLS.md](docs/PRO_TOOLS.md) says what each partial one does. Two are not built: a native Rust check engine and a Linux live-USB edition.
 
 ## 🆕 What's New in v1.11.0
@@ -272,9 +271,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ### 🔄 Windows & App Update Control (`modules/updates.ps1`)
 - **Pause Windows Updates (35 Days) / Resume**, **Block / Allow Automatic Driver Updates**, **Disable Automatic Reboots**, **Pin `TargetReleaseVersion` (`24H2`/`25H2`)**, and **1-Click `winget upgrade --all`**.
-
-### 🦀 Native Rust Desktop UI (`rust-ui/`)
-- Includes a native **Rust (`eframe` / `egui`)** desktop GUI (`TechFlex-Toolkit-Rust.exe`) alongside the PowerShell WPF GUI, with full Hebrew font support, live `request_repaint()` console + `mm:ss` timer + progress bar + `Copy Log`, keyboard shortcuts (`F5`, `Ctrl+L`, `Ctrl+1..9`), RTL sidebar, `CmdHub`, `Custom ISO / USB` builder, `Office` (`ODT2013` + Repair), and streaming of all `modules/*.ps1` actions.
 
 ### ⌨️ CMD & PowerShell Technician Hub (`modules/cmdhub.ps1`)
 - **69+ Categorized Windows CMD & PowerShell Commands:** Filter by 7 categories (`Network & DNS`, `System & Hardware`, `Repair & Disk`, `Processes & Services`, `Event Logs & Updates`, `Security & Firewall`, `Packages & PowerShell`) or search by keyword, run in 1 click with live output, or execute any custom CMD/PowerShell command.

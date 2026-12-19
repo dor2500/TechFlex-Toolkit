@@ -4794,7 +4794,7 @@ function Start-TechFlexGui {
         [PSCustomObject]@{
             Id = [string]$r.Id; Name = $n; Publisher = $(if ($r.Source -eq 'msstore') { 'Microsoft Store' } else { 'winget' })
             Desc = [string]$r.Id; FullDesc = ''; Version = $(if ($r.Version -and $r.Version -ne 'Unknown') { [string]$r.Version } else { '' })
-            IconUrl = $null; Letter = $n.Trim().Substring(0, 1).ToUpper(); LetterVis = 'Visible'; Source = $(if ($r.Source -eq 'msstore') { 'msstore' } else { 'winget' })
+            IconUrl = $script:TfxAppIcons[[string]$r.Id]; Letter = $n.Trim().Substring(0, 1).ToUpper(); LetterVis = $(if ($script:TfxAppIcons[[string]$r.Id]) { 'Collapsed' } else { 'Visible' }); Source = $(if ($r.Source -eq 'msstore') { 'msstore' } else { 'winget' })
             Downloads = 0; Tags = @(); AddGlyph = $glyphAdd
         }
     }

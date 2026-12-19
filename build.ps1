@@ -71,10 +71,6 @@ Copy-Item -LiteralPath $outputExe -Destination (Join-Path $portableStaging 'Tech
 if (Test-Path -LiteralPath $onlineExe) {
     Copy-Item -LiteralPath $onlineExe -Destination (Join-Path $portableStaging 'TechFlex-Online.exe') -Force
 }
-$rustExe = Join-Path $distDir 'TechFlex-Toolkit-Rust.exe'
-if (Test-Path -LiteralPath $rustExe) {
-    Copy-Item -LiteralPath $rustExe -Destination (Join-Path $portableStaging 'TechFlex-Toolkit-Rust.exe') -Force
-}
 Copy-Item -LiteralPath (Join-Path $root 'modules') -Destination (Join-Path $portableStaging 'modules') -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $root 'languages') -Destination (Join-Path $portableStaging 'languages') -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $root 'assets') -Destination (Join-Path $portableStaging 'assets') -Recurse -Force
