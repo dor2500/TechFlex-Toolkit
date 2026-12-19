@@ -124,7 +124,7 @@ function Get-AnyDeskCachePath {
 function Test-AnyDeskSignature {
     param([Parameter(Mandatory)][string]$Path)
     $sig = Get-AuthenticodeSignature -LiteralPath $Path
-    return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match 'AnyDesk|philandro')
+    return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '^CN=(AnyDesk Software GmbH|philandro Software GmbH),')
 }
 
 function Get-AnyDeskPath {
@@ -404,7 +404,7 @@ function Get-RustDeskExe {
 function Test-RustDeskSignature {
     param([Parameter(Mandatory)][string]$Path)
     $sig = Get-AuthenticodeSignature -LiteralPath $Path
-    return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match 'CN=Purslane')
+    return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '^CN=Purslane,')
 }
 
 function Get-RustDeskPath {

@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TechFlex Toolkit – ערכת כלים לטכנאי IT</title>
 <meta name="description" content="TechFlex Toolkit: free Hebrew/English toolkit for Windows IT technicians. Network repair, remote support, software and Office deployment, Windows ISO, 582 Pro tools and 3,800+ commands.">
@@ -98,7 +100,7 @@ h2{font-size:clamp(26px,3.2vw,36px);margin:0 0 8px;letter-spacing:-.3px}
 .cap{color:var(--mut);font-size:14.5px;margin-top:12px}
 
 /* how */
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media (max-width:900px){.how{grid-template-columns:1fr}}
 .step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
 .step .n{width:30px;height:30px;border-radius:50%;background:var(--accSoft);color:var(--acc2);display:grid;place-items:center;font-weight:700;margin-bottom:12px}
@@ -175,6 +177,7 @@ footer a:hover{color:var(--txt)}
     <div class="btns">
       <a class="btn main" href="https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex.cmd"><svg><use href="#i-dl"/></svg><span data-en="TechFlex.cmd">TechFlex.cmd</span><small data-en="double-click to run">לחיצה כפולה ומתחיל</small></a>
       <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex-Toolkit.exe"><svg><use href="#i-dl"/></svg>EXE</a>
+      <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex-Online.exe" title="Opens PowerShell and runs the short command"><svg><use href="#i-dl"/></svg><span data-en="Online EXE">EXE אונליין</span></a>
       <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex-Toolkit-Portable.zip"><svg><use href="#i-dl"/></svg><span data-en="Portable ZIP">ZIP נייד</span></a>
       <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit"><svg><use href="#i-gh"/></svg><span data-en="Source code">קוד המקור</span></a>
     </div>
@@ -211,11 +214,12 @@ footer a:hover{color:var(--txt)}
 <section id="start">
   <div class="wrap">
     <h2 data-en="Get started">איך מתחילים</h2>
-    <p class="sub" data-en="Three ways to run it. All of them get the same tool.">שלוש דרכים להפעיל. בכולן מקבלים את אותה תוכנה.</p>
+    <p class="sub" data-en="Four ways to run it. All of them get the same tool.">ארבע דרכים להפעיל. בכולן מקבלים את אותה תוכנה.</p>
     <div class="how">
       <div class="step"><div class="n">1</div><h3 data-en="Short command">פקודה קצרה</h3><p data-en="Open PowerShell and paste. Always runs the latest version.">פותחים PowerShell ומדביקים. תמיד מריץ את הגרסה האחרונה.</p><pre>irm dor2500.github.io/tf | iex</pre></div>
       <div class="step"><div class="n">2</div><h3 data-en="CMD file">קובץ CMD</h3><p data-en="Download TechFlex.cmd and double-click it. Good for a USB stick.">מורידים את TechFlex.cmd ולוחצים עליו פעמיים. מתאים לשמירה על דיסק און קי.</p><pre>TechFlex.cmd</pre></div>
-      <div class="step"><div class="n">3</div><h3 data-en="Blocked PC">מחשב שחוסם סקריפטים</h3><p data-en="Works from CMD, PowerShell or Win+R, even when scripts are blocked.">עובד מ-CMD, מ-PowerShell או מ-Win+R, גם כשסקריפטים חסומים.</p><pre>powershell -NoProfile -ExecutionPolicy Bypass -Command "irm dor2500.github.io/tf | iex"</pre></div>
+      <div class="step"><div class="n">3</div><h3 data-en="Online EXE">EXE אונליין</h3><p data-en="TechFlex-Online.exe opens PowerShell and runs the short command, so it always gets the latest version.">‏TechFlex-Online.exe פותח PowerShell ומריץ את הפקודה הקצרה, כך שתמיד מקבלים את הגרסה האחרונה.</p><pre>TechFlex-Online.exe</pre></div>
+      <div class="step"><div class="n">4</div><h3 data-en="Blocked PC">מחשב שחוסם סקריפטים</h3><p data-en="Works from CMD, PowerShell or Win+R, even when scripts are blocked.">עובד מ-CMD, מ-PowerShell או מ-Win+R, גם כשסקריפטים חסומים.</p><pre>powershell -NoProfile -ExecutionPolicy Bypass -Command "irm dor2500.github.io/tf | iex"</pre></div>
     </div>
   </div>
 </section>

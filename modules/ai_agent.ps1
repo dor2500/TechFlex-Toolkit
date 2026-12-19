@@ -122,7 +122,8 @@ function Invoke-GeminiAiAnalysis {
         [Parameter(Mandatory)][string]$PromptText
     )
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $uri = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$ApiKey"
+    # The key goes in a header, so it never shows up in a URL, a proxy log or an error message.
+    $uri = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
     $body = @{
         contents = @(
             @{
@@ -133,7 +134,7 @@ function Invoke-GeminiAiAnalysis {
         )
     } | ConvertTo-Json -Depth 5
 
-    $resp = Invoke-RestMethod -Uri $uri -Method Post -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 20
+    $resp = Invoke-RestMethod -Uri $uri -Method Post -Headers @{ 'x-goog-api-key' = $ApiKey } -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 20
     if ($resp.candidates -and $resp.candidates[0].content.parts[0].text) {
         return $resp.candidates[0].content.parts[0].text.Trim()
     }

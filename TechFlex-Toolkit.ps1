@@ -6098,7 +6098,7 @@ function Start-TechFlexGui {
             $pillSp = [System.Windows.Controls.StackPanel]::new()
             $pillSp.Orientation = 'Horizontal'
             $pillName = [System.Windows.Controls.TextBlock]::new()
-            $pillName.Text = if ($isHe) { $c.He } else { $c.En }
+            $pillName.Text = if ($isHe) { ConvertTo-TfxBidiSafe $c.He } else { $c.En }
             $pillNum = [System.Windows.Controls.TextBlock]::new()
             $pillNum.Text = "$n"
             $pillNum.Opacity = 0.7
@@ -6158,10 +6158,10 @@ function Start-TechFlexGui {
             $sp.Margin = [System.Windows.Thickness]::new(10, 8, 10, 8)
             [System.Windows.Controls.Grid]::SetColumn($sp, 1)
             $t1 = [System.Windows.Controls.TextBlock]::new()
-            $t1.Text = if ($isHe) { $it.He } else { $it.En }
+            $t1.Text = if ($isHe) { ConvertTo-TfxBidiSafe $it.He } else { $it.En }
             $t1.FontSize = 13; $t1.FontWeight = 'Bold'; $t1.Foreground = $txtPri; $t1.TextTrimming = 'CharacterEllipsis'
             $t2 = [System.Windows.Controls.TextBlock]::new()
-            $t2.Text = if ($isHe) { $it.DescHe } else { $it.DescEn }
+            $t2.Text = if ($isHe) { ConvertTo-TfxBidiSafe $it.DescHe } else { $it.DescEn }
             $t2.FontSize = 11; $t2.FontWeight = 'Normal'; $t2.Foreground = $txtMut; $t2.TextWrapping = 'Wrap'; $t2.Margin = [System.Windows.Thickness]::new(0, 3, 0, 0)
             $sp.Children.Add($t1) | Out-Null
             $sp.Children.Add($t2) | Out-Null
@@ -6501,7 +6501,7 @@ function Start-TechFlexGui {
         enterprise = @('enterprise', 'security', 'updates', 'apps', 'network', 'backup', 'office')
         lab        = @('lab', 'hardware', 'storage', 'backup', 'system', 'security')
     }
-    $proName = { param($f) if ($state.Lang -eq 'he') { $f.He } else { $f.En } }
+    $proName = { param($f) if ($state.Lang -eq 'he') { ConvertTo-TfxBidiSafe $f.He } else { $f.En } }
     $proModeText = {
         param($f)
         $s = $state.Strings
@@ -6595,7 +6595,7 @@ function Start-TechFlexGui {
         $state.Pro.Boxes = @{}
         if (-not $f) { $controls.TxtProTitle.Text = $s.ProNoSelection; $controls.TxtProMeta.Text = ''; $controls.TxtProPlan.Text = ''; return }
         $controls.TxtProTitle.Text = & $proName $f
-        $catName = if ($state.Lang -eq 'he') { $script:TfxProCats[$f.Cat].He } else { $script:TfxProCats[$f.Cat].En }
+        $catName = if ($state.Lang -eq 'he') { ConvertTo-TfxBidiSafe $script:TfxProCats[$f.Cat].He } else { $script:TfxProCats[$f.Cat].En }
         $controls.TxtProMeta.Text = "$(& $proModeText $f)  |  $catName  |  $($f.Id)$(if ($f.Refs) { "  |  #$($f.Refs -replace ',', ' #')" })"
         $controls.TxtProPlan.Text = if ($f.Mode -eq 'change') { "$($s.ProPlanLabel)`r`n$($f.Plan)" } elseif ($f.Sensitive) { $s.ProSensitiveWarn } else { $s.ProReadNote }
         $controls.BtnProPreview.IsEnabled = $f.Mode -eq 'change'
@@ -6775,7 +6775,7 @@ function Start-TechFlexGui {
         $ci = [System.Windows.Controls.ComboBoxItem]::new(); $ci.Content = $s.ProCatAll; $ci.Tag = ''; $controls.CmbProCat.Items.Add($ci) | Out-Null
         foreach ($k in $script:TfxProCats.Keys) {
             $ci = [System.Windows.Controls.ComboBoxItem]::new(); $ci.Tag = $k
-            $ci.Content = "$(if ($state.Lang -eq 'he') { $script:TfxProCats[$k].He } else { $script:TfxProCats[$k].En }) ($(@(Get-TfxProFeatures -Cat $k).Count))"
+            $ci.Content = $(if ($state.Lang -eq 'he') { ConvertTo-TfxBidiSafe "$($script:TfxProCats[$k].He) ($(@(Get-TfxProFeatures -Cat $k).Count))" } else { "$($script:TfxProCats[$k].En) ($(@(Get-TfxProFeatures -Cat $k).Count))" })
             $controls.CmbProCat.Items.Add($ci) | Out-Null
             if ($k -eq $selCat) { $controls.CmbProCat.SelectedItem = $ci }
         }

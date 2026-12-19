@@ -127,6 +127,49 @@ function Get-TfxReportDir {
     $d
 }
 
+# %ProgramData%\TechFlex holds scripts that SYSTEM tasks run. Any user can create folders in ProgramData,
+# so a folder someone else made first is moved aside, and the folder is locked to SYSTEM and Administrators.
+function Get-TfxDataDir {
+    $dir = Join-Path $env:ProgramData 'TechFlex'
+    $sysSid = [Security.Principal.SecurityIdentifier]::new('S-1-5-18')
+    $admSid = [Security.Principal.SecurityIdentifier]::new('S-1-5-32-544')
+    if (Test-Path -LiteralPath $dir) {
+        $owner = (Get-Acl -LiteralPath $dir).GetOwner([Security.Principal.SecurityIdentifier])
+        if ($owner -ne $sysSid -and $owner -ne $admSid) {
+            $aside = "$dir.untrusted-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+            Rename-Item -LiteralPath $dir -NewName (Split-Path $aside -Leaf) -Force
+            Write-Warning "$dir was created by another account ($owner). Moved it to $aside."
+        }
+    }
+    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $acl = [Security.AccessControl.DirectorySecurity]::new()
+    $acl.SetOwner($admSid)
+    $acl.SetAccessRuleProtection($true, $false)
+    $inh = [Security.AccessControl.InheritanceFlags]'ContainerInherit, ObjectInherit'
+    $none = [Security.AccessControl.PropagationFlags]::None
+    foreach ($sid in $sysSid, $admSid) { $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($sid, 'FullControl', $inh, $none, 'Allow')) }
+    $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new('S-1-5-32-545'), 'ReadAndExecute', $inh, $none, 'Allow'))
+    Set-Acl -LiteralPath $dir -AclObject $acl
+    & icacls.exe "$dir\*" /reset /T /C /Q 2>&1 | Out-Null
+    return $dir
+}
+
+# True when only SYSTEM / Administrators (and similar) can change the path, so a SYSTEM task may run code from it.
+function Test-TfxAdminOnlyWritable {
+    param([Parameter(Mandatory)][string]$Path)
+    $me = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $weak = @('S-1-1-0', 'S-1-5-11', 'S-1-5-32-545', 'S-1-5-4', 'S-1-5-32-546', $me)
+    $write = [Security.AccessControl.FileSystemRights]'WriteData, AppendData, WriteAttributes, WriteExtendedAttributes, Delete, ChangePermissions, TakeOwnership'
+    foreach ($item in @(Get-Item -LiteralPath $Path -Force) + @(Get-ChildItem -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.ps1', '.psm1', '.json', '' })) {
+        $acl = Get-Acl -LiteralPath $item.FullName
+        if ($weak -contains $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value) { return $false }
+        foreach ($r in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+            if ($r.AccessControlType -eq 'Allow' -and $weak -contains $r.IdentityReference.Value -and ($r.FileSystemRights -band $write)) { return $false }
+        }
+    }
+    return $true
+}
+
 function Get-TfxStateDir {
     $d = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit'
     if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }

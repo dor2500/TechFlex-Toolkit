@@ -149,7 +149,7 @@ Add-TfxPro -Id 'upd-msu-install' -Cat $T -Mode change -Refs '113' -Params @('Fol
     'Restart to finish.'
 }
 Add-TfxPro -Id 'upd-first-online' -Cat $T -Mode change -Refs '338' -En 'Deferred first-time-online checklist (runs when internet appears)' -He 'רשימת משימות כשהאינטרנט חוזר (רץ אוטומטית)' -Plan "Scheduled task 'TechFlex First Online' (SYSTEM, every 15 min) that waits for internet, then: Defender signature update, UsoClient StartScan, winget source update, w32tm /resync; logs to %ProgramData%\TechFlex\first-online.log and deletes itself" -Run {
-    $dir = Join-Path $env:ProgramData 'TechFlex'; New-Item -ItemType Directory $dir -Force | Out-Null
+    $dir = Get-TfxDataDir
     $s = @'
 $log = "$env:ProgramData\TechFlex\first-online.log"
 if (-not (Test-NetConnection -ComputerName www.msftconnecttest.com -Port 80 -InformationLevel Quiet -WarningAction SilentlyContinue)) { exit }

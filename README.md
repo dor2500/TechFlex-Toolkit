@@ -23,6 +23,7 @@ irm dor2500.github.io/tf | iex
 ```
 
 Or download **[TechFlex.cmd](https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex.cmd)** and double-click it.
+Prefer an EXE? **[TechFlex-Online.exe](https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex-Online.exe)** does the same: it opens PowerShell and runs the command above.
 
 Full address (same thing):
 ```powershell

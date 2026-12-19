@@ -51,6 +51,17 @@ if (-not (Test-Path -LiteralPath $outputExe)) {
     throw "Build failed: $outputExe was not created."
 }
 
+# Small online launcher: opens PowerShell and runs irm https://dor2500.github.io/tf/ | iex
+$csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+$onlineExe = Join-Path $distDir 'TechFlex-Online.exe'
+if (Test-Path -LiteralPath $csc) {
+    Write-Host 'Compiling TechFlex-Online.exe...' -ForegroundColor Cyan
+    $cscArgs = @('-nologo', '-target:winexe', '-optimize+', '-r:System.Windows.Forms.dll', "-out:$onlineExe")
+    if (Test-Path -LiteralPath $iconFile) { $cscArgs += "-win32icon:$iconFile" }
+    & $csc @cscArgs (Join-Path $root 'launcher\TechFlexLauncher.cs')
+    if ($LASTEXITCODE -ne 0) { throw 'Build failed: TechFlex-Online.exe' }
+}
+
 # Assemble portable offline template bundle in dist/TechFlex-Toolkit-Portable.zip
 $portableStaging = Join-Path $distDir 'portable_staging'
 if (Test-Path -LiteralPath $portableStaging) { Remove-Item -LiteralPath $portableStaging -Recurse -Force }

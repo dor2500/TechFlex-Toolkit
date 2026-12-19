@@ -86,7 +86,7 @@ Add-TfxPro -Id 'sec-verifier-on' -Cat $T -Mode change -Refs '86,322' -En 'Driver
     $drv = Get-CimInstance Win32_SystemDriver | Where-Object State -eq 'Running' | ForEach-Object { $p = $_.PathName -replace '^\\\?\?\\', '' -replace '^\\SystemRoot', $env:SystemRoot -replace '^system32', "$env:SystemRoot\System32"; if ((Get-TfxSigned $p) -notin 'Microsoft', 'MISSING') { Split-Path $p -Leaf } } | Select-Object -Unique
     if (-not $drv) { 'No third-party drivers running.'; return }
     Invoke-TfxNative verifier "/standard /driver $($drv -join ' ')"
-    $dir = Join-Path $env:ProgramData 'TechFlex'; New-Item -ItemType Directory $dir -Force | Out-Null; Set-Content "$dir\verifier.cnt" 0
+    $dir = Get-TfxDataDir; Set-Content "$dir\verifier.cnt" 0
     $cmd = "`$f='$dir\verifier.cnt'; `$n=[int](Get-Content `$f)+1; Set-Content `$f `$n; if (`$n -ge 3) { verifier /reset; Unregister-ScheduledTask -TaskName 'TechFlex Verifier Guard' -Confirm:`$false }"
     Register-ScheduledTask -TaskName 'TechFlex Verifier Guard' -Action (New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -WindowStyle Hidden -Command `"$cmd`"") -Trigger (New-ScheduledTaskTrigger -AtStartup) -User SYSTEM -RunLevel Highest -Force | Out-Null
     "Verifier armed for: $($drv -join ', '). Reboot to start. It turns itself off on the 3rd boot."

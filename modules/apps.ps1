@@ -227,7 +227,7 @@ function Install-ToolkitApp {
     if ($App.Source -eq 'msstore') {
         $wgArgs += @('--source', 'msstore')
     }
-    if ($App.PSObject.Properties['PinVersion'] -and $App.PinVersion) {
+    if ($App.PSObject.Properties['PinVersion'] -and $App.PinVersion -and (Test-WinstallVersion ([string]$App.PinVersion))) {
         $wgArgs += @('--version', [string]$App.PinVersion)
     }
 
@@ -333,7 +333,7 @@ function Resolve-WinstallPackageIds {
 
     # 2. Parse winget install commands (--id=X or --id X)
     if ($ids.Count -eq 0) {
-        $matches = [regex]::Matches($trimmed, '(?:--id[=\s]+|winget\s+install\s+(?:-e\s+)?)([A-Za-z0-9\.\-_]+(?:\.[A-Za-z0-9\.\-_]+)+|[A-Z0-9]{12})')
+        $matches = [regex]::Matches($trimmed, '(?:--id[=\s]+|winget\s+install\s+(?:-e\s+)?)([A-Za-z0-9\.\-_+]+(?:\.[A-Za-z0-9\.\-_+]+)+|[A-Z0-9]{12})')
         foreach ($m in $matches) {
             $val = $m.Groups[1].Value.Trim()
             if ($val -and -not ($ids -contains $val)) {
@@ -342,7 +342,18 @@ function Resolve-WinstallPackageIds {
         }
     }
 
-    return @($ids | Select-Object -Unique)
+    # Pasted JSON can hold anything: keep only real package IDs, so nothing else reaches winget or an exported script.
+    return @($ids | Where-Object { Test-WinstallPackageId $_ } | Select-Object -Unique)
+}
+
+function Test-WinstallPackageId {
+    param([string]$Id)
+    return ($Id -match '^[A-Za-z0-9][A-Za-z0-9\.\-_+]{0,127}$')
+}
+
+function Test-WinstallVersion {
+    param([string]$Version)
+    return ($Version -match '^[A-Za-z0-9][A-Za-z0-9\.\-_+ ]{0,63}$')
 }
 
 # ===== winstall-style app picker: the whole winget catalog, searched from inside TechFlex =====
@@ -535,7 +546,12 @@ function Get-WinstallInstallLine {
     param([Parameter(Mandatory)]$App, [switch]$Upgrade)
     $verb = if ($Upgrade) { 'upgrade' } else { 'install' }
     $src = if ($App.Source -eq 'msstore') { 'msstore' } else { 'winget' }
-    $pin = if ($App.PSObject.Properties['PinVersion'] -and $App.PinVersion) { " -v `"$($App.PinVersion)`"" } else { '' }
+    # IDs and versions come from winstall.app or pasted JSON and end up in scripts the user runs: check them first.
+    if (-not (Test-WinstallPackageId ([string]$App.Id))) { throw "Invalid package ID: $($App.Id)" }
+    $pin = if ($App.PSObject.Properties['PinVersion'] -and $App.PinVersion) {
+        if (-not (Test-WinstallVersion ([string]$App.PinVersion))) { throw "Invalid version: $($App.PinVersion)" }
+        " -v `"$($App.PinVersion)`""
+    } else { '' }
     "winget $verb --id=$($App.Id) -e$pin --source $src --accept-package-agreements --accept-source-agreements --silent"
 }
 

@@ -21,6 +21,7 @@ irm dor2500.github.io/tf | iex
 ```
 
 או מורידים את **[TechFlex.cmd](https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex.cmd)** ולוחצים עליו פעמיים.
+מעדיפים EXE? **[TechFlex-Online.exe](https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex-Online.exe)** עושה בדיוק את זה: פותח PowerShell ומריץ את הפקודה שלמעלה.
 
 הכתובת המלאה (אותו דבר):
 ```powershell

@@ -609,7 +609,14 @@ function Get-FidoScriptPath {
     if (-not $fresh) {
         if ($LogCallback) { & $LogCallback 'Downloading Fido.ps1 (official Rufus Microsoft ISO fetcher)...' 'INFO' }
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/pbatard/Fido/master/Fido.ps1' -OutFile $fidoPath -UseBasicParsing
+        $t = (Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/pbatard/Fido/master/Fido.ps1' -UseBasicParsing).Content
+        [System.IO.File]::WriteAllText($fidoPath, ($t -replace "(?<!`r)`n", "`r`n"), [System.Text.UTF8Encoding]::new($false))
+    }
+    # Runs only when signed by Akeo Consulting (Pete Batard, the Rufus/Fido author). Checked on every use, cached copy too.
+    $sig = Get-AuthenticodeSignature -LiteralPath $fidoPath
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '^CN=Akeo Consulting,') {
+        Remove-Item -LiteralPath $fidoPath -Force -ErrorAction SilentlyContinue
+        throw "Fido.ps1 is not signed by Akeo Consulting ($($sig.Status)). Not running it."
     }
     return $fidoPath
 }

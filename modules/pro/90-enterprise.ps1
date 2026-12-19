@@ -72,7 +72,8 @@ Add-TfxPro -Id 'ent-remote-agent' -Cat $T -Refs '241,462' -En 'Remote support ag
 Add-TfxPro -Id 'ent-baseline-fleet' -Cat $T -Refs '251,376' -Params @('BaselineFile') -En 'Compare with a healthy reference PC baseline (from another machine)' -He 'השוואה לתמונת מצב של מחשב תקין (ממחשב אחר)' -Run { param($a); Invoke-TfxPro -Id 'sec-baseline-diff' -Arguments @{ BaselineFile = $a.BaselineFile } }
 Add-TfxPro -Id 'ent-bsod-webhook' -Cat $T -Mode change -Refs '359' -Params @('WebhookUrl') -En 'Alert a webhook (Teams/Slack/Discord) on blue screen or power loss' -He 'התראה ל-Webhook ‏(Teams/Slack/Discord) על מסך כחול או נפילת חשמל' -Plan "Scheduled task 'TechFlex Crash Alert' (SYSTEM) triggered by System events 1001 (BugCheck) and 41 (Kernel-Power)`r`nIt POSTs {text: '<PC> crashed: <first line>'} to <WebhookUrl> (stored in %ProgramData%\TechFlex\webhook.txt)" -Run {
     param($a)
-    $dir = Join-Path $env:ProgramData 'TechFlex'; New-Item -ItemType Directory $dir -Force | Out-Null; Set-Content "$dir\webhook.txt" $a.WebhookUrl
+    if ("$($a.WebhookUrl)" -notmatch '^https://[^\s''"`]+$') { throw 'WebhookUrl must be an https:// address.' }
+    $dir = Get-TfxDataDir; Set-Content "$dir\webhook.txt" $a.WebhookUrl
     $s = @'
 $u = Get-Content "$env:ProgramData\TechFlex\webhook.txt" -Raw
 $e = Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001,41} -MaxEvents 1
@@ -90,7 +91,10 @@ Add-TfxPro -Id 'ent-rule' -Cat $T -Mode change -Refs '110' -Params @('EventLog',
     param($a)
     $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot); $main = Join-Path $root 'TechFlex-Toolkit.ps1'
     if (-not (Get-TfxProFeatures | Where-Object Id -eq $a.ProTool)) { throw "Unknown tool $($a.ProTool)" }
-    $dir = Join-Path $env:ProgramData 'TechFlex'; New-Item -ItemType Directory $dir -Force | Out-Null
+    if ("$($a.EventLog)" -notmatch '^[\w\-/ ]{1,100}$') { throw "Invalid event log name: $($a.EventLog)" }
+    # The task runs as SYSTEM, so TechFlex must sit where only administrators can change it.
+    if (-not (Test-TfxAdminOnlyWritable $root)) { throw "TechFlex is in a folder that non-admin programs can change ($root). Copy it to C:\Program Files\TechFlex and run this from there." }
+    $dir = Get-TfxDataDir
     $q = "&lt;QueryList&gt;&lt;Query Id=`"0`" Path=`"$($a.EventLog)`"&gt;&lt;Select Path=`"$($a.EventLog)`"&gt;*[System[EventID=$([int]$a.EventId)]]&lt;/Select&gt;&lt;/Query&gt;&lt;/QueryList&gt;"
     $xml = "<?xml version=`"1.0`" encoding=`"UTF-16`"?><Task version=`"1.2`" xmlns=`"http://schemas.microsoft.com/windows/2004/02/mit/task`"><Triggers><EventTrigger><Enabled>true</Enabled><Subscription>$q</Subscription></EventTrigger></Triggers><Principals><Principal id=`"Author`"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals><Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><ExecutionTimeLimit>PT30M</ExecutionTimeLimit></Settings><Actions Context=`"Author`"><Exec><Command>cmd.exe</Command><Arguments>/c powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$main`" -Pro $($a.ProTool) -Json &gt;&gt; `"$dir\rules.log`" 2&gt;&amp;1</Arguments></Exec></Actions></Task>"
     Register-ScheduledTask -TaskName "TechFlex Rule $($a.EventId) $($a.ProTool)" -Xml $xml -Force | Out-Null; "Rule armed: $($a.EventLog) #$($a.EventId) -> $($a.ProTool)"
@@ -98,8 +102,9 @@ Add-TfxPro -Id 'ent-rule' -Cat $T -Mode change -Refs '110' -Params @('EventLog',
 Add-TfxPro -Id 'ent-rules-list' -Cat $T -Refs '110,64' -En 'List TechFlex rules, alerts and maintenance tasks' -He 'רשימת כללים, התראות ומשימות תחזוקה של TechFlex' -Run { Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object TaskName -like 'TechFlex*' | Select-Object TaskName, State, @{ n = 'Last'; e = { ($_ | Get-ScheduledTaskInfo).LastRunTime } }, @{ n = 'Result'; e = { ($_ | Get-ScheduledTaskInfo).LastTaskResult } } }
 Add-TfxPro -Id 'ent-maintenance-agent' -Cat $T -Mode change -Refs '64' -En 'Monthly self-healing maintenance task (safe fixes + report)' -He 'משימת תחזוקה חודשית (תיקונים בטוחים ודוח)' -Plan "Scheduled task 'TechFlex Monthly Maintenance' (SYSTEM, 1st of month 03:00, wake not forced) running TechFlex-Toolkit.ps1 -Pro with: sto-reclaim, upd-scan-now, sto-trim-fix, sto-sfc-verify, sec-defender, sto-smart, sys-reboots`r`nOutput appended to %ProgramData%\TechFlex\maintenance.log. TechFlex must be on the PC (copy it from the USB)." -Run {
     $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot); $main = Join-Path $root 'TechFlex-Toolkit.ps1'
-    if ((Get-Item $root).PSDrive.Root -ne 'C:\' -and (Get-Partition -DriveLetter ($root[0]) -ErrorAction SilentlyContinue | Get-Disk).BusType -eq 'USB') { throw 'TechFlex runs from USB. Copy the folder to C:\ProgramData\TechFlex\Toolkit first and run this from there.' }
-    $dir = Join-Path $env:ProgramData 'TechFlex'; New-Item -ItemType Directory $dir -Force | Out-Null
+    if ((Get-Item $root).PSDrive.Root -ne 'C:\' -and (Get-Partition -DriveLetter ($root[0]) -ErrorAction SilentlyContinue | Get-Disk).BusType -eq 'USB') { throw 'TechFlex runs from USB. Copy the folder to C:\Program Files\TechFlex first and run this from there.' }
+    if (-not (Test-TfxAdminOnlyWritable $root)) { throw "TechFlex is in a folder that non-admin programs can change ($root). Copy it to C:\Program Files\TechFlex and run this from there." }
+    $dir = Get-TfxDataDir
     $tr = New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek Sunday -At 03:00
     $act = New-ScheduledTaskAction -Execute cmd.exe -Argument "/c powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$main`" -Pro sto-reclaim,upd-scan-now,sto-trim-fix,sto-sfc-verify,sec-defender,sto-smart,sys-reboots -Json >> `"$dir\maintenance.log`" 2>&1"
     Register-ScheduledTask -TaskName 'TechFlex Monthly Maintenance' -Action $act -Trigger $tr -User SYSTEM -RunLevel Highest -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 3)) -Force | Out-Null

@@ -204,7 +204,7 @@ Add-Type -Namespace Tfx -Name Pwr -MemberDefinition '[DllImport("kernel32.dll")]
 Add-TfxPro -Id 'lab-status-web' -Cat $T -Mode launch -Refs '30,85' -Params @('Port') -En 'Phone status page on the LAN (read-only, token-protected)' -He 'דף מצב לטלפון ברשת המקומית (קריאה בלבד, עם קוד)' -Run {
     param($a)
     $port = if ($a.Port) { [int]$a.Port } else { 8765 }
-    $tok = -join ((48..57) + (97..122) | Get-Random -Count 12 | ForEach-Object { [char]$_ })
+    $rb = [byte[]]::new(16); [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($rb); $tok = -join ($rb | ForEach-Object { $_.ToString('x2') })
     $s = @"
 `$l = New-Object Net.HttpListener; `$l.Prefixes.Add('http://+:$port/'); `$l.Start()
 while (`$l.IsListening) { `$c = `$l.GetContext(); `$r = `$c.Response

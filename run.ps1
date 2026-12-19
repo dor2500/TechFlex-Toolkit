@@ -36,8 +36,9 @@ if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'TechFlex-Toolkit.ps1
 # Otherwise (iex online mode), download and extract the latest main branch to %LOCALAPPDATA%\TechFlex-Toolkit
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $installRoot = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit'
-$zipPath = Join-Path $env:TEMP 'TechFlex-Toolkit-main.zip'
-$extractTemp = Join-Path $env:TEMP 'TechFlex-Toolkit-Extract'
+$runId = [guid]::NewGuid().ToString('N')
+$zipPath = Join-Path $env:TEMP "TechFlex-Toolkit-$runId.zip"
+$extractTemp = Join-Path $env:TEMP "TechFlex-Toolkit-Extract-$runId"
 $zipUrl = 'https://github.com/dor2500/TechFlex-Toolkit/archive/refs/heads/main.zip'
 
 Write-Host 'Downloading TechFlex-Toolkit from GitHub...' -ForegroundColor Cyan
