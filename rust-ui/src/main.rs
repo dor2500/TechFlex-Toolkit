@@ -23,6 +23,24 @@ enum Tab {
     CmdHub,
     Offline,
     SystemUpdates,
+    Pro,
+}
+
+// One Pro tool, read from modules/pro.ps1 (the same 570 tools as the WPF Pro Tools page).
+#[derive(Clone)]
+struct ProItem {
+    id: String,
+    cat: String,
+    mode: String,
+    sensitive: bool,
+    en: String,
+    he: String,
+    plan: String,
+    params: Vec<String>,
+}
+
+fn json_str(v: &serde_json::Value, k: &str) -> String {
+    v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string()
 }
 
 fn ps_quote(s: &str) -> String {
@@ -40,6 +58,9 @@ struct SharedState {
     windows_ver: String,
     is_online: bool,
     is_admin: bool,
+    pro_items: Vec<ProItem>,
+    pro_loading: bool,
+    pro_error: String,
 }
 
 struct TechFlexRustApp {
@@ -75,6 +96,14 @@ struct TechFlexRustApp {
     // CmdHub
     cmd_custom: String,
     cmd_is_ps: bool,
+    // Pro Tools
+    pro_search: String,
+    pro_cat: String,
+    pro_sel: Option<String>,
+    pro_dry: bool,
+    pro_args: Vec<(String, String)>,
+    pro_confirm: bool,
+    pro_focus: bool,
 }
 
 impl TechFlexRustApp {
@@ -109,7 +138,7 @@ impl TechFlexRustApp {
         cc.egui_ctx.set_fonts(fonts);
 
         let shared = Arc::new(Mutex::new(SharedState {
-            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.5.15) | Root: {}", app_root.display())],
+            logs: vec![format!("[OK] TechFlex Toolkit (Rust Native UI v1.12.0) | Root: {}", app_root.display())],
             is_running: false,
             task_started: None,
             status: "Ready".to_string(),
@@ -119,6 +148,9 @@ impl TechFlexRustApp {
             windows_ver: "Windows 10/11".to_string(),
             is_online: true,
             is_admin: false,
+            pro_items: Vec::new(),
+            pro_loading: false,
+            pro_error: String::new(),
         }));
 
         let app = Self {
@@ -148,6 +180,13 @@ impl TechFlexRustApp {
             iso_debloat: true,
             cmd_custom: "ipconfig /all".to_string(),
             cmd_is_ps: false,
+            pro_search: String::new(),
+            pro_cat: String::new(),
+            pro_sel: None,
+            pro_dry: false,
+            pro_args: Vec::new(),
+            pro_confirm: false,
+            pro_focus: false,
         };
         app.refresh_sysinfo();
         app
@@ -249,6 +288,75 @@ impl TechFlexRustApp {
         });
     }
 
+    fn load_pro(&self) {
+        {
+            let mut st = self.shared.lock().unwrap();
+            if st.pro_loading || !st.pro_items.is_empty() { return; }
+            st.pro_loading = true;
+        }
+        let shared = Arc::clone(&self.shared);
+        let ctx = self.ctx.clone();
+        let pro = ps_quote(&self.app_root.join("modules").join("pro.ps1").display().to_string());
+        thread::spawn(move || {
+            let script = format!(
+                "[Console]::OutputEncoding = [Text.Encoding]::UTF8; . '{}'; ConvertTo-Json -Depth 3 -Compress @(Get-TfxProFeatures | Select-Object Id, Cat, Mode, Sensitive, En, He, Plan, @{{ n = 'Params'; e = {{ @($_.Params) }} }})",
+                pro
+            );
+            let out = Command::new("powershell.exe")
+                .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &script])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
+            let mut st = shared.lock().unwrap();
+            st.pro_loading = false;
+            match out {
+                Ok(o) => {
+                    let txt = String::from_utf8_lossy(&o.stdout).to_string();
+                    match serde_json::from_str::<serde_json::Value>(txt.trim()) {
+                        Ok(serde_json::Value::Array(arr)) => {
+                            st.pro_items = arr.iter().map(|v| ProItem {
+                                id: json_str(v, "Id"),
+                                cat: json_str(v, "Cat"),
+                                mode: json_str(v, "Mode"),
+                                sensitive: v.get("Sensitive").and_then(|x| x.as_bool()).unwrap_or(false),
+                                en: json_str(v, "En"),
+                                he: json_str(v, "He"),
+                                plan: json_str(v, "Plan"),
+                                params: match v.get("Params") {
+                                    Some(serde_json::Value::Array(a)) => a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect(),
+                                    Some(serde_json::Value::String(s1)) if !s1.is_empty() => vec![s1.clone()],
+                                    _ => Vec::new(),
+                                },
+                            }).collect();
+                            let n = st.pro_items.len();
+                            st.logs.push(format!("[OK] Pro Tools: {} tools loaded", n));
+                        }
+                        _ => {
+                            st.pro_error = format!("Could not read the Pro tools list. {}", String::from_utf8_lossy(&o.stderr).lines().next().unwrap_or(""));
+                        }
+                    }
+                }
+                Err(e) => { st.pro_error = format!("Failed to launch PowerShell: {}", e); }
+            }
+            ctx.request_repaint();
+        });
+    }
+
+    fn run_pro(&self, item: &ProItem, dry: bool, args: &[(String, String)]) {
+        let pro = ps_quote(&self.app_root.join("modules").join("pro.ps1").display().to_string());
+        let mut h = String::from("$a = @{}; ");
+        for (k, v) in args {
+            if !v.trim().is_empty() {
+                h.push_str(&format!("$a['{}'] = '{}'; ", ps_quote(k), ps_quote(v.trim())));
+            }
+        }
+        let body = format!(
+            ". '{}'; {}(Invoke-TfxPro -Id '{}' -DryRun:${} -Arguments $a) -split \"`r?`n\" | ForEach-Object {{ Write-Host $_ }}",
+            pro, h, ps_quote(&item.id), if dry { "true" } else { "false" }
+        );
+        let label = format!("Pro: {}{}", item.id, if dry { " (dry-run)" } else { "" });
+        self.run_ps(&label, body);
+    }
+
     fn refresh_sysinfo(&self) {
         let shared = Arc::clone(&self.shared);
         let root = self.app_root.clone();
@@ -290,6 +398,8 @@ impl eframe::App for TechFlexRustApp {
         ctx.request_repaint_after(std::time::Duration::from_millis(200));
 
         // Keyboard shortcuts: F5 refresh, Ctrl+L clear, Ctrl+1..9 switch tabs
+        let ctrl_k = ctx.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::K));
+        if ctrl_k { self.active_tab = Tab::Pro; self.pro_focus = true; }
         let (f5, ctrl_l, num_key) = ctx.input(|i| {
             let f5 = i.key_pressed(egui::Key::F5);
             let ctrl_l = i.modifiers.ctrl && i.key_pressed(egui::Key::L);
@@ -322,7 +432,7 @@ impl eframe::App for TechFlexRustApp {
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.heading(egui::RichText::new("TechFlex Toolkit v1.5.15 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
+                ui.heading(egui::RichText::new("TechFlex Toolkit v1.12.0 (Rust Native UI)").strong().color(egui::Color32::from_rgb(56, 189, 248)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button(if he { "English / EN" } else { "עברית / HE" }).clicked() {
                         self.lang_he = !self.lang_he;
@@ -414,6 +524,7 @@ impl eframe::App for TechFlexRustApp {
             (Tab::CmdHub, if he { "פקודות CMD / PS" } else { "CMD & PowerShell Hub" }),
             (Tab::Offline, if he { "תיקיית אופליין" } else { "Offline Repository" }),
             (Tab::SystemUpdates, if he { "מערכת, עדכונים ודיבלוט" } else { "System, Updates & Debloat" }),
+            (Tab::Pro, if he { "כלי Pro (Ctrl+K)" } else { "Pro Tools (Ctrl+K)" }),
         ];
         let side_panel = if he { egui::SidePanel::right("sidebar") } else { egui::SidePanel::left("sidebar") };
         side_panel.min_width(210.0).show(ctx, |ui| {
@@ -731,6 +842,108 @@ impl eframe::App for TechFlexRustApp {
                             if ui.button("Deep Cache Cleanup").clicked() { self.run_ps("Deep Cache", "Invoke-DeepCacheCleanup -LogCallback $logCb".into()); }
                             if ui.button("Safe Windows Debloat").clicked() { self.run_ps("Debloat", "Invoke-WindowsDebloat -LogCallback $logCb".into()); }
                             if ui.button("Restore Debloat Defaults").clicked() { self.run_ps("Restore Debloat", "Restore-WindowsDebloatDefaults -LogCallback $logCb".into()); }
+                        });
+                    }
+                    Tab::Pro => {
+                        self.load_pro();
+                        let (items, loading, err) = {
+                            let st = self.shared.lock().unwrap();
+                            (st.pro_items.clone(), st.pro_loading, st.pro_error.clone())
+                        };
+                        ui.heading(if he { "כלי Pro" } else { "Pro Tools" });
+                        ui.label(if he {
+                            "כלי קריאה רק בודקים. כלי שינוי מציגים מה ישתנה ומבקשים אישור. הפלט מופיע בקונסולה."
+                        } else {
+                            "Read tools only look. Change tools show what they will change and ask first. Output goes to the console."
+                        });
+                        ui.add_space(6.0);
+                        if loading { ui.horizontal(|ui| { ui.spinner(); ui.label(if he { "טוען כלים..." } else { "Loading tools..." }); }); }
+                        if !err.is_empty() { ui.colored_label(egui::Color32::from_rgb(248, 113, 113), &err); }
+                        let mut cats: Vec<String> = Vec::new();
+                        for it in &items { if !cats.contains(&it.cat) { cats.push(it.cat.clone()); } }
+                        ui.horizontal(|ui| {
+                            ui.label(if he { "חיפוש:" } else { "Search:" });
+                            let r = ui.add(egui::TextEdit::singleline(&mut self.pro_search).desired_width(320.0));
+                            if self.pro_focus { r.request_focus(); self.pro_focus = false; }
+                            egui::ComboBox::from_id_salt("pro_cat")
+                                .selected_text(if self.pro_cat.is_empty() { if he { "כל הקטגוריות".to_string() } else { "All categories".to_string() } } else { self.pro_cat.clone() })
+                                .show_ui(ui, |ui| {
+                                    ui.selectable_value(&mut self.pro_cat, String::new(), if he { "כל הקטגוריות" } else { "All categories" });
+                                    for c in &cats { ui.selectable_value(&mut self.pro_cat, c.clone(), c.as_str()); }
+                                });
+                            ui.checkbox(&mut self.pro_dry, if he { "הדמיה בלבד" } else { "Dry-run" });
+                        });
+                        let q = self.pro_search.to_lowercase();
+                        let words: Vec<&str> = q.split_whitespace().collect();
+                        let shown: Vec<&ProItem> = items.iter().filter(|it| {
+                            (self.pro_cat.is_empty() || it.cat == self.pro_cat) && {
+                                let hay = format!("{} {} {} {}", it.id, it.en, it.he, it.cat).to_lowercase();
+                                words.iter().all(|w| hay.contains(w))
+                            }
+                        }).collect();
+                        ui.label(format!("{} / {}", shown.len(), items.len()));
+                        ui.add_space(4.0);
+                        ui.columns(2, |cols| {
+                            egui::ScrollArea::vertical().id_salt("pro_list").max_height(360.0).show(&mut cols[0], |ui| {
+                                for it in &shown {
+                                    let (tag, col) = match it.mode.as_str() {
+                                        "change" => (if he { "שינוי" } else { "CHANGE" }, egui::Color32::from_rgb(251, 146, 60)),
+                                        "launch" => (if he { "פותח" } else { "OPENS" }, egui::Color32::from_rgb(96, 165, 250)),
+                                        _ => (if he { "קריאה" } else { "READ" }, egui::Color32::from_rgb(74, 222, 128)),
+                                    };
+                                    ui.horizontal(|ui| {
+                                        ui.label(egui::RichText::new(tag).small().strong().color(col));
+                                        let name = format!("{}{}", if he { &it.he } else { &it.en }, if it.sensitive { "  ⚠" } else { "" });
+                                        if ui.selectable_label(self.pro_sel.as_deref() == Some(it.id.as_str()), name).clicked() {
+                                            self.pro_sel = Some(it.id.clone());
+                                            self.pro_args = it.params.iter().map(|p| (p.clone(), String::new())).collect();
+                                            self.pro_confirm = false;
+                                        }
+                                    });
+                                }
+                            });
+                            let ui = &mut cols[1];
+                            let sel = self.pro_sel.as_ref().and_then(|id| items.iter().find(|x| &x.id == id)).cloned();
+                            match sel {
+                                None => { ui.label(if he { "בחר כלי מהרשימה." } else { "Pick a tool from the list." }); }
+                                Some(it) => {
+                                    ui.label(egui::RichText::new(if he { &it.he } else { &it.en }).strong().size(16.0));
+                                    ui.label(egui::RichText::new(format!("{} | {} | {}", it.mode, it.cat, it.id)).small());
+                                    if it.sensitive {
+                                        ui.colored_label(egui::Color32::from_rgb(251, 191, 36), if he { "⚠ הפלט מכיל סודות. אל תשתף אותו." } else { "⚠ The output contains secrets. Do not share it." });
+                                    }
+                                    if it.mode == "change" && !it.plan.is_empty() {
+                                        ui.add_space(4.0);
+                                        ui.label(egui::RichText::new(if he { "מה ישתנה:" } else { "Plan:" }).strong());
+                                        ui.label(egui::RichText::new(&it.plan).monospace().small());
+                                    }
+                                    for (k, v) in self.pro_args.iter_mut() {
+                                        ui.horizontal(|ui| {
+                                            ui.label(format!("{}:", k));
+                                            let secret = k.contains("Pass") || k.contains("Secret") || k.ends_with("Key");
+                                            ui.add(egui::TextEdit::singleline(v).password(secret).desired_width(260.0));
+                                        });
+                                    }
+                                    ui.add_space(6.0);
+                                    let args = self.pro_args.clone();
+                                    if self.pro_confirm {
+                                        ui.colored_label(egui::Color32::from_rgb(251, 146, 60), if he { "הכלי ישנה את המחשב לפי התוכנית למעלה. להמשיך?" } else { "This changes the PC as the plan above says. Continue?" });
+                                        ui.horizontal(|ui| {
+                                            if ui.button(if he { "כן, הרץ" } else { "Yes, run it" }).clicked() { self.run_pro(&it, false, &args); self.pro_confirm = false; }
+                                            if ui.button(if he { "ביטול" } else { "Cancel" }).clicked() { self.pro_confirm = false; }
+                                        });
+                                    } else {
+                                        ui.horizontal(|ui| {
+                                            if ui.button(if he { "הרצה" } else { "Run" }).clicked() {
+                                                if it.mode == "change" && !self.pro_dry { self.pro_confirm = true; } else { self.run_pro(&it, self.pro_dry, &args); }
+                                            }
+                                            if it.mode == "change" && ui.button(if he { "הצגת התוכנית" } else { "Preview plan" }).clicked() {
+                                                self.run_pro(&it, true, &args);
+                                            }
+                                        });
+                                    }
+                                }
+                            }
                         });
                     }
                 }

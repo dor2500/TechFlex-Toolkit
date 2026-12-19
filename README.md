@@ -82,6 +82,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 - **Command line** for RMM / Intune / scheduled tasks: `TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Json` (`-DryRun`, `-ProArgs "Name=value"`, `-ProList`).
 - Highlights: service tickets with time tracking and an HTML customer report, before/after report, QA sign-off before handing back a PC, rescue bundle before formatting, encrypted RDP/SSH pack and technician vault (AES-256), workflows that continue after a restart, Ventoy and autounattend templates, Wi-Fi export and import, privacy DNS (DoH) with undo, internal TLS certificates, crash alerts to Teams / Slack / Discord, a phone status page, plugins (`plugins\*.ps1`), and an "Analyze with TechFlex" Explorer right-click menu.
 - Language packs: any `languages\<code>.json` file is picked up by the language button.
+- The **Rust UI** (`TechFlex-Toolkit-Rust.exe`) has a **Pro Tools (Ctrl+K)** tab with the same 570 tools: search, category, dry-run, plan and confirmation before changes.
 - **Honest status:** of the 448 ideas in the plan, 429 are built and 17 are partly built. The table at the end of [docs/PRO_TOOLS.md](docs/PRO_TOOLS.md) says what each partial one does. Two are not built: a native Rust check engine and a Linux live-USB edition.
 
 ## 🆕 What's New in v1.11.0

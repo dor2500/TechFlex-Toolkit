@@ -1,6 +1,6 @@
 [package]
 name = "techflex-toolkit-rust"
-version = "1.5.15"
+version = "1.12.0"
 edition = "2021"
 
 [dependencies]

@@ -129,6 +129,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-SmokeTests.ps1
 - **שורת פקודה** ל-RMM, ‏Intune ומשימות מתוזמנות: `TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Json` (וגם `-DryRun`, ‏`-ProArgs "Name=value"`, ‏`-ProList`).
 - בין השאר: כרטיסי שירות עם מעקב זמן ודוח HTML ללקוח, דוח לפני/אחרי, בדיקת איכות לפני מסירה, חבילת הצלה לפני פרמוט, חבילת RDP/SSH מוצפנת וכספת טכנאי (AES-256), תהליכי עבודה שממשיכים אחרי הפעלה מחדש, Ventoy ותבניות autounattend, ייצוא וייבוא Wi-Fi, ‏DNS פרטי (DoH) עם ביטול, תעודות TLS פנימיות, התראות על קריסה ל-Teams / Slack / Discord, דף מצב לטלפון, תוספים (`plugins\*.ps1`), ותפריט קליק ימני "ניתוח עם TechFlex" בסייר הקבצים.
 - חבילות שפה: כל קובץ `languages\<code>.json` מופיע בכפתור השפה.
+- ל**גרסת Rust** (`TechFlex-Toolkit-Rust.exe`) נוסף הכרטיס **כלי Pro (Ctrl+K)** עם אותם 570 כלים: חיפוש, קטגוריה, הדמיה, ותוכנית ואישור לפני שינוי.
 - **מצב אמיתי:** מתוך 448 הרעיונות בתוכנית, 429 נבנו ו-17 נבנו בחלקם. הטבלה בסוף [docs/PRO_TOOLS.md](docs/PRO_TOOLS.md) מפרטת מה כל אחד מהחלקיים עושה. שניים לא נבנו: מנוע בדיקות מקורי ב-Rust וגרסת Linux שעולה מ-USB.
 
 ## 🆕 מה חדש בגרסה 1.11.0
