@@ -144,7 +144,42 @@ function Get-LocalizationStrings {
         $en = [System.IO.File]::ReadAllText((Join-Path $script:LangDir 'en.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json
         foreach ($p in $en.PSObject.Properties) { if ($null -eq $obj.PSObject.Properties[$p.Name]) { $obj | Add-Member -NotePropertyName $p.Name -NotePropertyValue $p.Value } }
     }
+    if ($Lang -in @('he', 'ar', 'fa', 'ur')) {
+        foreach ($p in $obj.PSObject.Properties) { if ($p.Value -is [string]) { $p.Value = ConvertTo-TfxBidiSafe $p.Value } }
+    }
     return $obj
+}
+
+function ConvertTo-TfxBidiSafe {
+    # WPF shows brackets in the wrong place in right-to-left text when they touch English,
+    # e.g. "סוכן Pi (AI)" became "(Pi (AI סוכן". Invisible LRM marks (U+200E) fix the order.
+    param([string]$Text)
+    if ([string]::IsNullOrEmpty($Text) -or $Text -notmatch '[()]') { return $Text }
+    $lrm = [char]0x200E
+    if ($Text -notmatch '[\u0590-\u05FF]') { return "$lrm$Text$lrm" }   # English-only text on a Hebrew screen
+    $sb = [System.Text.StringBuilder]::new()
+    $stack = [System.Collections.Generic.List[object]]::new()
+    $prev = [char]0
+    for ($i = 0; $i -lt $Text.Length; $i++) {
+        $c = $Text[$i]
+        if ($c -eq '(') {
+            $stack.Add(@{ LatinBefore = ([string]$prev -match '[A-Za-z0-9}]'); Heb = $false })
+            [void]$sb.Append($c)
+            if ($i + 1 -lt $Text.Length -and './\-#+'.Contains([string]$Text[$i + 1])) { [void]$sb.Append($lrm) }
+        }
+        elseif ($c -eq ')' -and $stack.Count -gt 0) {
+            $top = $stack[$stack.Count - 1]; $stack.RemoveAt($stack.Count - 1)
+            if (-not $top.Heb -and $i -gt 0 -and '.:/\-'.Contains([string]$Text[$i - 1])) { [void]$sb.Append($lrm) }
+            [void]$sb.Append($c)
+            if ($top.LatinBefore -and -not $top.Heb) { [void]$sb.Append($lrm) }
+        }
+        else {
+            if ([string]$c -match '[\u0590-\u05FF]') { foreach ($e in $stack) { $e.Heb = $true } }
+            [void]$sb.Append($c)
+        }
+        if ($c -ne ' ') { $prev = $c }
+    }
+    return $sb.ToString()
 }
 
 function Get-TechFlexLanguages {
@@ -3153,7 +3188,7 @@ function Start-TechFlexGui {
 
         $controls.CmbOfficeVersion.Items.Clear()
         foreach ($v in $state.OfficeCatalog) {
-            $controls.CmbOfficeVersion.Items.Add($v.DisplayName) | Out-Null
+            $controls.CmbOfficeVersion.Items.Add($(if ($state.Lang -eq 'he') { ConvertTo-TfxBidiSafe $v.DisplayName } else { $v.DisplayName })) | Out-Null
         }
         $controls.CmbOfficeVersion.SelectedIndex = $selVerIdx
 
@@ -3181,7 +3216,7 @@ function Start-TechFlexGui {
         $ver = $state.OfficeCatalog[$idx]
         $controls.CmbOfficeEdition.Items.Clear()
         foreach ($ed in $ver.Editions) {
-            $controls.CmbOfficeEdition.Items.Add($ed.Name) | Out-Null
+            $controls.CmbOfficeEdition.Items.Add($(if ($state.Lang -eq 'he') { ConvertTo-TfxBidiSafe $ed.Name } else { $ed.Name })) | Out-Null
         }
         if ($controls.CmbOfficeEdition.Items.Count -gt 0) {
             $controls.CmbOfficeEdition.SelectedIndex = 0

@@ -468,7 +468,7 @@
   "PiCopied": "השיחה עם סוכן Pi הועתקה ללוח.",
   "PiNewChat": "שיחה חדשה",
   "PiPromptHint": "Enter שולח. Shift+Enter מוסיף שורה חדשה.",
-  "PiProvOpenRouter": "OpenRouter (מפתח API)",
+  "PiProvOpenRouter": "OpenRouter – מפתח API",
   "PiYou": "אתה",
   "PiError": "שגיאה",
   "PiNeedKey": "קודם מכניסים מפתח API / טוקן של OpenRouter (openrouter.ai/keys), או בוחרים ב-Claude Code, Codex או Gemini כספק.",

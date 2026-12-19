@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechFlex Toolkit – ערכת כלים לטכנאי IT</title>
+<meta name="description" content="TechFlex Toolkit: free Hebrew/English toolkit for Windows IT technicians. Network repair, remote support, software and Office deployment, Windows ISO, 582 Pro tools and 3,800+ commands.">
+<meta property="og:title" content="TechFlex Toolkit">
+<meta property="og:description" content="ערכת כלים חינמית בעברית ובאנגלית לטכנאי IT ב-Windows">
+<meta property="og:image" content="https://dor2500.github.io/TechFlex-Toolkit/screenshots/he-network.png">
+<link rel="icon" href="site/logo.png">
+<style>
+:root{
+  --bg:#0B0D12; --bg2:#11141B; --card:#14171F; --card2:#181B24; --line:#252A36;
+  --txt:#ECEEF4; --mut:#9AA0B2; --acc:#6D5BF5; --acc2:#8B7BFF; --accSoft:rgba(109,91,245,.14);
+  --ok:#4ADE80; --warn:#FBBF24; --ps:#38BDF8; --cmd:#FBBF24;
+  --r:14px; --max:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+code,.mono{font-family:"Cascadia Code",Consolas,"SF Mono",monospace}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:3px;border-radius:6px}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(11,13,18,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand .ver{font-size:12px;font-weight:600;color:var(--acc2);background:var(--accSoft);padding:2px 8px;border-radius:99px}
+.links{display:flex;gap:4px;margin-inline-start:auto}
+.links a{padding:8px 12px;border-radius:9px;color:var(--mut);font-size:14.5px}
+.links a:hover{color:var(--txt);background:var(--card)}
+.lang{border:1px solid var(--line);background:var(--card);color:var(--txt);padding:7px 12px;border-radius:9px;font:inherit;font-size:14px;cursor:pointer}
+.lang:hover{border-color:var(--acc)}
+@media (max-width:860px){.links{display:none}.lang{margin-inline-start:auto}}
+
+/* hero */
+.hero{position:relative;padding:76px 0 40px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-200px -10% auto;height:560px;background:radial-gradient(closest-side,rgba(109,91,245,.28),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut);border:1px solid var(--line);background:var(--card);padding:5px 12px;border-radius:99px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+h1{font-size:clamp(34px,5.2vw,58px);line-height:1.12;margin:18px 0 14px;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,var(--acc2),#38BDF8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--mut);max-width:720px;margin:0 0 28px}
+
+.run{direction:ltr;display:flex;align-items:stretch;max-width:640px;background:#07090D;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.run .p{display:flex;align-items:center;padding:0 14px;color:var(--acc2);font-weight:700;border-inline-end:1px solid var(--line)}
+.run code{flex:1;padding:15px 16px;font-size:16.5px;direction:ltr;text-align:left;white-space:nowrap;overflow-x:auto}
+.run button{border:0;background:var(--acc);color:#fff;font:inherit;font-weight:600;padding:0 20px;cursor:pointer;min-width:96px}
+.run button:hover{background:var(--acc2)}
+.runnote{font-size:13.5px;color:var(--mut);margin:10px 2px 26px}
+
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;transition:.15s}
+.btn:hover{border-color:var(--acc);transform:translateY(-1px)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.main:hover{background:var(--acc2)}
+.btn small{font-weight:400;color:var(--mut);font-size:12.5px}
+.btn.main small{color:#DCD7FF}
+.btn svg{width:18px;height:18px;flex:none}
+
+.shot{margin-top:46px;border-radius:16px;border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.02)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:56px 0 10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.stat b{display:block;font-size:32px;line-height:1.1;color:var(--txt)}
+.stat span{color:var(--mut);font-size:14.5px}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+section{padding:70px 0 10px}
+h2{font-size:clamp(26px,3.2vw,36px);margin:0 0 8px;letter-spacing:-.3px}
+.sub{color:var(--mut);margin:0 0 30px;max-width:700px}
+
+/* features */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.grid{grid-template-columns:1fr}}
+.f{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 18px;transition:.15s}
+.f:hover{border-color:#353B4C;background:var(--card2)}
+.f .ic{width:40px;height:40px;border-radius:11px;background:var(--accSoft);display:grid;place-items:center;margin-bottom:12px}
+.f .ic svg{width:21px;height:21px;stroke:var(--acc2)}
+.f h3{margin:0 0 6px;font-size:17px}
+.f p{margin:0;color:var(--mut);font-size:14.5px}
+.f .tag{display:inline-block;margin-top:10px;font-size:12px;color:var(--acc2);background:var(--accSoft);padding:2px 9px;border-radius:99px}
+
+/* gallery */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:8px 14px;border-radius:99px;font:inherit;font-size:14px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.viewer{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--bg2)}
+.viewer img{width:100%;aspect-ratio:1300/860;object-fit:cover}
+.cap{color:var(--mut);font-size:14.5px;margin-top:12px}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:900px){.how{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--accSoft);color:var(--acc2);display:grid;place-items:center;font-weight:700;margin-bottom:12px}
+.step h3{margin:0 0 6px;font-size:17px}
+.step p{margin:0 0 12px;color:var(--mut);font-size:14.5px}
+.step pre{margin:0;background:#07090D;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all;color:#C9CDDA}
+
+/* safety */
+.safe{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:760px){.safe{grid-template-columns:1fr}}
+.safe div{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.safe svg{width:22px;height:22px;flex:none;stroke:var(--ok);margin-top:2px}
+.safe h3{margin:0 0 4px;font-size:16px}
+.safe p{margin:0;color:var(--mut);font-size:14.5px}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--acc2);font-size:20px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{margin:0 0 16px;color:var(--mut)}
+details code{background:#07090D;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:13.5px}
+
+.cta{margin:80px 0 0;padding:44px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(109,91,245,.22),rgba(56,189,248,.08));text-align:center}
+.cta h2{margin-bottom:10px}
+.cta .run{margin:22px auto 0}
+
+footer{margin-top:70px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+footer a:hover{color:var(--txt)}
+
+.toast{position:fixed;bottom:24px;inset-inline:0;margin:auto;width:max-content;background:var(--ok);color:#06240F;font-weight:700;padding:10px 18px;border-radius:99px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.12.1</span></a>
+    <nav class="links">
+      <a href="#features" data-en="Features">יכולות</a>
+      <a href="#screens" data-en="Screenshots">צילומי מסך</a>
+      <a href="#start" data-en="Get started">איך מתחילים</a>
+      <a href="#faq" data-en="FAQ">שאלות</a>
+      <a href="https://github.com/dor2500/TechFlex-Toolkit">GitHub</a>
+    </nav>
+    <button class="lang" id="lang" type="button" aria-label="Switch language">English</button>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div class="wrap">
+    <span class="pill"><i></i><span data-en="Free and open source · Windows 10 / 11">חינמי וקוד פתוח · Windows 10 / 11</span></span>
+    <h1 data-en="Every tool a Windows technician needs, <span>in one window</span>">כל הכלים של טכנאי Windows, <span>בחלון אחד</span></h1>
+    <p class="lead" data-en="Fix networks, give remote support, install software and Office, download Windows ISOs, and run 582 Pro tools and 3,800+ commands. In Hebrew and English.">תיקון רשתות, תמיכה מרחוק, התקנת תוכנות ואופיס, הורדת ISO של Windows, 582 כלי Pro ו-3,800 פקודות. בעברית ובאנגלית.</p>
+
+    <div class="run">
+      <span class="p">PS&gt;</span>
+      <code id="cmd1">irm dor2500.github.io/tf | iex</code>
+      <button type="button" data-copy="cmd1" data-en="Copy">העתק</button>
+    </div>
+    <p class="runnote" data-en="Paste in PowerShell. It downloads the latest version and asks for admin rights by itself.">מדביקים ב-PowerShell. הפקודה מורידה את הגרסה האחרונה ומבקשת הרשאות מנהל לבד.</p>
+
+    <div class="btns">
+      <a class="btn main" href="https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex.cmd"><svg><use href="#i-dl"/></svg><span data-en="TechFlex.cmd">TechFlex.cmd</span><small data-en="double-click to run">לחיצה כפולה ומתחיל</small></a>
+      <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex-Toolkit.exe"><svg><use href="#i-dl"/></svg>EXE</a>
+      <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex-Toolkit-Portable.zip"><svg><use href="#i-dl"/></svg><span data-en="Portable ZIP">ZIP נייד</span></a>
+      <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit"><svg><use href="#i-gh"/></svg><span data-en="Source code">קוד המקור</span></a>
+    </div>
+
+    <div class="shot"><img id="heroShot" src="screenshots/he-network.png" data-en-src="screenshots/en-network.png" width="1300" height="860" alt="TechFlex Toolkit"></div>
+
+    <div class="stats">
+      <div class="stat"><b>582</b><span data-en="Pro tools (Ctrl+K)">כלי Pro (Ctrl+K)</span></div>
+      <div class="stat"><b>3,800+</b><span data-en="CMD and PowerShell commands">פקודות CMD ו-PowerShell</span></div>
+      <div class="stat"><b>15</b><span data-en="screens, one for each job">מסכים, אחד לכל עבודה</span></div>
+      <div class="stat"><b>2</b><span data-en="languages: Hebrew (RTL) and English">שפות: עברית ואנגלית</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2 data-en="What's inside">מה יש בפנים</h2>
+    <p class="sub" data-en="Each screen in the side menu handles one kind of job. Actions that change the PC ask before they run.">כל מסך בתפריט הצד מטפל בסוג אחד של עבודה. פעולות שמשנות משהו במחשב מבקשות אישור לפני שהן רצות.</p>
+    <div class="grid" id="fgrid"></div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <h2 data-en="Screenshots">צילומי מסך</h2>
+    <p class="sub" data-en="The screenshots use demo data.">בצילומים מופיעים נתוני הדגמה.</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="viewer"><img id="view" src="" width="1300" height="860" alt=""></div>
+    <p class="cap" id="cap"></p>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2 data-en="Get started">איך מתחילים</h2>
+    <p class="sub" data-en="Three ways to run it. All of them get the same tool.">שלוש דרכים להפעיל. בכולן מקבלים את אותה תוכנה.</p>
+    <div class="how">
+      <div class="step"><div class="n">1</div><h3 data-en="Short command">פקודה קצרה</h3><p data-en="Open PowerShell and paste. Always runs the latest version.">פותחים PowerShell ומדביקים. תמיד מריץ את הגרסה האחרונה.</p><pre>irm dor2500.github.io/tf | iex</pre></div>
+      <div class="step"><div class="n">2</div><h3 data-en="CMD file">קובץ CMD</h3><p data-en="Download TechFlex.cmd and double-click it. Good for a USB stick.">מורידים את TechFlex.cmd ולוחצים עליו פעמיים. מתאים לשמירה על דיסק און קי.</p><pre>TechFlex.cmd</pre></div>
+      <div class="step"><div class="n">3</div><h3 data-en="Blocked PC">מחשב שחוסם סקריפטים</h3><p data-en="Works from CMD, PowerShell or Win+R, even when scripts are blocked.">עובד מ-CMD, מ-PowerShell או מ-Win+R, גם כשסקריפטים חסומים.</p><pre>powershell -NoProfile -ExecutionPolicy Bypass -Command "irm dor2500.github.io/tf | iex"</pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <h2 data-en="Built to be safe on a customer's PC">בנוי לעבודה בטוחה על מחשב של לקוח</h2>
+    <p class="sub" data-en="What the tool does, and what it doesn't do.">מה התוכנה עושה, ומה היא לא עושה.</p>
+    <div class="safe">
+      <div><svg><use href="#i-check"/></svg><div><h3 data-en="Asks before changes">מבקשת אישור לפני שינויים</h3><p data-en="Every Pro tool is marked as read, change or launch. Change tools can run with -DryRun first to show what they would do.">כל כלי Pro מסומן כקריאה, שינוי או הפעלה. כלי שינוי אפשר להריץ קודם עם ‎-DryRun כדי לראות מה הם יעשו.</p></div></div>
+      <div><svg><use href="#i-check"/></svg><div><h3 data-en="Official sources">מקורות רשמיים</h3><p data-en="Office and Windows downloads come from Microsoft, and the Office setup must be signed by Microsoft before it runs.">הורדות של אופיס ו-Windows מגיעות מ-Microsoft, וקובץ ההתקנה של אופיס חייב להיות חתום על ידי Microsoft לפני שהוא רץ.</p></div></div>
+      <div><svg><use href="#i-check"/></svg><div><h3 data-en="Secrets stay out of the AI">סודות לא עוברים ל-AI</h3><p data-en="Wi-Fi keys, BitLocker keys and generated passwords are never sent to the Pi agent.">מפתחות Wi-Fi, מפתחות BitLocker וסיסמאות שנוצרו לא נשלחים לסוכן Pi.</p></div></div>
+      <div><svg><use href="#i-check"/></svg><div><h3 data-en="Open source">קוד פתוח</h3><p data-en="All the code is on GitHub under the MIT license, so you can read exactly what runs.">כל הקוד נמצא ב-GitHub ברישיון MIT, כך שאפשר לקרוא בדיוק מה רץ.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2 data-en="Questions">שאלות</h2>
+    <details><summary data-en="Does it need to be installed?">צריך להתקין?</summary><p data-en="No. The command downloads it to %LOCALAPPDATA%\TechFlex-Toolkit and opens it. The ZIP and EXE also run without installing.">לא. הפקודה מורידה את התוכנה ל-<code>%LOCALAPPDATA%\TechFlex-Toolkit</code> ופותחת אותה. גם ה-ZIP וה-EXE רצים בלי התקנה.</p></details>
+    <details><summary data-en="Why does it ask for admin rights?">למה היא מבקשת הרשאות מנהל?</summary><p data-en="Many repairs (network reset, SFC, DISM, drivers, services) only work as administrator. The tool asks once when it starts.">הרבה תיקונים (איפוס רשת, SFC, DISM, דרייברים, שירותים) עובדים רק כמנהל. התוכנה מבקשת פעם אחת כשהיא עולה.</p></details>
+    <details><summary data-en="Windows warns about TechFlex.cmd. Is that OK?">‏Windows מזהיר על TechFlex.cmd. זה בסדר?</summary><p data-en="Windows warns about any script downloaded from the internet. Click More info, then Run anyway. The file has four lines and you can open it in Notepad first.">‏Windows מזהיר על כל סקריפט שהורד מהאינטרנט. לוחצים "מידע נוסף" ואז "הפעל בכל זאת". בקובץ יש ארבע שורות, ואפשר לפתוח אותו קודם בפנקס רשימות.</p></details>
+    <details><summary data-en="Does it work without internet?">עובד בלי אינטרנט?</summary><p data-en="Yes, with the Portable ZIP. Offline mode installs programs and Office from a local folder that you prepare in advance.">כן, עם ה-ZIP הנייד. מצב אופליין מתקין תוכנות ואופיס מתיקייה מקומית שמכינים מראש.</p></details>
+    <details><summary data-en="What is the Pi agent?">מה זה סוכן Pi?</summary><p data-en="An AI helper. Describe a problem in plain words, for example 'my internet is slow', and it runs the matching read-only checks by itself. You use your own API key.">עוזר AI. מתארים בעיה במילים פשוטות, למשל "האינטרנט שלי איטי", והוא מריץ לבד את הבדיקות המתאימות, שרק קוראות מידע. משתמשים במפתח API משלכם.</p></details>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="cta">
+    <h2 data-en="Try it on your next service call">נסו בקריאת השירות הבאה</h2>
+    <p class="sub" style="margin:0 auto" data-en="One line in PowerShell and you're in.">שורה אחת ב-PowerShell ואתם בפנים.</p>
+    <div class="run">
+      <span class="p">PS&gt;</span>
+      <code id="cmd2">irm dor2500.github.io/tf | iex</code>
+      <button type="button" data-copy="cmd2" data-en="Copy">העתק</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>TechFlex Toolkit · <span data-en="MIT license">רישיון MIT</span></span>
+    <span><a href="https://github.com/dor2500/TechFlex-Toolkit">GitHub</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/releases" data-en="Releases">גרסאות</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/blob/main/docs/MENU.md" data-en="Full menu guide">מדריך התפריטים</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/blob/main/docs/PRO_TOOLS.md" data-en="Pro tools list">רשימת כלי Pro</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ICON = {
+  net:'<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  remote:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  scan:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  pro:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  ai:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
+  apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  office:'<path d="M4 5l9-2v18l-9-2z"/><path d="M13 6h7v12h-7"/>',
+  iso:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+  sys:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+  hw:'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
+  sec:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  backup:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  cmd:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
+  off:'<path d="M3 7h18v13H3zM3 7l3-4h12l3 4M10 12h4"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
+};
+const FEATURES = [
+  ['net','רשת ואבחון','Network & diagnostics','איפוס רשת מלא, ניקוי DNS, חידוש IP, בדיקות Ping ורשימת מתאמים פעילים.','Full network reset, DNS flush, IP renew, ping tests and a live adapter list.'],
+  ['remote','תמיכה מרחוק','Remote support','‏AnyDesk ו-RustDesk מוטמעים בתוך החלון. התוכנה מתקינה אותם אם חסרים וסוגרת אותם ביציאה.','AnyDesk and RustDesk inside the window. Installs them if missing and closes them on exit.'],
+  ['scan','סורק רשת','IP scanner','סורק את הרשת המקומית ומציג מחשבים, כתובות ויצרנים.','Scans the local network and lists devices, addresses and vendors.'],
+  ['pro','582 כלי Pro','582 Pro tools','מצב מורחב עם חיפוש מהיר (Ctrl+K): Wi-Fi, אבטחה, דיסקים, חומרה, עדכונים, ארגונים ועוד.','Extended mode with quick search (Ctrl+K): Wi-Fi, security, disks, hardware, updates, enterprise and more.','Ctrl+K'],
+  ['ai','סוכן Pi (AI)','Pi agent (AI)','כותבים "האינטרנט איטי" והוא מריץ לבד את הבדיקות המתאימות ומסביר מה מצא.','Type "internet is slow" and it runs the right checks by itself and explains what it found.'],
+  ['apps','התקנות תוכנה וחנות','Software & store','התקנה שקטה של תוכנות דרך winget, חבילות מוכנות וקטלוג winstall מלא.','Silent installs through winget, ready-made packs and the full winstall catalog.'],
+  ['office','פריסת אופיס','Office deployment','‏Office 2013 עד 2024 ו-Microsoft 365, בכל שפה, עם כלי הפריסה הרשמי. גם הסרה נקייה.','Office 2013 to 2024 and Microsoft 365 in any language with the official deployment tool. Clean uninstall too.'],
+  ['iso','‏ISO של Windows וצריבה ל-USB','Windows ISO & USB','הורדת Windows ו-Windows Server מ-Microsoft, כולל גרסאות ישנות, וצריבה לדיסק און קי.','Download Windows and Windows Server from Microsoft, older builds included, and write them to USB.'],
+  ['off','מצב אופליין','Offline mode','תיקייה מקומית עם תוכנות, אופיס ו-ISO, להתקנה במקום בלי אינטרנט.','A local folder with apps, Office and ISOs for installs on site without internet.'],
+  ['sys','כלי מערכת מהירים','Quick system tools','‏SFC, ‏DISM, ‏CHKDSK, איפוס Windows Update, ניקוי קבצים זמניים ודוח סוללה.','SFC, DISM, CHKDSK, Windows Update reset, temp cleanup and battery report.'],
+  ['hw','דרייברים, חומרה ורישיון','Drivers, hardware & license','גיבוי והתקנת דרייברים, מידע על חומרה ובדיקת הפעלה של Windows.','Driver backup and install, hardware info and Windows activation check.'],
+  ['sec','אבטחה, הפעלה ומשתמשים','Security, startup & users','‏Defender, חומת אש, תוכניות שעולות בהפעלה ומשתמשים מקומיים.','Defender, firewall, startup programs and local users.'],
+  ['backup','גיבוי, שחזור והעברה','Backup & migration','נקודות שחזור, גיבוי פרופיל משתמש והעברה למחשב חדש.','Restore points, user profile backup and moving to a new PC.'],
+  ['cmd','מרכז פקודות CMD / PS','CMD / PS command hub','‏840 פקודות נבחרות ועוד כל פקודה שקיימת במחשב: חיפוש, עזרה והרצה בחלון פלט.','840 hand-picked commands plus every command on the PC: search, help, and run in an output window.','3,800+'],
+  ['bolt','גרסת Rust מהירה','Fast Rust edition','קובץ EXE עצמאי עם בדיקות מהירות: מערכת, דיסקים, תהליכים, סריקת פורטים ו-SHA-256.','A standalone EXE with fast checks: system, disks, processes, port scan and SHA-256.']
+];
+const SHOTS = [
+  ['network','רשת ואבחון','Network & diagnostics'],
+  ['protools','כלי Pro','Pro tools'],
+  ['piagent','סוכן Pi','Pi agent'],
+  ['remote','תמיכה מרחוק','Remote support'],
+  ['ipscanner','סורק רשת','IP scanner'],
+  ['software','תוכנות וחנות','Software & store'],
+  ['winstall','winstall','winstall'],
+  ['office','אופיס','Office','en'],
+  ['iso','ISO ו-USB','ISO & USB','en'],
+  ['cmdhub','מרכז פקודות','Command hub','en'],
+  ['light','מצב בהיר','Light mode','en']
+];
+
+let lang = (localStorage.getItem('tf-lang') || (navigator.language || 'he').slice(0,2)) === 'en' ? 'en' : 'he';
+let shot = 0;
+
+function buildFeatures(){
+  const g = document.getElementById('fgrid'); g.innerHTML = '';
+  for (const f of FEATURES) {
+    const d = document.createElement('div'); d.className = 'f';
+    d.innerHTML = `<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[f[0]]}</svg></div>
+      <h3>${lang==='en'?f[2]:f[1]}</h3><p>${lang==='en'?f[4]:f[3]}</p>${f[5]?`<span class="tag">${f[5]}</span>`:''}`;
+    g.appendChild(d);
+  }
+}
+function buildTabs(){
+  const t = document.getElementById('tabs'); t.innerHTML = '';
+  SHOTS.forEach((s,i)=>{
+    const b = document.createElement('button'); b.className='tab'; b.type='button'; b.role='tab';
+    b.textContent = lang==='en'?s[2]:s[1]; b.setAttribute('aria-selected', i===shot);
+    b.onclick = ()=>{ shot=i; buildTabs(); showShot(); };
+    t.appendChild(b);
+  });
+}
+function showShot(){
+  const s = SHOTS[shot]; const l = s[3] || lang;
+  const v = document.getElementById('view');
+  v.src = `screenshots/${l}-${s[0]}.png`; v.alt = lang==='en'?s[2]:s[1];
+  document.getElementById('cap').textContent = (lang==='en'?s[2]:s[1]) + (s[3] && lang==='he' ? ' (הצילום באנגלית)' : '');
+}
+function applyLang(){
+  document.documentElement.lang = lang; document.documentElement.dir = lang==='en'?'ltr':'rtl';
+  document.title = lang==='en' ? 'TechFlex Toolkit – IT technician toolkit for Windows' : 'TechFlex Toolkit – ערכת כלים לטכנאי IT';
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    if (el.dataset.he === undefined) el.dataset.he = el.innerHTML;
+    el.innerHTML = lang==='en' ? el.dataset.en : el.dataset.he;
+  });
+  const h = document.getElementById('heroShot');
+  if (!h.dataset.heSrc) h.dataset.heSrc = h.getAttribute('src');
+  h.src = lang==='en' ? h.dataset.enSrc : h.dataset.heSrc;
+  document.getElementById('lang').textContent = lang==='en' ? 'עברית' : 'English';
+  buildFeatures(); buildTabs(); showShot();
+}
+document.getElementById('lang').onclick = ()=>{ lang = lang==='en'?'he':'en'; localStorage.setItem('tf-lang', lang); applyLang(); };
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const txt = document.getElementById(b.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(txt); } catch(e) {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy');
+  }
+  const t = document.getElementById('toast'); t.textContent = lang==='en' ? 'Copied. Paste it in PowerShell.' : 'הועתק. הדביקו ב-PowerShell.';
+  t.classList.add('on'); setTimeout(()=>t.classList.remove('on'), 1800);
+}));
+applyLang();
+</script>
+</body>
+</html>
