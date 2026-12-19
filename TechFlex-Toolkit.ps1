@@ -991,7 +991,7 @@ $script:MainWindowXaml = @'
                 </Grid.RowDefinitions>
 
                 <!-- This PC at a glance -->
-                <UniformGrid Grid.Row="0" Columns="4" Margin="18,16,18,0">
+                <UniformGrid x:Name="InfoCardsRow" Grid.Row="0" Columns="4" Margin="18,16,18,0">
                     <Border Style="{StaticResource InfoChip}" Margin="0,0,6,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -2862,7 +2862,7 @@ function Start-TechFlexGui {
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle', 'BtnModeToggle', 'TxtModeToggle',
         'NavBtnPro', 'TxtNavPro', 'PagePro', 'TxtProHeader', 'TxtProSubheader', 'TxtProSearch', 'CmbProCat', 'CmbProProfile', 'ChkProDryRun', 'PanelProSuggest', 'PanelProFav', 'TxtProCount', 'LstPro',
         'TxtProTitle', 'TxtProMeta', 'TxtProPlan', 'PanelProParams', 'BtnProRun', 'BtnProPreview', 'BtnProCancel', 'BtnProFav', 'BtnProCopy', 'BtnProCopyRedacted', 'BtnProSave', 'TxtProOut',
-        'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
+        'InfoCardsRow', 'LblComputerName', 'ValComputerName', 'BtnCopyComputerName', 'BtnRefreshAll1',
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
         'LblMAC', 'ValMAC', 'BtnCopyMAC', 'BtnRefreshAll3',
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
@@ -2972,6 +2972,8 @@ function Start-TechFlexGui {
     $setNavHighlight = {
         param([int]$Index)
         $state.ActivePage = $Index
+        # The "this PC" cards (name, IPv4, MAC, Windows) belong to the main screen only.
+        if ($controls.InfoCardsRow) { $controls.InfoCardsRow.Visibility = if ($Index -eq 0) { 'Visible' } else { 'Collapsed' } }
         # AnyDesk needs room: shrink the log panel on the Remote Support page unless the user expanded it.
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 140 } else { 250 })) }
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
