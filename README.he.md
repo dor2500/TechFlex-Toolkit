@@ -17,6 +17,13 @@
 פותחים **PowerShell** ומדביקים (התוכנה מבקשת הרשאות מנהל לבד):
 
 ```powershell
+irm dor2500.github.io/tf | iex
+```
+
+או מורידים את **[TechFlex.cmd](https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex.cmd)** ולוחצים עליו פעמיים.
+
+הכתובת המלאה (אותו דבר):
+```powershell
 irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | iex
 ```
 

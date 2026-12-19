@@ -19,6 +19,13 @@ Run directly from an **Administrator PowerShell** window (auto-elevates if neede
 הריצו ישירות מתוך חלון **PowerShell** (מבקש הרשאות מנהל אוטומטית):
 
 ```powershell
+irm dor2500.github.io/tf | iex
+```
+
+Or download **[TechFlex.cmd](https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex.cmd)** and double-click it.
+
+Full address (same thing):
+```powershell
 irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | iex
 ```
 
