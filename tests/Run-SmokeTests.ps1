@@ -158,7 +158,7 @@ $runErr = $null; [void][System.Management.Automation.PSParser]::Tokenize([System
 Assert-True (@($runErr).Count -eq 0) 'run.ps1 parses as a plain string, the way iex receives it'
 
 $cmds = @(Get-TechFlexCommandCatalog)
-Assert-True ($cmds.Count -ge 70) "Get-TechFlexCommandCatalog contains $($cmds.Count) commands (>= 70)"
+Assert-True ($cmds.Count -ge 400) "Get-TechFlexCommandCatalog contains $($cmds.Count) curated commands (>= 400)"
 
 
 # Pi Agent

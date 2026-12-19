@@ -1,7 +1,8 @@
 ﻿# cmdhub.ps1
-# Categorized Windows CMD & PowerShell Technician Command Reference + Live Runner (75+ commands).
+# Categorized Windows CMD & PowerShell Technician Command Reference + Live Runner.
+# Sources: the core list below, modules\cmdhub-commands.tsv (curated), and every command found on this PC.
 
-function Get-TechFlexCommandCatalog {
+function Get-TechFlexCoreCommands {
     return @(
         # === 1. Network & DNS ===
         [PSCustomObject]@{ Category = 'Network & DNS'; Type = 'CMD'; Command = 'ipconfig /all'; Description = 'Full IP, MAC, DHCP, and DNS configuration' },
@@ -89,6 +90,104 @@ function Get-TechFlexCommandCatalog {
         [PSCustomObject]@{ Category = 'Packages & PowerShell'; Type = 'PowerShell'; Command = 'Get-ExecutionPolicy -List | Format-Table -AutoSize'; Description = 'Show PowerShell script execution policies' },
         [PSCustomObject]@{ Category = 'Packages & PowerShell'; Type = 'PowerShell'; Command = '$PSVersionTable'; Description = 'Show PowerShell engine and OS build details' }
     )
+}
+
+# Built-in CMD commands (they live inside cmd.exe, so they are not files).
+$script:TfxCmdBuiltins = [ordered]@{
+    'assoc' = 'Show or change file extension associations'; 'break' = 'Ctrl+C checking (DOS)'; 'call' = 'Call a batch file or label'
+    'cd' = 'Show or change the current folder'; 'chdir' = 'Same as cd'; 'cls' = 'Clear the screen'; 'color' = 'Console colors'
+    'copy' = 'Copy files'; 'date' = 'Show or set the date'; 'del' = 'Delete files'; 'dir' = 'List files and folders'
+    'echo' = 'Print text or turn echo on/off'; 'endlocal' = 'End local variables in a batch file'; 'erase' = 'Same as del'
+    'exit' = 'Quit cmd or a batch file'; 'for' = 'Loop over files, numbers or command output'; 'ftype' = 'File types and the program that opens them'
+    'goto' = 'Jump to a label in a batch file'; 'if' = 'Conditions in batch files'; 'md' = 'Create a folder'; 'mkdir' = 'Create a folder'
+    'mklink' = 'Create symbolic links and junctions'; 'move' = 'Move files'; 'path' = 'Show or set PATH'; 'pause' = 'Wait for a key'
+    'popd' = 'Return to the folder saved by pushd'; 'prompt' = 'Change the prompt'; 'pushd' = 'Save the folder and change to another'
+    'rd' = 'Remove a folder'; 'rem' = 'Comment in a batch file'; 'ren' = 'Rename files'; 'rename' = 'Rename files'; 'rmdir' = 'Remove a folder'
+    'set' = 'Show or set environment variables'; 'setlocal' = 'Start local variables in a batch file'; 'shift' = 'Shift batch parameters'
+    'start' = 'Open a program, file or URL in a new window'; 'time' = 'Show or set the time'; 'title' = 'Window title'
+    'type' = 'Print a text file'; 'ver' = 'Windows version'; 'verify' = 'Verify file writes'; 'vol' = 'Volume label and serial'
+}
+
+function Get-TfxPeSubsystem {
+    # 2 = GUI program, 3 = console program, 0 = unknown.
+    param([string]$Path)
+    try {
+        $fs = [System.IO.File]::OpenRead($Path)
+        try {
+            $br = [System.IO.BinaryReader]::new($fs)
+            if ($fs.Length -lt 0x100) { return 0 }
+            $fs.Position = 0x3C; $pe = $br.ReadInt32()
+            if ($pe -le 0 -or $pe + 0x60 -ge $fs.Length) { return 0 }
+            $fs.Position = $pe + 24 + 68
+            return [int]$br.ReadUInt16()
+        } finally { $fs.Dispose() }
+    } catch { return 0 }
+}
+
+function Get-TechFlexInstalledCommands {
+    # Every PowerShell cmdlet/function and every CMD command on this PC. Cached for the session.
+    if ($script:TfxInstalledCmds) { return $script:TfxInstalledCmds }
+    $list = [System.Collections.Generic.List[object]]::new()
+    $catPs = 'All PowerShell commands'
+    $catCmd = 'All CMD commands'
+
+    try {
+        $seen = @{}
+        foreach ($c in (Get-Command -CommandType Cmdlet, Function -ErrorAction SilentlyContinue | Sort-Object Name)) {
+            $n = $c.Name
+            if ($n -match '^[A-Z]:$' -or $n -match '^(cd\.\.|cd\\)$' -or $seen.ContainsKey($n)) { continue }
+            $seen[$n] = 1
+            $mod = if ($c.ModuleName) { $c.ModuleName } else { 'built-in' }
+            $list.Add([PSCustomObject]@{ Category = $catPs; Type = 'PowerShell'; Command = $n; Description = "$($c.CommandType) - module $mod"; HelpOnly = $true })
+        }
+    } catch { }
+
+    foreach ($k in $script:TfxCmdBuiltins.Keys) {
+        $list.Add([PSCustomObject]@{ Category = $catCmd; Type = 'CMD'; Command = $k; Description = "Built-in: $($script:TfxCmdBuiltins[$k])"; HelpOnly = $true })
+    }
+    try {
+        $sys = [Environment]::GetFolderPath('System')
+        $files = Get-ChildItem -LiteralPath $sys -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.exe', '.com', '.msc', '.cpl' } | Sort-Object Name
+        foreach ($f in $files) {
+            $name = $f.BaseName.ToLowerInvariant()
+            $ext = $f.Extension.ToLowerInvariant()
+            $desc = ''
+            try { $desc = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($f.FullName).FileDescription } catch { }
+            if ($ext -eq '.msc' -or $ext -eq '.cpl') {
+                $list.Add([PSCustomObject]@{ Category = $catCmd; Type = 'CMD'; Command = "$name$ext"; Description = $(if ($desc) { "Window: $desc" } else { 'Management window' }); HelpOnly = $false; Opens = $true })
+                continue
+            }
+            $sub = Get-TfxPeSubsystem $f.FullName
+            if ($sub -eq 3 -or $ext -eq '.com') {
+                $list.Add([PSCustomObject]@{ Category = $catCmd; Type = 'CMD'; Command = $name; Description = $(if ($desc) { $desc } else { 'Console program' }); HelpOnly = $true })
+            }
+            elseif ($sub -eq 2) {
+                $list.Add([PSCustomObject]@{ Category = $catCmd; Type = 'CMD'; Command = $name; Description = $(if ($desc) { "Window: $desc" } else { 'Windows program' }); HelpOnly = $false; Opens = $true })
+            }
+        }
+    } catch { }
+    $script:TfxInstalledCmds = $list.ToArray()
+    return $script:TfxInstalledCmds
+}
+
+function Get-TechFlexCommandCatalog {
+    param([switch]$IncludeInstalled)
+    $out = [System.Collections.Generic.List[object]]::new()
+    $seen = @{}
+    foreach ($c in (Get-TechFlexCoreCommands)) {
+        if (-not $seen.ContainsKey($c.Command)) { $seen[$c.Command] = 1; $out.Add($c) }
+    }
+    $tsv = Join-Path $PSScriptRoot 'cmdhub-commands.tsv'
+    if (Test-Path -LiteralPath $tsv) {
+        foreach ($line in [System.IO.File]::ReadAllLines($tsv, [System.Text.Encoding]::UTF8) | Select-Object -Skip 1) {
+            $p = $line -split "`t"
+            if ($p.Count -lt 4 -or -not $p[2] -or $seen.ContainsKey($p[2])) { continue }
+            $seen[$p[2]] = 1
+            $out.Add([PSCustomObject]@{ Category = $p[0]; Type = $p[1]; Command = $p[2]; Description = $p[3] })
+        }
+    }
+    if ($IncludeInstalled) { foreach ($c in (Get-TechFlexInstalledCommands)) { $out.Add($c) } }
+    return $out.ToArray()
 }
 
 function Invoke-TechFlexCustomCommand {

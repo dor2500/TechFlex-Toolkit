@@ -3998,7 +3998,17 @@ function Start-TechFlexGui {
     $state.CmdCategory = 'All'
     $refreshCmdGrid = {
         $bc = [System.Windows.Media.BrushConverter]::new()
-        $all = @(Get-TechFlexCommandCatalog)
+        $all = if ($state.CmdInstalledLoaded) { @(Get-TechFlexCommandCatalog -IncludeInstalled) } else { @(Get-TechFlexCommandCatalog) }
+        if (-not $state.CmdInstalledLoaded -and -not $state.CmdInstalledQueued) {
+            # Scanning every PowerShell cmdlet and System32 program takes a few seconds: do it after the page shows.
+            $state.CmdInstalledQueued = $true
+            & $writeLog 'CMD Hub: indexing every PowerShell and CMD command on this PC...' 'INFO'
+            $window.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Background, [action]{
+                try { $n = @(Get-TechFlexInstalledCommands).Count; & $writeLog "CMD Hub: $n installed commands added." 'OK' } catch { }
+                $state.CmdInstalledLoaded = $true
+                & $refreshCmdGrid
+            }) | Out-Null
+        }
         $cats = @('All') + @($all | Select-Object -ExpandProperty Category -Unique)
         $controls.PanelCmdCategories.Children.Clear()
         foreach ($cName in $cats) {
@@ -4031,6 +4041,10 @@ function Start-TechFlexGui {
         })
         $controls.TxtCmdCount.Text = "$($filtered.Count) / $($all.Count)"
         $controls.PanelCmdCards.Children.Clear()
+        # Thousands of cards would freeze WPF: show the first part and ask to search for the rest.
+        $cmdShowMax = 150
+        $cmdHidden = $filtered.Count - $cmdShowMax
+        if ($cmdHidden -gt 0) { $filtered = @($filtered | Select-Object -First $cmdShowMax) }
 
         $cardBg = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#FFFFFF' } else { '#14161D' }))
         $cardBd = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#E1E2EA' } else { '#262A36' }))
@@ -4083,7 +4097,7 @@ function Start-TechFlexGui {
             $actPanel.Orientation = 'Horizontal'
             $btnRun = [System.Windows.Controls.Button]::new()
             $btnRun.Style = $window.FindResource('FluentButton')
-            $btnRun.Content = 'Run'
+            $btnRun.Content = if ($item.Opens) { 'Open' } elseif ($item.HelpOnly) { 'Help' } else { 'Run' }
             $btnRun.Padding = [System.Windows.Thickness]::new(10, 3, 10, 3)
             $btnRun.Margin = [System.Windows.Thickness]::new(0, 0, 6, 0)
             $btnRun.FontSize = 11
@@ -4096,7 +4110,16 @@ function Start-TechFlexGui {
             $btnRun.Add_Click({
                 param($sender, $e)
                 $it = $sender.Tag
-                & $showCommandOutputWindow -ShellType $it.Type -CommandText $it.Command
+                if ($it.Opens) {
+                    try { Start-Process -FilePath $it.Command; & $writeLog "Opened: $($it.Command)" 'OK' } catch { & $writeLog "Could not open $($it.Command): $($_.Exception.Message)" 'ERR' }
+                    return
+                }
+                $runText = $it.Command
+                if ($it.HelpOnly) {
+                    $runText = if ($it.Type -eq 'PowerShell') { "Get-Help $($it.Command) -Full" }
+                               else { "$($it.Command) /?" }
+                }
+                & $showCommandOutputWindow -ShellType $it.Type -CommandText $runText
             })
 
             $btnCopy = [System.Windows.Controls.Button]::new()
@@ -4144,6 +4167,17 @@ function Start-TechFlexGui {
             $stack.Children.Add($descTxt) | Out-Null
             $card.Child = $stack
             $controls.PanelCmdCards.Children.Add($card) | Out-Null
+        }
+        if ($cmdHidden -gt 0) {
+            $more = [System.Windows.Controls.TextBlock]::new()
+            $more.Text = if ($state.Lang -eq 'he') { "ועוד $cmdHidden פקודות. חפשו או בחרו קטגוריה כדי לראות אותן." } else { "$cmdHidden more commands. Search or pick a category to see them." }
+            $more.FontSize = 13
+            $more.FontWeight = 'SemiBold'
+            $more.Foreground = $txtMut
+            $more.Margin = [System.Windows.Thickness]::new(4, 8, 4, 16)
+            $more.Width = 850
+            $more.TextWrapping = 'Wrap'
+            $controls.PanelCmdCards.Children.Add($more) | Out-Null
         }
     }
 
