@@ -1,254 +1,152 @@
 ﻿# capture-screenshots.ps1
-# Captures 2x DPI screenshots of the live TechFlex-Toolkit WPF window in a simulated environment (no personal/host details).
-# Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1
+# Takes the website's screenshots from the live TechFlex window, with demo data only (no details of the PC it runs on).
+# Run once per language:
+#   powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1 -Lang he
+#   powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1 -Lang en
+# The light-mode shot switches the theme; the script puts the saved theme back when it ends.
 
-param([string]$OutDir = (Join-Path $PSScriptRoot 'screenshots'))
+param([ValidateSet('he', 'en')][string]$Lang = 'he', [string]$OutDir = (Join-Path $PSScriptRoot 'screenshots'))
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
-
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+$global:TfxShotDir = $OutDir
+$global:TfxShotLog = [System.Collections.Generic.List[string]]::new()
 
-. (Join-Path $root 'TechFlex-Toolkit.ps1') -SkipElevation -InitialLanguage 'en'
+. (Join-Path $root 'TechFlex-Toolkit.ps1') -SkipElevation -InitialLanguage $Lang
 
-# Override system/network functions with simulated technician environment data
-function Test-IsAdmin { return $true }
-function Get-ConnectedUsbDrives {
-    return @(
-        [PSCustomObject]@{
-            DiskNumber   = 2
-            FriendlyName = 'SanDisk Ultra USB 3.2'
-            SizeGB       = 64.0
-            DriveLetters = 'E:'
-            Display      = 'Disk #2 - SanDisk Ultra USB 3.2 (64.0 GB) [E:]'
-        }
-    )
-}
-function Get-FullHardwareInventory {
-    return @(
-        [PSCustomObject]@{ Category = 'System'; Component = 'Manufacturer / Model'; Value = 'Dell Precision 3660 Tower' },
-        [PSCustomObject]@{ Category = 'BIOS'; Component = 'BIOS Version & Serial'; Value = '2.18.0 | SN: TF-SIM-98421' },
-        [PSCustomObject]@{ Category = 'Motherboard'; Component = 'BaseBoard'; Value = 'Dell Inc. 0R7W6X' },
-        [PSCustomObject]@{ Category = 'CPU'; Component = 'Processor'; Value = 'Intel Core i7-13700H (14C/20T)' },
-        [PSCustomObject]@{ Category = 'GPU'; Component = 'Graphics'; Value = 'NVIDIA RTX A2000 (12288 MB) | Driver: 566.36' },
-        [PSCustomObject]@{ Category = 'RAM'; Component = 'DIMM #1 (DIMM_A1)'; Value = '16 GB @ 4800 MHz (SK Hynix)' },
-        [PSCustomObject]@{ Category = 'RAM'; Component = 'DIMM #2 (DIMM_B1)'; Value = '16 GB @ 4800 MHz (SK Hynix)' },
-        [PSCustomObject]@{ Category = 'License'; Component = 'Windows Activation'; Value = 'Licensed (Activated) (Key ending: 3V66T)' }
-    )
-}
-function Get-SecurityStatusSummary {
-    return [PSCustomObject]@{ Defender = 'Active'; Firewall = 'All Profiles ON'; BitLocker = 'Off (0%)' }
-}
-function Get-StartupEntries {
-    return @(
-        [PSCustomObject]@{ Name = 'SecurityHealth'; Command = 'C:\Windows\system32\SecurityHealthSystray.exe'; Location = 'HKLM\...\Run'; User = 'Public' },
-        [PSCustomObject]@{ Name = 'OneDrive'; Command = 'C:\Program Files\Microsoft OneDrive\OneDrive.exe /background'; Location = 'HKCU\...\Run'; User = 'Admin' }
-    )
-}
-function Get-LocalUsersOverview {
-    return @(
-        [PSCustomObject]@{ Name = 'Admin'; Enabled = $true; IsAdmin = $true; LastLogon = '2026-12-17 09:15' },
-        [PSCustomObject]@{ Name = 'Administrator'; Enabled = $false; IsAdmin = $true; LastLogon = 'Never' }
-    )
-}
-function Get-SystemDashboardInfo {
+# ---- demo data: every value the screens show about "this PC" ----
+function global:Get-SystemDashboardInfo {
     param([bool]$ForceOffline = $false)
-    return [PSCustomObject]@{
-        ComputerName   = 'TECH-WORKSTATION-01'
-        IPv4           = '10.24.18.105'
-        MAC            = '00-15-5D-A4-7C-20'
-        Gateway        = '10.24.18.1'
-        AdapterName    = 'Ethernet'
-        WindowsVersion = 'Windows 11 Pro 24H2 (Build 26100.2894)'
-        IsOnline       = (-not $ForceOffline)
-        IsAdmin        = $true
+    [PSCustomObject]@{
+        ComputerName = 'TECH-BENCH-01'; IPv4 = '192.168.10.25'; MAC = '00-1A-2B-3C-4D-5E'; Gateway = '192.168.10.1'
+        AdapterName = 'Ethernet'; WindowsVersion = 'Windows 11 Pro 24H2 (Build 26100)'; IsOnline = (-not $ForceOffline); IsAdmin = $true
     }
 }
-function Get-ActiveAdaptersSummary {
-    return @(
-        [PSCustomObject]@{
-            Name        = 'Ethernet'
-            Description = 'Intel(R) Ethernet Connection I219-LM'
-            IPv4        = '10.24.18.105'
-            Gateway     = '10.24.18.1'
-            DNS         = '1.1.1.1'
-            MAC         = '00-15-5D-A4-7C-20'
-            Speed       = '1 Gbps'
-        },
-        [PSCustomObject]@{
-            Name        = 'Wi-Fi'
-            Description = 'Intel(R) Wi-Fi 6E AX211 160MHz'
-            IPv4        = '10.24.18.106'
-            Gateway     = '10.24.18.1'
-            DNS         = '8.8.8.8'
-            MAC         = '00-15-5D-A4-7C-21'
-            Speed       = '1.2 Gbps'
-        }
+function global:Get-ActiveAdaptersSummary {
+    @(
+        [PSCustomObject]@{ Name = 'Ethernet'; Description = 'Intel(R) Ethernet Controller I225-V'; IPv4 = '192.168.10.25'; Gateway = '192.168.10.1'; DNS = '1.1.1.1'; MAC = '00-1A-2B-3C-4D-5E'; Speed = '1 Gbps' }
+        [PSCustomObject]@{ Name = 'Wi-Fi'; Description = 'Intel(R) Wi-Fi 6E AX211 160MHz'; IPv4 = '-'; Gateway = '-'; DNS = '-'; MAC = '00-1A-2B-3C-4D-5F'; Speed = '-' }
     )
 }
+function global:Get-ConnectedUsbDrives {
+    @([PSCustomObject]@{ DiskNumber = 2; FriendlyName = 'SanDisk Ultra USB 3.2'; SizeGB = 64.0; DriveLetters = 'E:'; Display = 'Disk #2 - SanDisk Ultra USB 3.2 (64.0 GB) [E:]' })
+}
 
-$script:CaptureFailed = $false
+function global:Shot($name) {
+    $el = $global:W.Content; $el.UpdateLayout()
+    $rtb = [System.Windows.Media.Imaging.RenderTargetBitmap]::new([int]$el.ActualWidth, [int]$el.ActualHeight, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
+    $rtb.Render($el)
+    $enc = [System.Windows.Media.Imaging.PngBitmapEncoder]::new(); $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
+    $fs = [IO.File]::Create((Join-Path $global:TfxShotDir "$($global:S.Lang)-$name.png")); $enc.Save($fs); $fs.Close()
+    $global:TfxShotLog.Add("saved $($global:S.Lang)-$name.png")
+}
+function global:Click($b) { $b.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent)) }
+function global:Demo {
+    $global:C.ValComputerName.Text = 'TECH-BENCH-01'; $global:C.ValIPv4.Text = '192.168.10.25'; $global:C.ValMAC.Text = '00-1A-2B-3C-4D-5E'
+    $global:C.TxtConsole.Document.Blocks.Clear()
+    & $global:WriteLog 'TechFlex Toolkit initialized. AppRoot: D:\TechFlex-Toolkit' 'OK'
+}
+function global:Wait($n) { foreach ($i in 1..$n) { $global:steps.Enqueue({ }) } }
+function global:Oss($key) {
+    $global:steps.Enqueue({ Click $global:C.NavBtnSoftware })
+    $global:steps.Enqueue([scriptblock]::Create("`$it = @(`$global:C.LstWsNav.ItemsSource) | Where-Object Key -eq '$key'; `$global:C.LstWsNav.SelectedItem = `$it"))
+}
 
 Start-TechFlexGui -OnLoaded {
     param($window, $controls, $state, $applyLanguage, $setNavHighlight, $writeLog, $renderDiagnostics, $renderAiResult, $applyTheme)
+    $global:W = $window; $global:C = $controls; $global:S = $state; $global:WriteLog = $writeLog; $global:ApplyTheme = $applyTheme
+    $global:SavedTheme = $state.Pro.Ui.Theme
+    $window.ShowActivated = $false; $window.Width = 1500; $window.Height = 940
+    $q = [System.Collections.Queue]::new(); $global:steps = $q
 
-    $settle = {
-        param([int]$Ms = 300)
-        $frame = [System.Windows.Threading.DispatcherFrame]::new()
-        $wait = [System.Windows.Threading.DispatcherTimer]::new()
-        $wait.Interval = [TimeSpan]::FromMilliseconds($Ms)
-        $wait.Tag = $frame
-        $wait.Add_Tick({ param($s, $e) $s.Stop(); $s.Tag.Continue = $false })
-        $wait.Start()
-        [System.Windows.Threading.Dispatcher]::PushFrame($frame)
-    }
+    # network
+    $q.Enqueue({ Click $global:C.NavBtnNetwork }); Wait 2
+    $q.Enqueue({ Demo; Shot 'network' })
 
-    $shoot = {
-        param([string]$Name)
-        $window.UpdateLayout()
-        & $settle 350
-        $el = $controls.RootGrid
-        $scale = 2
-        $bmp = [System.Windows.Media.Imaging.RenderTargetBitmap]::new(
-            [int]($el.ActualWidth * $scale),
-            [int]($el.ActualHeight * $scale),
-            96 * $scale, 96 * $scale,
-            [System.Windows.Media.PixelFormats]::Pbgra32
-        )
-        $bmp.Render($el)
-        $enc = [System.Windows.Media.Imaging.PngBitmapEncoder]::new()
-        $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($bmp))
-        $stream = [System.IO.File]::Create((Join-Path $OutDir "$Name.png"))
-        $enc.Save($stream)
-        $stream.Close()
-        Write-Host "Saved $Name.png | Lang=$($state.Lang)"
-    }
+    # Pro tools
+    $q.Enqueue({ Click $global:C.NavBtnPro }); Wait 3
+    # the suggestion and recent rows come from this PC and its history, so they stay out of the picture
+    $q.Enqueue({ Demo; $global:C.PanelProSuggest.Visibility = 'Collapsed'; $global:C.PanelProFav.Visibility = 'Collapsed'; Shot 'protools'; $global:C.PanelProSuggest.Visibility = 'Visible'; $global:C.PanelProFav.Visibility = 'Visible' })
 
-    $controls.RootGrid.IsHitTestVisible = $false
-    try {
-        # Replace real AppRoot log line with simulated path
-        $controls.TxtConsole.Document.Blocks.Clear()
-        & $writeLog 'TechFlex Toolkit initialized. AppRoot: D:\TechFlex-Toolkit' 'OK'
-        & $writeLog 'Checking primary network adapter and DNS resolver...' 'INFO'
-        & $writeLog 'Gateway 10.24.18.1 reachable (avg=1.2ms), 1.1.1.1 reachable (avg=8.4ms)' 'OK'
-
-        # Populate simulated Deep Diagnostics report (zero personal data)
-        $simDiag = [PSCustomObject]@{
-            Score          = 63
-            Verdict        = 'WARNING'
-            DumpCount      = 2
-            BugCheckCount  = 1
-            KP41Count      = 1
-            DiskStatus     = 'Healthy'
-            DeviceFaults   = 1
-            CpuLoadPct     = 22
-            RamUsedPct     = 48
-            RamTotalGb     = 32
-            StoppedAutoSvc = 1
-            RebootPending  = $true
-            Alerts         = @(
-                [PSCustomObject]@{ Severity = 'CRITICAL'; Category = 'BSOD'; Issue = '1 BSOD BugCheck event in last 30 days'; Action = '0x00000116 VIDEO_TDR_FAILURE -> Reinstall GPU driver via DDU' },
-                [PSCustomObject]@{ Severity = 'WARN'; Category = 'Power'; Issue = '1 unexpected shutdown (Kernel-Power 41)'; Action = 'Check PSU, battery health, or driver hang' },
-                [PSCustomObject]@{ Severity = 'WARN'; Category = 'Hardware'; Issue = '1 device has Device Manager Error Code 43'; Action = 'Open Device Manager & update flagged driver' },
-                [PSCustomObject]@{ Severity = 'WARN'; Category = 'Windows'; Issue = 'System restart pending (Updates)'; Action = 'Reboot PC to complete servicing' }
-            )
-            Crashes        = @(
-                [PSCustomObject]@{ Time = '2026-12-16 18:42'; Source = 'BugCheck 1001'; Code = '0x00000116'; Details = 'VIDEO_TDR_FAILURE (GPU driver hang)' },
-                [PSCustomObject]@{ Time = '2026-12-16 18:41'; Source = 'Minidump'; Code = '121626-8421-01.dmp'; Details = 'Size: 1842 KB (C:\Windows\Minidump)' },
-                [PSCustomObject]@{ Time = '2026-12-14 11:15'; Source = 'Kernel-Power 41'; Code = 'Power Loss'; Details = 'Rebooted without clean shutdown' }
-            )
-            Hardware       = @(
-                [PSCustomObject]@{ Component = 'CPU'; Name = 'Intel Core i7-13700H'; Status = 'Load: 22%'; Details = '14 Cores / 20 Threads' },
-                [PSCustomObject]@{ Component = 'Memory'; Name = '32 GB DDR5'; Status = 'Used: 48%'; Details = 'Normal' },
-                [PSCustomObject]@{ Component = 'Disk'; Name = 'Samsung PM9A1 1TB NVMe'; Status = 'Healthy'; Details = 'Temp: 41C | Wear: 3%' },
-                [PSCustomObject]@{ Component = 'Device Fault'; Name = 'USB-C Controller'; Status = 'Error Code 43'; Details = 'PCI\VEN_8086&DEV_461E' }
-            )
-            Processes      = @(
-                [PSCustomObject]@{ Name = 'chrome'; PID = 8412; MemoryMB = '1240 MB'; CPUTimeS = '142.3s'; Threads = 42 },
-                [PSCustomObject]@{ Name = 'svchost'; PID = 1420; MemoryMB = '312 MB'; CPUTimeS = '58.1s'; Threads = 28 },
-                [PSCustomObject]@{ Name = 'explorer'; PID = 5104; MemoryMB = '218 MB'; CPUTimeS = '31.4s'; Threads = 64 },
-                [PSCustomObject]@{ Name = 'MsMpEng'; PID = 3180; MemoryMB = '195 MB'; CPUTimeS = '44.0s'; Threads = 33 }
-            )
+    # Pi agent, with a demo conversation
+    $q.Enqueue({ Click $global:C.NavBtnPiAgent }); Wait 3
+    $q.Enqueue({
+        Demo
+        $nl = [Environment]::NewLine
+        $global:C.TxtPiChat.Text = if ($global:S.Lang -eq 'he') {
+            "אתה:${nl}האינטרנט שלי איטי${nl}${nl}$([char]0x2315) Pi בודק: הגדרות רשת, פינג ואיבוד חבילות, מהירות DNS, מהירות הורדה${nl}${nl}Pi · DeepSeek Flash:${nl}הרשת עצמה תקינה: 0% איבוד חבילות, 4 ms לראוטר (192.168.10.1) ו-11 ms ל-1.1.1.1, וה-DNS עונה תוך 9 ms.${nl}המהירות שנמדדה היא 38 Mbps, אבל הכרטיס מחובר ב-Wi-Fi עם אות של 41% בתדר 2.4GHz. זו כנראה הסיבה.${nl}${nl}מה לעשות:${nl}1. להתקרב לראוטר או לעבור לרשת 5GHz.${nl}2. אם אפשר, לחבר כבל רשת ולבדוק שוב."
+        } else {
+            "You:${nl}my internet is slow${nl}${nl}$([char]0x2315) Pi is checking: network settings, ping and packet loss, DNS speed, download speed${nl}${nl}Pi · DeepSeek Flash:${nl}The network itself is fine: 0% packet loss, 4 ms to the router (192.168.10.1) and 11 ms to 1.1.1.1, and DNS answers in 9 ms.${nl}Measured download speed is 38 Mbps, but the PC is on Wi-Fi with 41% signal on 2.4 GHz. That is the likely cause.${nl}${nl}What to do:${nl}1. Move closer to the router or switch to the 5 GHz network.${nl}2. If you can, plug in a network cable and check again."
         }
-        $controls.TxtAiPrompt.Text = 'PC is running slow'
-        & $renderDiagnostics $simDiag
-        & $renderAiResult ([PSCustomObject]@{
-            Mode         = 'Offline AI + Learning Memory'
-            PatternKey   = 'GPU_TDR_0x116'
-            HistoryCount = 4
-            SummaryText  = "[BSOD Root Cause] Stop code 0x00000116 indicates a GPU driver TDR hang. Run DDU in Safe Mode and clean-install the GPU driver.`n[Historical Pattern] Recurring BSOD detected across 2 previous scans on this PC.`n[Learned Past Fix (Worked 3x)] DDU clean uninstall + NVIDIA Studio Driver 566.36 resolved TDR."
-        })
+        $global:C.TxtPiPrompt.Text = ''; $global:C.TxtPiKey.Clear()
+        # the detection line lists the AI tools installed on this PC: demo text instead
+        $global:C.TxtPiDetect.Text = if ($global:S.Lang -eq 'he') { 'pi: לא מותקן   |   Claude Code: לא מותקן   |   Codex: לא מותקן   |   Gemini CLI: לא מותקן' } else { 'pi: not installed   |   Claude Code: not installed   |   Codex: not installed   |   Gemini CLI: not installed' }
+        Shot 'piagent'
+    })
 
-        # English LTR screenshots
-        & $setNavHighlight 0
-        & $shoot 'en-network'
+    # remote support, demo AnyDesk ID and history (nothing connects)
+    $q.Enqueue({ Click $global:C.NavBtnRemote }); Wait 5
+    $q.Enqueue({
+        $global:S.RemoteInfoLocked = $true
+        $global:S.RemoteInfoBy['anydesk'] = [pscustomobject]@{ Exe = 'x'; Found = $true; Installed = $true; ServiceRunning = $true; Id = '123456789'; Alias = 'tech-bench@ad'; Status = 'online'; Version = '9.7.15' }
+        $now = Get-Date
+        $global:S.RemoteRecentBy['anydesk'] = @(
+            [pscustomobject]@{ Id = '987654321'; IdText = '987 654 321'; Name = 'Office PC'; When = $now.AddHours(-2).ToString('yyyy-MM-dd  HH:mm'); Dir = 'out'; Count = 14 }
+            [pscustomobject]@{ Id = '555123777'; IdText = '555 123 777'; Name = ''; When = $now.AddDays(-1).ToString('yyyy-MM-dd  HH:mm'); Dir = 'in'; Count = 3 }
+            [pscustomobject]@{ Id = '1112223334'; IdText = '1 112 223 334'; Name = 'Reception laptop'; When = $now.AddDays(-4).ToString('yyyy-MM-dd  HH:mm'); Dir = 'out'; Count = 6 }
+            [pscustomobject]@{ Id = '246813579'; IdText = '246 813 579'; Name = ''; When = $now.AddDays(-9).ToString('yyyy-MM-dd  HH:mm'); Dir = 'in'; Count = 1 }
+        )
+        & $global:S.RemoteApplyInfo; & $global:S.RemoteShowRecent
+        $global:C.TxtRemoteConnectId.Text = ''
+        Demo
+    })
+    $q.Enqueue({ Demo; Shot 'remote' })
 
-        & $setNavHighlight 1
-        & $shoot 'en-diagnostics'
+    # IP scanner, demo network
+    $q.Enqueue({ Click $global:C.BtnRemoteTabScan }); Wait 2
+    $q.Enqueue({
+        $s = $global:S.Strings
+        $global:C.TxtScanRange.Text = '192.168.10.0/24'
+        $demo = @(
+            @('192.168.10.1', 'router.lan', 'Router', '80 HTTP, 443 HTTPS', '00-1A-2B-00-00-01', '1 ms'),
+            @('192.168.10.12', 'FRONT-DESK-PC', 'Pc', '445 SMB, 3389 RDP, 7070 AnyDesk', '00-1A-2B-00-00-12', '1 ms'),
+            @('192.168.10.14', 'ACCOUNTING-02', 'Pc', '445 SMB, 3389 RDP', '00-1A-2B-00-00-14', '2 ms'),
+            @('192.168.10.20', 'nas.lan', 'Linux', '22 SSH, 80 HTTP, 443 HTTPS, 445 SMB', '00-1A-2B-00-00-20', '1 ms'),
+            @('192.168.10.25', 'TECH-BENCH-01', 'Self', '445 SMB, 3389 RDP, 7070 AnyDesk', '00-1A-2B-3C-4D-5E', '0 ms'),
+            @('192.168.10.31', 'HP-LaserJet-M404', 'Printer', '80 HTTP, 443 HTTPS, 9100 Print', '00-1A-2B-00-00-31', '3 ms'),
+            @('192.168.10.40', 'reception-tablet', 'Privatemac', '', '3A-1A-2B-00-00-40', '-'),
+            @('192.168.10.52', 'camera-entrance', 'Web', '80 HTTP', '00-1A-2B-00-00-52', '4 ms'),
+            @('192.168.10.77', '', 'Device', '', '00-1A-2B-00-00-77', '6 ms'))
+        $global:C.GridScan.ItemsSource = @($demo | ForEach-Object { [pscustomobject]@{ IP = $_[0]; Name = $_[1]; KindText = $s.('ScanKind' + $_[2]); Ports = $_[3]; MAC = $_[4]; Ping = $_[5] } })
+        $global:C.TxtScanSummary.Text = $s.ScanSummary -f 9
+        $global:C.GridScan.SelectedIndex = 1
+        Demo
+    })
+    $q.Enqueue({ Shot 'ipscanner' })
+    $q.Enqueue({ Click $global:C.BtnRemoteTabAnyDesk; $global:S.RemoteInfoLocked = $false })
 
-        & $setNavHighlight 2
-        & $shoot 'en-software'
+    # apps: recommended open source (TechFlex's own list), then winstall.app's popular apps
+    Oss 'oss-rec'; Wait 4
+    $q.Enqueue({ Demo; Shot 'software' })
+    Oss 'trending'; Wait 8
+    $q.Enqueue({ Demo; Shot 'winstall' })
 
-        & $setNavHighlight 3
-        & $shoot 'en-office'
+    # Office, ISO & USB, command hub
+    $q.Enqueue({ Click $global:C.NavBtnOffice }); Wait 2
+    $q.Enqueue({ Demo; Shot 'office' })
+    $q.Enqueue({ Click $global:C.NavBtnIso }); Wait 3
+    $q.Enqueue({ Demo; Shot 'iso' })
+    $q.Enqueue({ Click $global:C.NavBtnCmdHub }); Wait 3
+    $q.Enqueue({ Demo; Shot 'cmdhub' })
 
-        & $setNavHighlight 4
-        $controls.CmbIsoUsb.Items.Clear()
-        $controls.CmbIsoUsb.Items.Add('Disk #2 - SanDisk Ultra USB 3.2 (64.0 GB) [E:]') | Out-Null
-        $controls.CmbIsoUsb.SelectedIndex = 0
-        & $shoot 'en-iso'
+    # light mode, then the saved theme goes back
+    $q.Enqueue({ & $global:ApplyTheme 'Light'; Click $global:C.NavBtnNetwork }); Wait 2
+    $q.Enqueue({ Demo; Shot 'light' })
+    $q.Enqueue({ & $global:ApplyTheme $(if ($global:SavedTheme) { $global:SavedTheme } else { 'Dark' }); $global:W.Close() })
 
-        & $setNavHighlight 5
-        $controls.GridDriversHw.ItemsSource = @(Get-FullHardwareInventory)
-        & $shoot 'en-drivers'
-
-        & $setNavHighlight 6
-        $sec = Get-SecurityStatusSummary
-        $controls.ValSecDefender.Text = $sec.Defender
-        $controls.ValSecFirewall.Text = $sec.Firewall
-        $controls.ValSecBitLocker.Text = $sec.BitLocker
-        $controls.GridSecStartup.ItemsSource = @(Get-StartupEntries)
-        $controls.GridSecUsers.ItemsSource = @(Get-LocalUsersOverview)
-        & $shoot 'en-security'
-
-        & $setNavHighlight 8
-        $controls.GridCmdCatalog.ItemsSource = @(Get-TechFlexCommandCatalog)
-        & $shoot 'en-cmdhub'
-
-        # Switch to Hebrew RTL
-        & $applyLanguage 'he'
-        $controls.TxtAiPrompt.Text = 'המחשב עובד לאט'
-        & $renderAiResult ([PSCustomObject]@{
-            Mode         = 'Offline AI + Learning Memory'
-            PatternKey   = 'GPU_TDR_0x116'
-            HistoryCount = 4
-            SummaryText  = "[אבחון BSOD] קוד 0x00000116 מצביע על קריסת דרייבר תצוגה (GPU TDR). מומלץ לבצע הסרה נקייה עם DDU ולהתקין דרייבר יציב.`n[למידה מההיסטוריה] תקלת BSOD חוזרת זוהתה ב-2 סריקות קודמות במחשב זה.`n[פתרון שנלמד מהעבר (הצליח 3 פעמים)] הסרה נקייה עם DDU + התקנת דרייבר יציב פתרו את התקלה."
-        })
-        & $setNavHighlight 0
-        & $shoot 'he-network'
-
-        & $setNavHighlight 1
-        & $shoot 'he-diagnostics'
-
-        & $setNavHighlight 2
-        & $shoot 'he-software'
-
-        & $setNavHighlight 10
-        & $shoot 'he-systools'
-
-        # Light Mode screenshot (English LTR)
-        & $applyLanguage 'en'
-        & $applyTheme 'Light'
-        & $setNavHighlight 0
-        & $shoot 'en-light'
-    }
-    catch {
-        Write-Host "FAILED: $_ $($_.ScriptStackTrace)"
-        $script:CaptureFailed = $true
-    }
-    finally {
-        $window.Close()
-    }
+    $global:T = [System.Windows.Threading.DispatcherTimer]::new(); $global:T.Interval = [TimeSpan]::FromMilliseconds(700)
+    $global:T.Add_Tick({ if ($global:steps.Count -gt 0) { try { & ($global:steps.Dequeue()) } catch { $global:TfxShotLog.Add("STEP ERR: $_") } } else { $global:T.Stop() } })
+    $global:T.Start()
 }
-
-if ($script:CaptureFailed) { exit 1 }
+$global:TfxShotLog

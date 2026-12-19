@@ -56,6 +56,7 @@ h1 span{background:linear-gradient(90deg,var(--acc2),#38BDF8);-webkit-background
 .run button{border:0;background:var(--acc);color:#fff;font:inherit;font-weight:600;padding:0 20px;cursor:pointer;min-width:96px}
 .run button:hover{background:var(--acc2)}
 .runnote{font-size:13.5px;color:var(--mut);margin:10px 2px 26px}
+.sacnote{font-size:13px;color:var(--mut);margin:14px 2px 0;max-width:720px}
 
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;transition:.15s}
@@ -183,8 +184,9 @@ footer a:hover{color:var(--txt)}
       <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit/releases/latest/download/TechFlex-Toolkit-Portable.zip"><svg><use href="#i-dl"/></svg><span data-en="Portable ZIP">ZIP נייד</span></a>
       <a class="btn" href="https://github.com/dor2500/TechFlex-Toolkit"><svg><use href="#i-gh"/></svg><span data-en="Source code">קוד המקור</span></a>
     </div>
+    <p class="sacnote" data-en="Windows says it blocked the EXE (Smart App Control)? The EXE files are not signed yet, so that Windows feature blocks them. Use the PowerShell command above: it always works.">Windows חוסם את ה-EXE (בקרת יישומים חכמה / Smart App Control)? קובצי ה-EXE עדיין לא חתומים דיגיטלית, ולכן התכונה הזו חוסמת אותם. השתמשו בפקודת ה-PowerShell שלמעלה: היא תמיד עובדת.</p>
 
-    <div class="shot"><img id="heroShot" src="screenshots/he-network.png" data-en-src="screenshots/en-network.png" width="1300" height="860" alt="TechFlex Toolkit"></div>
+    <div class="shot"><img id="heroShot" src="screenshots/he-network.png" data-en-src="screenshots/en-network.png" width="1500" height="940" alt="TechFlex Toolkit"></div>
 
     <div class="stats">
       <div class="stat"><b>582</b><span data-en="Pro tools (Ctrl+K)">כלי Pro (Ctrl+K)</span></div>
@@ -208,7 +210,7 @@ footer a:hover{color:var(--txt)}
     <h2 data-en="Screenshots">צילומי מסך</h2>
     <p class="sub" data-en="The screenshots use demo data.">בצילומים מופיעים נתוני הדגמה.</p>
     <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="viewer"><img id="view" src="" width="1300" height="860" alt=""></div>
+    <div class="viewer"><img id="view" src="" width="1500" height="940" alt=""></div>
     <p class="swipe" data-en="Swipe sideways to see the whole screen.">החליקו הצידה כדי לראות את כל המסך.</p>
     <p class="cap" id="cap"></p>
   </div>
@@ -316,10 +318,10 @@ const SHOTS = [
   ['ipscanner','סורק רשת','IP scanner'],
   ['software','תוכנות וחנות','Software & store'],
   ['winstall','winstall','winstall'],
-  ['office','אופיס','Office','en'],
-  ['iso','ISO ו-USB','ISO & USB','en'],
-  ['cmdhub','מרכז פקודות','Command hub','en'],
-  ['light','מצב בהיר','Light mode','en']
+  ['office','אופיס','Office'],
+  ['iso','ISO ו-USB','ISO & USB'],
+  ['cmdhub','מרכז פקודות','Command hub'],
+  ['light','מצב בהיר','Light mode']
 ];
 
 let lang = (localStorage.getItem('tf-lang') || (navigator.language || 'he').slice(0,2)) === 'en' ? 'en' : 'he';

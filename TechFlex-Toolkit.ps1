@@ -3050,7 +3050,10 @@ function Start-TechFlexGui {
     }
 
     $refreshSysInfo = {
-        $info = Get-SystemDashboardInfo -ForceOffline:$state.ForceOffline
+        & $applySysInfo (Get-SystemDashboardInfo -ForceOffline:$state.ForceOffline) @(Get-ActiveAdaptersSummary)
+    }
+    $applySysInfo = {
+        param($info, $adapters)
         $state.IsOnline = $info.IsOnline
         $state.Gateway = $info.Gateway
         $controls.ValComputerName.Text = $info.ComputerName
@@ -3082,7 +3085,34 @@ function Start-TechFlexGui {
             }
         }
 
-        $controls.GridAdapters.ItemsSource = @(Get-ActiveAdaptersSummary)
+        $controls.GridAdapters.ItemsSource = @($adapters)
+    }
+
+    # Same data, gathered off the window's thread: it takes seconds (WMI, adapters, internet check), longer right
+    # after Explorer or the network restarts, and the window must keep responding meanwhile.
+    $refreshSysInfoAsync = {
+        if ($state.SysInfoBusy) { return }
+        $state.SysInfoBusy = $true
+        $rs = [runspacefactory]::CreateRunspace(); $rs.Open()
+        $ps = [powershell]::Create(); $ps.Runspace = $rs
+        $ps.AddScript({
+            param($Dir, $Off)
+            . (Join-Path $Dir 'sysinfo.ps1'); . (Join-Path $Dir 'network.ps1')
+            @{ Info = (Get-SystemDashboardInfo -ForceOffline:$Off); Adapters = @(Get-ActiveAdaptersSummary) }
+        }).AddArgument($script:ModulesDir).AddArgument([bool]$state.ForceOffline) | Out-Null
+        $h = $ps.BeginInvoke()
+        $t = [System.Windows.Threading.DispatcherTimer]::new(); $t.Interval = [TimeSpan]::FromMilliseconds(250)
+        $t.Tag = @{ PS = $ps; H = $h; RS = $rs; Start = Get-Date }
+        $t.Add_Tick({
+            param($sender, $e)
+            $g = $sender.Tag
+            if (-not $g.H.IsCompleted -and ((Get-Date) - $g.Start).TotalSeconds -lt 60) { return }
+            $sender.Stop()
+            try { if ($g.H.IsCompleted) { $r = @($g.PS.EndInvoke($g.H))[0]; if ($r -and $r.Info) { & $applySysInfo $r.Info $r.Adapters } } }
+            catch { & $writeLog "System info: $($_.Exception.Message)" 'WARN' }
+            finally { $g.PS.Dispose(); $g.RS.Dispose(); $state.SysInfoBusy = $false }
+        })
+        $t.Start()
     }
 
     $refreshOfflineRepo = {
@@ -3841,9 +3871,9 @@ function Start-TechFlexGui {
                 try { $tag.PS.EndInvoke($tag.Handle) } catch { }
                 $tag.PS.Dispose()
                 $tag.RS.Dispose()
-                & $refreshSysInfo
+                & $refreshSysInfoAsync
                 & $refreshOfflineRepo
-                & $buildAppCards
+                if ($controls.AppsCatalogScroll.Visibility -eq 'Visible') { & $buildAppCards }   # the old catalog is hidden
                 if ($state.LastDiagReport) { & $renderDiagnostics $state.LastDiagReport }
                 if ($state.LastAiResult) { & $renderAiResult $state.LastAiResult }
                 if ($state.IsoLiveRels -and $state.IsoLiveRels.Count -gt 0) {
@@ -4008,6 +4038,29 @@ function Start-TechFlexGui {
     $controls.NavBtnDrivers.Add_Click({ & $setNavHighlight 5; if (-not $state.DriversLoaded) { $state.DriversLoaded = $true; & $refreshDriversHw } })
     $controls.NavBtnSecurity.Add_Click({ & $setNavHighlight 6; if (-not $state.SecurityLoaded) { $state.SecurityLoaded = $true; & $refreshSecurityTab } })
     $state.CmdCategory = 'All'
+    # One Segoe MDL2 glyph and colour per command category (pills and cards).
+    $cmdCatLook = @{
+        'All' = @(0xE71D, '#8B7CF6'); 'Network & DNS' = @(0xE968, '#3B82F6'); 'System & Hardware' = @(0xE7F4, '#06B6D4')
+        'Repair & Disk' = @(0xE90F, '#F59E0B'); 'Processes & Services' = @(0xE912, '#A855F7'); 'Event Logs & Updates' = @(0xE895, '#10B981')
+        'Security & Firewall' = @(0xEA18, '#EF4444'); 'Packages & PowerShell' = @(0xE7B8, '#0EA5E9'); 'Wi-Fi' = @(0xE701, '#3B82F6')
+        'Storage & Files' = @(0xEDA2, '#F97316'); 'Users & Accounts' = @(0xE716, '#EC4899'); 'Domain & Enterprise' = @(0xE821, '#6366F1')
+        'Remote & RDP' = @(0xE8AF, '#14B8A6'); 'Power & Battery' = @(0xE83F, '#84CC16'); 'Printers' = @(0xE749, '#64748B')
+        'Office & Apps' = @(0xE8A5, '#F97316'); 'Registry' = @(0xE943, '#8B5CF6'); 'Windows Settings' = @(0xE713, '#0EA5E9')
+        'Tweaks & Explorer' = @(0xEC50, '#EAB308'); 'Files & Text' = @(0xE70F, '#22C55E'); 'WSL & Virtualization' = @(0xEC7A, '#F43F5E')
+        'Display & Audio' = @(0xE767, '#D946EF'); 'Performance & Diagnostics' = @(0xE9D9, '#10B981')
+        'All PowerShell commands' = @(0xE756, '#38BDF8'); 'All CMD commands' = @(0xE756, '#FBBF24')
+    }
+    $cmdLook = { param([string]$Cat) $l = $cmdCatLook[$Cat]; if ($l) { $l } else { @(0xE756, '#8B7CF6') } }
+    $cmdCardWidth = {
+        $sv = $controls.PanelCmdCards.Parent
+        $w = if ($sv -and $sv.ActualWidth -gt 100) { $sv.ActualWidth - 18 } else { 860 }
+        $n = [math]::Max(1, [math]::Floor($w / 380))
+        [math]::Floor($w / $n) - 11   # each card also has a 10px right margin
+    }
+    $controls.PanelCmdCards.Parent.Add_SizeChanged({
+        $cw = & $cmdCardWidth
+        foreach ($c in $controls.PanelCmdCards.Children) { if ($c -is [System.Windows.Controls.Border]) { $c.Width = $cw } }
+    })
     $refreshCmdGrid = {
         $bc = [System.Windows.Media.BrushConverter]::new()
         $all = if ($state.CmdInstalledLoaded) { @(Get-TechFlexCommandCatalog -IncludeInstalled) } else { @(Get-TechFlexCommandCatalog) }
@@ -4027,7 +4080,14 @@ function Start-TechFlexGui {
             $isAct = ($state.CmdCategory -eq $cName)
             $pill = [System.Windows.Controls.Button]::new()
             $pill.Style = $window.FindResource('FluentButton')
-            $pill.Content = $cName
+            $look = & $cmdLook $cName
+            $pc = [System.Windows.Controls.StackPanel]::new(); $pc.Orientation = 'Horizontal'
+            $pg = [System.Windows.Controls.TextBlock]::new(); $pg.Text = [string][char]$look[0]; $pg.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe MDL2 Assets')
+            $pg.FontSize = 12; $pg.VerticalAlignment = 'Center'; $pg.Margin = [System.Windows.Thickness]::new(0, 0, 6, 0)
+            $pg.Foreground = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentOnText } else { $look[1] }))
+            $pt = [System.Windows.Controls.TextBlock]::new(); $pt.Text = $cName; $pt.VerticalAlignment = 'Center'
+            $pc.Children.Add($pg) | Out-Null; $pc.Children.Add($pt) | Out-Null
+            $pill.Content = $pc
             $pill.Padding = [System.Windows.Thickness]::new(10, 4, 10, 4)
             $pill.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
             $pill.FontSize = 11.5
@@ -4062,6 +4122,7 @@ function Start-TechFlexGui {
         $cardBd = $bc.ConvertFromString($($state.Palette.BorderBrushSubtle))
         $txtPri = $bc.ConvertFromString($($state.Palette.TextPrimary))
         $txtMut = $bc.ConvertFromString($($state.Palette.TextMuted))
+        $cardW = & $cmdCardWidth
 
         foreach ($item in $filtered) {
             $card = [System.Windows.Controls.Border]::new()
@@ -4071,7 +4132,7 @@ function Start-TechFlexGui {
             $card.CornerRadius = [System.Windows.CornerRadius]::new(12)
             $card.Padding = [System.Windows.Thickness]::new(12, 10, 12, 10)
             $card.Margin = [System.Windows.Thickness]::new(0, 0, 10, 10)
-            $card.Width = 420
+            $card.Width = $cardW
 
             $stack = [System.Windows.Controls.StackPanel]::new()
             $topGrid = [System.Windows.Controls.Grid]::new()
@@ -4177,7 +4238,22 @@ function Start-TechFlexGui {
             $stack.Children.Add($topGrid) | Out-Null
             $stack.Children.Add($cmdTxt) | Out-Null
             $stack.Children.Add($descTxt) | Out-Null
-            $card.Child = $stack
+            $look = & $cmdLook ([string]$item.Category)
+            $tileCol = [System.Windows.Media.Color]$([System.Windows.Media.ColorConverter]::ConvertFromString($look[1]))
+            $tile = [System.Windows.Controls.Border]::new()
+            $tile.Width = 38; $tile.Height = 38; $tile.CornerRadius = [System.Windows.CornerRadius]::new(10)
+            $tile.VerticalAlignment = 'Top'; $tile.Margin = [System.Windows.Thickness]::new(0, 2, 12, 0)
+            $tile.Background = [System.Windows.Media.SolidColorBrush]::new([System.Windows.Media.Color]::FromArgb(48, $tileCol.R, $tileCol.G, $tileCol.B))
+            $tg = [System.Windows.Controls.TextBlock]::new(); $tg.Text = [string][char]$look[0]
+            $tg.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe MDL2 Assets'); $tg.FontSize = 17
+            $tg.Foreground = [System.Windows.Media.SolidColorBrush]::new($tileCol)
+            $tg.HorizontalAlignment = 'Center'; $tg.VerticalAlignment = 'Center'
+            $tile.Child = $tg
+            $row = [System.Windows.Controls.DockPanel]::new()
+            [System.Windows.Controls.DockPanel]::SetDock($tile, 'Left')
+            $row.Children.Add($tile) | Out-Null
+            $row.Children.Add($stack) | Out-Null
+            $card.Child = $row
             $controls.PanelCmdCards.Children.Add($card) | Out-Null
         }
         if ($cmdHidden -gt 0) {
@@ -4672,7 +4748,7 @@ function Start-TechFlexGui {
         & $applyLanguage $next
     })
     foreach ($b in @($controls.BtnRefreshAll1, $controls.BtnRefreshAll2, $controls.BtnRefreshAll3, $controls.BtnRefreshAll4)) {
-        $b.Add_Click({ & $refreshSysInfo; & $writeLog 'System info refreshed.' 'INFO' })
+        $b.Add_Click({ & $refreshSysInfoAsync; & $writeLog 'System info refreshed.' 'INFO' })
     }
     $setClipboardSafe = {
         param([string]$Text)
@@ -5327,8 +5403,8 @@ function Start-TechFlexGui {
     })
 
     # Offline Repository Events
-    $controls.ChkForceOffline.Add_Checked({ $state.ForceOffline = $true; & $refreshSysInfo; & $writeLog 'Forced Offline Mode ENABLED.' 'WARN' })
-    $controls.ChkForceOffline.Add_Unchecked({ $state.ForceOffline = $false; & $refreshSysInfo; & $writeLog 'Forced Offline Mode DISABLED.' 'INFO' })
+    $controls.ChkForceOffline.Add_Checked({ $state.ForceOffline = $true; & $refreshSysInfoAsync; & $writeLog 'Forced Offline Mode ENABLED.' 'WARN' })
+    $controls.ChkForceOffline.Add_Unchecked({ $state.ForceOffline = $false; & $refreshSysInfoAsync; & $writeLog 'Forced Offline Mode DISABLED.' 'INFO' })
     $controls.BtnOfflineOpenFolder.Add_Click({
         if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) { New-Item -ItemType Directory -Path $script:OfflineAppsDir -Force | Out-Null }
         Start-Process explorer.exe $script:OfflineAppsDir
@@ -6898,7 +6974,7 @@ function Start-TechFlexGui {
             if ($state.Pro.Last -and -not $state.Pro.Busy) { & $proSelect $state.Pro.Last.Id; & $proRun $state.Pro.Last.Id $state.Pro.Last.Dry $state.Pro.Last.Args }
         }
         elseif ($k -eq 'Escape' -and $state.Pro.Busy) { $e.Handled = $true; & $proCancel }
-        elseif ($k -eq 'F5') { $e.Handled = $true; & $refreshSysInfo; & $writeLog 'System info refreshed.' 'INFO' }
+        elseif ($k -eq 'F5') { $e.Handled = $true; & $refreshSysInfoAsync; & $writeLog 'System info refreshed.' 'INFO' }
         elseif ($ctrl -and $k -ge [System.Windows.Input.Key]::D1 -and $k -le [System.Windows.Input.Key]::D9) {
             $order = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnSysTools)
             $b = $order[[int]$k - [int][System.Windows.Input.Key]::D1]
