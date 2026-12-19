@@ -1,4 +1,4 @@
-// TechFlex Online launcher: a tiny EXE that starts Windows PowerShell and runs
+﻿// TechFlex Online launcher: a tiny EXE that starts Windows PowerShell and runs
 //   irm https://dor2500.github.io/tf/ | iex
 // so the latest TechFlex Toolkit is always the one that runs. Built by build.ps1 with the
 // C# compiler that ships with Windows (.NET Framework 4), no extra downloads.
@@ -8,13 +8,8 @@ using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("TechFlex Toolkit Online Launcher")]
-[assembly: AssemblyDescription("Starts PowerShell and runs the latest TechFlex Toolkit from dor2500.github.io/tf")]
-[assembly: AssemblyCompany("dor2500")]
-[assembly: AssemblyProduct("TechFlex-Toolkit")]
-[assembly: AssemblyCopyright("Copyright (c) 2026 dor2500 (MIT License)")]
-[assembly: AssemblyVersion("1.12.1.0")]
-[assembly: AssemblyFileVersion("1.12.1.0")]
+// Version info (title, product, version) is added by build.ps1 so it always matches TechFlex-Toolkit.exe.
+
 
 static class TechFlexLauncher
 {

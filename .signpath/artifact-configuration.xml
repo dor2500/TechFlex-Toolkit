@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Artifact configuration for the SignPath project "TechFlex-Toolkit".
+  Paste this into SignPath (Project > Artifact configurations > New > Custom).
+  The workflow uploads both EXE files as one GitHub artifact, which arrives as a ZIP,
+  so the root is <zip-file>. Product name and version are checked on every request.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="TechFlex-Toolkit.exe" product-name="TechFlex Toolkit" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="TechFlex-Online.exe" product-name="TechFlex Toolkit" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

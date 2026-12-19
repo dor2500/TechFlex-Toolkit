@@ -1,7 +1,16 @@
 ﻿# build.ps1
 # Compiles TechFlex-Toolkit.ps1 into dist/TechFlex-Toolkit.exe using ps2exe and packages a portable offline template.
+# -PackageOnly: only rebuilds the ZIP from the EXE files already in dist (used after the EXEs come back signed).
+
+param(
+    [string]$Version = '1.12.1',
+    [switch]$PackageOnly
+)
 
 $ErrorActionPreference = 'Stop'
+# Both EXE files carry the same product name and version (SignPath checks these on every signing request).
+$productName = 'TechFlex Toolkit'
+$fileVersion = if ($Version -match '^\d+\.\d+\.\d+$') { "$Version.0" } else { $Version }
 $root = $PSScriptRoot
 $distDir = Join-Path $root 'dist'
 $inputPs1 = Join-Path $root 'TechFlex-Toolkit.ps1'
@@ -11,6 +20,9 @@ $iconFile = Join-Path $root 'assets\app.ico'
 if (-not (Test-Path -LiteralPath $distDir)) {
     New-Item -ItemType Directory -Path $distDir -Force | Out-Null
 }
+$onlineExe = Join-Path $distDir 'TechFlex-Online.exe'
+
+if (-not $PackageOnly) {
 
 # Ensure ps2exe is installed non-interactively
 if (-not (Get-Module -ListAvailable -Name ps2exe)) {
@@ -34,9 +46,9 @@ $ps2exeParams = @{
     Title        = 'TechFlex Toolkit'
     Description  = 'Bilingual (HE/EN) IT Technician & System Deployment Toolkit'
     Company      = 'dor2500'
-    Product      = 'TechFlex-Toolkit'
+    Product      = $productName
     Copyright    = 'Copyright (c) 2026 dor2500 (MIT License)'
-    Version      = '1.12.1.0'
+    Version      = $fileVersion
     STA          = $true
 }
 
@@ -53,14 +65,29 @@ if (-not (Test-Path -LiteralPath $outputExe)) {
 
 # Small online launcher: opens PowerShell and runs irm https://dor2500.github.io/tf/ | iex
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$onlineExe = Join-Path $distDir 'TechFlex-Online.exe'
 if (Test-Path -LiteralPath $csc) {
     Write-Host 'Compiling TechFlex-Online.exe...' -ForegroundColor Cyan
+    $info = Join-Path $distDir 'LauncherInfo.cs'
+    @(
+        'using System.Reflection;'
+        "[assembly: AssemblyTitle(`"TechFlex Online launcher`")]"
+        "[assembly: AssemblyDescription(`"Opens PowerShell and runs irm dor2500.github.io/tf | iex`")]"
+        "[assembly: AssemblyCompany(`"dor2500`")]"
+        "[assembly: AssemblyProduct(`"$productName`")]"
+        "[assembly: AssemblyCopyright(`"Copyright (c) 2026 dor2500 (MIT License)`")]"
+        "[assembly: AssemblyVersion(`"$fileVersion`")]"
+        "[assembly: AssemblyFileVersion(`"$fileVersion`")]"
+    ) | Set-Content -LiteralPath $info -Encoding UTF8
     $cscArgs = @('-nologo', '-target:winexe', '-optimize+', '-r:System.Windows.Forms.dll', "-out:$onlineExe")
     if (Test-Path -LiteralPath $iconFile) { $cscArgs += "-win32icon:$iconFile" }
-    & $csc @cscArgs (Join-Path $root 'launcher\TechFlexLauncher.cs')
-    if ($LASTEXITCODE -ne 0) { throw 'Build failed: TechFlex-Online.exe' }
+    & $csc @cscArgs (Join-Path $root 'launcher\TechFlexLauncher.cs') $info
+    $code = $LASTEXITCODE
+    Remove-Item -LiteralPath $info -Force
+    if ($code -ne 0) { throw 'Build failed: TechFlex-Online.exe' }
 }
+}   # end of compile (skipped with -PackageOnly)
+
+if (-not (Test-Path -LiteralPath $outputExe)) { throw "No $outputExe to package." }
 
 # Assemble portable offline template bundle in dist/TechFlex-Toolkit-Portable.zip
 $portableStaging = Join-Path $distDir 'portable_staging'
