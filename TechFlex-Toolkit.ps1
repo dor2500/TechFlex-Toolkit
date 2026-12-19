@@ -182,6 +182,24 @@ function ConvertTo-TfxBidiSafe {
     return $sb.ToString()
 }
 
+# Color themes. Each one sets every brush the window uses, plus CardBg / PillBg for cards built in code.
+function Get-TfxThemes {
+    $t = [ordered]@{}
+    $t['Dark'] = @{ He = 'כהה'; En = 'Dark'; IsLight = $false; Colors = @{ BgSidebar = '#0A0B10'; BgPrimary = '#111319'; BgHeader = '#111319'; BgSurface = '#181B23'; BgSurfaceAlt = '#14161D'; BgSurfaceHover = '#20242F'; BgInput = '#0D0F14'; BgConsole = '#0A0B10'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#262A36'; BorderStrong = '#353A49'; AccentBrush = '#9D8CFF'; AccentStrong = '#6D5BF5'; AccentHoverBrush = '#9D8CFF'; AccentPressed = '#6D5BF5'; AccentSoft = '#2A9D8CFF'; AccentOnText = '#F5F3FF'; TextPrimary = '#ECEEF4'; TextMuted = '#8A90A2'; NavText = '#A9AEBD'; ScrollThumb = '#353A49'; CardBg = '#14161D'; PillBg = '#181B23' } }
+    $t['Light'] = @{ He = 'בהיר'; En = 'Light'; IsLight = $true; Colors = @{ BgSidebar = '#ECEDF2'; BgPrimary = '#F8F8FB'; BgHeader = '#F8F8FB'; BgSurface = '#FFFFFF'; BgSurfaceAlt = '#F3F3F7'; BgSurfaceHover = '#EFEDFB'; BgInput = '#FFFFFF'; BgConsole = '#16171F'; BgConsoleInner = '#0E0F15'; BorderBrushSubtle = '#E1E2EA'; BorderStrong = '#C9CBD6'; AccentBrush = '#5B47E8'; AccentStrong = '#5B47E8'; AccentHoverBrush = '#4C38DB'; AccentPressed = '#3F2DC4'; AccentSoft = '#1F5B47E8'; AccentOnText = '#EDEAFF'; TextPrimary = '#1A1C24'; TextMuted = '#626879'; NavText = '#4A4F5E'; ScrollThumb = '#C9CBD6'; CardBg = '#FFFFFF'; PillBg = '#ECEDF2' } }
+    $t['Midnight'] = @{ He = 'חצות (כחול)'; En = 'Midnight blue'; IsLight = $false; Colors = @{ BgSidebar = '#070B16'; BgPrimary = '#0B1222'; BgHeader = '#0B1222'; BgSurface = '#111A2E'; BgSurfaceAlt = '#0E1628'; BgSurfaceHover = '#18243D'; BgInput = '#080E1C'; BgConsole = '#070B16'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1E2A44'; BorderStrong = '#2C3B5C'; AccentBrush = '#60A5FA'; AccentStrong = '#2563EB'; AccentHoverBrush = '#60A5FA'; AccentPressed = '#2563EB'; AccentSoft = '#2A60A5FA'; AccentOnText = '#F5F3FF'; TextPrimary = '#E6EDF8'; TextMuted = '#8796B0'; NavText = '#A6B3CA'; ScrollThumb = '#2C3B5C'; CardBg = '#0E1628'; PillBg = '#111A2E' } }
+    $t['Nord'] = @{ He = 'נורד'; En = 'Nord'; IsLight = $false; Colors = @{ BgSidebar = '#242933'; BgPrimary = '#2E3440'; BgHeader = '#2E3440'; BgSurface = '#3B4252'; BgSurfaceAlt = '#353C4A'; BgSurfaceHover = '#434C5E'; BgInput = '#2A303C'; BgConsole = '#242933'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#434C5E'; BorderStrong = '#4C566A'; AccentBrush = '#88C0D0'; AccentStrong = '#5E81AC'; AccentHoverBrush = '#88C0D0'; AccentPressed = '#5E81AC'; AccentSoft = '#2A88C0D0'; AccentOnText = '#F5F3FF'; TextPrimary = '#ECEFF4'; TextMuted = '#9AA5B8'; NavText = '#C0C8D6'; ScrollThumb = '#4C566A'; CardBg = '#353C4A'; PillBg = '#3B4252' } }
+    $t['Dracula'] = @{ He = 'דרקולה'; En = 'Dracula'; IsLight = $false; Colors = @{ BgSidebar = '#1E1F29'; BgPrimary = '#282A36'; BgHeader = '#282A36'; BgSurface = '#303241'; BgSurfaceAlt = '#2B2D3A'; BgSurfaceHover = '#3A3C4E'; BgInput = '#21222C'; BgConsole = '#1E1F29'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A3C4E'; BorderStrong = '#4D5066'; AccentBrush = '#FF79C6'; AccentStrong = '#BD93F9'; AccentHoverBrush = '#FF79C6'; AccentPressed = '#BD93F9'; AccentSoft = '#2AFF79C6'; AccentOnText = '#F5F3FF'; TextPrimary = '#F8F8F2'; TextMuted = '#9EA3C0'; NavText = '#C3C6DD'; ScrollThumb = '#4D5066'; CardBg = '#2B2D3A'; PillBg = '#303241' } }
+    $t['Forest'] = @{ He = 'יער'; En = 'Forest'; IsLight = $false; Colors = @{ BgSidebar = '#08100C'; BgPrimary = '#0D1712'; BgHeader = '#0D1712'; BgSurface = '#13201A'; BgSurfaceAlt = '#101C16'; BgSurfaceHover = '#1B2C23'; BgInput = '#09120E'; BgConsole = '#08100C'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1F3328'; BorderStrong = '#2D4A3A'; AccentBrush = '#4ADE80'; AccentStrong = '#16A34A'; AccentHoverBrush = '#4ADE80'; AccentPressed = '#16A34A'; AccentSoft = '#2A4ADE80'; AccentOnText = '#F5F3FF'; TextPrimary = '#E7F3EC'; TextMuted = '#86A394'; NavText = '#A9C2B4'; ScrollThumb = '#2D4A3A'; CardBg = '#101C16'; PillBg = '#13201A' } }
+    $t['Ocean'] = @{ He = 'אוקיינוס'; En = 'Ocean'; IsLight = $false; Colors = @{ BgSidebar = '#061214'; BgPrimary = '#0A1A1D'; BgHeader = '#0A1A1D'; BgSurface = '#0F2428'; BgSurfaceAlt = '#0C1F22'; BgSurfaceHover = '#163236'; BgInput = '#071518'; BgConsole = '#061214'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1A3A3F'; BorderStrong = '#285357'; AccentBrush = '#2DD4BF'; AccentStrong = '#0D9488'; AccentHoverBrush = '#2DD4BF'; AccentPressed = '#0D9488'; AccentSoft = '#2A2DD4BF'; AccentOnText = '#F5F3FF'; TextPrimary = '#E3F4F3'; TextMuted = '#7FA5A6'; NavText = '#A3C3C3'; ScrollThumb = '#285357'; CardBg = '#0C1F22'; PillBg = '#0F2428' } }
+    $t['Sunset'] = @{ He = 'שקיעה'; En = 'Sunset'; IsLight = $false; Colors = @{ BgSidebar = '#140B07'; BgPrimary = '#1C110B'; BgHeader = '#1C110B'; BgSurface = '#261811'; BgSurfaceAlt = '#22150E'; BgSurfaceHover = '#33211A'; BgInput = '#170D08'; BgConsole = '#140B07'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A2619'; BorderStrong = '#523625'; AccentBrush = '#FB923C'; AccentStrong = '#EA580C'; AccentHoverBrush = '#FB923C'; AccentPressed = '#EA580C'; AccentSoft = '#2AFB923C'; AccentOnText = '#F5F3FF'; TextPrimary = '#F8ECE4'; TextMuted = '#B09584'; NavText = '#CDB4A4'; ScrollThumb = '#523625'; CardBg = '#22150E'; PillBg = '#261811' } }
+    $t['Rose'] = @{ He = 'ורד'; En = 'Rose'; IsLight = $false; Colors = @{ BgSidebar = '#14080D'; BgPrimary = '#1C0D14'; BgHeader = '#1C0D14'; BgSurface = '#26121C'; BgSurfaceAlt = '#211019'; BgSurfaceHover = '#341927'; BgInput = '#180A11'; BgConsole = '#14080D'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A1B2A'; BorderStrong = '#532740'; AccentBrush = '#F472B6'; AccentStrong = '#DB2777'; AccentHoverBrush = '#F472B6'; AccentPressed = '#DB2777'; AccentSoft = '#2AF472B6'; AccentOnText = '#F5F3FF'; TextPrimary = '#F9E8F0'; TextMuted = '#B08699'; NavText = '#CFA9BB'; ScrollThumb = '#532740'; CardBg = '#211019'; PillBg = '#26121C' } }
+    $t['Paper'] = @{ He = 'נייר (בהיר חם)'; En = 'Paper (warm light)'; IsLight = $true; Colors = @{ BgSidebar = '#EFE9DD'; BgPrimary = '#FBF7EF'; BgHeader = '#FBF7EF'; BgSurface = '#FFFDF8'; BgSurfaceAlt = '#F6F0E4'; BgSurfaceHover = '#F1E7D3'; BgInput = '#FFFDF8'; BgConsole = '#16171F'; BgConsoleInner = '#0E0F15'; BorderBrushSubtle = '#E3D9C6'; BorderStrong = '#CDBFA6'; AccentBrush = '#B45309'; AccentStrong = '#B45309'; AccentHoverBrush = '#9A4507'; AccentPressed = '#7C3906'; AccentSoft = '#1FB45309'; AccentOnText = '#FFFFFF'; TextPrimary = '#2B2418'; TextMuted = '#6E6352'; NavText = '#4F4536'; ScrollThumb = '#CDBFA6'; CardBg = '#FFFDF8'; PillBg = '#EFE9DD' } }
+    $t['Mint'] = @{ He = 'מנטה (בהיר)'; En = 'Mint (light)'; IsLight = $true; Colors = @{ BgSidebar = '#E3F1EC'; BgPrimary = '#F5FBF8'; BgHeader = '#F5FBF8'; BgSurface = '#FFFFFF'; BgSurfaceAlt = '#EEF7F3'; BgSurfaceHover = '#DDF1E8'; BgInput = '#FFFFFF'; BgConsole = '#16171F'; BgConsoleInner = '#0E0F15'; BorderBrushSubtle = '#D4E7DF'; BorderStrong = '#B5D3C6'; AccentBrush = '#0F766E'; AccentStrong = '#0F766E'; AccentHoverBrush = '#0B5F58'; AccentPressed = '#094B46'; AccentSoft = '#1F0F766E'; AccentOnText = '#FFFFFF'; TextPrimary = '#14231E'; TextMuted = '#55706A'; NavText = '#3E5751'; ScrollThumb = '#B5D3C6'; CardBg = '#FFFFFF'; PillBg = '#E3F1EC' } }
+    $t['Contrast'] = @{ He = 'ניגודיות גבוהה'; En = 'High contrast'; IsLight = $false; Colors = @{ BgSidebar = '#000000'; BgPrimary = '#000000'; BgHeader = '#000000'; BgSurface = '#0A0A0A'; BgSurfaceAlt = '#050505'; BgSurfaceHover = '#1A1A1A'; BgInput = '#000000'; BgConsole = '#000000'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#FFFFFF'; BorderStrong = '#FFFFFF'; AccentBrush = '#FFD400'; AccentStrong = '#FFD400'; AccentHoverBrush = '#FFD400'; AccentPressed = '#FFD400'; AccentSoft = '#40FFD400'; AccentOnText = '#000000'; TextPrimary = '#FFFFFF'; TextMuted = '#E0E0E0'; NavText = '#FFFFFF'; ScrollThumb = '#FFFFFF'; CardBg = '#050505'; PillBg = '#0A0A0A' } }
+    return $t
+}
+
 function Get-TechFlexLanguages {
     @(Get-ChildItem -LiteralPath $script:LangDir -Filter '*.json' | ForEach-Object { $_.BaseName } | Sort-Object { if ($_ -eq 'he') { 0 } elseif ($_ -eq 'en') { 1 } else { 2 } }, { $_ })
 }
@@ -2962,6 +2980,8 @@ function Start-TechFlexGui {
     $state = [hashtable]::Synchronized(@{
         Lang         = $defaultLang
         Theme        = 'Dark'
+        ThemeIsLight = $false
+        Palette      = (Get-TfxThemes)['Dark'].Colors
         ActivePage   = 0
         ConsoleExpanded = $false
         Strings      = $null
@@ -3101,9 +3121,9 @@ function Start-TechFlexGui {
             $state.SelectedAppIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
         }
         $s = $state.Strings
-        $cardBg = if ($state.Theme -eq 'Light') { '#FFFFFF' } else { '#14161D' }
-        $cardBd = if ($state.Theme -eq 'Light') { '#E1E2EA' } else { '#262A36' }
-        $txtMut = if ($state.Theme -eq 'Light') { '#626879' } else { '#8A90A2' }
+        $cardBg = $state.Palette.CardBg
+        $cardBd = $state.Palette.BorderBrushSubtle
+        $txtMut = $state.Palette.TextMuted
 
         foreach ($app in (Get-TechFlexAppCatalog)) {
             if ($filter -and ($app.Name.ToLowerInvariant() -notlike "*$filter*") -and ($app.WingetId.ToLowerInvariant() -notlike "*$filter*")) {
@@ -3224,64 +3244,21 @@ function Start-TechFlexGui {
     })
 
     $applyTheme = {
-        param([ValidateSet('Dark', 'Light')][string]$Theme)
+        param([string]$Theme)
+        $themes = Get-TfxThemes
+        if (-not $themes.Contains($Theme)) { $Theme = 'Dark' }
         $state.Theme = $Theme
+        $state.ThemeIsLight = [bool]$themes[$Theme].IsLight
         $bc = [System.Windows.Media.BrushConverter]::new()
-        $palette = if ($Theme -eq 'Light') {
-            @{
-                BgSidebar         = '#ECEDF2'
-                BgPrimary         = '#F8F8FB'
-                BgHeader          = '#F8F8FB'
-                BgSurface         = '#FFFFFF'
-                BgSurfaceAlt      = '#F3F3F7'
-                BgSurfaceHover    = '#EFEDFB'
-                BgInput           = '#FFFFFF'
-                BgConsole         = '#16171F'
-                BgConsoleInner    = '#0E0F15'
-                BorderBrushSubtle = '#E1E2EA'
-                BorderStrong      = '#C9CBD6'
-                AccentBrush       = '#5B47E8'
-                AccentStrong      = '#5B47E8'
-                AccentHoverBrush  = '#4C38DB'
-                AccentPressed     = '#3F2DC4'
-                AccentSoft        = '#1F5B47E8'
-                AccentOnText      = '#EDEAFF'
-                TextPrimary       = '#1A1C24'
-                TextMuted         = '#626879'
-                NavText           = '#4A4F5E'
-                ScrollThumb       = '#C9CBD6'
-            }
-        } else {
-            @{
-                BgSidebar         = '#0A0B10'
-                BgPrimary         = '#111319'
-                BgHeader          = '#111319'
-                BgSurface         = '#181B23'
-                BgSurfaceAlt      = '#14161D'
-                BgSurfaceHover    = '#20242F'
-                BgInput           = '#0D0F14'
-                BgConsole         = '#0A0B10'
-                BgConsoleInner    = '#07080C'
-                BorderBrushSubtle = '#262A36'
-                BorderStrong      = '#353A49'
-                AccentBrush       = '#9D8CFF'
-                AccentStrong      = '#6D5BF5'
-                AccentHoverBrush  = '#7F6EFF'
-                AccentPressed     = '#5A48E0'
-                AccentSoft        = '#2A9D8CFF'
-                AccentOnText      = '#E9E5FF'
-                TextPrimary       = '#ECEEF4'
-                TextMuted         = '#8A90A2'
-                NavText           = '#A9AEBD'
-                ScrollThumb       = '#3A3F4E'
-            }
-        }
+        $palette = $themes[$Theme].Colors
+        $state.Palette = $palette
+        if ($state.Pro -and $state.Pro.Ui -and $state.Pro.Ui.Theme -ne $Theme) { $state.Pro.Ui.Theme = $Theme; if ($proSaveUi) { & $proSaveUi } }
         foreach ($k in $palette.Keys) {
             $window.Resources[$k] = $bc.ConvertFromString($palette[$k])
         }
         if ($state.Strings) {
-            $controls.TxtThemeToggle.Text = if ($Theme -eq 'Light') { $state.Strings.ThemeDark } else { $state.Strings.ThemeLight }
-            $controls.IconThemeToggle.Text = if ($Theme -eq 'Light') { [char]0xE708 } else { [char]0xE706 }
+            $controls.TxtThemeToggle.Text = if ($state.Lang -eq 'he') { $themes[$Theme].He } else { $themes[$Theme].En }
+            $controls.IconThemeToggle.Text = [char]0xE790
         }
         & $buildAppCards
         & $setNavHighlight $state.ActivePage
@@ -3648,7 +3625,7 @@ function Start-TechFlexGui {
         if (-not $state.LastAiResult) { $controls.TxtAiSummary.Text = $s.AiDefaultText }
 
         $controls.TxtAppsSearch.ToolTip = $s.AppsSearchPlaceholder
-        $controls.TxtThemeToggle.Text = if ($state.Theme -eq 'Light') { $s.ThemeDark } else { $s.ThemeLight }
+        $thm = (Get-TfxThemes)[$state.Theme]; if ($thm) { $controls.TxtThemeToggle.Text = if ($state.Lang -eq 'he') { $thm.He } else { $thm.En } }
         & $populateOfficeCombos
         & $buildAppCards
         & $refreshSysInfo
@@ -4055,9 +4032,9 @@ function Start-TechFlexGui {
             $pill.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
             $pill.FontSize = 11.5
             $pill.FontWeight = if ($isAct) { 'Bold' } else { 'SemiBold' }
-            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { '#FFFFFF' } elseif ($state.Theme -eq 'Light') { '#4A4F5E' } else { '#A9AEBD' }))
-            $pill.Background = $bc.ConvertFromString($(if ($isAct) { '#6D5BF5' } elseif ($state.Theme -eq 'Light') { '#ECEDF2' } else { '#181B23' }))
-            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { '#6D5BF5' } else { '#262A36' }))
+            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentOnText } else { $state.Palette.NavText }))
+            $pill.Background = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentStrong } else { $state.Palette.PillBg }))
+            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentStrong } else { $state.Palette.BorderBrushSubtle }))
             $pill.BorderThickness = [System.Windows.Thickness]::new(1)
             $pill.Cursor = [System.Windows.Input.Cursors]::Hand
             $pill.Tag = $cName
@@ -4081,10 +4058,10 @@ function Start-TechFlexGui {
         $cmdHidden = $filtered.Count - $cmdShowMax
         if ($cmdHidden -gt 0) { $filtered = @($filtered | Select-Object -First $cmdShowMax) }
 
-        $cardBg = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#FFFFFF' } else { '#14161D' }))
-        $cardBd = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#E1E2EA' } else { '#262A36' }))
-        $txtPri = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#1A1C24' } else { '#ECEEF4' }))
-        $txtMut = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#626879' } else { '#8A90A2' }))
+        $cardBg = $bc.ConvertFromString($($state.Palette.CardBg))
+        $cardBd = $bc.ConvertFromString($($state.Palette.BorderBrushSubtle))
+        $txtPri = $bc.ConvertFromString($($state.Palette.TextPrimary))
+        $txtMut = $bc.ConvertFromString($($state.Palette.TextMuted))
 
         foreach ($item in $filtered) {
             $card = [System.Windows.Controls.Border]::new()
@@ -4163,7 +4140,7 @@ function Start-TechFlexGui {
             $btnCopy.Padding = [System.Windows.Thickness]::new(8, 3, 8, 3)
             $btnCopy.FontSize = 11
             $btnCopy.Foreground = $txtPri
-            $btnCopy.Background = $bc.ConvertFromString($(if ($state.Theme -eq 'Light') { '#ECEDF2' } else { '#181B23' }))
+            $btnCopy.Background = $bc.ConvertFromString($($state.Palette.PillBg))
             $btnCopy.BorderBrush = $cardBd
             $btnCopy.BorderThickness = [System.Windows.Thickness]::new(1)
             $btnCopy.Cursor = [System.Windows.Input.Cursors]::Hand
@@ -4218,11 +4195,11 @@ function Start-TechFlexGui {
 
     $showCommandOutputWindow = {
         param([string]$ShellType, [string]$CommandText)
-        $isLight = ($state.Theme -eq 'Light')
-        $wBg = if ($isLight) { '#F1F5F9' } else { '#0F172A' }
-        $wSurf = if ($isLight) { '#FFFFFF' } else { '#1E293B' }
-        $wTxt = if ($isLight) { '#1A1C24' } else { '#ECEEF4' }
-        $wBrd = if ($isLight) { '#E1E2EA' } else { '#262A36' }
+        $isLight = [bool]$state.ThemeIsLight
+        $wBg = $state.Palette.BgPrimary
+        $wSurf = $state.Palette.BgSurface
+        $wTxt = $state.Palette.TextPrimary
+        $wBrd = $state.Palette.BorderBrushSubtle
         $badgeBg = if ($ShellType -eq 'PowerShell') { '#0C4A6E' } else { '#451A03' }
         $badgeFg = if ($ShellType -eq 'PowerShell') { '#38BDF8' } else { '#FBBF24' }
         $escCmd = [System.Security.SecurityElement]::Escape($CommandText)
@@ -4669,8 +4646,24 @@ function Start-TechFlexGui {
 
     # Header Events
     $controls.BtnThemeToggle.Add_Click({
-        $nextTheme = if ($state.Theme -eq 'Dark') { 'Light' } else { 'Dark' }
-        & $applyTheme $nextTheme
+        $menu = [System.Windows.Controls.ContextMenu]::new()
+        $themes = Get-TfxThemes
+        foreach ($k in $themes.Keys) {
+            $mi = [System.Windows.Controls.MenuItem]::new()
+            $mi.Header = if ($state.Lang -eq 'he') { $themes[$k].He } else { $themes[$k].En }
+            $mi.Tag = $k
+            $mi.IsCheckable = $true
+            $mi.IsChecked = ($state.Theme -eq $k)
+            $sw = [System.Windows.Shapes.Rectangle]::new(); $sw.Width = 14; $sw.Height = 14; $sw.RadiusX = 3; $sw.RadiusY = 3
+            $sw.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString($themes[$k].Colors.AccentStrong)
+            $sw.Stroke = [System.Windows.Media.BrushConverter]::new().ConvertFromString($themes[$k].Colors.BgPrimary); $sw.StrokeThickness = 3
+            $mi.Icon = $sw
+            $mi.Add_Click({ param($sender, $e) & $applyTheme ([string]$sender.Tag) })
+            $menu.Items.Add($mi) | Out-Null
+        }
+        $menu.PlacementTarget = $controls.BtnThemeToggle
+        $menu.Placement = 'Bottom'
+        $menu.IsOpen = $true
     })
     $controls.BtnLangToggle.Add_Click({
         $langs = @(Get-TechFlexLanguages)
@@ -4965,9 +4958,33 @@ function Start-TechFlexGui {
         } @{ Seq = $state.WsSeq }
     }
 
+    # Open-source tools from GitHub, hand-picked by TechFlex (modules\apps.ps1). No network needed to list them.
+    $wsLoadOss = {
+        param([string]$Key)
+        $state.WsView = @{ Kind = $Key; Query = ''; Total = 0; Offset = 0; Error = $null }
+        $state.WsSeq++   # a list still loading from winstall.app must not land here
+        $state.WsApps.Clear(); $state.WsPacks.Clear()
+        $controls.LstWsApps.Visibility = 'Visible'; $controls.LstWsPacks.Visibility = 'Collapsed'
+        $controls.BtnWsMore.Visibility = 'Collapsed'
+        & $wsShow 'browse'
+        $cat = @{ 'oss-system' = 'OssSystem'; 'oss-security' = 'OssSecurity'; 'oss-dev' = 'OssDev'; 'oss-media' = 'OssMedia' }[$Key]
+        $rows = if ($Key -eq 'oss-rec') { @(Get-TechFlexAppCatalog | Where-Object { $script:TfxRecommendedApps -contains $_.WingetId }) }
+                else { @(Get-TechFlexAppCatalog | Where-Object { $_.Category -eq $cat }) }
+        foreach ($r in $rows) {
+            $card = & $wsCardFromRow ([PSCustomObject]@{ Name = $r.Name; Id = $r.WingetId; Source = $r.Source; Version = '' })
+            $card.Publisher = $(if ($script:TfxRecommendedApps -contains $r.WingetId) { [char]0x2605 + ' ' + $state.Strings.WsOssRecommended } else { $state.Strings.WsOssBadge })
+            $state.WsApps.Add($card)
+        }
+        $state.WsView.Total = $state.WsApps.Count
+        & $wsSyncGlyphs
+        $controls.TxtWsTitle.Text = & $wsTitle
+        $controls.TxtWsStatus.Text = $state.Strings.WsOssNote -f $state.WsApps.Count
+    }
+
     # ----- left menu -----
     $wsNavDefs = @(
         @{ K = 'all'; G = 0xE71D }, @{ K = 'trending'; G = 0xE734 }, @{ K = 'packs'; G = 0xE7B8 }, @{ K = 'packs-trending'; G = 0xE728 },
+        @{ K = 'oss-rec'; G = 0xE735 }, @{ K = 'oss-system'; G = 0xE770 }, @{ K = 'oss-security'; G = 0xE8D7 }, @{ K = 'oss-dev'; G = 0xE756 }, @{ K = 'oss-media'; G = 0xE786 },
         @{ K = 'browser'; G = 0xE774 }, @{ K = 'ai'; G = 0xE945 }, @{ K = 'communication'; G = 0xE8BD }, @{ K = 'collaboration'; G = 0xE716 },
         @{ K = 'development'; G = 0xE943 }, @{ K = 'documents'; G = 0xE8A5 }, @{ K = 'entertainment'; G = 0xE714 }, @{ K = 'game'; G = 0xE7FC },
         @{ K = 'photo'; G = 0xEB9F }, @{ K = 'productivity'; G = 0xE9D5 }, @{ K = 'cloud_storage'; G = 0xE753 }, @{ K = 'screenshots'; G = 0xE722 },
@@ -4987,7 +5004,8 @@ function Start-TechFlexGui {
         $it = $controls.LstWsNav.SelectedItem
         if (-not $it) { return }
         $controls.TxtWsSearch.Text = ''
-        if ($it.Key -in 'all', 'trending', 'packs', 'packs-trending') { & $wsLoad $it.Key } else { & $wsLoad 'category' $it.Key }
+        if ($it.Key -like 'oss-*') { & $wsLoadOss $it.Key }
+        elseif ($it.Key -in 'all', 'trending', 'packs', 'packs-trending') { & $wsLoad $it.Key } else { & $wsLoad 'category' $it.Key }
     })
     $controls.BtnWsMore.Add_Click({ & $wsLoad $state.WsView.Kind $state.WsView.Query -Append })
     $state.WsLangChanged = {
@@ -6086,7 +6104,7 @@ function Start-TechFlexGui {
     $refreshToolbox = {
         $bc = [System.Windows.Media.BrushConverter]::new()
         $isHe = ($state.Lang -eq 'he')
-        $light = ($state.Theme -eq 'Light')
+        $light = [bool]$state.ThemeIsLight
         $all = $state.ToolboxCatalog
         $cats = @([PSCustomObject]@{ Id = 'all'; En = 'All'; He = 'הכל' }) + @(Get-TechFlexToolboxCategories)
         $controls.PanelToolboxCats.Children.Clear()
@@ -6110,9 +6128,9 @@ function Start-TechFlexGui {
             $pill.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
             $pill.FontSize = 11.5
             $pill.FontWeight = if ($isAct) { 'Bold' } else { 'SemiBold' }
-            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { '#FFFFFF' } elseif ($light) { '#4A4F5E' } else { '#A9AEBD' }))
-            $pill.Background = $bc.ConvertFromString($(if ($isAct) { '#6D5BF5' } elseif ($light) { '#ECEDF2' } else { '#181B23' }))
-            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { '#6D5BF5' } elseif ($catColors.ContainsKey($c.Id)) { $catColors[$c.Id] } else { '#262A36' }))
+            $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentOnText } else { $state.Palette.NavText }))
+            $pill.Background = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentStrong } else { $state.Palette.PillBg }))
+            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentStrong } elseif ($catColors.ContainsKey($c.Id)) { $catColors[$c.Id] } else { '#262A36' }))
             $pill.BorderThickness = [System.Windows.Thickness]::new(1)
             $pill.Cursor = [System.Windows.Input.Cursors]::Hand
             $pill.Tag = $c.Id
@@ -6127,10 +6145,10 @@ function Start-TechFlexGui {
         })
         $controls.TxtToolboxCount.Text = "$($filtered.Count) / $($all.Count)"
         $controls.PanelToolboxCards.Children.Clear()
-        $cardBg = $bc.ConvertFromString($(if ($light) { '#FFFFFF' } else { '#14161D' }))
-        $cardBd = $bc.ConvertFromString($(if ($light) { '#E1E2EA' } else { '#262A36' }))
-        $txtPri = $bc.ConvertFromString($(if ($light) { '#1A1C24' } else { '#ECEEF4' }))
-        $txtMut = $bc.ConvertFromString($(if ($light) { '#626879' } else { '#8A90A2' }))
+        $cardBg = $bc.ConvertFromString($($state.Palette.CardBg))
+        $cardBd = $bc.ConvertFromString($($state.Palette.BorderBrushSubtle))
+        $txtPri = $bc.ConvertFromString($($state.Palette.TextPrimary))
+        $txtMut = $bc.ConvertFromString($($state.Palette.TextMuted))
         foreach ($it in $filtered) {
             $accent = $bc.ConvertFromString($catColors[$it.Cat])
             $btn = [System.Windows.Controls.Button]::new()
@@ -6481,6 +6499,7 @@ function Start-TechFlexGui {
             if ($j.Profile) { $state.Pro.Ui.Profile = [string]$j.Profile }
             if ($j.Favorites) { $state.Pro.Ui.Favorites = @($j.Favorites | ForEach-Object { [string]$_ }) }
             if ($j.Recent) { $state.Pro.Ui.Recent = @($j.Recent | ForEach-Object { [string]$_ }) }
+            if ($j.Theme) { $state.Pro.Ui.Theme = [string]$j.Theme }
         }
     }
     catch { }
@@ -6495,6 +6514,8 @@ function Start-TechFlexGui {
         }
         catch { }
     }
+    # The theme picked last time (saved in ui.json).
+    if ($state.Pro.Ui.Theme -and $state.Pro.Ui.Theme -ne $state.Theme) { & $applyTheme $state.Pro.Ui.Theme }
     $proProfiles = [ordered]@{
         all        = @()
         field      = @('network', 'hardware', 'system', 'storage', 'print', 'office', 'apps')

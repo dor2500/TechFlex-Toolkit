@@ -68,6 +68,9 @@ if (Test-Path -LiteralPath $portableStaging) { Remove-Item -LiteralPath $portabl
 New-Item -ItemType Directory -Path $portableStaging -Force | Out-Null
 
 Copy-Item -LiteralPath $outputExe -Destination (Join-Path $portableStaging 'TechFlex-Toolkit.exe') -Force
+if (Test-Path -LiteralPath $onlineExe) {
+    Copy-Item -LiteralPath $onlineExe -Destination (Join-Path $portableStaging 'TechFlex-Online.exe') -Force
+}
 $rustExe = Join-Path $distDir 'TechFlex-Toolkit-Rust.exe'
 if (Test-Path -LiteralPath $rustExe) {
     Copy-Item -LiteralPath $rustExe -Destination (Join-Path $portableStaging 'TechFlex-Toolkit-Rust.exe') -Force

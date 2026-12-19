@@ -81,6 +81,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ## 🆕 What's New in v1.12.1
 
+- **12 colour themes:** Dark, Light, Midnight, Nord, Dracula, Forest, Ocean, Sunset, Rose, Paper, Mint and High contrast. Pick one from the theme button in the header; it is remembered.
+- **92 open-source tools from GitHub** in the Apps page side menu: *★ Recommended open source* (34 picks) plus system & disks, security & backup, dev & local AI, and office & media. Every ID was checked in winget.
+- **TechFlex-Online.exe:** a small EXE that opens PowerShell and runs the short command. It is also in the portable ZIP.
 - **15 more ideas (#449-#463)** added to Pro Tools, now **582 tools**: auto-logon with the password kept as an LSA secret, pending servicing locks (pending.xml, RebootPending), delete a locked file at restart, NTFS health (MFT, USN journal, corruption events), RAM slots and dual-channel check, camera Frame Server restart, Wi-Fi drop reasons, busy `svchost` split into services, remote-support pre-flight, a temporary admin that deletes itself, and an SSL-inspection check. `sto-takeown` now backs up permissions first; `sto-dism-source` finds a matching ISO in `OfflineISOs` by itself.
 - **Rust UI: "Fast native checks" tab** (idea #9). System snapshot, disks, heaviest processes, port scan, SHA-256 and largest files run inside the Rust program, with no PowerShell.
 - The ideas table in [docs/PRO_TOOLS.md](docs/PRO_TOOLS.md#ideas) now covers all 463 ideas: 445 built, 17 partial, 1 not built (#61, a Linux edition).
