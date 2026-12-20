@@ -5,7 +5,9 @@
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\docs\capture-screenshots.ps1 -Lang en
 # The light-mode shot switches the theme; the script puts the saved theme back when it ends.
 
-param([ValidateSet('he', 'en')][string]$Lang = 'he', [string]$OutDir = (Join-Path $PSScriptRoot 'screenshots'))
+param([ValidateSet('he', 'en')][string]$Lang = 'he', [string]$OutDir = (Join-Path $PSScriptRoot 'screenshots'),
+      [switch]$Extra)   # -Extra: more scenes for the promo video (toolbox, dry-run plan, themes)
+$global:TfxShotExtra = [bool]$Extra
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -143,6 +145,24 @@ Start-TechFlexGui -OnLoaded {
     # light mode, then the saved theme goes back
     $q.Enqueue({ & $global:ApplyTheme 'Light'; Click $global:C.NavBtnNetwork }); Wait 2
     $q.Enqueue({ Demo; Shot 'light' })
+
+    if ($global:TfxShotExtra) {
+        $q.Enqueue({ & $global:ApplyTheme 'Dark'; Click $global:C.NavBtnToolbox }); Wait 3
+        $q.Enqueue({ Demo; Shot 'toolbox' })
+        # a change tool in Dry-run mode: shows its plan, changes nothing
+        $q.Enqueue({ Click $global:C.NavBtnPro }); Wait 3
+        $q.Enqueue({
+            $global:C.PanelProSuggest.Visibility = 'Collapsed'; $global:C.PanelProFav.Visibility = 'Collapsed'
+            $global:C.ChkProDryRun.IsChecked = $true
+            $global:C.LstPro.SelectedItem = @($global:C.LstPro.Items | Where-Object { [string]$_.Tag -eq 'net-ipv4-prefer' })[0]
+            Click $global:C.BtnProRun
+        }); Wait 4
+        $q.Enqueue({ Demo; Shot 'prodryrun'; $global:C.ChkProDryRun.IsChecked = $false })
+        foreach ($th in 'Midnight', 'Ocean', 'Dracula', 'Rose', 'Paper') {
+            $q.Enqueue([scriptblock]::Create("& `$global:ApplyTheme '$th'; Click `$global:C.NavBtnNetwork")); Wait 2
+            $q.Enqueue([scriptblock]::Create("Demo; Shot 'theme-$($th.ToLower())'"))
+        }
+    }
     $q.Enqueue({ & $global:ApplyTheme $(if ($global:SavedTheme) { $global:SavedTheme } else { 'Dark' }); $global:W.Close() })
 
     $global:T = [System.Windows.Threading.DispatcherTimer]::new(); $global:T.Interval = [TimeSpan]::FromMilliseconds(700)
