@@ -170,6 +170,12 @@ function Get-TechFlexInstalledCommands {
     return $script:TfxInstalledCmds
 }
 
+function Set-TechFlexInstalledCommands {
+    # The window indexes installed commands on a background thread, then hands the list over here.
+    param([object[]]$List)
+    $script:TfxInstalledCmds = @($List)
+}
+
 function Get-TechFlexCommandCatalog {
     param([switch]$IncludeInstalled)
     $out = [System.Collections.Generic.List[object]]::new()

@@ -3663,6 +3663,80 @@ function Start-TechFlexGui {
     }
 
     # Async Runspace executor so UI never freezes
+    # Applies what the running task queued (log lines, stage, progress). Runs on the window's own thread.
+    $taskLogBrushes = @{}
+    foreach ($k in @{ OK = '#4ADE80'; WARN = '#FBBF24'; ERR = '#F87171'; INFO = '#C3C7D4' }.GetEnumerator()) {
+        $b = [System.Windows.Media.BrushConverter]::new().ConvertFromString($k.Value); $b.Freeze(); $taskLogBrushes[$k.Key] = $b
+    }
+    $drainTaskUi = {
+        $qu = $state.TaskUi
+        if (-not $qu) { return }
+        $it = $null; $added = $false; $lastMsg = $null
+        while ($qu.TryDequeue([ref]$it)) {
+            switch ($it.K) {
+                'log' {
+                    $lvl = $it.Lvl
+                    $brush = if ($taskLogBrushes.ContainsKey($lvl)) { $taskLogBrushes[$lvl] } else { $taskLogBrushes['INFO'] }
+                    $p = [System.Windows.Documents.Paragraph]::new()
+                    $p.Margin = [System.Windows.Thickness]::new(0, 1, 0, 1)
+                    $r1 = [System.Windows.Documents.Run]::new("[$($it.Ts)][$lvl] "); $r1.Foreground = $brush; $r1.FontWeight = 'Bold'
+                    $r2 = [System.Windows.Documents.Run]::new($it.Msg); $r2.Foreground = $brush
+                    $p.Inlines.Add($r1); $p.Inlines.Add($r2)
+                    $controls.TxtConsole.Document.Blocks.Add($p)
+                    $added = $true; $lastMsg = $it.Msg.Trim()
+                    if ($lvl -eq 'ERR') { $state.TaskHadError = $true; $state.TaskLastError = ($it.Msg.Trim() -replace '^Unhandled error:\s*', '') }
+                    if (-not $state.TaskHasStage -and $lvl -ne 'ERR') { $controls.TxtTaskTitle.Text = $it.Msg.Trim() }
+                }
+                'stage' {
+                    $state.TaskHasStage = $true
+                    $state.ProgSample = $null
+                    $controls.TxtTaskStep.Text = $(if ($it.Total -gt 1) { $state.Strings.TaskStep -f $it.Step, $it.Total } else { '' })
+                    $controls.TxtTaskTitle.Text = $it.Title
+                    $controls.TxtTaskPct.Text = ''
+                    $controls.TxtTaskDetail.Text = ''
+                    $controls.TaskBigProgress.IsIndeterminate = $true
+                }
+                'prog' {
+                    if ($it.Pct -ge 0) {
+                        $controls.TaskBigProgress.IsIndeterminate = $false
+                        $controls.TaskBigProgress.Value = $it.Pct
+                        $controls.TaskProgress.IsIndeterminate = $false
+                        $controls.TaskProgress.Value = $it.Pct
+                        $controls.TxtTaskPct.Text = "$($it.Pct)%"
+                    }
+                    $controls.TxtTaskDetail.Text = $it.Detail
+                }
+            }
+        }
+        if ($added) {
+            $blocks = $controls.TxtConsole.Document.Blocks
+            while ($blocks.Count -gt 1500) { $blocks.Remove($blocks.FirstBlock) }
+            $controls.TxtConsole.ScrollToEnd()
+            $controls.TxtStatus.Text = $lastMsg
+        }
+    }
+    $finishTaskUi = {
+        & $drainTaskUi
+        $state.IsRunning = $false
+        $controls.TaskProgress.IsIndeterminate = $false
+        $controls.TaskProgress.Value = 0
+        $controls.TxtStatus.Text = $state.Strings.StatusReady
+        $controls.TaskBigProgress.IsIndeterminate = $false
+        $controls.TxtTaskStep.Text = ''
+        $controls.TxtTaskPct.Text = ''
+        if ($state.TaskHadError) {
+            $controls.TxtTaskTitle.Text = $state.Strings.TaskFailed
+            $controls.TxtTaskDetail.FlowDirection = 'LeftToRight'
+            $controls.TxtTaskDetail.Text = [string]$state.TaskLastError
+            $controls.TaskBigProgress.Value = 0
+            $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#7F1D1D')
+        } else {
+            $controls.TxtTaskTitle.Text = $state.Strings.TaskDone
+            $controls.TaskBigProgress.Value = 100
+            $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#166534')
+        }
+    }
+
     $startAsyncTask = {
         param([scriptblock]$WorkScript, [hashtable]$Params = @{})
         if ($state.IsRunning) {
@@ -3677,6 +3751,10 @@ function Start-TechFlexGui {
         $state.TaskHadError = $false
         $state.TaskLastError = ''
         $state.ProgSample = $null
+        # The task thread only queues what the window should show; the task timer below applies it.
+        # (Dispatcher.Invoke with a scriptblock from the task runspace cost ~250 ms of frozen window per line.)
+        $state.TaskUi = [System.Collections.Concurrent.ConcurrentQueue[object]]::new()
+        $state.ProgLastPost = [datetime]::MinValue
         $controls.TaskCard.Visibility = 'Visible'
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow.Height.Value -lt 250) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new(250) }
         $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#2C2946')
@@ -3726,39 +3804,10 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'toolbox.ps1')
             . (Join-Path $ModulesDir 'netscan.ps1')
 
-            $logBrushes = @{
-                'OK'   = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
-                'WARN' = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#FBBF24')
-                'ERR'  = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F87171')
-                'INFO' = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#C3C7D4')
-            }
-            foreach ($b in $logBrushes.Values) { if ($b.CanFreeze) { $b.Freeze() } }
-
             $logCb = {
                 param([string]$Msg, [string]$Lvl = 'INFO')
                 if ($Lvl -eq 'ERROR') { $Lvl = 'ERR' }
-                if ($SyncWindow.Dispatcher.HasShutdownStarted) { return }
-                $SyncWindow.Dispatcher.Invoke([action]{
-                    $ts = (Get-Date).ToString('HH:mm:ss')
-                    $brush = if ($logBrushes.ContainsKey($Lvl)) { $logBrushes[$Lvl] } else { $logBrushes['INFO'] }
-                    $p = [System.Windows.Documents.Paragraph]::new()
-                    $p.Margin = [System.Windows.Thickness]::new(0, 1, 0, 1)
-                    $r1 = [System.Windows.Documents.Run]::new("[$ts][$Lvl] ")
-                    $r1.Foreground = $brush
-                    $r1.FontWeight = 'Bold'
-                    $r2 = [System.Windows.Documents.Run]::new($Msg)
-                    $r2.Foreground = $brush
-                    $p.Inlines.Add($r1)
-                    $p.Inlines.Add($r2)
-                    $SyncControls.TxtConsole.Document.Blocks.Add($p)
-                    while ($SyncControls.TxtConsole.Document.Blocks.Count -gt 1500) {
-                        $SyncControls.TxtConsole.Document.Blocks.Remove($SyncControls.TxtConsole.Document.Blocks.FirstBlock)
-                    }
-                    $SyncControls.TxtConsole.ScrollToEnd()
-                    $SyncControls.TxtStatus.Text = $Msg.Trim()
-                    if ($Lvl -eq 'ERR') { $SyncState.TaskHadError = $true; $SyncState.TaskLastError = ($Msg.Trim() -replace '^Unhandled error:\s*', '') }
-                    if (-not $SyncState.TaskHasStage -and $Lvl -ne 'ERR') { $SyncControls.TxtTaskTitle.Text = $Msg.Trim() }
-                })
+                $SyncState.TaskUi.Enqueue(@{ K = 'log'; Msg = [string]$Msg; Lvl = $Lvl; Ts = (Get-Date).ToString('HH:mm:ss') })
             }
 
             # Plain-language progress card hooks (modules call Write-TaskStage / Save-UrlToFile reports here).
@@ -3773,20 +3822,14 @@ function Start-TechFlexGui {
                 if ($SyncWindow.Dispatcher.HasShutdownStarted) { return }
                 # Built here, not inside Dispatcher.Invoke: a scriptblock evaluator run on the UI thread would deadlock this runspace.
                 $stageTitle = if ($SyncState.Lang -eq 'he' -and $He) { [regex]::Replace(($He -replace '\s*\([A-Za-z][^()]*\)', ''), '[A-Za-z0-9][A-Za-z0-9 .()\-/]*[A-Za-z0-9)]', { param($m) [string][char]0x202A + $m.Value + [char]0x202C }) + [char]0x200F } else { $En }
-                $SyncWindow.Dispatcher.Invoke([action]{
-                    $SyncState.TaskHasStage = $true
-                    $SyncState.ProgSample = $null
-                    $SyncControls.TxtTaskStep.Text = $(if ($Total -gt 1) { $SyncState.Strings.TaskStep -f $Step, $Total } else { '' })
-                    $SyncControls.TxtTaskTitle.Text = $stageTitle
-                    $SyncControls.TxtTaskPct.Text = ''
-                    $SyncControls.TxtTaskDetail.Text = ''
-                    $SyncControls.TaskBigProgress.IsIndeterminate = $true
-                })
+                $SyncState.TaskUi.Enqueue(@{ K = 'stage'; Step = $Step; Total = $Total; Title = $stageTitle })
             }
             $TechFlexProgressCb = {
                 param([string]$Label, [int64]$Read, [int64]$Total)
                 if ($SyncWindow.Dispatcher.HasShutdownStarted) { return }
                 $now = Get-Date
+                if (($now - $SyncState.ProgLastPost).TotalMilliseconds -lt 200 -and $Read -lt $Total) { return }
+                $SyncState.ProgLastPost = $now
                 $s0 = $SyncState.ProgSample
                 if (-not $s0 -or $s0.Label -ne $Label -or $Read -lt $s0.Bytes) { $SyncState.ProgSample = @{ Label = $Label; Time = $now; Bytes = $Read; Speed = 0.0 }; $s0 = $SyncState.ProgSample }
                 $dt = ($now - $s0.Time).TotalSeconds
@@ -3809,16 +3852,7 @@ function Start-TechFlexGui {
                 }
                 $detail = $parts -join '   ·   '
                 $pct = if ($Total -gt 0) { [math]::Min(100, [math]::Floor($Read * 100 / $Total)) } else { -1 }
-                $SyncWindow.Dispatcher.Invoke([action]{
-                    if ($pct -ge 0) {
-                        $SyncControls.TaskBigProgress.IsIndeterminate = $false
-                        $SyncControls.TaskBigProgress.Value = $pct
-                        $SyncControls.TaskProgress.IsIndeterminate = $false
-                        $SyncControls.TaskProgress.Value = $pct
-                        $SyncControls.TxtTaskPct.Text = "$pct%"
-                    }
-                    $SyncControls.TxtTaskDetail.Text = $detail
-                })
+                $SyncState.TaskUi.Enqueue(@{ K = 'prog'; Pct = $pct; Detail = $detail })
             }
 
             try {
@@ -3827,30 +3861,6 @@ function Start-TechFlexGui {
             catch {
                 & $logCb "Unhandled error: $($_.Exception.Message)" 'ERR'
             }
-            finally {
-                if (-not $SyncWindow.Dispatcher.HasShutdownStarted) {
-                    $SyncWindow.Dispatcher.Invoke([action]{
-                        $SyncState.IsRunning = $false
-                        $SyncControls.TaskProgress.IsIndeterminate = $false
-                        $SyncControls.TaskProgress.Value = 0
-                        $SyncControls.TxtStatus.Text = $SyncState.Strings.StatusReady
-                        $SyncControls.TaskBigProgress.IsIndeterminate = $false
-                        $SyncControls.TxtTaskStep.Text = ''
-                        $SyncControls.TxtTaskPct.Text = ''
-                        if ($SyncState.TaskHadError) {
-                            $SyncControls.TxtTaskTitle.Text = $SyncState.Strings.TaskFailed
-                            $SyncControls.TxtTaskDetail.FlowDirection = 'LeftToRight'
-                            $SyncControls.TxtTaskDetail.Text = [string]$SyncState.TaskLastError
-                            $SyncControls.TaskBigProgress.Value = 0
-                            $SyncControls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#7F1D1D')
-                        } else {
-                            $SyncControls.TxtTaskTitle.Text = $SyncState.Strings.TaskDone
-                            $SyncControls.TaskBigProgress.Value = 100
-                            $SyncControls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#166534')
-                        }
-                    })
-                }
-            }
         }
 
         $Params['ScriptBody'] = $WorkScript.ToString()
@@ -3858,17 +3868,19 @@ function Start-TechFlexGui {
         $handle = $ps.BeginInvoke()
 
         $timer = [System.Windows.Threading.DispatcherTimer]::new()
-        $timer.Interval = [TimeSpan]::FromMilliseconds(300)
+        $timer.Interval = [TimeSpan]::FromMilliseconds(200)
         $timer.Tag = @{ PS = $ps; Handle = $handle; RS = $rs; Started = $taskStartedAt }
         $timer.Add_Tick({
             param($sender, $e)
             $tag = $sender.Tag
             $elapsed = (Get-Date) - $tag.Started
             $controls.TxtTaskTimer.Text = '{0:mm\:ss}' -f $elapsed
+            & $drainTaskUi
             if ($tag.Handle.IsCompleted) {
                 $sender.Stop()
                 $controls.TxtTaskTimer.Text = ''
-                try { $tag.PS.EndInvoke($tag.Handle) } catch { }
+                try { $tag.PS.EndInvoke($tag.Handle) } catch { $state.TaskUi.Enqueue(@{ K = 'log'; Msg = "Unhandled error: $($_.Exception.Message)"; Lvl = 'ERR'; Ts = (Get-Date).ToString('HH:mm:ss') }) }
+                & $finishTaskUi
                 $tag.PS.Dispose()
                 $tag.RS.Dispose()
                 & $refreshSysInfoAsync
@@ -3911,10 +3923,7 @@ function Start-TechFlexGui {
                                 Invoke-AutoFixPlan -Fixes $TaskParams.Fixes -LogCallback $logCb
                                 $rep2 = Invoke-DeepSystemDiagnostics -LogCallback $logCb
                                 $aiRes2 = Invoke-AiDiagnosticAgent -AppRoot $AppRoot -Report $rep2 -Lang $TaskParams.Lang -SaveToHistory $true -LogCallback $logCb
-                                $SyncWindow.Dispatcher.Invoke([action]{
-                                    $SyncState.LastDiagReport = $rep2
-                                    $SyncState.LastAiResult = $aiRes2
-                                })
+                                $SyncState.LastDiagReport = $rep2; $SyncState.LastAiResult = $aiRes2
                             } @{ Fixes = $fixesToRun; Lang = $langNow }
                         }
                     }
@@ -3957,12 +3966,35 @@ function Start-TechFlexGui {
         $controls.TxtAiSummary.Text = $AiRes.SummaryText
     }
 
+    # Get-Disk takes about half a second: read the USB drives on a background thread.
     $refreshUsbList = {
-        $drives = @(Get-ConnectedUsbDrives)
-        $state.UsbDrives = $drives
-        $controls.CmbIsoUsb.Items.Clear()
-        foreach ($d in $drives) { $controls.CmbIsoUsb.Items.Add($d.Display) | Out-Null }
-        if ($controls.CmbIsoUsb.Items.Count -gt 0) { $controls.CmbIsoUsb.SelectedIndex = 0 }
+        param([switch]$Announce)
+        if ($state.UsbLoading) { return }
+        $state.UsbLoading = $true
+        $bg = [powershell]::Create()
+        # Pass the function as it is defined now, so a replaced one (tests, screenshots) is used too.
+        $bg.AddScript({ param($fn) ${function:Get-ConnectedUsbDrives} = [scriptblock]::Create($fn); , @(Get-ConnectedUsbDrives) }).AddArgument([string]${function:Get-ConnectedUsbDrives}) | Out-Null
+        $bgTimer = [System.Windows.Threading.DispatcherTimer]::new()
+        $bgTimer.Interval = [TimeSpan]::FromMilliseconds(200)
+        $bgTimer.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke(); Announce = [bool]$Announce }
+        $bgTimer.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            if (-not $tg.Handle.IsCompleted) { return }
+            $sender.Stop()
+            $drives = @()
+            try { $drives = @($tg.PS.EndInvoke($tg.Handle)); if ($drives.Count -eq 1 -and $drives[0] -is [array]) { $drives = @($drives[0]) } } catch { }
+            $tg.PS.Dispose()
+            $drives = @($drives | Where-Object { $_ })
+            $state.UsbDrives = $drives
+            $prev = "$($controls.CmbIsoUsb.SelectedItem)"
+            $controls.CmbIsoUsb.Items.Clear()
+            foreach ($d in $drives) { $controls.CmbIsoUsb.Items.Add($d.Display) | Out-Null }
+            if ($controls.CmbIsoUsb.Items.Count -gt 0) { $i = $controls.CmbIsoUsb.Items.IndexOf($prev); $controls.CmbIsoUsb.SelectedIndex = [math]::Max(0, $i) }
+            $state.UsbLoading = $false
+            if ($tg.Announce) { & $writeLog "USB list refreshed ($($drives.Count) drive(s))." 'INFO' }
+        })
+        $bgTimer.Start()
     }
 
     # Runs in its own background runspace (not the shared task slot) so the window never freezes
@@ -4063,17 +4095,42 @@ function Start-TechFlexGui {
     })
     $refreshCmdGrid = {
         $bc = [System.Windows.Media.BrushConverter]::new()
-        $all = if ($state.CmdInstalledLoaded) { @(Get-TechFlexCommandCatalog -IncludeInstalled) } else { @(Get-TechFlexCommandCatalog) }
+        # The catalog is read once (and again when the installed commands arrive), not on every visit.
+        if (-not $state.CmdAll -or $state.CmdAllInstalled -ne [bool]$state.CmdInstalledLoaded) {
+            $state.CmdAll = if ($state.CmdInstalledLoaded) { @(Get-TechFlexCommandCatalog -IncludeInstalled) } else { @(Get-TechFlexCommandCatalog) }
+            $state.CmdAllInstalled = [bool]$state.CmdInstalledLoaded
+        }
+        $all = $state.CmdAll
         if (-not $state.CmdInstalledLoaded -and -not $state.CmdInstalledQueued) {
-            # Scanning every PowerShell cmdlet and System32 program takes a few seconds: do it after the page shows.
+            # Scanning every PowerShell cmdlet and System32 program takes seconds: a background runspace does it.
             $state.CmdInstalledQueued = $true
             & $writeLog 'CMD Hub: indexing every PowerShell and CMD command on this PC...' 'INFO'
-            $window.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Background, [action]{
-                try { $n = @(Get-TechFlexInstalledCommands).Count; & $writeLog "CMD Hub: $n installed commands added." 'OK' } catch { }
+            $bg = [powershell]::Create()
+            $bg.AddScript({ param($m) . (Join-Path $m 'cmdhub.ps1'); , @(Get-TechFlexInstalledCommands) }).AddArgument($script:ModulesDir) | Out-Null
+            $bgTimer = [System.Windows.Threading.DispatcherTimer]::new()
+            $bgTimer.Interval = [TimeSpan]::FromMilliseconds(300)
+            $bgTimer.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke() }
+            $bgTimer.Add_Tick({
+                param($sender, $e)
+                $tg = $sender.Tag
+                if (-not $tg.Handle.IsCompleted) { return }
+                $sender.Stop()
+                try {
+                    $list = @($tg.PS.EndInvoke($tg.Handle))
+                    if ($list.Count -eq 1 -and $list[0] -is [array]) { $list = @($list[0]) }
+                    Set-TechFlexInstalledCommands -List $list
+                    & $writeLog "CMD Hub: $($list.Count) installed commands added." 'OK'
+                } catch { & $writeLog "CMD Hub: indexing failed: $($_.Exception.Message)" 'WARN' }
+                $tg.PS.Dispose()
                 $state.CmdInstalledLoaded = $true
-                & $refreshCmdGrid
-            }) | Out-Null
+                if ($state.ActivePage -eq 8) { & $refreshCmdGrid }
+            })
+            $bgTimer.Start()
         }
+        # Coming back to the page with nothing changed: keep the cards that are already there.
+        $gridKey = '{0}|{1}|{2}|{3}|{4}' -f $state.CmdCategory, $controls.TxtCmdSearch.Text, $all.Count, $state.Theme, $state.Lang
+        if ($state.CmdGridKey -eq $gridKey -and $controls.PanelCmdCards.Children.Count -gt 0) { return }
+        $state.CmdGridKey = $gridKey
         $cats = @('All') + @($all | Select-Object -ExpandProperty Category -Unique)
         $controls.PanelCmdCategories.Children.Clear()
         foreach ($cName in $cats) {
@@ -4112,11 +4169,23 @@ function Start-TechFlexGui {
             (-not $q -or $_.Command.ToLowerInvariant().Contains($q) -or $_.Description.ToLowerInvariant().Contains($q) -or $_.Category.ToLowerInvariant().Contains($q))
         })
         $controls.TxtCmdCount.Text = "$($filtered.Count) / $($all.Count)"
-        $controls.PanelCmdCards.Children.Clear()
         # Thousands of cards would freeze WPF: show the first part and ask to search for the rest.
-        $cmdShowMax = 150
+        $cmdShowMax = 90
         $cmdHidden = $filtered.Count - $cmdShowMax
         if ($cmdHidden -gt 0) { $filtered = @($filtered | Select-Object -First $cmdShowMax) }
+        # Same cards as now (e.g. the installed commands just arrived at the end of the list): only the "more" note changes.
+        $cardsKey = '{0}|{1}|{2}|{3}' -f $state.Theme, $state.Lang, (($filtered | ForEach-Object { $_.Command }) -join "`n"), $cmdHidden
+        if ($state.CmdCardsKey -eq $cardsKey -and $controls.PanelCmdCards.Children.Count -gt 0) { return }
+        $cardsSame = $state.CmdCardsKey -and $state.CmdCardsKey.StartsWith(('{0}|{1}|{2}|' -f $state.Theme, $state.Lang, (($filtered | ForEach-Object { $_.Command }) -join "`n")))
+        $state.CmdCardsKey = $cardsKey
+        if ($cardsSame -and $controls.PanelCmdCards.Children.Count -gt 0) {
+            $last = $controls.PanelCmdCards.Children[$controls.PanelCmdCards.Children.Count - 1]
+            if ($last -is [System.Windows.Controls.TextBlock] -and $cmdHidden -gt 0) {
+                $last.Text = ([regex]'\d+').Replace($last.Text, "$cmdHidden", 1)
+                return
+            }
+        }
+        $controls.PanelCmdCards.Children.Clear()
 
         $cardBg = $bc.ConvertFromString($($state.Palette.CardBg))
         $cardBd = $bc.ConvertFromString($($state.Palette.BorderBrushSubtle))
@@ -4561,12 +4630,10 @@ function Start-TechFlexGui {
         }
         & $startAsyncTask {
             $rels = @(Get-FidoLiveReleases -FidoWin $TaskParams.FidoWin -WorkDir $OfflineIsoDir -LogCallback $logCb)
-            $SyncWindow.Dispatcher.Invoke([action]{
-                $SyncState.IsoLiveRels = $rels
-            })
+            $SyncState.IsoLiveRels = $rels
         } @{ FidoWin = $os.FidoWin }
     })
-    $controls.BtnIsoRefreshUsb.Add_Click({ & $refreshUsbList; & $writeLog "USB list refreshed ($($state.UsbDrives.Count) drive(s))." 'INFO' })
+    $controls.BtnIsoRefreshUsb.Add_Click({ & $refreshUsbList -Announce })
     $controls.BtnIsoDownload.Add_Click({
         if ($controls.CmbIsoOs.SelectedIndex -lt 0) { return }
         $osItem = $state.IsoCatalog[$controls.CmbIsoOs.SelectedIndex]
@@ -4651,10 +4718,7 @@ function Start-TechFlexGui {
         & $startAsyncTask {
             $rep = Invoke-DeepSystemDiagnostics -LogCallback $logCb
             $aiRes = Invoke-AiDiagnosticAgent -AppRoot $AppRoot -Report $rep -Lang $TaskParams.Lang -GeminiApiKey $TaskParams.ApiKey -SaveToHistory $true -LogCallback $logCb
-            $SyncWindow.Dispatcher.Invoke([action]{
-                $SyncState.LastDiagReport = $rep
-                $SyncState.LastAiResult = $aiRes
-            })
+            $SyncState.LastDiagReport = $rep; $SyncState.LastAiResult = $aiRes
         } @{ Lang = $langNow; ApiKey = $apiKey }
     })
     $controls.BtnAiAnalyze.Add_Click({
@@ -4663,10 +4727,7 @@ function Start-TechFlexGui {
         $userPrompt = $controls.TxtAiPrompt.Text
         & $startAsyncTask {
             $res = Invoke-LocalAiSymptomCheck -AppRoot $AppRoot -UserPrompt $TaskParams.UserPrompt -Lang $TaskParams.Lang -GeminiApiKey $TaskParams.ApiKey -LogCallback $logCb
-            $SyncWindow.Dispatcher.Invoke([action]{
-                $SyncState.LastDiagReport = $res.Report
-                $SyncState.LastAiResult = $res.AiResult
-            })
+            $SyncState.LastDiagReport = $res.Report; $SyncState.LastAiResult = $res.AiResult
         } @{ UserPrompt = $userPrompt; Lang = $langNow; ApiKey = $apiKey }
     })
     $controls.TxtAiPrompt.Add_KeyDown({
@@ -4695,10 +4756,7 @@ function Start-TechFlexGui {
         & $startAsyncTask {
             $rep = Invoke-DeepSystemDiagnostics -LogCallback $logCb
             $fixes = @(Get-FixableSystemIssues -DiagReport $rep -LogCallback $logCb)
-            $SyncWindow.Dispatcher.Invoke([action]{
-                $SyncState.LastDiagReport = $rep
-                $SyncState.PendingAutoFixes = $fixes
-            })
+            $SyncState.LastDiagReport = $rep; $SyncState.PendingAutoFixes = $fixes
         } @{ Lang = $langNow }
     })
     $controls.BtnDiagExport.Add_Click({
@@ -5890,7 +5948,7 @@ function Start-TechFlexGui {
         & $startAsyncTask {
             try { Install-RemoteTool -Tool $TaskParams.Tool -LogCallback $logCb | Out-Null }
             catch { & $logCb "$($TaskParams.Tool): $($_.Exception.Message)" 'ERR' }
-            $SyncWindow.Dispatcher.Invoke([action]{ $SyncState.PendingAnyDeskEmbed = $true })
+            $SyncState.PendingAnyDeskEmbed = $true
         } @{ Tool = $Tool }
     }
 
@@ -6672,15 +6730,22 @@ function Start-TechFlexGui {
         $cats = $proProfiles[$state.Pro.Ui.Profile]
         $list = @(Find-TfxPro -Query $q | Where-Object { (-not $cat -or $_.Cat -eq $cat) -and (-not $cats -or $cats.Count -eq 0 -or $_.Cat -in $cats) })
         $bc = [System.Windows.Media.BrushConverter]::new()
+        # Brushes and names made once, not three brushes and a bidi pass per row (582 rows).
+        $modeBrush = @{ change = $bc.ConvertFromString('#7C2D12'); launch = $bc.ConvertFromString('#1E3A8A'); read = $bc.ConvertFromString('#14532D') }
+        $badgeFg = $bc.ConvertFromString('#F8FAFC')
+        foreach ($b in @($modeBrush.Values) + $badgeFg) { $b.Freeze() }
+        if (-not $state.Pro.NameCache -or $state.Pro.NameCacheLang -ne $state.Lang) { $state.Pro.NameCache = @{}; $state.Pro.NameCacheLang = $state.Lang }
+        $nameCache = $state.Pro.NameCache
         $controls.LstPro.Items.Clear()
         foreach ($f in $list) {
             $row = [System.Windows.Controls.StackPanel]::new(); $row.Orientation = 'Horizontal'
             $badge = [System.Windows.Controls.Border]::new(); $badge.CornerRadius = [System.Windows.CornerRadius]::new(4); $badge.Padding = [System.Windows.Thickness]::new(5, 0, 5, 0); $badge.Margin = [System.Windows.Thickness]::new(0, 2, 8, 2); $badge.MinWidth = 54
-            $badge.Background = $bc.ConvertFromString($(switch ($f.Mode) { 'change' { '#7C2D12' } 'launch' { '#1E3A8A' } default { '#14532D' } }))
-            $bt = [System.Windows.Controls.TextBlock]::new(); $bt.FontSize = 10; $bt.FontWeight = 'SemiBold'; $bt.Foreground = $bc.ConvertFromString('#F8FAFC'); $bt.HorizontalAlignment = 'Center'
+            $badge.Background = $(if ($f.Mode -eq 'change') { $modeBrush.change } elseif ($f.Mode -eq 'launch') { $modeBrush.launch } else { $modeBrush.read })
+            $bt = [System.Windows.Controls.TextBlock]::new(); $bt.FontSize = 10; $bt.FontWeight = 'SemiBold'; $bt.Foreground = $badgeFg; $bt.HorizontalAlignment = 'Center'
             $bt.Text = switch ($f.Mode) { 'change' { $s.ProModeChange } 'launch' { $s.ProModeLaunch } default { $s.ProModeRead } }
             $badge.Child = $bt
-            $tx = [System.Windows.Controls.TextBlock]::new(); $tx.Text = (& $proName $f) + $(if ($f.Sensitive) { '  ' + [char]0x26A0 } else { '' }); $tx.FontSize = 12.5; $tx.TextTrimming = 'CharacterEllipsis'; $tx.VerticalAlignment = 'Center'
+            $tx = [System.Windows.Controls.TextBlock]::new(); $nm = $nameCache[$f.Id]; if ($null -eq $nm) { $nm = & $proName $f; $nameCache[$f.Id] = $nm }
+            $tx.Text = $nm + $(if ($f.Sensitive) { '  ' + [char]0x26A0 } else { '' }); $tx.FontSize = 12.5; $tx.TextTrimming = 'CharacterEllipsis'; $tx.VerticalAlignment = 'Center'
             $row.Children.Add($badge) | Out-Null; $row.Children.Add($tx) | Out-Null
             $li = [System.Windows.Controls.ListBoxItem]::new(); $li.Content = $row; $li.Tag = $f.Id; $li.ToolTip = "$($f.Id)  |  $($script:TfxProCats[$f.Cat].En)"
             if ($state.Pro.Ui.Favorites -contains $f.Id) { $tx.FontWeight = 'SemiBold' }
