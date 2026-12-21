@@ -506,3 +506,9 @@ function Open-CyberChef {
     Start-Process 'https://gchq.github.io/CyberChef/'
     return 'opened-official-site'
 }
+
+# Wave A OPENS (official pages only, no bundled binary/download):
+function Open-Sniffnet { Start-Process 'https://github.com/GyulyVGC/sniffnet/releases'; return 'opened-official-releases' }
+function Open-ServiWin { Start-Process 'https://www.nirsoft.net/utils/serviwin.html'; return 'opened-official-site' }
+function Open-ADExplorer { Start-Process 'https://learn.microsoft.com/sysinternals/downloads/adexplorer'; return 'opened-official-site' }
+function Open-PolicyAnalyzer { Start-Process 'https://www.microsoft.com/en-us/download/details.aspx?id=55319'; return 'opened-official-site' }

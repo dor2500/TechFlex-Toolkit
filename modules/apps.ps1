@@ -196,6 +196,23 @@ $script:TfxAppIcons = @{
     'Tailscale.Tailscale' = 'https://api.winstall.app/icons/Tailscale.Tailscale.png'
     'Ray-lea.Argus' = 'https://github.com/Ray-lea.png?size=96'
     'Deskflow.Deskflow' = 'https://github.com/deskflow.png?size=96'
+    'MrKaran.Doggo' = 'tfx:cli.png'
+    'orf.gping' = 'tfx:cli.png'
+    'henrygd.beszel-agent' = 'tfx:cli.png'
+    'NirSoft.BatteryInfoView' = 'tfx:cli.png'
+    'TechPowerUp.NVCleanstall' = 'tfx:cli.png'
+    'BitSum.ParkControl' = 'tfx:cli.png'
+    'FiloSottile.age' = 'tfx:cli.png'
+    'jedisct1.minisign' = 'tfx:cli.png'
+    'SecretsOPerationS.SOPS' = 'tfx:cli.png'
+    'horsicq.DIE-engine' = 'tfx:cli.png'
+    'Yubico.Authenticator' = 'tfx:cli.png'
+    'sxyazi.yazi' = 'tfx:cli.png'
+    'JesseDuffield.Lazydocker' = 'tfx:cli.png'
+    'dandavison.delta' = 'tfx:cli.png'
+    'Nushell.Nushell' = 'tfx:cli.png'
+    'JohnMacFarlane.Pandoc' = 'tfx:cli.png'
+    'twpayne.chezmoi' = 'tfx:cli.png'
     'TeamViewer.TeamViewer' = 'https://api.winstall.app/icons/TeamViewer.TeamViewer.png'
     'TechPowerUp.GPU-Z' = 'https://api.winstall.app/icons/TechPowerUp.GPU-Z.png'
     'TheDocumentFoundation.LibreOffice' = 'https://api.winstall.app/icons/TheDocumentFoundation.LibreOffice.png'
@@ -263,6 +280,23 @@ $script:TfxAppDesc = @{
     'Tailscale.Tailscale' = @('רשת פרטית בין כל המכשירים שלך', 'Private network between all your devices')
     'Ray-lea.Argus' = @('מנהל משימות מודרני עם היסטוריה, SMART ומי נועל קובץ', 'Modern task manager with history, SMART and file-lock finder')
     'Deskflow.Deskflow' = @('מקלדת ועכבר אחד לכמה מחשבים ברשת מקומית', 'One keyboard and mouse for several PCs on your LAN')
+    'MrKaran.Doggo' = @('לקוח DNS מודרני עם DoH ו-JSON', 'Modern DNS client with DoH and JSON')
+    'orf.gping' = @('פינג עם גרף חי לכמה יעדים', 'Ping with a live graph for several targets')
+    'henrygd.beszel-agent' = @('סוכן ניטור שרתים קל', 'Lightweight server monitoring agent')
+    'NirSoft.BatteryInfoView' = @('בריאות סוללה, שחיקה ומחזורים', 'Battery health, wear and cycles')
+    'TechPowerUp.NVCleanstall' = @('דרייבר NVIDIA נקי בלי תוספות', 'Clean NVIDIA driver without extras')
+    'BitSum.ParkControl' = @('בקרת Core Parking ותוכניות חשמל', 'Core parking and power plan control')
+    'FiloSottile.age' = @('הצפנת קובץ בפקודה אחת', 'Encrypt a file in one command')
+    'jedisct1.minisign' = @('חתימה ואימות קבצים', 'Sign and verify files')
+    'SecretsOPerationS.SOPS' = @('הצפנת סודות ב-YAML ו-JSON', 'Encrypt secrets in YAML and JSON')
+    'horsicq.DIE-engine' = @('זיהוי סוג קובץ ופאקר בלי להריץ', 'Identify file type and packer without running it')
+    'Yubico.Authenticator' = @('ניהול YubiKey ו-TOTP', 'Manage YubiKey and TOTP')
+    'sxyazi.yazi' = @('מנהל קבצים בטרמינל עם תצוגה מקדימה', 'Terminal file manager with previews')
+    'JesseDuffield.Lazydocker' = @('ממשק טרמינל ל-Docker', 'Terminal UI for Docker')
+    'dandavison.delta' = @('הבדלי Git עם הדגשת תחביר', 'Git diffs with syntax highlighting')
+    'Nushell.Nushell' = @('של נתונים מובנים בטבלאות', 'Structured-data shell with tables')
+    'JohnMacFarlane.Pandoc' = @('המרת מסמכים בין פורמטים', 'Convert documents between formats')
+    'twpayne.chezmoi' = @('ניהול dotfiles בין מחשבים', 'Manage dotfiles across PCs')
     'WireGuard.WireGuard' = @('VPN מהיר ופשוט', 'Fast, simple VPN')
     'OpenVPNTechnologies.OpenVPN' = @('לקוח VPN לחיבור לרשת העבודה', 'VPN client for work networks')
     'ar51an.iPerf3' = @('בדיקת מהירות בין שני מחשבים ברשת', 'Speed test between two PCs')
@@ -595,6 +629,24 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'RevoUninstaller'; Name = 'Revo Uninstaller'; Category = 'Freeware'; WingetId = 'RevoUninstaller.RevoUninstaller'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Revo*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'TeraCopy'; Name = 'TeraCopy Fast Copy'; Category = 'Freeware'; WingetId = 'CodeSector.TeraCopy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeraCopy*'; TechPack = $true },
         # === Open source: system & disks (from GitHub, checked in winget) ===
+        # === Wave A 2026-12-21 (winget verified) ===
+        [PSCustomObject]@{ Id = 'Doggo'; Name = 'doggo (DNS CLI)'; Category = 'OssNet'; WingetId = 'MrKaran.Doggo'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Doggo*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Gping'; Name = 'gping (Ping Graph)'; Category = 'OssNet'; WingetId = 'orf.gping'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Gping*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'BeszelAgent'; Name = 'Beszel Agent (Fleet Monitor)'; Category = 'OssNet'; WingetId = 'henrygd.beszel-agent'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*BeszelAgent*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'BatteryInfoView'; Name = 'BatteryInfoView'; Category = 'OssSystem'; WingetId = 'NirSoft.BatteryInfoView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*BatteryInfoView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NVCleanstall'; Name = 'NVCleanstall'; Category = 'OssSystem'; WingetId = 'TechPowerUp.NVCleanstall'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NVCleanstall*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'ParkControl'; Name = 'ParkControl'; Category = 'OssSystem'; WingetId = 'BitSum.ParkControl'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ParkControl*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Age'; Name = 'age (File Encryption)'; Category = 'OssSecurity'; WingetId = 'FiloSottile.age'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Age*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Minisign'; Name = 'minisign (File Signing)'; Category = 'OssSecurity'; WingetId = 'jedisct1.minisign'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Minisign*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SOPS'; Name = 'SOPS (Secrets Encryption)'; Category = 'OssSecurity'; WingetId = 'SecretsOPerationS.SOPS'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SOPS*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'DetectItEasy'; Name = 'Detect It Easy'; Category = 'OssSecurity'; WingetId = 'horsicq.DIE-engine'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DetectItEasy*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'YubicoAuthenticator'; Name = 'Yubico Authenticator'; Category = 'OssSecurity'; WingetId = 'Yubico.Authenticator'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*YubicoAuthenticator*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Yazi'; Name = 'Yazi (Terminal Files)'; Category = 'OssCli'; WingetId = 'sxyazi.yazi'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Yazi*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Lazydocker'; Name = 'lazydocker'; Category = 'OssCli'; WingetId = 'JesseDuffield.Lazydocker'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Lazydocker*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Delta'; Name = 'delta (Git Diff)'; Category = 'OssCli'; WingetId = 'dandavison.delta'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Delta*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Nushell'; Name = 'Nushell'; Category = 'OssCli'; WingetId = 'Nushell.Nushell'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Nushell*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Pandoc'; Name = 'Pandoc (Document Converter)'; Category = 'OssOffice'; WingetId = 'JohnMacFarlane.Pandoc'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Pandoc*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Chezmoi'; Name = 'chezmoi (Dotfiles)'; Category = 'OssCli'; WingetId = 'twpayne.chezmoi'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Chezmoi*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Argus'; Name = 'Argus (Task Manager)'; Category = 'OssSystem'; WingetId = 'Ray-lea.Argus'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Argus*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssWinsiderSSSystemInformer'; Name = 'System Informer (Process Hacker)'; Category = 'OssSystem'; WingetId = 'WinsiderSS.SystemInformer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SystemInform*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssWinDirStatWinDirStat'; Name = 'WinDirStat'; Category = 'OssSystem'; WingetId = 'WinDirStat.WinDirStat'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WinDirStat*'; TechPack = $false },
