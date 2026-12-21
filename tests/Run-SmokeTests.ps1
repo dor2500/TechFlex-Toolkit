@@ -215,6 +215,15 @@ Assert-True (@($cmdAll | Where-Object { $_.Command -match '^\S+\.(msc|cpl)$' -an
 $shortPats = @(Get-TechFlexAppCatalog | Where-Object { $_.FilePattern -match '^\*[A-Za-z]{1,3}\*$' })
 Assert-True ($shortPats.Count -eq 0) 'Apps: no overly broad 1-3 letter offline FilePattern'
 
+# CmdHub per-command icons (v1.14.2): every command gets a cool icon + colour
+$cmdIcons = @($cmdAll | ForEach-Object { Get-TechFlexCommandIcon -Command $_.Command -Category $_.Category -Type $_.Type -Description $_.Description })
+Assert-True (@($cmdIcons | Where-Object { -not $_.Icon -or $_.Color -notmatch '^#[0-9A-Fa-f]{6}$' }).Count -eq 0) 'CmdHub icons: every command has an icon and a colour'
+Assert-True (@($cmdIcons.Icon | Select-Object -Unique).Count -ge 25) 'CmdHub icons: at least 25 distinct icons across the catalog'
+Assert-True ((Get-TechFlexCommandIcon -Command 'ipconfig /flushdns' -Category 'Network & DNS' -Type 'CMD').Icon -eq '🧭') 'CmdHub icons: DNS command gets the compass'
+Assert-True ((Get-TechFlexCommandIcon -Command 'netsh advfirewall show allprofiles' -Category 'Security & Firewall' -Type 'CMD').Icon -eq '🛡️') 'CmdHub icons: firewall command gets the shield'
+Assert-True ((Get-TechFlexCommandIcon -Command 'Get-Process' -Category 'All PowerShell commands' -Type 'PowerShell').Icon -eq '⚙️') 'CmdHub icons: process command gets the gear'
+Assert-True ((Get-TechFlexCommandIcon -Command 'Remove-Item' -Category 'All PowerShell commands' -Type 'PowerShell').Icon -eq '🗑️') 'CmdHub icons: Remove verb gets the trash can'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

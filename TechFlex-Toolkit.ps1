@@ -4299,18 +4299,39 @@ function Start-TechFlexGui {
             $descTxt.Foreground = $txtMut
             $descTxt.TextWrapping = 'Wrap'
 
+            # Cool per-command icon (matched on what the command does), shown in a
+            # gradient tile beside the card and inline right next to the command text.
+            $cmdIcon = Get-TechFlexCommandIcon -Command ([string]$item.Command) -Category ([string]$item.Category) -Type ([string]$item.Type) -Description ([string]$item.Description)
+            $cmdRow = [System.Windows.Controls.StackPanel]::new()
+            $cmdRow.Orientation = 'Horizontal'
+            $cmdRow.FlowDirection = 'LeftToRight'
+            $cmdRow.Margin = [System.Windows.Thickness]::new(0, 6, 0, 3)
+            $cmdIco = [System.Windows.Controls.TextBlock]::new()
+            $cmdIco.Text = $cmdIcon.Icon
+            $cmdIco.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe UI Emoji')
+            $cmdIco.FontSize = 15
+            $cmdIco.VerticalAlignment = 'Center'
+            $cmdIco.Margin = [System.Windows.Thickness]::new(0, 0, 7, 0)
+            $cmdTxt.Margin = [System.Windows.Thickness]::new(0, 0, 0, 0)
+            $cmdTxt.VerticalAlignment = 'Center'
+            $cmdRow.Children.Add($cmdIco) | Out-Null
+            $cmdRow.Children.Add($cmdTxt) | Out-Null
             $stack.Children.Add($topGrid) | Out-Null
-            $stack.Children.Add($cmdTxt) | Out-Null
+            $stack.Children.Add($cmdRow) | Out-Null
             $stack.Children.Add($descTxt) | Out-Null
-            $look = & $cmdLook ([string]$item.Category)
-            $tileCol = [System.Windows.Media.Color]$([System.Windows.Media.ColorConverter]::ConvertFromString($look[1]))
+            $tileCol = [System.Windows.Media.Color]$([System.Windows.Media.ColorConverter]::ConvertFromString($cmdIcon.Color))
             $tile = [System.Windows.Controls.Border]::new()
-            $tile.Width = 38; $tile.Height = 38; $tile.CornerRadius = [System.Windows.CornerRadius]::new(10)
+            $tile.Width = 42; $tile.Height = 42; $tile.CornerRadius = [System.Windows.CornerRadius]::new(12)
             $tile.VerticalAlignment = 'Top'; $tile.Margin = [System.Windows.Thickness]::new(0, 2, 12, 0)
-            $tile.Background = [System.Windows.Media.SolidColorBrush]::new([System.Windows.Media.Color]::FromArgb(48, $tileCol.R, $tileCol.G, $tileCol.B))
-            $tg = [System.Windows.Controls.TextBlock]::new(); $tg.Text = [string][char]$look[0]
-            $tg.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe MDL2 Assets'); $tg.FontSize = 17
-            $tg.Foreground = [System.Windows.Media.SolidColorBrush]::new($tileCol)
+            $grad = [System.Windows.Media.LinearGradientBrush]::new()
+            $grad.StartPoint = [System.Windows.Point]::new(0, 0); $grad.EndPoint = [System.Windows.Point]::new(1, 1)
+            $grad.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.Color]::FromArgb(88, $tileCol.R, $tileCol.G, $tileCol.B), 0))
+            $grad.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.Color]::FromArgb(28, $tileCol.R, $tileCol.G, $tileCol.B), 1))
+            $tile.Background = $grad
+            $tile.BorderBrush = [System.Windows.Media.SolidColorBrush]::new([System.Windows.Media.Color]::FromArgb(130, $tileCol.R, $tileCol.G, $tileCol.B))
+            $tile.BorderThickness = [System.Windows.Thickness]::new(1)
+            $tg = [System.Windows.Controls.TextBlock]::new(); $tg.Text = $cmdIcon.Icon
+            $tg.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe UI Emoji'); $tg.FontSize = 21
             $tg.HorizontalAlignment = 'Center'; $tg.VerticalAlignment = 'Center'
             $tile.Child = $tg
             $row = [System.Windows.Controls.DockPanel]::new()

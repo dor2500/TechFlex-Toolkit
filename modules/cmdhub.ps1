@@ -124,6 +124,83 @@ function Get-TfxPeSubsystem {
     } catch { return 0 }
 }
 
+function Get-TechFlexCommandIcon {
+    # A cool, per-command icon for the CmdHub cards: matched on what the command
+    # actually does (not just its category), with verb/category fallbacks so
+    # every command - curated or discovered on this PC - gets one.
+    param([string]$Command, [string]$Category, [string]$Type, [string]$Description)
+    $hay = ("$Command $Description").ToLowerInvariant()
+    $rules = @(
+        @('wifi|wlan|wireless|ssid', '📶', '#3B82F6'),
+        @('dns|nslookup|resolve-dns|flushdns|registerdns', '🧭', '#06B6D4'),
+        @('ping|tracert|trace|test-netconnection|pathping', '📡', '#22C55E'),
+        @('firewall|advfirewall', '🛡️', '#EF4444'),
+        @('bitlocker|manage-bde|secureboot|secure boot|\btpm\b|credential|password|lsass|defender|antivirus|mpcomputer|threat', '🔐', '#F43F5E'),
+        @('printer|spooler|print', '🖨️', '#64748B'),
+        @('battery|powercfg|power plan|sleep|hibernat', '🔋', '#84CC16'),
+        @('bluetooth', '🔵', '#3B82F6'),
+        @('usb|device|pnp|driver|devmgmt', '🔌', '#F97316'),
+        @('disk|volume|chkdsk|defrag|storage|partition|ntfs|vssadmin|shadow', '💾', '#F59E0B'),
+        @('sfc|dism|repair|restorehealth|component store|reagentc|winre|recovery', '🩺', '#10B981'),
+        @('bcdedit|boot|uefi|bios|firmware', '🚀', '#8B5CF6'),
+        @('event|wevtutil|winevent|log', '📜', '#14B8A6'),
+        @('update|hotfix|windows update|wuau|usoclient', '🔄', '#0EA5E9'),
+        @('winget|appx|package|install|uninstall|msiexec', '📦', '#F97316'),
+        @('process|tasklist|taskkill|cpu|memory|workingset', '⚙️', '#A855F7'),
+        @('service|sc\.exe|get-service|start-service|stop-service|restart-service', '🧩', '#6366F1'),
+        @('schtasks|scheduled task|task scheduler', '⏰', '#EAB308'),
+        @('registry|reg\.exe|regedit|hklm|hkcu', '🗂️', '#8B5CF6'),
+        @('user|account|localgroup|whoami|net user|credential manager', '👤', '#EC4899'),
+        @('group policy|gpresult|gpupdate|gpo|domain|active directory|kerberos|ldap|dsquery|nltest', '🏢', '#6366F1'),
+        @('remote|rdp|mstsc|winrm|pssession|enter-pssession', '🖥️', '#14B8A6'),
+        @('office|outlook|word|excel|teams|onedrive', '📎', '#F97316'),
+        @('wsl|docker|hyper-v|virtual|vmware|virtualbox', '🐧', '#F43F5E'),
+        @('display|monitor|resolution|audio|sound|volume mixer|brightness', '🎧', '#D946EF'),
+        @('explorer|desktop|taskbar|start menu|wallpaper|theme|tweak', '🎨', '#EAB308'),
+        @('file|folder|copy|move|del |dir |robocopy|xcopy|findstr|type |attrib', '📁', '#22C55E'),
+        @('ipconfig|netsh|arp|route|netstat|adapter|ipv4|ipv6|gateway|dhcp|winsock|tcp|udp|port', '🌐', '#3B82F6'),
+        @('systeminfo|hostname|computer|hardware|motherboard|ciminstance|wmic|msinfo', '💻', '#06B6D4'),
+        @('settings|control panel|\.cpl$|ms-settings', '🎛️', '#0EA5E9'),
+        @('management console|\.msc$', '🧰', '#8B7CF6')
+    )
+    foreach ($r in $rules) {
+        if ($hay -match $r[0]) { return [PSCustomObject]@{ Icon = $r[1]; Color = $r[2] } }
+    }
+    # PowerShell verb fallbacks (covers every discovered cmdlet).
+    $verb = ($Command -split '-')[0]
+    $verbs = @{
+        'Get' = @('👀', '#38BDF8'); 'Set' = @('🎛️', '#F59E0B'); 'New' = @('✨', '#22C55E')
+        'Remove' = @('🗑️', '#EF4444'); 'Start' = @('▶️', '#22C55E'); 'Stop' = @('⏹️', '#EF4444')
+        'Restart' = @('🔁', '#0EA5E9'); 'Test' = @('🧪', '#14B8A6'); 'Invoke' = @('⚡', '#EAB308')
+        'Enable' = @('✅', '#22C55E'); 'Disable' = @('🚫', '#EF4444'); 'Add' = @('➕', '#22C55E')
+        'Clear' = @('🧹', '#06B6D4'); 'Export' = @('📤', '#F97316'); 'Import' = @('📥', '#3B82F6')
+        'ConvertTo' = @('🔀', '#A855F7'); 'ConvertFrom' = @('🔀', '#A855F7'); 'Measure' = @('📏', '#14B8A6')
+        'Find' = @('🔎', '#EAB308'); 'Search' = @('🔎', '#EAB308'); 'Update' = @('🔄', '#0EA5E9')
+        'Install' = @('📦', '#F97316'); 'Uninstall' = @('📦', '#EF4444'); 'Repair' = @('🩺', '#10B981')
+        'Backup' = @('🛟', '#06B6D4'); 'Restore' = @('⏪', '#8B5CF6'); 'Send' = @('✉️', '#3B82F6')
+        'Read' = @('📖', '#64748B'); 'Write' = @('✍️', '#F59E0B'); 'Open' = @('📂', '#EAB308')
+        'Close' = @('📁', '#64748B'); 'Connect' = @('🔗', '#14B8A6'); 'Disconnect' = @('✂️', '#EF4444')
+    }
+    if ($verbs.ContainsKey($verb)) { $v = $verbs[$verb]; return [PSCustomObject]@{ Icon = $v[0]; Color = $v[1] } }
+    $cats = @{
+        'Network & DNS' = @('🌐', '#3B82F6'); 'System & Hardware' = @('💻', '#06B6D4')
+        'Repair & Disk' = @('🩺', '#F59E0B'); 'Processes & Services' = @('⚙️', '#A855F7')
+        'Event Logs & Updates' = @('📜', '#10B981'); 'Security & Firewall' = @('🛡️', '#EF4444')
+        'Packages & PowerShell' = @('📦', '#0EA5E9'); 'Wi-Fi' = @('📶', '#3B82F6')
+        'Storage & Files' = @('💾', '#F97316'); 'Users & Accounts' = @('👤', '#EC4899')
+        'Domain & Enterprise' = @('🏢', '#6366F1'); 'Remote & RDP' = @('🖥️', '#14B8A6')
+        'Power & Battery' = @('🔋', '#84CC16'); 'Printers' = @('🖨️', '#64748B')
+        'Office & Apps' = @('📎', '#F97316'); 'Registry' = @('🗂️', '#8B5CF6')
+        'Windows Settings' = @('🎛️', '#0EA5E9'); 'Tweaks & Explorer' = @('🎨', '#EAB308')
+        'Files & Text' = @('📁', '#22C55E'); 'WSL & Virtualization' = @('🐧', '#F43F5E')
+        'Display & Audio' = @('🎧', '#D946EF'); 'Performance & Diagnostics' = @('📊', '#10B981')
+        'All PowerShell commands' = @('⚡', '#38BDF8'); 'All CMD commands' = @('⌨️', '#FBBF24')
+    }
+    if ($Category -and $cats.ContainsKey($Category)) { $c = $cats[$Category]; return [PSCustomObject]@{ Icon = $c[0]; Color = $c[1] } }
+    if ($Type -eq 'PowerShell') { return [PSCustomObject]@{ Icon = '⚡'; Color = '#38BDF8' } }
+    return [PSCustomObject]@{ Icon = '⌨️'; Color = '#FBBF24' }
+}
+
 function Get-TechFlexInstalledCommands {
     # Every PowerShell cmdlet/function and every CMD command on this PC. Cached for the session.
     if ($script:TfxInstalledCmds) { return $script:TfxInstalledCmds }
