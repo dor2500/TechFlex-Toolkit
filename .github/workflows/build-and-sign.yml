@@ -7,7 +7,7 @@
 #   variable  SIGNPATH_PROJECT_SLUG     (optional, default TechFlex-Toolkit)
 #   variable  SIGNPATH_POLICY_SLUG      (optional, default release-signing)
 # With them set, the EXE files are sent to SignPath, wait for manual approval there, and
-# the signed files are packed into the ZIP. On a tag push the signed files are then
+# the signed files are packed into the ZIP. On a tag push, and on a manual run, the files are then
 # uploaded to that tag's GitHub release. See CODE_SIGNING_POLICY.md.
 
 name: Build and sign
@@ -15,7 +15,7 @@ name: Build and sign
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:
+  workflow_dispatch: {inputs: {release_tag: {description: 'Release tag to upload assets to (blank = version from build.ps1)', required: false, type: string}}}
 
 permissions:
   contents: write   # upload the signed files to the release
@@ -33,7 +33,7 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = '${{ github.ref_name }}'
+          $v = '${{ inputs.release_tag }}'; if (-not $v) { $v = '${{ github.ref_name }}' }
           if ($v -notmatch '^v\d+\.\d+\.\d+$') {
             # manual run: use the version written in build.ps1
             $v = 'v' + ([regex]::Match((Get-Content build.ps1 -Raw), '\[string\]\$Version = ''([\d.]+)''').Groups[1].Value)
@@ -91,9 +91,9 @@ jobs:
             dist/TechFlex-Online.exe
             dist/TechFlex-Toolkit-Portable.zip
 
-      - name: Upload signed files to the release
-        if: env.SIGNING == 'true' && startsWith(github.ref, 'refs/tags/v')
+      - name: Upload files to the release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload '${{ github.ref_name }}' dist/TechFlex-Toolkit.exe dist/TechFlex-Online.exe dist/TechFlex-Toolkit-Portable.zip --clobber
+        run: gh release upload 'v${{ steps.ver.outputs.version }}' dist/TechFlex-Toolkit.exe dist/TechFlex-Online.exe dist/TechFlex-Toolkit-Portable.zip TechFlex.cmd --clobber
