@@ -145,6 +145,7 @@ Assert-True ($rdEv.Count -eq 2 -and $rdEv[0].Type -eq 'OutError' -and $rdEv[0].R
 $rdBad = 0; foreach ($t in '1 --remove', '"x"', '-x') { try { Get-RustDeskSessionArguments -Target $t | Out-Null } catch { $rdBad++ } }
 Assert-True ((Get-RustDeskSessionArguments -Target '123 456 789' -Password 'p w') -eq '--connect 123456789 --password "p w"' -and (Get-RustDeskSessionArguments -Target '192.168.10.25' -FileTransfer) -eq '--file-transfer 192.168.10.25' -and $rdBad -eq 3) 'RustDesk: connect arguments accept IDs/IPs and reject anything else'
 Assert-True (-not (Get-Command Install-RemoteTool, Install-AnyDesk, Install-RustDesk, Get-AnyDeskPath, Get-RustDeskPath -ErrorAction SilentlyContinue)) 'Remote support uses installed AnyDesk/RustDesk only (no download/install helpers)'
+Assert-True (@(Get-TechFlexAppCatalog | Where-Object { $_.WingetId -match 'AnyDesk|RustDesk' }).Count -eq 0 -and @(Get-WinstallPopularApps | Where-Object { $_.Id -match 'AnyDesk|RustDesk' }).Count -eq 0 -and @($script:TfxRecommendedApps | Where-Object { $_ -match 'AnyDesk|RustDesk' }).Count -eq 0) 'App catalog does not silently install AnyDesk/RustDesk (install them manually from the official site)'
 $mainText = Get-Content (Join-Path $root 'TechFlex-Toolkit.ps1') -Raw -Encoding UTF8
 Assert-True ($mainText -match 'Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass') 'Portable startup bypasses ExecutionPolicy for its own process before loading modules'
 

@@ -241,7 +241,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 - **Store Apps:** Company Portal (`9WZDNCRFJ3PZ`), Adobe Acrobat Reader DC
 - **Sysinternals & BSOD Forensics:** Microsoft Sysinternals Suite, Process Explorer, Autoruns, TCPView, NirSoft BlueScreenView, Display Driver Uninstaller (DDU)
 - **Hardware, SMART & Stress Testing:** CrystalDiskInfo, HWiNFO, CPU-Z, GPU-Z, OCCT Stress Test, WizTree Disk Analyzer, TreeSize Free
-- **Network, Remote, VPN & Boot USB:** Rufus, Ventoy, Wireshark, Nmap, Angry IP Scanner, WinSCP, PuTTY, AnyDesk, RustDesk, TeamViewer, Tailscale, WireGuard, OpenVPN, iPerf3
+- **Network, Remote, VPN & Boot USB:** Rufus, Ventoy, Wireshark, Nmap, Angry IP Scanner, WinSCP, PuTTY, TeamViewer, Tailscale, WireGuard, OpenVPN, iPerf3
 - **GitHub Open-Source IT Suite:** Microsoft PowerToys, Windows Terminal, PowerShell 7, UniGetUI, Optimizer, Win11Debloat, FanControl, LibreHardwareMonitor, Bulk Crap Uninstaller, NanaZip, LocalSend, ShareX, VeraCrypt, KeePassXC, Bitwarden, OpenHashTab, Git, VS Code, SumatraPDF, ImageGlass, EarTrumpet, Twinkle Tray (plus 1-click **Chris Titus WinUtil** launcher in System Tools).
 - **Essential Freeware & Cleanup:** Google Chrome, 7-Zip, WinRAR, VLC Media Player, Notepad++, Foxit PDF Reader, Everything Search, Greenshot, BleachBit, Revo Uninstaller, TeraCopy
 - **Live Search Filter, Selected Counter, 1-Click "Select Tech Pack" & `winstall.app` Integration:** Browse `winstall.app`, paste any `winstall` command or JSON to install live (checking `./OfflineApps/` first), or export your selection as a `winstall`-compatible `.ps1` script.

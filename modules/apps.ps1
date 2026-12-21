@@ -14,7 +14,6 @@ $script:TfxAppIcons = @{
     'angryziber.AngryIPScanner' = 'https://api.winstall.app/icons/angryziber.AngryIPScanner.png'
     'AntibodySoftware.WizTree' = 'https://api.winstall.app/icons/AntibodySoftware.WizTree.png'
     'AntoineAflalo.SoundSwitch' = 'https://api.winstall.app/icons/AntoineAflalo.SoundSwitch.png'
-    'AnyDeskSoftwareGmbH.AnyDesk' = 'https://www.google.com/s2/favicons?domain=anydesk.com&sz=64'
     'AppFlowy.AppFlowy' = 'https://raw.githubusercontent.com/AppFlowy-IO/AppFlowy/main/frontend/appflowy_flutter/web/icons/Icon-512.png'
     'ar51an.iPerf3' = 'https://www.google.com/s2/favicons?domain=iperf.fr&sz=64'
     'aristocratos.btop4win' = 'tfx:cli.png'
@@ -180,7 +179,6 @@ $script:TfxAppIcons = @{
     'RevoUninstaller.RevoUninstaller' = 'https://api.winstall.app/icons/RevoUninstaller.RevoUninstaller.png'
     'rocksdanister.LivelyWallpaper' = 'https://www.google.com/s2/favicons?domain=rocksdanister.com&sz=64'
     'Rufus.Rufus' = 'https://api.winstall.app/icons/Rufus.Rufus.png'
-    'RustDesk.RustDesk' = 'https://www.google.com/s2/favicons?domain=rustdesk.com&sz=64'
     'Rustlang.Rustup' = 'https://api.winstall.app/icons/Rustlang.Rustup.png'
     'Safing.Portmaster' = 'https://api.winstall.app/icons/Safing.Portmaster.png'
     'schollz.croc' = 'https://raw.githubusercontent.com/schollz/croc/main/web/public/branding/croc-head-favicon-256.png'
@@ -259,8 +257,6 @@ $script:TfxAppDesc = @{
     'WinSCP.WinSCP' = @('העברת קבצים ב-SFTP, FTP ו-SCP', 'File transfer over SFTP, FTP, SCP')
     'PuTTY.PuTTY' = @('לקוח SSH וטלנט קלאסי', 'Classic SSH and Telnet client')
     'Mobatek.MobaXterm' = @('מסוף SSH עם X11, SFTP וכלים לטכנאים', 'SSH terminal with X11, SFTP and more')
-    'AnyDeskSoftwareGmbH.AnyDesk' = @('שליטה מרחוק מהירה', 'Fast remote desktop')
-    'RustDesk.RustDesk' = @('שליטה מרחוק בקוד פתוח, אפשר שרת משלך', 'Open-source remote desktop, self-hostable')
     'TeamViewer.TeamViewer' = @('שליטה מרחוק ותמיכה', 'Remote control and support')
     'Tailscale.Tailscale' = @('רשת פרטית בין כל המכשירים שלך', 'Private network between all your devices')
     'WireGuard.WireGuard' = @('VPN מהיר ופשוט', 'Fast, simple VPN')
@@ -504,7 +500,6 @@ $script:TfxRecommendedApps = @(
     'LocalSend.LocalSend',
     'Rufus.Rufus',
     'Ventoy.Ventoy',
-    'RustDesk.RustDesk',
     'QL-Win.QuickLook',
     'gerardog.gsudo',
     'ONLYOFFICE.DesktopEditors',
@@ -551,8 +546,6 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'WinSCP'; Name = 'WinSCP'; Category = 'NetBoot'; WingetId = 'WinSCP.WinSCP'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*WinSCP*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'PuTTY'; Name = 'PuTTY'; Category = 'NetBoot'; WingetId = 'PuTTY.PuTTY'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*putty*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'MobaXterm'; Name = 'MobaXterm'; Category = 'NetBoot'; WingetId = 'Mobatek.MobaXterm'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*MobaXterm*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'AnyDesk'; Name = 'AnyDesk'; Category = 'NetBoot'; WingetId = 'AnyDeskSoftwareGmbH.AnyDesk'; Source = 'winget'; SilentArgs = '--install "C:\Program Files (x86)\AnyDesk" --start-with-win --silent'; FilePattern = '*AnyDesk*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'RustDesk'; Name = 'RustDesk'; Category = 'NetBoot'; WingetId = 'RustDesk.RustDesk'; Source = 'winget'; SilentArgs = '--silent-install'; FilePattern = '*rustdesk*'; TechPack = $true },
         [PSCustomObject]@{ Id = 'TeamViewer'; Name = 'TeamViewer'; Category = 'NetBoot'; WingetId = 'TeamViewer.TeamViewer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeamViewer*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Tailscale'; Name = 'Tailscale Mesh VPN'; Category = 'NetBoot'; WingetId = 'Tailscale.Tailscale'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*tailscale*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'WireGuard'; Name = 'WireGuard VPN'; Category = 'NetBoot'; WingetId = 'WireGuard.WireGuard'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*wireguard*'; TechPack = $false },
@@ -1034,7 +1027,7 @@ function Get-WinstallPopularApps {
         'VLC media player|VideoLAN.VLC', 'K-Lite Codec Pack Standard|CodecGuide.K-LiteCodecPack.Standard', 'Spotify|Spotify.Spotify', 'Audacity|Audacity.Audacity', 'OBS Studio|OBSProject.OBSStudio', 'HandBrake|HandBrake.HandBrake',
         'Notepad++|Notepad++.Notepad++', 'Visual Studio Code|Microsoft.VisualStudioCode', 'Git|Git.Git', 'Python 3.13|Python.Python.3.13', 'Node.js LTS|OpenJS.NodeJS.LTS', 'PowerShell 7|Microsoft.PowerShell', 'Windows Terminal|Microsoft.WindowsTerminal', 'PowerToys|Microsoft.PowerToys',
         'Adobe Acrobat Reader|Adobe.Acrobat.Reader.64-bit', 'SumatraPDF|SumatraPDF.SumatraPDF', 'LibreOffice|TheDocumentFoundation.LibreOffice', 'Zoom|Zoom.Zoom', 'Microsoft Teams|Microsoft.Teams', 'WhatsApp|9NKSQGP7F2NH', 'Telegram|Telegram.TelegramDesktop', 'Discord|Discord.Discord',
-        'AnyDesk|AnyDesk.AnyDesk', 'TeamViewer|TeamViewer.TeamViewer', 'RustDesk|RustDesk.RustDesk', 'PuTTY|PuTTY.PuTTY', 'WinSCP|WinSCP.WinSCP', 'FileZilla|TimKosse.FileZilla.Client', 'Advanced IP Scanner|Famatech.AdvancedIPScanner', 'Wireshark|WiresharkFoundation.Wireshark',
+        'TeamViewer|TeamViewer.TeamViewer', 'PuTTY|PuTTY.PuTTY', 'WinSCP|WinSCP.WinSCP', 'FileZilla|TimKosse.FileZilla.Client', 'Advanced IP Scanner|Famatech.AdvancedIPScanner', 'Wireshark|WiresharkFoundation.Wireshark',
         'CPU-Z|CPUID.CPU-Z', 'HWiNFO|REALiX.HWiNFO', 'CrystalDiskInfo|CrystalDewWorld.CrystalDiskInfo', 'CrystalDiskMark|CrystalDewWorld.CrystalDiskMark', 'Rufus|Rufus.Rufus', 'Ventoy|Ventoy.Ventoy', 'Everything|voidtools.Everything', 'TreeSize Free|JAMSoftware.TreeSize.Free', 'WizTree|AntibodySoftware.WizTree',
         'ShareX|ShareX.ShareX', 'Greenshot|Greenshot.Greenshot', 'qBittorrent|qBittorrent.qBittorrent', 'Steam|Valve.Steam', 'Malwarebytes|Malwarebytes.Malwarebytes', 'KeePassXC|KeePassXCTeam.KeePassXC', 'Bitwarden|Bitwarden.Bitwarden', 'Java Runtime (Temurin 21)|EclipseAdoptium.Temurin.21.JRE', '.NET Desktop Runtime 8|Microsoft.DotNet.DesktopRuntime.8', 'VC++ Redistributable 2015+ x64|Microsoft.VCRedist.2015+.x64'
     )
