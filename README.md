@@ -7,7 +7,7 @@
 
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B%20%7C%20WPF-0284C7?style=for-the-badge&logo=powershell&logoColor=white)](https://github.com/dor2500/TechFlex-Toolkit)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0F172A?style=for-the-badge&logo=windows&logoColor=38BDF8)](https://github.com/dor2500/TechFlex-Toolkit)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-22C55E?style=for-the-badge)](LICENSE)
 
 ### 🇮🇱 [למדריך המלא בעברית לחצו כאן ← README.he.md](README.he.md)
 
@@ -310,4 +310,8 @@ cd TechFlex-Toolkit
 
 ## 📄 License
 
-Distributed under the [MIT License](LICENSE). Copyright © 2026 [dor2500](https://github.com/dor2500).
+Distributed under the [AGPL-3.0 License](LICENSE). Copyright © 2026 [dor2500](https://github.com/dor2500).
+
+## New lightweight tools (v1.13.0)
+
+Argus and Deskflow are available in the app catalog (installed via winget only when you choose). TailRemote and CyberChef are OPENS links to their official sites/releases; no extra binary is bundled, keeping TechFlex light. TechFlex is now licensed under AGPL-3.0.

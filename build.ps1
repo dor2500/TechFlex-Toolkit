@@ -3,7 +3,7 @@
 # -PackageOnly: only rebuilds the ZIP from the EXE files already in dist (used after the EXEs come back signed).
 
 param(
-    [string]$Version = '1.12.3',
+    [string]$Version = '1.13.0',
     [switch]$PackageOnly
 )
 
@@ -47,7 +47,7 @@ $ps2exeParams = @{
     Description  = 'Bilingual (HE/EN) IT Technician & System Deployment Toolkit'
     Company      = 'dor2500'
     Product      = $productName
-    Copyright    = 'Copyright (c) 2026 dor2500 (MIT License)'
+    Copyright    = 'Copyright (c) 2026 dor2500 (AGPL-3.0 License)'
     Version      = $fileVersion
     STA          = $true
 }
@@ -74,7 +74,7 @@ if (Test-Path -LiteralPath $csc) {
         "[assembly: AssemblyDescription(`"Opens PowerShell and runs irm dor2500.github.io/tf | iex`")]"
         "[assembly: AssemblyCompany(`"dor2500`")]"
         "[assembly: AssemblyProduct(`"$productName`")]"
-        "[assembly: AssemblyCopyright(`"Copyright (c) 2026 dor2500 (MIT License)`")]"
+        "[assembly: AssemblyCopyright(`"Copyright (c) 2026 dor2500 (AGPL-3.0 License)`")]"
         "[assembly: AssemblyVersion(`"$fileVersion`")]"
         "[assembly: AssemblyFileVersion(`"$fileVersion`")]"
     ) | Set-Content -LiteralPath $info -Encoding UTF8

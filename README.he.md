@@ -245,6 +245,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-SmokeTests.ps1
 
 ## 📄 רישיון
 
-MIT. ראו את הקובץ [LICENSE](LICENSE).
+AGPL-3.0. ראו את הקובץ [LICENSE](LICENSE).
 
 </div>
+
+## כלים קלים חדשים (v1.13.0)
+
+Argus ו-Deskflow זמינים בקטלוג האפליקציות (מותקנים ב-winget רק בבחירתך). TailRemote ו-CyberChef הם קישורי OPENS לאתרים/הורדות הרשמיים; לא נארז בינארי נוסף, כדי לשמור על קלילות. TechFlex עבר לרישיון AGPL-3.0.

@@ -110,7 +110,7 @@ $script:TfxAppIcons = @{
     'Logseq.Logseq' = 'https://api.winstall.app/icons/Logseq.Logseq.png'
     'lostindark.DriverStoreExplorer' = 'https://raw.githubusercontent.com/lostindark/DriverStoreExplorer/master/Rapr/icon.ico'
     'M2Team.NanaZip' = 'https://github.com/M2Team.png?size=96'
-    'Marticliment.UniGetUI' = 'https://www.google.com/s2/favicons?domain=marticliment.com&sz=64'
+    'Devolutions.UniGetUI' = 'https://www.google.com/s2/favicons?domain=marticliment.com&sz=64'
     'Meltytech.Shotcut' = 'https://api.winstall.app/icons/Meltytech.Shotcut.png'
     'Microsoft.Edit' = 'https://www.google.com/s2/favicons?domain=learn.microsoft.com&sz=64'
     'Microsoft.PowerShell' = 'https://api.winstall.app/icons/Microsoft.PowerShell.png'
@@ -194,6 +194,8 @@ $script:TfxAppIcons = @{
     'Syncthing.Syncthing' = 'https://www.google.com/s2/favicons?domain=syncthing.net&sz=64'
     'SyncTrayzor.SyncTrayzor' = 'https://github.com/syncthing.png?size=96'
     'Tailscale.Tailscale' = 'https://api.winstall.app/icons/Tailscale.Tailscale.png'
+    'Ray-lea.Argus' = 'https://github.com/Ray-lea.png?size=96'
+    'Deskflow.Deskflow' = 'https://github.com/deskflow.png?size=96'
     'TeamViewer.TeamViewer' = 'https://api.winstall.app/icons/TeamViewer.TeamViewer.png'
     'TechPowerUp.GPU-Z' = 'https://api.winstall.app/icons/TechPowerUp.GPU-Z.png'
     'TheDocumentFoundation.LibreOffice' = 'https://api.winstall.app/icons/TheDocumentFoundation.LibreOffice.png'
@@ -259,13 +261,15 @@ $script:TfxAppDesc = @{
     'Mobatek.MobaXterm' = @('מסוף SSH עם X11, SFTP וכלים לטכנאים', 'SSH terminal with X11, SFTP and more')
     'TeamViewer.TeamViewer' = @('שליטה מרחוק ותמיכה', 'Remote control and support')
     'Tailscale.Tailscale' = @('רשת פרטית בין כל המכשירים שלך', 'Private network between all your devices')
+    'Ray-lea.Argus' = @('מנהל משימות מודרני עם היסטוריה, SMART ומי נועל קובץ', 'Modern task manager with history, SMART and file-lock finder')
+    'Deskflow.Deskflow' = @('מקלדת ועכבר אחד לכמה מחשבים ברשת מקומית', 'One keyboard and mouse for several PCs on your LAN')
     'WireGuard.WireGuard' = @('VPN מהיר ופשוט', 'Fast, simple VPN')
     'OpenVPNTechnologies.OpenVPN' = @('לקוח VPN לחיבור לרשת העבודה', 'VPN client for work networks')
     'ar51an.iPerf3' = @('בדיקת מהירות בין שני מחשבים ברשת', 'Speed test between two PCs')
     'Microsoft.PowerToys' = @('כלי עזר של Microsoft: חלונות, קיצורים ועוד', 'Microsoft''s utilities: windows, shortcuts, more')
     'Microsoft.WindowsTerminal' = @('המסוף המודרני של Windows עם לשוניות', 'Modern tabbed Windows terminal')
     'Microsoft.PowerShell' = @('הגרסה החדשה של PowerShell', 'The newest PowerShell')
-    'Marticliment.UniGetUI' = @('ממשק גרפי ל-winget ולשאר מנהלי החבילות', 'A GUI for winget and other package managers')
+    'Devolutions.UniGetUI' = @('ממשק גרפי ל-winget ולשאר מנהלי החבילות', 'A GUI for winget and other package managers')
     'hellzerg.optimizer' = @('שיפורי Windows ופרטיות בלחיצה', 'One-click Windows and privacy tweaks')
     'Raphire.Win11Debloat' = @('הסרת תוכנות מיותרות ופרסומות מ-Windows', 'Remove bloat and ads from Windows')
     'Rem0o.FanControl' = @('שליטה במהירות המאווררים לפי טמפרטורה', 'Control fan speed by temperature')
@@ -490,7 +494,7 @@ $script:TfxRecommendedApps = @(
     'NickeManarin.ScreenToGif',
     'clsid2.mpc-hc',
     'Microsoft.PowerToys',
-    'Marticliment.UniGetUI',
+    'Devolutions.UniGetUI',
     'Klocman.BulkCrapUninstaller',
     'M2Team.NanaZip',
     'ShareX.ShareX',
@@ -548,6 +552,7 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'MobaXterm'; Name = 'MobaXterm'; Category = 'NetBoot'; WingetId = 'Mobatek.MobaXterm'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*MobaXterm*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'TeamViewer'; Name = 'TeamViewer'; Category = 'NetBoot'; WingetId = 'TeamViewer.TeamViewer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeamViewer*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Tailscale'; Name = 'Tailscale Mesh VPN'; Category = 'NetBoot'; WingetId = 'Tailscale.Tailscale'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*tailscale*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Deskflow'; Name = 'Deskflow (KVM)'; Category = 'NetBoot'; WingetId = 'Deskflow.Deskflow'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*deskflow*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'WireGuard'; Name = 'WireGuard VPN'; Category = 'NetBoot'; WingetId = 'WireGuard.WireGuard'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*wireguard*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OpenVPN'; Name = 'OpenVPN Connect'; Category = 'NetBoot'; WingetId = 'OpenVPNTechnologies.OpenVPN'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*openvpn*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'iPerf3'; Name = 'iPerf3 Bandwidth Test'; Category = 'NetBoot'; WingetId = 'ar51an.iPerf3'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*iperf*'; TechPack = $false },
@@ -556,7 +561,7 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'PowerToys'; Name = 'Microsoft PowerToys'; Category = 'GitHub'; WingetId = 'Microsoft.PowerToys'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PowerToys*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'WindowsTerminal'; Name = 'Windows Terminal'; Category = 'GitHub'; WingetId = 'Microsoft.WindowsTerminal'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WindowsTerminal*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'PowerShell7'; Name = 'PowerShell 7'; Category = 'GitHub'; WingetId = 'Microsoft.PowerShell'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*PowerShell*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'UniGetUI'; Name = 'UniGetUI (Winget GUI)'; Category = 'GitHub'; WingetId = 'Marticliment.UniGetUI'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*UniGetUI*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'UniGetUI'; Name = 'UniGetUI (Winget GUI)'; Category = 'GitHub'; WingetId = 'Devolutions.UniGetUI'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*UniGetUI*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Optimizer'; Name = 'Optimizer (Win Tweaks)'; Category = 'GitHub'; WingetId = 'hellzerg.optimizer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Optimizer*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Win11Debloat'; Name = 'Win11Debloat'; Category = 'GitHub'; WingetId = 'Raphire.Win11Debloat'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Win11Debloat*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'FanControl'; Name = 'FanControl (Thermal)'; Category = 'GitHub'; WingetId = 'Rem0o.FanControl'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FanControl*'; TechPack = $false },
@@ -590,6 +595,7 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'RevoUninstaller'; Name = 'Revo Uninstaller'; Category = 'Freeware'; WingetId = 'RevoUninstaller.RevoUninstaller'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Revo*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'TeraCopy'; Name = 'TeraCopy Fast Copy'; Category = 'Freeware'; WingetId = 'CodeSector.TeraCopy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*TeraCopy*'; TechPack = $true },
         # === Open source: system & disks (from GitHub, checked in winget) ===
+        [PSCustomObject]@{ Id = 'Argus'; Name = 'Argus (Task Manager)'; Category = 'OssSystem'; WingetId = 'Ray-lea.Argus'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Argus*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssWinsiderSSSystemInformer'; Name = 'System Informer (Process Hacker)'; Category = 'OssSystem'; WingetId = 'WinsiderSS.SystemInformer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SystemInform*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssWinDirStatWinDirStat'; Name = 'WinDirStat'; Category = 'OssSystem'; WingetId = 'WinDirStat.WinDirStat'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WinDirStat*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Ossqarminczkawkagui'; Name = 'Czkawka (Duplicate Finder)'; Category = 'OssSystem'; WingetId = 'qarmin.czkawka.gui'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Czkawka*'; TechPack = $false },

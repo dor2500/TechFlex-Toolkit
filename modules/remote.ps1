@@ -486,3 +486,23 @@ function Set-RemoteDesktopEnabled {
     }
     if ($LogCallback) { & $LogCallback "Remote Desktop $(if ($Enable) { 'enabled (NLA on, firewall rule open)' } else { 'disabled' })." 'OK' }
 }
+
+# TailRemote / CyberChef: lightweight OPENS links only. No bundled binary, no download/install from TechFlex.
+function Get-TailRemoteExe {
+    foreach ($c in @((Join-Path $env:ProgramFiles 'TailRemote\TailRemote.exe'), (Join-Path ${env:ProgramFiles(x86)} 'TailRemote\TailRemote.exe'))) {
+        if (Test-Path -LiteralPath $c) { return $c }
+    }
+    $cmd = Get-Command 'tailremote' -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    return $null
+}
+function Open-TailRemote {
+    $exe = Get-TailRemoteExe
+    if ($exe) { Start-Process -FilePath $exe; return 'started' }
+    Start-Process 'https://github.com/LewisOrton/tailremote/releases'
+    return 'opened-official-releases'
+}
+function Open-CyberChef {
+    Start-Process 'https://gchq.github.io/CyberChef/'
+    return 'opened-official-site'
+}
