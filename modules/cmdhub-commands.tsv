@@ -585,7 +585,6 @@ Security & Firewall	CMD	mrt	Microsoft Malicious Software Removal Tool
 Security & Firewall	CMD	netsh advfirewall export %USERPROFILE%\Desktop\firewall.wfw	Back up firewall rules to the desktop
 Security & Firewall	CMD	manage-bde -protectors -disable C: -RebootCount 1	Suspend BitLocker for one restart (BIOS update)
 Security & Firewall	CMD	manage-bde -resume C:	Resume BitLocker
-Security & Firewall	CMD	certutil -urlcache * delete	Clear the certificate URL cache
 Security & Firewall	CMD	wscui.cpl	Security and Maintenance
 Security & Firewall	CMD	start windowsdefender:	Windows Security app
 Security & Firewall	PowerShell	Get-MpComputerStatus | Format-List IsTamperProtected,AntivirusEnabled,BehaviorMonitorEnabled,IoavProtectionEnabled,NISEnabled	Defender protection parts on/off
@@ -692,7 +691,6 @@ Repair & Disk	PowerShell	Stop-Service cryptsvc -Force; Rename-Item "$env:windir\
 Repair & Disk	PowerShell	Restart-Service WSearch -Force	Restart Windows Search
 Repair & Disk	PowerShell	Remove-Item "$env:LOCALAPPDATA\Microsoft\Windows\Explorer\thumbcache_*.db" -Force -ErrorAction SilentlyContinue	Clear the thumbnail cache
 Storage & Files	CMD	fsutil storagereserve query C:	Reserved storage on C:
-Storage & Files	CMD	label C: System	Change a drive label (edit)
 Storage & Files	CMD	format F: /FS:exFAT /Q /V:USB	Quick-format a USB stick as exFAT (edit drive, careful)
 Storage & Files	CMD	convert F: /FS:NTFS	Convert a FAT32 drive to NTFS without data loss (edit)
 Storage & Files	CMD	vssadmin resize shadowstorage /for=C: /on=C: /maxsize=10%	Limit restore points to 10% of C:
@@ -767,3 +765,423 @@ Windows Settings	PowerShell	Set-TimeZone -Id "Israel Standard Time"	Set the time
 Windows Settings	PowerShell	Get-WinUserLanguageList	Keyboard languages
 Windows Settings	PowerShell	Get-Culture; Get-WinSystemLocale	Format and system locale (Hebrew in old apps)
 Windows Settings	PowerShell	Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL" | Where-Object Name -like 'Windows*' | Select-Object Name,LicenseStatus,Description	Windows activation state
+Network & DNS	CMD	netsh interface ipv6 show addresses	IPv6 addresses per adapter
+Network & DNS	CMD	netsh interface ipv6 show route	IPv6 routing table
+Network & DNS	CMD	netsh interface ipv4 show neighbors	IPv4 neighbor (ARP) cache per adapter
+Network & DNS	CMD	netsh interface ipv6 show neighbors	IPv6 neighbor cache
+Network & DNS	CMD	netsh int tcp show heuristics	TCP heuristics (window scaling limits)
+Network & DNS	CMD	netsh int tcp show supplemental	TCP congestion provider settings
+Network & DNS	CMD	netsh int ip show dnsservers	DNS servers per interface (netsh)
+Network & DNS	CMD	netsh int ip show winsservers	WINS servers per interface
+Network & DNS	CMD	netsh advfirewall firewall show rule name=all dir=in type=dynamic	Dynamic inbound firewall rules
+Network & DNS	CMD	netsh http show cache	HTTP.sys response cache
+Network & DNS	CMD	netsh http show iplisten	HTTP.sys IP listen list
+Network & DNS	CMD	netsh lan show profiles	Wired 802.1X profiles
+Network & DNS	CMD	netsh mbn show interfaces	Mobile broadband interfaces
+Network & DNS	CMD	netsh ras show status	RAS / VPN connection status
+Network & DNS	CMD	rasdial	List active dial-up / VPN connections
+Network & DNS	CMD	arp -a -N 127.0.0.1	ARP table for one interface
+Network & DNS	CMD	getmac /v /fo list	MAC addresses with adapter details
+Network & DNS	CMD	nslookup -type=mx microsoft.com	MX records for a domain
+Network & DNS	CMD	nslookup -type=txt microsoft.com	TXT records (SPF etc.) for a domain
+Network & DNS	CMD	nslookup -type=srv _ldap._tcp.dc._msdcs.microsoft.com	SRV records example (domain controllers)
+Network & DNS	CMD	ping -6 -n 4 ::1	Ping IPv6 loopback
+Network & DNS	CMD	tracert -6 -d ipv6.google.com	IPv6 route trace
+Network & DNS	CMD	curl.exe -I https://www.microsoft.com	HTTP headers only (connectivity check)
+Network & DNS	CMD	curl.exe -s https://api.ipify.org	Show public IP address
+Network & DNS	PowerShell	Get-NetAdapterStatistics | Format-Table Name,ReceivedBytes,SentBytes -AutoSize	Bytes sent/received per adapter
+Network & DNS	PowerShell	Get-NetIPConfiguration | Format-Table InterfaceAlias,IPv4Address,IPv4DefaultGateway,DNSServer -AutoSize	IP configuration summary per adapter
+Network & DNS	PowerShell	Get-NetNeighbor -AddressFamily IPv4 | Format-Table IPAddress,LinkLayerAddress,State -AutoSize	IPv4 neighbor cache with MACs
+Network & DNS	PowerShell	Get-NetTCPConnection -State Established | Format-Table LocalAddress,LocalPort,RemoteAddress,RemotePort,OwningProcess -AutoSize	Established TCP connections with PID
+Network & DNS	PowerShell	Get-DnsClientCache | Format-Table Entry,RecordType,Data,TimeToLive -AutoSize	DNS client cache entries
+Network & DNS	PowerShell	Resolve-DnsName microsoft.com -Type MX	MX records via PowerShell
+Network & DNS	PowerShell	Resolve-DnsName microsoft.com -Type TXT	TXT records via PowerShell
+Network & DNS	PowerShell	Resolve-DnsName _kerberos._tcp -Type SRV -ErrorAction SilentlyContinue	Kerberos SRV records (domain)
+Network & DNS	PowerShell	Test-NetConnection microsoft.com -Port 443 -InformationLevel Detailed	Detailed TCP 443 test with source address
+Network & DNS	PowerShell	Get-NetRoute -AddressFamily IPv6 | Format-Table DestinationPrefix,NextHop,InterfaceAlias -AutoSize	IPv6 routes
+Network & DNS	PowerShell	Get-NetFirewallRule -Enabled True -Direction Inbound | Measure-Object	Count enabled inbound firewall rules
+Network & DNS	PowerShell	Get-NetConnectionProfile | Format-Table Name,InterfaceAlias,NetworkCategory,IPv4Connectivity -AutoSize	Network profile (Public/Private/Domain)
+Network & DNS	PowerShell	Invoke-RestMethod https://api.ipify.org	Public IP via PowerShell
+Network & DNS	PowerShell	(Invoke-WebRequest https://www.microsoft.com -UseBasicParsing).StatusCode	HTTP status code check
+System & Hardware	CMD	wmic memorychip get capacity,speed,manufacturer,partnumber	RAM sticks: size, speed, part number
+System & Hardware	CMD	wmic bios get smbiosbiosversion,releasedate,serialnumber	BIOS version, date, serial (wmic)
+System & Hardware	CMD	wmic baseboard get product,manufacturer,version,serialnumber	Motherboard details (wmic)
+System & Hardware	CMD	wmic diskdrive get model,size,interfacetype,status	Physical disks (wmic)
+System & Hardware	CMD	wmic os get caption,version,buildnumber,osarchitecture,lastbootuptime	OS caption, build, last boot (wmic)
+System & Hardware	CMD	wmic computersystem get manufacturer,model,totalphysicalmemory	PC model and total RAM (wmic)
+System & Hardware	CMD	wmic path win32_videocontroller get name,driverversion	GPU model and driver version
+System & Hardware	CMD	wmic nic where NetEnabled=true get name,macaddress,speed	Enabled NICs with MAC and speed
+System & Hardware	CMD	dxdiag /t %TEMP%\dxdiag.txt	Save DirectX diagnostics report to temp
+System & Hardware	CMD	msinfo32 /report %TEMP%\msinfo.txt	Save full system info report to temp
+System & Hardware	CMD	echo %PATH%	Show PATH variable
+System & Hardware	CMD	vol C:	Volume label and serial of C:
+System & Hardware	PowerShell	Get-CimInstance Win32_Processor | Format-List Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed	CPU details
+System & Hardware	PowerShell	Get-CimInstance Win32_PhysicalMemory | Format-Table Capacity,Speed,Manufacturer,PartNumber -AutoSize	RAM sticks detail
+System & Hardware	PowerShell	Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,LastBootUpTime,FreePhysicalMemory	OS, build, last boot, free RAM
+System & Hardware	PowerShell	Get-CimInstance Win32_ComputerSystem | Format-List Manufacturer,Model,TotalPhysicalMemory,Domain,PartOfDomain	PC model, RAM, domain membership
+System & Hardware	PowerShell	Get-CimInstance Win32_VideoController | Format-Table Name,DriverVersion,CurrentHorizontalResolution,CurrentVerticalResolution -AutoSize	GPU and resolution
+System & Hardware	PowerShell	Get-PnpDevice -Class Net | Format-Table FriendlyName,Status -AutoSize	Network devices in Device Manager
+System & Hardware	PowerShell	Get-PnpDevice -Class Display | Format-Table FriendlyName,Status -AutoSize	Display devices
+System & Hardware	PowerShell	Get-PnpDevice -Class USB | Format-Table FriendlyName,Status -AutoSize	USB devices
+System & Hardware	PowerShell	Get-CimInstance Win32_PnPSignedDriver | Sort-Object DeviceName | Format-Table DeviceName,DriverVersion,DriverDate -AutoSize	Signed drivers with versions/dates
+System & Hardware	PowerShell	Get-CimInstance Win32_PortableBattery -ErrorAction SilentlyContinue | Format-List Name,DesignCapacity,FullChargeCapacity	Battery design vs full capacity
+System & Hardware	PowerShell	Get-Date -Format 'yyyy-MM-dd HH:mm:ss'	Current date/time formatted
+System & Hardware	PowerShell	Get-Uptime	System uptime
+System & Hardware	PowerShell	[Environment]::OSVersion.Version	OS version object
+System & Hardware	PowerShell	$env:COMPUTERNAME; $env:USERNAME; $env:USERDOMAIN	Computer, user, domain names
+System & Hardware	PowerShell	Get-CimInstance Win32_Environment | Format-Table Name,VariableValue -AutoSize	System environment variables
+Repair & Disk	CMD	DISM /Online /Get-Drivers /Format:Table	Driver packages (DISM)
+Repair & Disk	CMD	sfc /verifyfile=C:\Windows\System32\kernel32.dll	Verify one system file
+Repair & Disk	CMD	chkdsk C:	Read-only chkdsk report on C:
+Repair & Disk	CMD	defrag C: /A /V	Analyze fragmentation on C: (verbose)
+Repair & Disk	CMD	defrag C: /O	Optimize C: (defrag or TRIM)
+Repair & Disk	CMD	vssadmin list providers	VSS providers
+Repair & Disk	CMD	wbadmin get status	Windows Backup status
+Repair & Disk	CMD	wbadmin get versions	Available backup versions
+Repair & Disk	CMD	bcdedit /enum all	All BCD entries
+Repair & Disk	CMD	reagentc /enumos	OS entries known to WinRE
+Repair & Disk	CMD	bootrec /scanos	Scan for Windows installs (WinRE)
+Repair & Disk	CMD	esentutl /y C:\Windows\System32\config\SYSTEM /d %TEMP%\SYSTEM.copy	Copy locked hive via ESENT
+Repair & Disk	CMD	reg save HKLM\SOFTWARE %TEMP%\software.hiv /y	Backup SOFTWARE hive to temp
+Repair & Disk	CMD	icacls C:\Windows\System32\config	Permissions on registry hive folder
+Repair & Disk	CMD	takeown /?	takeown help (ownership tool)
+Repair & Disk	CMD	compact /q C:\Windows\System32\*.dll	NTFS compression state sample
+Repair & Disk	CMD	cipher /c C:\Users\Public	EFS encryption state of a folder
+Repair & Disk	PowerShell	Get-ComputerRestorePoint | Format-Table SequenceNumber,Description,CreationTime -AutoSize	Restore points list
+Repair & Disk	PowerShell	Checkpoint-Computer -Description 'TechFlex manual' -RestorePointType MODIFY_SETTINGS	Create a restore point now
+Repair & Disk	PowerShell	Get-Volume -DriveLetter C | Format-List DriveLetter,FileSystem,HealthStatus,SizeRemaining,Size	C: volume health and space
+Repair & Disk	PowerShell	Repair-Volume -DriveLetter C -OfflineScanAndFix	Offline scan and fix C: (reboot)
+Repair & Disk	PowerShell	Optimize-Volume -DriveLetter C -Analyze -Verbose	Analyze C: optimization need
+Repair & Disk	PowerShell	Get-StoragePool | Format-Table FriendlyName,HealthStatus,OperationalStatus -AutoSize	Storage Spaces pools
+Repair & Disk	PowerShell	Get-VirtualDisk -ErrorAction SilentlyContinue | Format-Table FriendlyName,HealthStatus,Size -AutoSize	Storage Spaces virtual disks
+Repair & Disk	PowerShell	Get-Disk | Format-Table Number,FriendlyName,PartitionStyle,HealthStatus,Size -AutoSize	Disks: GPT/MBR, health, size
+Repair & Disk	PowerShell	Get-Partition -DiskNumber 0 | Format-Table PartitionNumber,DriveLetter,Type,Size -AutoSize	Partitions on disk 0
+Repair & Disk	PowerShell	Test-Path C:\Windows\System32\drivers\etc\hosts; Get-Content C:\Windows\System32\drivers\etc\hosts	Show hosts file content
+Repair & Disk	PowerShell	Clear-RecycleBin -Force -ErrorAction SilentlyContinue	Empty Recycle Bin
+Repair & Disk	PowerShell	Get-ChildItem $env:TEMP | Measure-Object Length -Sum	Temp folder file count and size
+Repair & Disk	PowerShell	Remove-Item $env:TEMP\* -Recurse -Force -ErrorAction SilentlyContinue	Clear temp files (skips locked)
+Processes & Services	CMD	tasklist /apps	Store apps processes
+Processes & Services	CMD	taskkill /?	taskkill help
+Processes & Services	CMD	sc query type= service state= all	All services state (sc)
+Processes & Services	CMD	sc queryex type= service state= all	All services with PID (sc)
+Processes & Services	CMD	sc qc Spooler	Print Spooler service config
+Processes & Services	CMD	sc qfailure Spooler	Spooler recovery actions
+Processes & Services	CMD	sc sdshow Spooler	Spooler security descriptor
+Processes & Services	CMD	net stop /?	net stop help
+Processes & Services	CMD	schtasks /query /tn "\Microsoft\Windows\Defrag\ScheduledDefrag"	One scheduled task detail
+Processes & Services	CMD	at	Legacy AT jobs (deprecated)
+Processes & Services	CMD	query session	Sessions on this PC
+Processes & Services	CMD	logoff /?	logoff help
+Processes & Services	CMD	shutdown /r /t 60 /c "Restart in 60s - TechFlex"	Restart in 60 seconds with message
+Processes & Services	CMD	shutdown /s /t 60 /c "Shutdown in 60s - TechFlex"	Shut down in 60 seconds with message
+Processes & Services	CMD	rundll32 user32.dll,LockWorkStation	Lock the workstation
+Processes & Services	PowerShell	Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WorkingSet64 | Format-Table -AutoSize	Top 15 processes by CPU time
+Processes & Services	PowerShell	Get-Process | Group-Object Name | Sort-Object Count -Descending | Select-Object -First 15 Name,Count | Format-Table -AutoSize	Process count by name
+Processes & Services	PowerShell	Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 1 -MaxSamples 3	CPU usage samples
+Processes & Services	PowerShell	Get-Counter '\Memory\Available MBytes'	Available memory MB
+Processes & Services	PowerShell	Get-Counter '\PhysicalDisk(_Total)\% Disk Time' -SampleInterval 1 -MaxSamples 3	Disk busy % samples
+Processes & Services	PowerShell	Get-Service | Where-Object StartType -eq Automatic | Format-Table Name,Status,DisplayName -AutoSize	Automatic services and status
+Processes & Services	PowerShell	Get-Service | Where-Object Status -eq Stopped | Measure-Object	Count stopped services
+Processes & Services	PowerShell	Get-ScheduledTask | Where-Object State -ne Disabled | Format-Table TaskName,TaskPath,State -AutoSize	Enabled scheduled tasks
+Processes & Services	PowerShell	Get-ScheduledTaskInfo -TaskName 'ScheduledDefrag' -TaskPath '\Microsoft\Windows\Defrag\'	Defrag task last/next run
+Processes & Services	PowerShell	Get-CimInstance Win32_Process | Where-Object Name -eq 'explorer.exe' | Format-List ProcessId,CommandLine,ExecutablePath	Explorer process details
+Processes & Services	PowerShell	Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor | Format-Table Name,PercentProcessorTime -AutoSize	CPU % per core
+Processes & Services	PowerShell	Stop-Process -Name notepad -Force -ErrorAction SilentlyContinue	Kill Notepad (example)
+Processes & Services	PowerShell	Start-Process notepad	Open Notepad
+Processes & Services	PowerShell	Wait-Process -Name notepad -ErrorAction SilentlyContinue	Wait for Notepad to close
+Event Logs & Updates	CMD	wevtutil qe System /c:10 /rd:true /f:text	Last 10 System events (text)
+Event Logs & Updates	CMD	wevtutil qe Application /c:10 /rd:true /f:text	Last 10 Application events
+Event Logs & Updates	CMD	wevtutil qe Security /c:10 /rd:true /f:text	Last 10 Security events (admin)
+Event Logs & Updates	CMD	wevtutil gl System	System log configuration
+Event Logs & Updates	CMD	wevtutil ep System %TEMP%\system.evtx	Export System log to temp
+Event Logs & Updates	CMD	usoclient StartDownload	Start downloading updates
+Event Logs & Updates	CMD	UsoClient RefreshSettings	Refresh update settings
+Event Logs & Updates	CMD	dism /online /get-packages | findstr /i "Package_for"	Update packages via DISM+findstr
+Event Logs & Updates	CMD	systeminfo | findstr /B /C:"Hotfix"	Hotfix lines from systeminfo
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName Application -MaxEvents 20 | Format-Table TimeCreated,Id,LevelDisplayName,ProviderName -AutoSize	Latest 20 Application events
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName Security -MaxEvents 20 | Format-Table TimeCreated,Id,ProviderName -AutoSize	Latest 20 Security events (admin)
+Event Logs & Updates	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';Id=41,6008,1074} -MaxEvents 15 | Format-Table TimeCreated,Id,Message -Wrap	Unexpected shutdown / restart events
+Event Logs & Updates	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';Id=7031,7034} -MaxEvents 15 | Format-Table TimeCreated,Message -Wrap	Service crash events
+Event Logs & Updates	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='disk'} -MaxEvents 15 | Format-Table TimeCreated,Id,Message -Wrap	Disk provider events
+Event Logs & Updates	PowerShell	Get-WinEvent -ListLog * | Where-Object RecordCount -gt 0 | Sort-Object RecordCount -Descending | Select-Object -First 15 LogName,RecordCount,FileSize | Format-Table -AutoSize	Biggest event logs
+Event Logs & Updates	PowerShell	Get-HotFix | Measure-Object	Count installed hotfixes
+Event Logs & Updates	PowerShell	(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().Search('IsInstalled=0').Updates.Count	Pending Windows updates count
+Event Logs & Updates	PowerShell	Get-WindowsUpdateLog -ErrorAction SilentlyContinue	Generate WindowsUpdate.log on Desktop
+Event Logs & Updates	PowerShell	Get-CimInstance Win32_ReliabilityRecords | Select-Object -First 15 TimeGenerated,SourceName,Message | Format-Table -Wrap	Reliability Monitor records
+Security & Firewall	CMD	netsh advfirewall show currentprofile	Current firewall profile
+Security & Firewall	CMD	netsh advfirewall firewall show rule name="Remote Desktop - User Mode (TCP-In)"	RDP inbound firewall rule
+Security & Firewall	CMD	netsh advfirewall export %TEMP%\firewall.wfw	Export firewall policy to temp
+Security & Firewall	CMD	auditpol /get /subcategory:"Logon"	Logon auditing state
+Security & Firewall	CMD	secedit /export /cfg %TEMP%\secpol.cfg	Export local security policy
+Security & Firewall	CMD	whoami /upn	User principal name
+Security & Firewall	CMD	vaultcmd /list	Credential vaults
+Security & Firewall	CMD	certutil -store My	Personal certificate store
+Security & Firewall	CMD	certutil -store Root	Trusted root certificates
+Security & Firewall	CMD	certutil -hashfile C:\Windows\System32\notepad.exe SHA256	SHA256 hash of a file (example)
+Security & Firewall	CMD	certutil -hashfile C:\Windows\System32\notepad.exe MD5	MD5 hash of a file (example)
+Security & Firewall	CMD	manage-bde -status C:	BitLocker status for C: only
+Security & Firewall	CMD	net file	Open files over SMB (admin)
+Security & Firewall	CMD	openfiles /query	Open files locally/remotely
+Security & Firewall	CMD	fltmc filters	Filesystem filter drivers (AV etc.)
+Security & Firewall	CMD	fltmc instances	Filter instances per volume
+Security & Firewall	CMD	driverquery /si	Signed drivers info
+Security & Firewall	CMD	sigcheck /?	Sysinternals Sigcheck help (if installed)
+Security & Firewall	PowerShell	Get-MpPreference | Format-List DisableRealtimeMonitoring,DisableBehaviorMonitoring,SubmitSamplesConsent,MAPSReporting	Defender preferences
+Security & Firewall	PowerShell	Start-MpScan -ScanType FullScan	Defender full scan (long)
+Security & Firewall	PowerShell	Get-MpThreat | Format-Table ThreatName,SeverityID,DidThreatExecute -AutoSize	Defender threats found
+Security & Firewall	PowerShell	Get-ChildItem Cert:\LocalMachine\My | Format-Table Subject,NotAfter,Thumbprint -AutoSize	Machine personal certificates
+Security & Firewall	PowerShell	Get-ChildItem Cert:\CurrentUser\My | Format-Table Subject,NotAfter,Thumbprint -AutoSize	User personal certificates
+Security & Firewall	PowerShell	Get-ChildItem Cert:\LocalMachine\Root | Measure-Object	Count trusted root certificates
+Security & Firewall	PowerShell	Get-AuthenticodeSignature C:\Windows\System32\notepad.exe | Format-List Status,SignerCertificate	Digital signature of a file
+Security & Firewall	PowerShell	Get-FileHash C:\Windows\System32\notepad.exe -Algorithm SHA256	SHA256 via PowerShell
+Security & Firewall	PowerShell	Get-SmbShare | Format-Table Name,Path,Description -AutoSize	SMB shares
+Security & Firewall	PowerShell	Get-SmbSession -ErrorAction SilentlyContinue | Format-Table ClientComputerName,ClientUserName,NumOpens -AutoSize	SMB sessions (admin)
+Security & Firewall	PowerShell	Get-SmbOpenFile -ErrorAction SilentlyContinue | Format-Table ClientComputerName,Path -AutoSize	Files open over SMB
+Security & Firewall	PowerShell	Get-NetFirewallRule -DisplayGroup 'Remote Desktop' | Format-Table DisplayName,Enabled,Direction,Action -AutoSize	RDP firewall rules
+Security & Firewall	PowerShell	Get-LocalGroup | Format-Table Name,Description -AutoSize	Local groups
+Security & Firewall	PowerShell	Get-LocalGroupMember Administrators | Format-Table Name,ObjectClass,PrincipalSource -AutoSize	Administrators members
+Security & Firewall	PowerShell	Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name EnableLUA -ErrorAction SilentlyContinue	UAC EnableLUA value
+Packages & PowerShell	CMD	winget --version	winget version
+Packages & PowerShell	CMD	winget search 7zip	Search winget for 7-Zip (example)
+Packages & PowerShell	CMD	winget show 7zip.7zip	Package details: 7-Zip
+Packages & PowerShell	CMD	winget export -o %TEMP%\winget.json	Export installed winget packages
+Packages & PowerShell	CMD	winget features	winget experimental features
+Packages & PowerShell	CMD	choco --version	Chocolatey version (if installed)
+Packages & PowerShell	CMD	scoop --version	Scoop version (if installed)
+Packages & PowerShell	CMD	dotnet --list-sdks	Installed .NET SDKs
+Packages & PowerShell	CMD	java -version	Java version (if installed)
+Packages & PowerShell	CMD	python --version	Python version (if installed)
+Packages & PowerShell	CMD	node --version	Node.js version (if installed)
+Packages & PowerShell	CMD	git --version	Git version (if installed)
+Packages & PowerShell	CMD	code --version	VS Code version (if installed)
+Packages & PowerShell	CMD	pwsh --version	PowerShell 7 version (if installed)
+Packages & PowerShell	CMD	powershell -NoProfile -Command "$PSVersionTable.PSVersion"	Windows PowerShell version
+Packages & PowerShell	CMD	where pwsh	Find pwsh.exe in PATH
+Packages & PowerShell	CMD	where python	Find python.exe in PATH
+Packages & PowerShell	CMD	where git	Find git.exe in PATH
+Packages & PowerShell	CMD	msiexec /?	Windows Installer help
+Packages & PowerShell	CMD	dism /online /get-capabilities | findstr /i openssh	OpenSSH capability state
+Packages & PowerShell	PowerShell	Get-Command Get-Process -Syntax	Syntax of a cmdlet (example)
+Packages & PowerShell	PowerShell	Get-Alias | Format-Table Name,Definition -AutoSize	PowerShell aliases
+Packages & PowerShell	PowerShell	Get-PSDrive | Format-Table Name,Provider,Root,Used,Free -AutoSize	PowerShell drives and free space
+Packages & PowerShell	PowerShell	Get-History | Format-Table Id,CommandLine -AutoSize	Session command history
+Packages & PowerShell	PowerShell	(Get-PSReadLineOption).HistorySavePath	PSReadLine history file path
+Packages & PowerShell	PowerShell	Get-Content (Get-PSReadLineOption).HistorySavePath -Tail 20	Last 20 history commands
+Packages & PowerShell	PowerShell	Get-ExecutionPolicy	Effective execution policy
+Packages & PowerShell	PowerShell	Set-ExecutionPolicy -Scope Process Bypass -Force	Bypass policy for this process only
+Packages & PowerShell	PowerShell	Get-Package | Format-Table Name,Version,ProviderName -AutoSize	Packages via PackageManagement
+Packages & PowerShell	PowerShell	Get-AppxPackage -AllUsers | Measure-Object	Count Appx packages (all users)
+Packages & PowerShell	PowerShell	Get-AppxProvisionedPackage -Online | Format-Table DisplayName,Version -AutoSize	Provisioned Store apps
+Packages & PowerShell	PowerShell	Get-WindowsCapability -Online | Where-Object State -eq Installed | Format-Table Name -AutoSize	Installed Windows capabilities
+Packages & PowerShell	PowerShell	Enable-WindowsOptionalFeature -Online -FeatureName TelnetClient -NoRestart	Enable Telnet client
+Packages & PowerShell	PowerShell	Disable-WindowsOptionalFeature -Online -FeatureName TelnetClient -NoRestart	Disable Telnet client
+Packages & PowerShell	PowerShell	Get-Culture; Get-UICulture	Culture / UI language
+Packages & PowerShell	PowerShell	Get-WinUserLanguageList | Format-Table LanguageTag,InputMethodTips -AutoSize	Keyboard languages
+Packages & PowerShell	PowerShell	Get-WinSystemLocale	System locale
+Storage & Files	CMD	dir /s /b C:\Users\Public\*.txt	Find txt files under Public
+Storage & Files	CMD	tree C:\Users\Public /f	Folder tree with files (Public)
+Storage & Files	CMD	robocopy /?	Robocopy help
+Storage & Files	CMD	robocopy C:\Users\Public D:\Backup\Public /MIR /L	Robocopy mirror preview (list only)
+Storage & Files	CMD	xcopy /?	xcopy help
+Storage & Files	CMD	fc /?	File compare help
+Storage & Files	CMD	comp /?	Binary compare help
+Storage & Files	CMD	findstr /s /i /n "error" C:\Windows\Logs\*.log	Search text in log files
+Storage & Files	CMD	find /c /v "" C:\Windows\System32\drivers\etc\hosts	Count lines in hosts file
+Storage & Files	CMD	more C:\Windows\System32\drivers\etc\hosts	Page through hosts file
+Storage & Files	CMD	sort < C:\Windows\System32\drivers\etc\hosts	Sort hosts file lines
+Storage & Files	CMD	attrib C:\Windows\System32\drivers\etc\hosts	File attributes
+Storage & Files	CMD	icacls %USERPROFILE%	Permissions on user profile
+Storage & Files	CMD	icacls C:\Users\Public /t /q	Permissions under Public (quiet)
+Storage & Files	CMD	compact /c /s:C:\Users\Public	Compress folder NTFS (example)
+Storage & Files	CMD	expand /?	Expand CAB files help
+Storage & Files	CMD	makecab /?	MakeCab help
+Storage & Files	CMD	tar --version	Built-in tar version
+Storage & Files	CMD	tar -tf %TEMP%\archive.zip	List zip contents with tar
+Storage & Files	CMD	curl.exe -o %TEMP%\file.zip https://example.com/file.zip	Download a file with curl (example)
+Storage & Files	CMD	esentutl /d /?	ESENT defrag help
+Storage & Files	CMD	chkdsk /?	chkdsk help
+Storage & Files	CMD	format /?	format help (dangerous tool)
+Storage & Files	CMD	diskpart /s %TEMP%\diskpart.txt	Run diskpart script file
+Storage & Files	CMD	subst	Virtual drives (SUBST)
+Storage & Files	CMD	pushd C:\Windows && dir *.exe && popd	pushd/popd example
+Files & Text	PowerShell	Get-ChildItem C:\ -Force | Format-Table Name,Length,LastWriteTime -AutoSize	Root of C: including hidden
+Files & Text	PowerShell	Get-ChildItem $env:USERPROFILE -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 15 FullName,Length | Format-Table -AutoSize	15 biggest files in profile
+Files & Text	PowerShell	Get-ChildItem C:\Windows\Temp -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum	Windows Temp size
+Files & Text	PowerShell	Get-ChildItem $env:USERPROFILE\Downloads | Sort-Object LastWriteTime -Descending | Select-Object -First 15 Name,Length,LastWriteTime | Format-Table -AutoSize	Newest Downloads
+Files & Text	PowerShell	Get-Item C:\Windows\System32\notepad.exe | Format-List FullName,Length,CreationTime,LastWriteTime,VersionInfo	File details with version
+Files & Text	PowerShell	Get-Acl $env:USERPROFILE | Format-List Owner,AccessToString	Profile folder ACL
+Files & Text	PowerShell	Get-Content C:\Windows\System32\drivers\etc\hosts -Tail 10	Last lines of hosts
+Files & Text	PowerShell	Select-String -Path C:\Windows\Logs\*.log -Pattern 'error' -SimpleMatch -ErrorAction SilentlyContinue | Select-Object -First 20	Search errors in Windows logs
+Files & Text	PowerShell	Compress-Archive -Path $env:USERPROFILE\Documents\* -DestinationPath $env:TEMP\docs.zip -Force	Zip Documents to temp
+Files & Text	PowerShell	Expand-Archive -Path $env:TEMP\docs.zip -DestinationPath $env:TEMP\docs -Force	Unzip archive from temp
+Files & Text	PowerShell	ConvertTo-Json @{Computer=$env:COMPUTERNAME;User=$env:USERNAME}	Object to JSON example
+Files & Text	PowerShell	'{"a":1}' | ConvertFrom-Json	JSON to object example
+Files & Text	PowerShell	Get-Clipboard	Clipboard text
+Files & Text	PowerShell	Set-Clipboard -Value $env:COMPUTERNAME	Copy computer name to clipboard
+Files & Text	PowerShell	Out-GridView -Title 'Processes' -InputObject (Get-Process)	Processes in grid window
+Files & Text	PowerShell	Export-Csv -Path $env:TEMP\services.csv -InputObject (Get-Service) -NoTypeInformation	Export services to CSV
+Files & Text	PowerShell	Import-Csv $env:TEMP\services.csv | Format-Table -AutoSize	Import CSV example
+Files & Text	PowerShell	Get-Random -Minimum 1 -Maximum 100	Random number 1-99
+Files & Text	PowerShell	New-Guid	Generate a GUID
+Files & Text	PowerShell	[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('TechFlex'))	Base64 encode example
+Files & Text	PowerShell	[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('VGVjaEZsZXg='))	Base64 decode example
+Files & Text	PowerShell	Measure-Command { Get-Process }	Time a command
+Files & Text	PowerShell	Start-Sleep -Seconds 2; 'done'	Sleep 2 seconds
+Users & Accounts	CMD	net localgroup Users	Members of Users group
+Users & Accounts	CMD	net localgroup "Remote Desktop Users"	RDP allowed users
+Users & Accounts	CMD	quser /server:%COMPUTERNAME%	Sessions on this computer
+Users & Accounts	PowerShell	Get-LocalUser | Where-Object Enabled | Format-Table Name,LastLogon,PasswordLastSet -AutoSize	Enabled local users
+Users & Accounts	PowerShell	Get-LocalUser $env:USERNAME | Format-List Name,Enabled,LastLogon,PasswordExpires,UserMayChangePassword	Current local user detail
+Users & Accounts	PowerShell	Disable-LocalUser -Name Guest	Disable Guest account
+Users & Accounts	PowerShell	Enable-LocalUser -Name Guest	Enable Guest account
+Domain & Enterprise	CMD	nltest /dsgetdc:%USERDNSDOMAIN%	Find domain controller
+Domain & Enterprise	CMD	nltest /sc_query:%USERDOMAIN%	Secure channel to domain
+Domain & Enterprise	CMD	dsquery user -name *	AD users (RSAT, example)
+Domain & Enterprise	CMD	dsquery computer -name %COMPUTERNAME%	This computer in AD
+Domain & Enterprise	CMD	gpresult /h %TEMP%\gpresult.html	Group Policy report HTML
+Domain & Enterprise	CMD	gpresult /z	Group Policy super-verbose
+Domain & Enterprise	CMD	setspn -L %COMPUTERNAME%	SPNs of this computer
+Domain & Enterprise	CMD	w32tm /query /source	Time sync source
+Domain & Enterprise	CMD	net time	Domain time
+Domain & Enterprise	CMD	tzutil /g	Current time zone ID
+Domain & Enterprise	CMD	tzutil /l	List time zones
+Domain & Enterprise	PowerShell	Get-CimInstance Win32_ComputerSystem | Select-Object Domain,PartOfDomain,DomainRole	Domain role
+Domain & Enterprise	PowerShell	Get-ADUser $env:USERNAME -ErrorAction SilentlyContinue | Format-List Name,Enabled,LastLogonDate	AD user (RSAT)
+Domain & Enterprise	PowerShell	Get-ADComputer $env:COMPUTERNAME -ErrorAction SilentlyContinue | Format-List Name,Enabled,LastLogonDate	AD computer (RSAT)
+Remote & RDP	CMD	winrs -r:192.168.1.10 hostname	WinRS remote hostname (example)
+Remote & RDP	CMD	psexec /?	PsExec help (Sysinternals, if installed)
+Remote & RDP	CMD	ssh --version	OpenSSH client version
+Remote & RDP	CMD	ssh user@192.168.1.10	SSH to host (example)
+Remote & RDP	CMD	scp file.txt user@192.168.1.10:/tmp/	SCP copy example
+Remote & RDP	CMD	sftp user@192.168.1.10	SFTP session example
+Remote & RDP	CMD	netsh interface portproxy add v4tov4 listenport=8080 connectaddress=127.0.0.1 connectport=80	Add port proxy 8080->80
+Remote & RDP	CMD	netsh interface portproxy reset	Remove all port proxies
+Remote & RDP	CMD	query user /server:192.168.1.10	Users on remote PC (example)
+Remote & RDP	CMD	msg %USERNAME% TechFlex test	Send message to self
+Remote & RDP	PowerShell	Test-WSMan 192.168.1.10 -ErrorAction SilentlyContinue	Test WinRM on host (example)
+Remote & RDP	PowerShell	Invoke-Command -ComputerName 192.168.1.10 -ScriptBlock { hostname }	Run command remotely (example)
+Remote & RDP	PowerShell	New-PSSession -ComputerName 192.168.1.10	New remote session (example)
+Remote & RDP	PowerShell	Get-PSSession	List remote sessions
+Power & Battery	CMD	powercfg /batteryreport /output %TEMP%\battery.html	Battery report HTML
+Power & Battery	CMD	powercfg /energy /output %TEMP%\energy.html	Energy efficiency report (60s)
+Power & Battery	CMD	powercfg /sleepstudy /output %TEMP%\sleep.html	Sleep study report
+Power & Battery	PowerShell	Get-CimInstance Win32_Battery | Select-Object EstimatedChargeRemaining,BatteryStatus,EstimatedRunTime	Battery % and runtime
+Power & Battery	PowerShell	Get-ScheduledTask | Where-Object { $_.Settings.WakeToRun } | Format-Table TaskName,TaskPath -AutoSize	Tasks allowed to wake PC
+Printers	CMD	printui /s /t2	Print server properties window
+Printers	CMD	rundll32 printui.dll,PrintUIEntry /p /n "Printer Name"	Printer properties (example)
+Printers	CMD	sc query spooler	Spooler service state
+Printers	CMD	dir C:\Windows\System32\spool\PRINTERS	Stuck print jobs folder
+Printers	CMD	pnputil /enum-devices /class Printer	Printer devices (pnputil)
+Printers	PowerShell	Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus -AutoSize	Printers list
+Printers	PowerShell	Get-PrinterDriver | Format-Table Name,MajorVersion -AutoSize	Printer drivers
+Printers	PowerShell	Get-PrinterPort | Format-Table Name,PrinterHostAddress -AutoSize	Printer ports
+Printers	PowerShell	Get-PrintJob -PrinterName (Get-Printer | Select-Object -First 1).Name -ErrorAction SilentlyContinue	Jobs on first printer
+Printers	PowerShell	Restart-Service Spooler -Force; Get-Service Spooler	Restart spooler and show state
+Printers	PowerShell	Add-Printer -ConnectionName '\\server\printer' -ErrorAction SilentlyContinue	Connect shared printer (example)
+Wi-Fi	CMD	netsh wlan show profile name=* key=clear	Saved Wi-Fi profiles with keys (admin)
+Wi-Fi	CMD	netsh wlan export profile folder=%TEMP% key=clear	Export Wi-Fi profiles to temp
+Wi-Fi	CMD	netsh wlan connect name="SSID"	Connect to Wi-Fi SSID (example)
+Wi-Fi	CMD	netsh wlan delete profile name="SSID"	Delete Wi-Fi profile (example)
+Wi-Fi	CMD	netsh wlan set hostednetwork mode=disallow	Disable hosted network
+Wi-Fi	PowerShell	Get-NetAdapter -Name 'Wi-Fi' -ErrorAction SilentlyContinue | Format-List Name,Status,LinkSpeed,MacAddress	Wi-Fi adapter detail
+Wi-Fi	PowerShell	(netsh wlan show interfaces) -match 'Signal|SSID|Channel|Receive rate'	Wi-Fi signal lines only
+Performance & Diagnostics	CMD	winsat cpu -encryption	WinSAT CPU test
+Performance & Diagnostics	CMD	winsat mem	WinSAT memory test
+Performance & Diagnostics	CMD	typeperf "\Processor(_Total)\% Processor Time" -sc 5	CPU % 5 samples
+Performance & Diagnostics	CMD	wevtutil qe Microsoft-Windows-Diagnostics-Performance/Operational /c:5 /rd:true /f:text	Boot performance events
+Performance & Diagnostics	PowerShell	Get-Counter -ListSet Processor | Select-Object -ExpandProperty Paths	Processor counter paths
+Performance & Diagnostics	PowerShell	Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory | Format-List AvailableMBytes,PagesPerSec,CacheBytes	Memory performance
+Performance & Diagnostics	PowerShell	Get-CimInstance Win32_PerfFormattedData_PerfDisk_PhysicalDisk | Format-Table Name,PercentDiskTime,AvgDiskQueueLength -AutoSize	Disk performance
+Performance & Diagnostics	PowerShell	Measure-Command { Get-ChildItem C:\Windows\System32 | Out-Null }	Time listing System32
+WSL & Virtualization	CMD	wsl -d Ubuntu -- uname -a	Run uname in Ubuntu (example)
+WSL & Virtualization	CMD	docker --version	Docker version (if installed)
+WSL & Virtualization	CMD	docker ps	Running containers (if Docker)
+WSL & Virtualization	CMD	docker images	Docker images
+WSL & Virtualization	CMD	systeminfo | findstr /i hyper-v	Hyper-V requirements lines
+WSL & Virtualization	PowerShell	Get-VM -ErrorAction SilentlyContinue | Format-Table Name,State,CPUUsage,MemoryAssigned -AutoSize	Hyper-V VMs
+WSL & Virtualization	PowerShell	Get-VMSwitch -ErrorAction SilentlyContinue | Format-Table Name,SwitchType -AutoSize	Hyper-V switches
+WSL & Virtualization	PowerShell	Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All	Hyper-V feature state
+Display & Audio	CMD	control /name Microsoft.Display	Display control panel
+Display & Audio	CMD	dpiscaling	Display scaling window
+Display & Audio	CMD	fonts	Fonts folder window
+Display & Audio	CMD	narrator	Narrator screen reader
+Display & Audio	CMD	sndvol	Volume mixer
+Display & Audio	PowerShell	Get-PnpDevice -Class Monitor | Format-Table FriendlyName,Status -AutoSize	Monitor devices
+Display & Audio	PowerShell	Get-PnpDevice -Class MEDIA | Format-Table FriendlyName,Status -AutoSize	Audio devices
+Registry	CMD	reg query HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run	Startup Run key (user)
+Registry	CMD	reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v DisplayVersion	Windows display version
+Registry	CMD	reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v CurrentBuild	Windows current build
+Registry	CMD	reg export HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run %TEMP%\run.reg /y	Export Run key
+Registry	CMD	regedit /e %TEMP%\hkcu-run.reg HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Run	Export Run key (regedit)
+Registry	CMD	reg flags HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run query	Registry key virtualization flags
+Registry	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName,DisplayVersion,CurrentBuild,UBR	Windows version from registry
+Registry	PowerShell	Get-ItemProperty 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'	User Run key values
+Registry	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'	Machine Run key values
+Windows Settings	CMD	ms-settings:windowsupdate	Settings: Windows Update
+Windows Settings	CMD	ms-settings:network-status	Settings: Network status
+Windows Settings	CMD	ms-settings:bluetooth	Settings: Bluetooth
+Windows Settings	CMD	ms-settings:printers	Settings: Printers
+Windows Settings	CMD	ms-settings:appsfeatures	Settings: Apps
+Windows Settings	CMD	ms-settings:defaultapps	Settings: Default apps
+Windows Settings	CMD	ms-settings:storagesense	Settings: Storage Sense
+Windows Settings	CMD	ms-settings:powersleep	Settings: Power & sleep
+Windows Settings	CMD	ms-settings:about	Settings: About
+Windows Settings	CMD	ms-settings:activation	Settings: Activation
+Windows Settings	CMD	ms-settings:troubleshoot	Settings: Troubleshoot
+Windows Settings	CMD	ms-settings:recovery	Settings: Recovery
+Windows Settings	CMD	ms-settings:windowsdefender	Settings: Windows Security
+Windows Settings	CMD	ms-settings:privacy	Settings: Privacy
+Windows Settings	CMD	ms-settings:personalization	Settings: Personalization
+Windows Settings	CMD	hdwwiz.cpl	Device Manager (legacy)
+Windows Settings	CMD	eventvwr.msc	Event Viewer
+Windows Settings	CMD	azman.msc	Authorization Manager
+Windows Settings	CMD	cleanmgr	Disk Cleanup
+Windows Settings	CMD	recoverydrive	Create Recovery Drive
+Windows Settings	CMD	msra	Windows Remote Assistance
+Windows Settings	CMD	snippingtool	Snipping Tool
+Windows Settings	CMD	calc	Calculator
+Windows Settings	CMD	notepad	Notepad
+Windows Settings	CMD	mspaint	Paint
+Windows Settings	CMD	explorer	File Explorer
+Windows Settings	CMD	explorer /select,C:\Windows\System32\notepad.exe	Explorer select a file
+Windows Settings	CMD	control folders	File Explorer Options
+Windows Settings	CMD	rundll32 shell32.dll,Options_RunDLL 0	Folder Options (rundll)
+Windows Settings	CMD	shell:startup	Startup folder (shell)
+Windows Settings	CMD	shell:appsfolder	All apps folder (shell)
+Windows Settings	CMD	shell:downloads	Downloads folder (shell)
+Windows Settings	CMD	shell:desktop	Desktop folder (shell)
+Tweaks & Explorer	PowerShell	Start-Process 'ms-settings:windowsupdate'	Open Windows Update settings
+Tweaks & Explorer	PowerShell	Start-Process 'ms-settings:about'	Open About settings
+Tweaks & Explorer	PowerShell	Get-ItemProperty 'HKCU:\Control Panel\Desktop' -Name Wallpaper	Current wallpaper path
+Tweaks & Explorer	PowerShell	Get-ItemProperty 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' | Select-Object AppsUseLightTheme,SystemUsesLightTheme	Light/dark theme values
+Files & Text	CMD	assoc .txt	Association for .txt
+Files & Text	CMD	ftype txtfile	Command for txtfile type
+Files & Text	CMD	assoc | findstr /i pdf	PDF association
+Files & Text	CMD	start https://dor2500.github.io/TechFlex-Toolkit/	Open TechFlex website
+Files & Text	CMD	start ms-windows-store:	Open Microsoft Store
+Files & Text	CMD	clip < C:\Windows\System32\drivers\etc\hosts	Copy hosts file to clipboard
+Files & Text	CMD	echo TechFlex | clip	Copy text to clipboard
+Files & Text	CMD	choice /c YN /m "Continue"	Yes/No prompt (batch)
+Files & Text	CMD	timeout /t 5	Wait 5 seconds
+Files & Text	CMD	pause	Wait for key (batch)
+Files & Text	CMD	color 0A	Console green on black
+Files & Text	CMD	title TechFlex	Console title
+Files & Text	CMD	prompt $P$G	Default prompt
+Files & Text	CMD	mode con: cols=120 lines=40	Console size 120x40
+Files & Text	CMD	chcp	Current code page
+Files & Text	CMD	chcp 65001	UTF-8 code page
+Files & Text	CMD	chcp 862	Hebrew code page 862
+Office & Apps	CMD	outlook /safe	Outlook safe mode
+Office & Apps	CMD	outlook /cleanviews	Outlook reset views
+Office & Apps	CMD	outlook /resetnavpane	Outlook reset navigation pane
+Office & Apps	CMD	winword /safe	Word safe mode
+Office & Apps	CMD	excel /safe	Excel safe mode
+Office & Apps	CMD	powerpnt /safe	PowerPoint safe mode
+Office & Apps	CMD	onenote /safe	OneNote safe mode
+Office & Apps	CMD	ms-teams	Teams app (new)
+Office & Apps	CMD	onedrive /?	OneDrive help
+Office & Apps	CMD	%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe /reset	Reset OneDrive
+Office & Apps	CMD	clicktorun /?	Office Click-to-Run help
+Office & Apps	CMD	officec2rclient /update user	Update Office Click-to-Run
+Office & Apps	PowerShell	Get-Process OUTLOOK,WINWORD,EXCEL,POWERPNT -ErrorAction SilentlyContinue | Format-Table Name,Id,WorkingSet64 -AutoSize	Office processes running
+Office & Apps	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue | Select-Object VersionToReport,ProductReleaseIds,UpdateChannel	Office C2R version/channel

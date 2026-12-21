@@ -1,4 +1,4 @@
-﻿# Run-SmokeTests.ps1
+# Run-SmokeTests.ps1
 # Automated syntax, localization parity, and core module unit smoke tests for TechFlex-Toolkit.
 
 $ErrorActionPreference = 'Stop'
@@ -223,6 +223,19 @@ Assert-True ((Get-TechFlexCommandIcon -Command 'ipconfig /flushdns' -Category 'N
 Assert-True ((Get-TechFlexCommandIcon -Command 'netsh advfirewall show allprofiles' -Category 'Security & Firewall' -Type 'CMD').Icon -eq '🛡️') 'CmdHub icons: firewall command gets the shield'
 Assert-True ((Get-TechFlexCommandIcon -Command 'Get-Process' -Category 'All PowerShell commands' -Type 'PowerShell').Icon -eq '⚙️') 'CmdHub icons: process command gets the gear'
 Assert-True ((Get-TechFlexCommandIcon -Command 'Remove-Item' -Category 'All PowerShell commands' -Type 'PowerShell').Icon -eq '🗑️') 'CmdHub icons: Remove verb gets the trash can'
+# Many more CMD/PowerShell commands (v1.16.0): 1,258 curated commands, new icon topics
+$cmdCurated = @(Get-TechFlexCommandCatalog)
+Assert-True ($cmdCurated.Count -ge 1250) 'CmdHub v1.16.0: at least 1,250 curated commands'
+Assert-True (@($cmdCurated | Where-Object Type -eq 'CMD').Count -ge 800) 'CmdHub v1.16.0: at least 800 CMD commands'
+Assert-True (@($cmdCurated | Where-Object Type -eq 'PowerShell').Count -ge 400) 'CmdHub v1.16.0: at least 400 PowerShell commands'
+foreach ($probe in 'netsh wlan export profile folder=%TEMP% key=clear', 'Get-NetTCPConnection -State Established | Format-Table LocalAddress,LocalPort,RemoteAddress,RemotePort,OwningProcess -AutoSize', 'certutil -hashfile C:\Windows\System32\notepad.exe SHA256', 'Get-ChildItem Cert:\LocalMachine\My | Format-Table Subject,NotAfter,Thumbprint -AutoSize', 'wsl --list --verbose', 'slmgr /dli', 'Get-Clipboard') {
+    Assert-True (@($cmdCurated | Where-Object { $_.Command -eq $probe }).Count -eq 1) "CmdHub v1.16.0 command present: $probe"
+}
+Assert-True ((Get-TechFlexCommandIcon -Command 'certutil -store My' -Category 'Security & Firewall' -Type 'CMD' -Description 'Personal certificate store').Icon -eq '📜') 'CmdHub icons: certificate gets the scroll'
+Assert-True ((Get-TechFlexCommandIcon -Command 'Get-FileHash file -Algorithm SHA256' -Category 'Security & Firewall' -Type 'PowerShell').Icon -eq '🧬') 'CmdHub icons: hash gets DNA'
+Assert-True ((Get-TechFlexCommandIcon -Command 'ssh user@host' -Category 'Remote & RDP' -Type 'CMD').Icon -eq '🔑') 'CmdHub icons: SSH gets the key'
+Assert-True ((Get-TechFlexCommandIcon -Command 'Get-Clipboard' -Category 'Files & Text' -Type 'PowerShell').Icon -eq '📋') 'CmdHub icons: clipboard gets the clipboard'
+Assert-True (@($cmdIcons.Icon | Select-Object -Unique).Count -ge 40) 'CmdHub icons: at least 40 distinct icons after v1.16.0'
 
 # Light themes fully light (v1.14.3): console surfaces light, no dark console overrides
 $mainText = Get-Content -LiteralPath (Join-Path $root 'TechFlex-Toolkit.ps1') -Raw

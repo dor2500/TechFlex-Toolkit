@@ -1,9 +1,9 @@
-﻿# build.ps1
+# build.ps1
 # Compiles TechFlex-Toolkit.ps1 into dist/TechFlex-Toolkit.exe using ps2exe and packages a portable offline template.
 # -PackageOnly: only rebuilds the ZIP from the EXE files already in dist (used after the EXEs come back signed).
 
 param(
-    [string]$Version = '1.15.0',
+    [string]$Version = '1.16.0',
     [switch]$PackageOnly
 )
 
