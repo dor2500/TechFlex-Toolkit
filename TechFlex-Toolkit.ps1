@@ -189,18 +189,18 @@ function ConvertTo-TfxBidiSafe {
 # Color themes. Each one sets every brush the window uses, plus CardBg / PillBg for cards built in code.
 function Get-TfxThemes {
     $t = [ordered]@{}
-    $t['Dark'] = @{ He = 'כהה'; En = 'Dark'; IsLight = $false; Colors = @{ BgSidebar = '#0A0B10'; BgPrimary = '#111319'; BgHeader = '#111319'; BgSurface = '#181B23'; BgSurfaceAlt = '#14161D'; BgSurfaceHover = '#20242F'; BgInput = '#0D0F14'; BgConsole = '#0A0B10'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#262A36'; BorderStrong = '#353A49'; AccentBrush = '#9D8CFF'; AccentStrong = '#6D5BF5'; AccentHoverBrush = '#9D8CFF'; AccentPressed = '#6D5BF5'; AccentSoft = '#2A9D8CFF'; AccentOnText = '#F5F3FF'; TextPrimary = '#ECEEF4'; TextMuted = '#8A90A2'; NavText = '#A9AEBD'; ScrollThumb = '#353A49'; CardBg = '#14161D'; PillBg = '#181B23' } }
-    $t['Light'] = @{ He = 'בהיר'; En = 'Light'; IsLight = $true; Colors = @{ BgSidebar = '#ECEDF2'; BgPrimary = '#F8F8FB'; BgHeader = '#F8F8FB'; BgSurface = '#FFFFFF'; BgSurfaceAlt = '#F3F3F7'; BgSurfaceHover = '#EFEDFB'; BgInput = '#FFFFFF'; BgConsole = '#16171F'; BgConsoleInner = '#0E0F15'; BorderBrushSubtle = '#E1E2EA'; BorderStrong = '#C9CBD6'; AccentBrush = '#5B47E8'; AccentStrong = '#5B47E8'; AccentHoverBrush = '#4C38DB'; AccentPressed = '#3F2DC4'; AccentSoft = '#1F5B47E8'; AccentOnText = '#EDEAFF'; TextPrimary = '#1A1C24'; TextMuted = '#626879'; NavText = '#4A4F5E'; ScrollThumb = '#C9CBD6'; CardBg = '#FFFFFF'; PillBg = '#ECEDF2' } }
-    $t['Midnight'] = @{ He = 'חצות (כחול)'; En = 'Midnight blue'; IsLight = $false; Colors = @{ BgSidebar = '#070B16'; BgPrimary = '#0B1222'; BgHeader = '#0B1222'; BgSurface = '#111A2E'; BgSurfaceAlt = '#0E1628'; BgSurfaceHover = '#18243D'; BgInput = '#080E1C'; BgConsole = '#070B16'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1E2A44'; BorderStrong = '#2C3B5C'; AccentBrush = '#60A5FA'; AccentStrong = '#2563EB'; AccentHoverBrush = '#60A5FA'; AccentPressed = '#2563EB'; AccentSoft = '#2A60A5FA'; AccentOnText = '#F5F3FF'; TextPrimary = '#E6EDF8'; TextMuted = '#8796B0'; NavText = '#A6B3CA'; ScrollThumb = '#2C3B5C'; CardBg = '#0E1628'; PillBg = '#111A2E' } }
-    $t['Nord'] = @{ He = 'נורד'; En = 'Nord'; IsLight = $false; Colors = @{ BgSidebar = '#242933'; BgPrimary = '#2E3440'; BgHeader = '#2E3440'; BgSurface = '#3B4252'; BgSurfaceAlt = '#353C4A'; BgSurfaceHover = '#434C5E'; BgInput = '#2A303C'; BgConsole = '#242933'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#434C5E'; BorderStrong = '#4C566A'; AccentBrush = '#88C0D0'; AccentStrong = '#5E81AC'; AccentHoverBrush = '#88C0D0'; AccentPressed = '#5E81AC'; AccentSoft = '#2A88C0D0'; AccentOnText = '#F5F3FF'; TextPrimary = '#ECEFF4'; TextMuted = '#9AA5B8'; NavText = '#C0C8D6'; ScrollThumb = '#4C566A'; CardBg = '#353C4A'; PillBg = '#3B4252' } }
-    $t['Dracula'] = @{ He = 'דרקולה'; En = 'Dracula'; IsLight = $false; Colors = @{ BgSidebar = '#1E1F29'; BgPrimary = '#282A36'; BgHeader = '#282A36'; BgSurface = '#303241'; BgSurfaceAlt = '#2B2D3A'; BgSurfaceHover = '#3A3C4E'; BgInput = '#21222C'; BgConsole = '#1E1F29'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A3C4E'; BorderStrong = '#4D5066'; AccentBrush = '#FF79C6'; AccentStrong = '#BD93F9'; AccentHoverBrush = '#FF79C6'; AccentPressed = '#BD93F9'; AccentSoft = '#2AFF79C6'; AccentOnText = '#F5F3FF'; TextPrimary = '#F8F8F2'; TextMuted = '#9EA3C0'; NavText = '#C3C6DD'; ScrollThumb = '#4D5066'; CardBg = '#2B2D3A'; PillBg = '#303241' } }
-    $t['Forest'] = @{ He = 'יער'; En = 'Forest'; IsLight = $false; Colors = @{ BgSidebar = '#08100C'; BgPrimary = '#0D1712'; BgHeader = '#0D1712'; BgSurface = '#13201A'; BgSurfaceAlt = '#101C16'; BgSurfaceHover = '#1B2C23'; BgInput = '#09120E'; BgConsole = '#08100C'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1F3328'; BorderStrong = '#2D4A3A'; AccentBrush = '#4ADE80'; AccentStrong = '#16A34A'; AccentHoverBrush = '#4ADE80'; AccentPressed = '#16A34A'; AccentSoft = '#2A4ADE80'; AccentOnText = '#F5F3FF'; TextPrimary = '#E7F3EC'; TextMuted = '#86A394'; NavText = '#A9C2B4'; ScrollThumb = '#2D4A3A'; CardBg = '#101C16'; PillBg = '#13201A' } }
-    $t['Ocean'] = @{ He = 'אוקיינוס'; En = 'Ocean'; IsLight = $false; Colors = @{ BgSidebar = '#061214'; BgPrimary = '#0A1A1D'; BgHeader = '#0A1A1D'; BgSurface = '#0F2428'; BgSurfaceAlt = '#0C1F22'; BgSurfaceHover = '#163236'; BgInput = '#071518'; BgConsole = '#061214'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1A3A3F'; BorderStrong = '#285357'; AccentBrush = '#2DD4BF'; AccentStrong = '#0D9488'; AccentHoverBrush = '#2DD4BF'; AccentPressed = '#0D9488'; AccentSoft = '#2A2DD4BF'; AccentOnText = '#F5F3FF'; TextPrimary = '#E3F4F3'; TextMuted = '#7FA5A6'; NavText = '#A3C3C3'; ScrollThumb = '#285357'; CardBg = '#0C1F22'; PillBg = '#0F2428' } }
-    $t['Sunset'] = @{ He = 'שקיעה'; En = 'Sunset'; IsLight = $false; Colors = @{ BgSidebar = '#140B07'; BgPrimary = '#1C110B'; BgHeader = '#1C110B'; BgSurface = '#261811'; BgSurfaceAlt = '#22150E'; BgSurfaceHover = '#33211A'; BgInput = '#170D08'; BgConsole = '#140B07'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A2619'; BorderStrong = '#523625'; AccentBrush = '#FB923C'; AccentStrong = '#EA580C'; AccentHoverBrush = '#FB923C'; AccentPressed = '#EA580C'; AccentSoft = '#2AFB923C'; AccentOnText = '#F5F3FF'; TextPrimary = '#F8ECE4'; TextMuted = '#B09584'; NavText = '#CDB4A4'; ScrollThumb = '#523625'; CardBg = '#22150E'; PillBg = '#261811' } }
-    $t['Rose'] = @{ He = 'ורד'; En = 'Rose'; IsLight = $false; Colors = @{ BgSidebar = '#14080D'; BgPrimary = '#1C0D14'; BgHeader = '#1C0D14'; BgSurface = '#26121C'; BgSurfaceAlt = '#211019'; BgSurfaceHover = '#341927'; BgInput = '#180A11'; BgConsole = '#14080D'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A1B2A'; BorderStrong = '#532740'; AccentBrush = '#F472B6'; AccentStrong = '#DB2777'; AccentHoverBrush = '#F472B6'; AccentPressed = '#DB2777'; AccentSoft = '#2AF472B6'; AccentOnText = '#F5F3FF'; TextPrimary = '#F9E8F0'; TextMuted = '#B08699'; NavText = '#CFA9BB'; ScrollThumb = '#532740'; CardBg = '#211019'; PillBg = '#26121C' } }
-    $t['Paper'] = @{ He = 'נייר (בהיר חם)'; En = 'Paper (warm light)'; IsLight = $true; Colors = @{ BgSidebar = '#EFE9DD'; BgPrimary = '#FBF7EF'; BgHeader = '#FBF7EF'; BgSurface = '#FFFDF8'; BgSurfaceAlt = '#F6F0E4'; BgSurfaceHover = '#F1E7D3'; BgInput = '#FFFDF8'; BgConsole = '#16171F'; BgConsoleInner = '#0E0F15'; BorderBrushSubtle = '#E3D9C6'; BorderStrong = '#CDBFA6'; AccentBrush = '#B45309'; AccentStrong = '#B45309'; AccentHoverBrush = '#9A4507'; AccentPressed = '#7C3906'; AccentSoft = '#1FB45309'; AccentOnText = '#FFFFFF'; TextPrimary = '#2B2418'; TextMuted = '#6E6352'; NavText = '#4F4536'; ScrollThumb = '#CDBFA6'; CardBg = '#FFFDF8'; PillBg = '#EFE9DD' } }
-    $t['Mint'] = @{ He = 'מנטה (בהיר)'; En = 'Mint (light)'; IsLight = $true; Colors = @{ BgSidebar = '#E3F1EC'; BgPrimary = '#F5FBF8'; BgHeader = '#F5FBF8'; BgSurface = '#FFFFFF'; BgSurfaceAlt = '#EEF7F3'; BgSurfaceHover = '#DDF1E8'; BgInput = '#FFFFFF'; BgConsole = '#16171F'; BgConsoleInner = '#0E0F15'; BorderBrushSubtle = '#D4E7DF'; BorderStrong = '#B5D3C6'; AccentBrush = '#0F766E'; AccentStrong = '#0F766E'; AccentHoverBrush = '#0B5F58'; AccentPressed = '#094B46'; AccentSoft = '#1F0F766E'; AccentOnText = '#FFFFFF'; TextPrimary = '#14231E'; TextMuted = '#55706A'; NavText = '#3E5751'; ScrollThumb = '#B5D3C6'; CardBg = '#FFFFFF'; PillBg = '#E3F1EC' } }
-    $t['Contrast'] = @{ He = 'ניגודיות גבוהה'; En = 'High contrast'; IsLight = $false; Colors = @{ BgSidebar = '#000000'; BgPrimary = '#000000'; BgHeader = '#000000'; BgSurface = '#0A0A0A'; BgSurfaceAlt = '#050505'; BgSurfaceHover = '#1A1A1A'; BgInput = '#000000'; BgConsole = '#000000'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#FFFFFF'; BorderStrong = '#FFFFFF'; AccentBrush = '#FFD400'; AccentStrong = '#FFD400'; AccentHoverBrush = '#FFD400'; AccentPressed = '#FFD400'; AccentSoft = '#40FFD400'; AccentOnText = '#000000'; TextPrimary = '#FFFFFF'; TextMuted = '#E0E0E0'; NavText = '#FFFFFF'; ScrollThumb = '#FFFFFF'; CardBg = '#050505'; PillBg = '#0A0A0A' } }
+    $t['Dark'] = @{ He = 'כהה'; En = 'Dark'; IsLight = $false; Colors = @{ BgSidebar = '#0A0B10'; BgPrimary = '#111319'; BgHeader = '#111319'; BgSurface = '#181B23'; BgSurfaceAlt = '#14161D'; BgSurfaceHover = '#20242F'; BgInput = '#0D0F14'; BgConsole = '#0A0B10'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#262A36'; BorderStrong = '#353A49'; AccentBrush = '#9D8CFF'; AccentStrong = '#6D5BF5'; AccentHoverBrush = '#9D8CFF'; AccentPressed = '#6D5BF5'; AccentSoft = '#2A9D8CFF'; AccentOnText = '#F5F3FF'; TextPrimary = '#ECEEF4'; TextMuted = '#8A90A2'; NavText = '#A9AEBD'; ScrollThumb = '#353A49'; CardBg = '#14161D'; PillBg = '#181B23'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
+    $t['Light'] = @{ He = 'בהיר'; En = 'Light'; IsLight = $true; Colors = @{ BgSidebar = '#ECEDF2'; BgPrimary = '#F8F8FB'; BgHeader = '#F8F8FB'; BgSurface = '#FFFFFF'; BgSurfaceAlt = '#F3F3F7'; BgSurfaceHover = '#EFEDFB'; BgInput = '#FFFFFF'; BgConsole = '#EFF0F6'; BgConsoleInner = '#FFFFFF'; BorderBrushSubtle = '#E1E2EA'; BorderStrong = '#C9CBD6'; AccentBrush = '#5B47E8'; AccentStrong = '#5B47E8'; AccentHoverBrush = '#4C38DB'; AccentPressed = '#3F2DC4'; AccentSoft = '#1F5B47E8'; AccentOnText = '#EDEAFF'; TextPrimary = '#1A1C24'; TextMuted = '#626879'; NavText = '#4A4F5E'; ScrollThumb = '#C9CBD6'; CardBg = '#FFFFFF'; PillBg = '#ECEDF2'; DangerBg = '#FEE2E2'; DangerFg = '#B91C1C'; DangerBorder = '#FCA5A5'; AlertCritBg = '#FEE2E2'; AlertCritFg = '#991B1B'; AlertWarnBg = '#FEF3C7'; AlertWarnFg = '#92400E'; AlertOkBg = '#DCFCE7'; AlertOkFg = '#166534' } }
+    $t['Midnight'] = @{ He = 'חצות (כחול)'; En = 'Midnight blue'; IsLight = $false; Colors = @{ BgSidebar = '#070B16'; BgPrimary = '#0B1222'; BgHeader = '#0B1222'; BgSurface = '#111A2E'; BgSurfaceAlt = '#0E1628'; BgSurfaceHover = '#18243D'; BgInput = '#080E1C'; BgConsole = '#070B16'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1E2A44'; BorderStrong = '#2C3B5C'; AccentBrush = '#60A5FA'; AccentStrong = '#2563EB'; AccentHoverBrush = '#60A5FA'; AccentPressed = '#2563EB'; AccentSoft = '#2A60A5FA'; AccentOnText = '#F5F3FF'; TextPrimary = '#E6EDF8'; TextMuted = '#8796B0'; NavText = '#A6B3CA'; ScrollThumb = '#2C3B5C'; CardBg = '#0E1628'; PillBg = '#111A2E'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
+    $t['Nord'] = @{ He = 'נורד'; En = 'Nord'; IsLight = $false; Colors = @{ BgSidebar = '#242933'; BgPrimary = '#2E3440'; BgHeader = '#2E3440'; BgSurface = '#3B4252'; BgSurfaceAlt = '#353C4A'; BgSurfaceHover = '#434C5E'; BgInput = '#2A303C'; BgConsole = '#242933'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#434C5E'; BorderStrong = '#4C566A'; AccentBrush = '#88C0D0'; AccentStrong = '#5E81AC'; AccentHoverBrush = '#88C0D0'; AccentPressed = '#5E81AC'; AccentSoft = '#2A88C0D0'; AccentOnText = '#F5F3FF'; TextPrimary = '#ECEFF4'; TextMuted = '#9AA5B8'; NavText = '#C0C8D6'; ScrollThumb = '#4C566A'; CardBg = '#353C4A'; PillBg = '#3B4252'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
+    $t['Dracula'] = @{ He = 'דרקולה'; En = 'Dracula'; IsLight = $false; Colors = @{ BgSidebar = '#1E1F29'; BgPrimary = '#282A36'; BgHeader = '#282A36'; BgSurface = '#303241'; BgSurfaceAlt = '#2B2D3A'; BgSurfaceHover = '#3A3C4E'; BgInput = '#21222C'; BgConsole = '#1E1F29'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A3C4E'; BorderStrong = '#4D5066'; AccentBrush = '#FF79C6'; AccentStrong = '#BD93F9'; AccentHoverBrush = '#FF79C6'; AccentPressed = '#BD93F9'; AccentSoft = '#2AFF79C6'; AccentOnText = '#F5F3FF'; TextPrimary = '#F8F8F2'; TextMuted = '#9EA3C0'; NavText = '#C3C6DD'; ScrollThumb = '#4D5066'; CardBg = '#2B2D3A'; PillBg = '#303241'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
+    $t['Forest'] = @{ He = 'יער'; En = 'Forest'; IsLight = $false; Colors = @{ BgSidebar = '#08100C'; BgPrimary = '#0D1712'; BgHeader = '#0D1712'; BgSurface = '#13201A'; BgSurfaceAlt = '#101C16'; BgSurfaceHover = '#1B2C23'; BgInput = '#09120E'; BgConsole = '#08100C'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1F3328'; BorderStrong = '#2D4A3A'; AccentBrush = '#4ADE80'; AccentStrong = '#16A34A'; AccentHoverBrush = '#4ADE80'; AccentPressed = '#16A34A'; AccentSoft = '#2A4ADE80'; AccentOnText = '#F5F3FF'; TextPrimary = '#E7F3EC'; TextMuted = '#86A394'; NavText = '#A9C2B4'; ScrollThumb = '#2D4A3A'; CardBg = '#101C16'; PillBg = '#13201A'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
+    $t['Ocean'] = @{ He = 'אוקיינוס'; En = 'Ocean'; IsLight = $false; Colors = @{ BgSidebar = '#061214'; BgPrimary = '#0A1A1D'; BgHeader = '#0A1A1D'; BgSurface = '#0F2428'; BgSurfaceAlt = '#0C1F22'; BgSurfaceHover = '#163236'; BgInput = '#071518'; BgConsole = '#061214'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#1A3A3F'; BorderStrong = '#285357'; AccentBrush = '#2DD4BF'; AccentStrong = '#0D9488'; AccentHoverBrush = '#2DD4BF'; AccentPressed = '#0D9488'; AccentSoft = '#2A2DD4BF'; AccentOnText = '#F5F3FF'; TextPrimary = '#E3F4F3'; TextMuted = '#7FA5A6'; NavText = '#A3C3C3'; ScrollThumb = '#285357'; CardBg = '#0C1F22'; PillBg = '#0F2428'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
+    $t['Sunset'] = @{ He = 'שקיעה'; En = 'Sunset'; IsLight = $false; Colors = @{ BgSidebar = '#140B07'; BgPrimary = '#1C110B'; BgHeader = '#1C110B'; BgSurface = '#261811'; BgSurfaceAlt = '#22150E'; BgSurfaceHover = '#33211A'; BgInput = '#170D08'; BgConsole = '#140B07'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A2619'; BorderStrong = '#523625'; AccentBrush = '#FB923C'; AccentStrong = '#EA580C'; AccentHoverBrush = '#FB923C'; AccentPressed = '#EA580C'; AccentSoft = '#2AFB923C'; AccentOnText = '#F5F3FF'; TextPrimary = '#F8ECE4'; TextMuted = '#B09584'; NavText = '#CDB4A4'; ScrollThumb = '#523625'; CardBg = '#22150E'; PillBg = '#261811'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
+    $t['Rose'] = @{ He = 'ורד'; En = 'Rose'; IsLight = $false; Colors = @{ BgSidebar = '#14080D'; BgPrimary = '#1C0D14'; BgHeader = '#1C0D14'; BgSurface = '#26121C'; BgSurfaceAlt = '#211019'; BgSurfaceHover = '#341927'; BgInput = '#180A11'; BgConsole = '#14080D'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#3A1B2A'; BorderStrong = '#532740'; AccentBrush = '#F472B6'; AccentStrong = '#DB2777'; AccentHoverBrush = '#F472B6'; AccentPressed = '#DB2777'; AccentSoft = '#2AF472B6'; AccentOnText = '#F5F3FF'; TextPrimary = '#F9E8F0'; TextMuted = '#B08699'; NavText = '#CFA9BB'; ScrollThumb = '#532740'; CardBg = '#211019'; PillBg = '#26121C'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
+    $t['Paper'] = @{ He = 'נייר (בהיר חם)'; En = 'Paper (warm light)'; IsLight = $true; Colors = @{ BgSidebar = '#EFE9DD'; BgPrimary = '#FBF7EF'; BgHeader = '#FBF7EF'; BgSurface = '#FFFDF8'; BgSurfaceAlt = '#F6F0E4'; BgSurfaceHover = '#F1E7D3'; BgInput = '#FFFDF8'; BgConsole = '#F3ECDC'; BgConsoleInner = '#FFFDF8'; BorderBrushSubtle = '#E3D9C6'; BorderStrong = '#CDBFA6'; AccentBrush = '#B45309'; AccentStrong = '#B45309'; AccentHoverBrush = '#9A4507'; AccentPressed = '#7C3906'; AccentSoft = '#1FB45309'; AccentOnText = '#FFFFFF'; TextPrimary = '#2B2418'; TextMuted = '#6E6352'; NavText = '#4F4536'; ScrollThumb = '#CDBFA6'; CardBg = '#FFFDF8'; PillBg = '#EFE9DD'; DangerBg = '#FEE2E2'; DangerFg = '#B91C1C'; DangerBorder = '#FCA5A5'; AlertCritBg = '#FEE2E2'; AlertCritFg = '#991B1B'; AlertWarnBg = '#FEF3C7'; AlertWarnFg = '#92400E'; AlertOkBg = '#DCFCE7'; AlertOkFg = '#166534' } }
+    $t['Mint'] = @{ He = 'מנטה (בהיר)'; En = 'Mint (light)'; IsLight = $true; Colors = @{ BgSidebar = '#E3F1EC'; BgPrimary = '#F5FBF8'; BgHeader = '#F5FBF8'; BgSurface = '#FFFFFF'; BgSurfaceAlt = '#EEF7F3'; BgSurfaceHover = '#DDF1E8'; BgInput = '#FFFFFF'; BgConsole = '#E7F3EE'; BgConsoleInner = '#FFFFFF'; BorderBrushSubtle = '#D4E7DF'; BorderStrong = '#B5D3C6'; AccentBrush = '#0F766E'; AccentStrong = '#0F766E'; AccentHoverBrush = '#0B5F58'; AccentPressed = '#094B46'; AccentSoft = '#1F0F766E'; AccentOnText = '#FFFFFF'; TextPrimary = '#14231E'; TextMuted = '#55706A'; NavText = '#3E5751'; ScrollThumb = '#B5D3C6'; CardBg = '#FFFFFF'; PillBg = '#E3F1EC'; DangerBg = '#FEE2E2'; DangerFg = '#B91C1C'; DangerBorder = '#FCA5A5'; AlertCritBg = '#FEE2E2'; AlertCritFg = '#991B1B'; AlertWarnBg = '#FEF3C7'; AlertWarnFg = '#92400E'; AlertOkBg = '#DCFCE7'; AlertOkFg = '#166534' } }
+    $t['Contrast'] = @{ He = 'ניגודיות גבוהה'; En = 'High contrast'; IsLight = $false; Colors = @{ BgSidebar = '#000000'; BgPrimary = '#000000'; BgHeader = '#000000'; BgSurface = '#0A0A0A'; BgSurfaceAlt = '#050505'; BgSurfaceHover = '#1A1A1A'; BgInput = '#000000'; BgConsole = '#000000'; BgConsoleInner = '#07080C'; BorderBrushSubtle = '#FFFFFF'; BorderStrong = '#FFFFFF'; AccentBrush = '#FFD400'; AccentStrong = '#FFD400'; AccentHoverBrush = '#FFD400'; AccentPressed = '#FFD400'; AccentSoft = '#40FFD400'; AccentOnText = '#000000'; TextPrimary = '#FFFFFF'; TextMuted = '#E0E0E0'; NavText = '#FFFFFF'; ScrollThumb = '#FFFFFF'; CardBg = '#050505'; PillBg = '#0A0A0A'; DangerBg = '#3A1518'; DangerFg = '#FCA5A5'; DangerBorder = '#6B2228'; AlertCritBg = '#450A0A'; AlertCritFg = '#FCA5A5'; AlertWarnBg = '#451A03'; AlertWarnFg = '#FDE68A'; AlertOkBg = '#052E16'; AlertOkFg = '#86EFAC' } }
     return $t
 }
 
@@ -255,6 +255,15 @@ $script:MainWindowXaml = @'
         <SolidColorBrush x:Key="TextMuted" Color="#8A90A2"/>
         <SolidColorBrush x:Key="NavText" Color="#A9AEBD"/>
         <SolidColorBrush x:Key="ScrollThumb" Color="#3A3F4E"/>
+        <SolidColorBrush x:Key="DangerBg" Color="#3A1518"/>
+        <SolidColorBrush x:Key="DangerFg" Color="#FCA5A5"/>
+        <SolidColorBrush x:Key="DangerBorder" Color="#6B2228"/>
+        <SolidColorBrush x:Key="AlertCritBg" Color="#450A0A"/>
+        <SolidColorBrush x:Key="AlertCritFg" Color="#FCA5A5"/>
+        <SolidColorBrush x:Key="AlertWarnBg" Color="#451A03"/>
+        <SolidColorBrush x:Key="AlertWarnFg" Color="#FDE68A"/>
+        <SolidColorBrush x:Key="AlertOkBg" Color="#052E16"/>
+        <SolidColorBrush x:Key="AlertOkFg" Color="#86EFAC"/>
 
         <!-- ===== Buttons ===== -->
         <Style x:Key="FluentButton" TargetType="Button">
@@ -328,9 +337,9 @@ $script:MainWindowXaml = @'
         </Style>
 
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource FluentButton}">
-            <Setter Property="Background" Value="#3A1518"/>
-            <Setter Property="Foreground" Value="#FCA5A5"/>
-            <Setter Property="BorderBrush" Value="#6B2228"/>
+            <Setter Property="Background" Value="{DynamicResource DangerBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DangerFg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBorder}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -1982,16 +1991,16 @@ $script:MainWindowXaml = @'
                                         <Style TargetType="DataGridRow">
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Severity}" Value="CRITICAL">
-                                                    <Setter Property="Background" Value="#450A0A"/>
-                                                    <Setter Property="Foreground" Value="#FCA5A5"/>
+                                                    <Setter Property="Background" Value="{DynamicResource AlertCritBg}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource AlertCritFg}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Severity}" Value="WARN">
-                                                    <Setter Property="Background" Value="#451A03"/>
-                                                    <Setter Property="Foreground" Value="#FDE68A"/>
+                                                    <Setter Property="Background" Value="{DynamicResource AlertWarnBg}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource AlertWarnFg}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Severity}" Value="OK">
-                                                    <Setter Property="Background" Value="#052E16"/>
-                                                    <Setter Property="Foreground" Value="#86EFAC"/>
+                                                    <Setter Property="Background" Value="{DynamicResource AlertOkBg}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource AlertOkFg}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -2822,16 +2831,6 @@ $script:MainWindowXaml = @'
 
         <!-- LIVE CONSOLE / LOG PANEL -->
         <Border Grid.Row="2" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Margin="18,2,18,16" Padding="14,12">
-            <Border.Resources>
-                <SolidColorBrush x:Key="TextMuted" Color="#8A90A2"/>
-                <SolidColorBrush x:Key="TextPrimary" Color="#ECEEF4"/>
-                <SolidColorBrush x:Key="AccentBrush" Color="#A99CFF"/>
-                <SolidColorBrush x:Key="AccentSoft" Color="#2A9D8CFF"/>
-                <SolidColorBrush x:Key="BgSurfaceHover" Color="#20242F"/>
-                <SolidColorBrush x:Key="BorderBrushSubtle" Color="#262A36"/>
-                <SolidColorBrush x:Key="BgSurface" Color="#181B23"/>
-                <SolidColorBrush x:Key="BgConsoleInner" Color="#07080C"/>
-            </Border.Resources>
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -2841,7 +2840,7 @@ $script:MainWindowXaml = @'
                 </Grid.RowDefinitions>
 
                 <!-- Friendly task card: what is happening now, in plain words, with a big progress bar -->
-                <Border x:Name="TaskCard" Grid.Row="1" Background="#13121C" BorderBrush="#2C2946" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8" Visibility="Collapsed">
+                <Border x:Name="TaskCard" Grid.Row="1" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8" Visibility="Collapsed">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -2854,7 +2853,7 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock x:Name="TxtTaskStep" Text="" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-                        <TextBlock x:Name="TxtTaskTitle" Grid.Row="1" Text="" FontSize="16" FontWeight="Bold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                        <TextBlock x:Name="TxtTaskTitle" Grid.Row="1" Text="" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                         <TextBlock x:Name="TxtTaskPct" FlowDirection="LeftToRight" Grid.Column="1" Grid.RowSpan="2" Text="" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="16,0,0,0"/>
                         <ProgressBar x:Name="TaskBigProgress" Grid.Row="2" Grid.ColumnSpan="2" Height="14" Minimum="0" Maximum="100" Value="0" Margin="0,8,0,6"
                                      Background="{DynamicResource BgSurface}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/>
@@ -2865,7 +2864,7 @@ $script:MainWindowXaml = @'
                 <Grid Grid.Row="0" Margin="0,0,0,6">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="TxtLogHeader" Text="Live Execution Console" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="TxtTaskTimer" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#4ADE80" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtTaskTimer" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#16A34A" Margin="10,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="BtnCopyLog" Style="{StaticResource MiniIconButton}" Content="Copy Log" FontFamily="Segoe UI" FontSize="11.5" Padding="8,3" Margin="0,0,4,0"/>
@@ -2875,7 +2874,7 @@ $script:MainWindowXaml = @'
                 </Grid>
 
                 <RichTextBox x:Name="TxtConsole" Grid.Row="2" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
-                             Background="#07080C" Foreground="#E2E8F0" BorderBrush="{DynamicResource BgSurface}" BorderThickness="1"
+                             Background="{DynamicResource BgConsoleInner}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
                              FontFamily="Consolas" FontSize="13" Padding="8" FlowDirection="LeftToRight">
                     <FlowDocument LineHeight="18"/>
                 </RichTextBox>
@@ -3002,11 +3001,10 @@ function Start-TechFlexGui {
         $window.Dispatcher.Invoke([action]{
             $ts = (Get-Date).ToString('HH:mm:ss')
             if ($Level -eq 'ERROR') { $Level = 'ERR' }
-            $color = switch ($Level) {
-                'OK'   { '#4ADE80' }
-                'WARN' { '#FBBF24' }
-                'ERR'  { '#F87171' }
-                default { '#CBD5E1' }
+            $color = if ($state.ThemeIsLight) {
+                switch ($Level) { 'OK' { '#15803D' } 'WARN' { '#B45309' } 'ERR' { '#DC2626' } default { '#334155' } }
+            } else {
+                switch ($Level) { 'OK' { '#4ADE80' } 'WARN' { '#FBBF24' } 'ERR' { '#F87171' } default { '#CBD5E1' } }
             }
             $p = [System.Windows.Documents.Paragraph]::new()
             $p.Margin = [System.Windows.Thickness]::new(0, 1, 0, 1)
@@ -3050,6 +3048,21 @@ function Start-TechFlexGui {
     $refreshSysInfo = {
         & $applySysInfo (Get-SystemDashboardInfo -ForceOffline:$state.ForceOffline) @(Get-ActiveAdaptersSummary)
     }
+    $setNetworkBadge = {
+        $light = [bool]$state.ThemeIsLight
+        $bg, $bd, $fg = if ($state.ForceOffline) {
+            if ($light) { '#FEF3C7', '#F59E0B', '#92400E' } else { '#78350F', '#F59E0B', '#FDE68A' }
+        } elseif ($state.IsOnline) {
+            if ($light) { '#DCFCE7', '#22C55E', '#166534' } else { '#064E3B', '#22C55E', '#DCFCE7' }
+        } else {
+            if ($light) { '#FEE2E2', '#EF4444', '#991B1B' } else { '#7F1D1D', '#EF4444', '#FECACA' }
+        }
+        $bc2 = [System.Windows.Media.BrushConverter]::new()
+        $controls.BadgeNetwork.Background = $bc2.ConvertFromString($bg)
+        $controls.BadgeNetwork.BorderBrush = $bc2.ConvertFromString($bd)
+        $controls.DotNetwork.Fill = $bc2.ConvertFromString($bd)
+        $controls.TxtNetworkBadge.Foreground = $bc2.ConvertFromString($fg)
+    }
     $applySysInfo = {
         param($info, $adapters)
         $state.IsOnline = $info.IsOnline
@@ -3063,24 +3076,8 @@ function Start-TechFlexGui {
         $s = $state.Strings
         if ($s) {
             $controls.TxtAdminBadge.Text = if ($info.IsAdmin) { $s.AdminBadge } else { $s.NonAdminBadge }
-            if ($state.ForceOffline) {
-                $controls.TxtNetworkBadge.Text = $s.StatusForceOffline
-                $controls.BadgeNetwork.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#78350F')
-                $controls.BadgeNetwork.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F59E0B')
-                $controls.DotNetwork.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F59E0B')
-            }
-            elseif ($info.IsOnline) {
-                $controls.TxtNetworkBadge.Text = $s.StatusOnline
-                $controls.BadgeNetwork.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#064E3B')
-                $controls.BadgeNetwork.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#22C55E')
-                $controls.DotNetwork.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#22C55E')
-            }
-            else {
-                $controls.TxtNetworkBadge.Text = $s.StatusOffline
-                $controls.BadgeNetwork.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#7F1D1D')
-                $controls.BadgeNetwork.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#EF4444')
-                $controls.DotNetwork.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#EF4444')
-            }
+            $controls.TxtNetworkBadge.Text = if ($state.ForceOffline) { $s.StatusForceOffline } elseif ($info.IsOnline) { $s.StatusOnline } else { $s.StatusOffline }
+            & $setNetworkBadge
         }
 
         $controls.GridAdapters.ItemsSource = @($adapters)
@@ -3292,6 +3289,9 @@ function Start-TechFlexGui {
         & $buildAppCards
         & $setNavHighlight $state.ActivePage
         if ($state.ActivePage -eq 12) { & $refreshToolbox }
+        if ($setNetworkBadge) { & $setNetworkBadge }
+        if ($refreshCmdGrid) { & $refreshCmdGrid }
+        if ($proRefresh) { & $proRefresh }
         $window.UpdateLayout()
     }
 
@@ -3663,9 +3663,12 @@ function Start-TechFlexGui {
 
     # Async Runspace executor so UI never freezes
     # Applies what the running task queued (log lines, stage, progress). Runs on the window's own thread.
-    $taskLogBrushes = @{}
+    $taskLogBrushes = @{ Dark = @{}; Light = @{} }
     foreach ($k in @{ OK = '#4ADE80'; WARN = '#FBBF24'; ERR = '#F87171'; INFO = '#C3C7D4' }.GetEnumerator()) {
-        $b = [System.Windows.Media.BrushConverter]::new().ConvertFromString($k.Value); $b.Freeze(); $taskLogBrushes[$k.Key] = $b
+        $b = [System.Windows.Media.BrushConverter]::new().ConvertFromString($k.Value); $b.Freeze(); $taskLogBrushes.Dark[$k.Key] = $b
+    }
+    foreach ($k in @{ OK = '#15803D'; WARN = '#B45309'; ERR = '#DC2626'; INFO = '#334155' }.GetEnumerator()) {
+        $b = [System.Windows.Media.BrushConverter]::new().ConvertFromString($k.Value); $b.Freeze(); $taskLogBrushes.Light[$k.Key] = $b
     }
     $drainTaskUi = {
         $qu = $state.TaskUi
@@ -3675,7 +3678,8 @@ function Start-TechFlexGui {
             switch ($it.K) {
                 'log' {
                     $lvl = $it.Lvl
-                    $brush = if ($taskLogBrushes.ContainsKey($lvl)) { $taskLogBrushes[$lvl] } else { $taskLogBrushes['INFO'] }
+                    $brushSet = if ($state.ThemeIsLight) { $taskLogBrushes.Light } else { $taskLogBrushes.Dark }
+                    $brush = if ($brushSet.ContainsKey($lvl)) { $brushSet[$lvl] } else { $brushSet['INFO'] }
                     $p = [System.Windows.Documents.Paragraph]::new()
                     $p.Margin = [System.Windows.Thickness]::new(0, 1, 0, 1)
                     $r1 = [System.Windows.Documents.Run]::new("[$($it.Ts)][$lvl] "); $r1.Foreground = $brush; $r1.FontWeight = 'Bold'
@@ -3728,11 +3732,11 @@ function Start-TechFlexGui {
             $controls.TxtTaskDetail.FlowDirection = 'LeftToRight'
             $controls.TxtTaskDetail.Text = [string]$state.TaskLastError
             $controls.TaskBigProgress.Value = 0
-            $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#7F1D1D')
+            $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#DC2626')
         } else {
             $controls.TxtTaskTitle.Text = $state.Strings.TaskDone
             $controls.TaskBigProgress.Value = 100
-            $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#166534')
+            $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#16A34A')
         }
     }
 
@@ -3756,7 +3760,7 @@ function Start-TechFlexGui {
         $state.ProgLastPost = [datetime]::MinValue
         $controls.TaskCard.Visibility = 'Visible'
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow.Height.Value -lt 250) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new(250) }
-        $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#2C2946')
+        $controls.TaskCard.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString($state.Palette.BorderStrong)
         $controls.TxtTaskStep.Text = ''
         $controls.TxtTaskTitle.Text = $state.Strings.TaskWorking
         $controls.TxtTaskPct.Text = ''
@@ -4210,7 +4214,7 @@ function Start-TechFlexGui {
             $metaPanel.VerticalAlignment = 'Center'
             $badge = [System.Windows.Controls.Border]::new()
             $isPs = ($item.Type -eq 'PowerShell')
-            $badge.Background = $bc.ConvertFromString($(if ($isPs) { '#0C4A6E' } else { '#451A03' }))
+            $badge.Background = $bc.ConvertFromString($(if ($state.ThemeIsLight) { if ($isPs) { '#E0F2FE' } else { '#FEF3C7' } } elseif ($isPs) { '#0C4A6E' } else { '#451A03' }))
             $badge.CornerRadius = [System.Windows.CornerRadius]::new(4)
             $badge.Padding = [System.Windows.Thickness]::new(6, 2, 6, 2)
             $badge.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0)
@@ -4218,7 +4222,7 @@ function Start-TechFlexGui {
             $bTxt.Text = if ($isPs) { 'PS' } else { 'CMD' }
             $bTxt.FontSize = 10
             $bTxt.FontWeight = 'Bold'
-            $bTxt.Foreground = $bc.ConvertFromString($(if ($isPs) { '#38BDF8' } else { '#FBBF24' }))
+            $bTxt.Foreground = $bc.ConvertFromString($(if ($state.ThemeIsLight) { if ($isPs) { '#0369A1' } else { '#92400E' } } elseif ($isPs) { '#38BDF8' } else { '#FBBF24' }))
             $badge.Child = $bTxt
 
             $catTxt = [System.Windows.Controls.TextBlock]::new()
@@ -4361,8 +4365,10 @@ function Start-TechFlexGui {
         $wSurf = $state.Palette.BgSurface
         $wTxt = $state.Palette.TextPrimary
         $wBrd = $state.Palette.BorderBrushSubtle
-        $badgeBg = if ($ShellType -eq 'PowerShell') { '#0C4A6E' } else { '#451A03' }
-        $badgeFg = if ($ShellType -eq 'PowerShell') { '#38BDF8' } else { '#FBBF24' }
+        $badgeBg = if ($isLight) { if ($ShellType -eq 'PowerShell') { '#E0F2FE' } else { '#FEF3C7' } } elseif ($ShellType -eq 'PowerShell') { '#0C4A6E' } else { '#451A03' }
+        $badgeFg = if ($isLight) { if ($ShellType -eq 'PowerShell') { '#0369A1' } else { '#92400E' } } elseif ($ShellType -eq 'PowerShell') { '#38BDF8' } else { '#FBBF24' }
+        $wConsole = $state.Palette.BgConsoleInner
+        $popStatusFg = if ($isLight) { '#0369A1' } else { '#38BDF8' }
         $escCmd = [System.Security.SecurityElement]::Escape($CommandText)
 
         $popXaml = @"
@@ -4387,7 +4393,7 @@ function Start-TechFlexGui {
                     <TextBlock Text="$ShellType" FontWeight="Bold" FontSize="11.5" Foreground="$badgeFg"/>
                 </Border>
                 <TextBlock Grid.Column="1" Text="$escCmd" FontFamily="Consolas" FontSize="13.5" FontWeight="Bold" Foreground="$wTxt" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="PopStatus" Grid.Column="2" Text="Running..." FontSize="12" Foreground="#38BDF8" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                <TextBlock x:Name="PopStatus" Grid.Column="2" Text="Running..." FontSize="12" Foreground="$popStatusFg" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
             </Grid>
         </Border>
         <Grid Grid.Row="1" Margin="0,0,0,8">
@@ -4407,7 +4413,7 @@ function Start-TechFlexGui {
         </Grid>
         <TextBox x:Name="PopOut" Grid.Row="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                 FontFamily="Consolas" FontSize="12.5" Background="#07080C" Foreground="#E2E8F0"
+                 FontFamily="Consolas" FontSize="12.5" Background="$wConsole" Foreground="$wTxt"
                  BorderBrush="$wBrd" BorderThickness="1" Padding="10"/>
     </Grid>
 </Window>
@@ -4513,7 +4519,7 @@ function Start-TechFlexGui {
             elseif ($popState.Done) {
                 $popTimer.Stop()
                 $pStatus.Text = 'Completed'
-                $pStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#4ADE80')
+                $pStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($(if ($state.ThemeIsLight) { '#15803D' } else { '#4ADE80' }))
             }
         }.GetNewClosure())
         $popTimer.Start()
@@ -6246,7 +6252,7 @@ function Start-TechFlexGui {
             $pill.FontWeight = if ($isAct) { 'Bold' } else { 'SemiBold' }
             $pill.Foreground = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentOnText } else { $state.Palette.NavText }))
             $pill.Background = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentStrong } else { $state.Palette.PillBg }))
-            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentStrong } elseif ($catColors.ContainsKey($c.Id)) { $catColors[$c.Id] } else { '#262A36' }))
+            $pill.BorderBrush = $bc.ConvertFromString($(if ($isAct) { $state.Palette.AccentStrong } elseif ($catColors.ContainsKey($c.Id)) { $catColors[$c.Id] } else { $state.Palette.BorderBrushSubtle }))
             $pill.BorderThickness = [System.Windows.Thickness]::new(1)
             $pill.Cursor = [System.Windows.Input.Cursors]::Hand
             $pill.Tag = $c.Id
@@ -6302,7 +6308,7 @@ function Start-TechFlexGui {
             if ($it.Confirm) {
                 $warn = [System.Windows.Controls.TextBlock]::new()
                 $warn.Text = $state.Strings.ToolboxNeedsConfirm
-                $warn.FontSize = 10; $warn.FontWeight = 'SemiBold'; $warn.Foreground = $bc.ConvertFromString('#FBBF24'); $warn.Margin = [System.Windows.Thickness]::new(0, 3, 0, 0)
+                $warn.FontSize = 10; $warn.FontWeight = 'SemiBold'; $warn.Foreground = $bc.ConvertFromString($(if ($light) { '#B45309' } else { '#FBBF24' })); $warn.Margin = [System.Windows.Thickness]::new(0, 3, 0, 0)
                 $sp.Children.Add($warn) | Out-Null
             }
             $g.Children.Add($stripe) | Out-Null
@@ -6707,9 +6713,17 @@ function Start-TechFlexGui {
         $list = @(Find-TfxPro -Query $q | Where-Object { (-not $cat -or $_.Cat -eq $cat) -and (-not $cats -or $cats.Count -eq 0 -or $_.Cat -in $cats) })
         $bc = [System.Windows.Media.BrushConverter]::new()
         # Brushes and names made once, not three brushes and a bidi pass per row (582 rows).
-        $modeBrush = @{ change = $bc.ConvertFromString('#7C2D12'); launch = $bc.ConvertFromString('#1E3A8A'); read = $bc.ConvertFromString('#14532D') }
-        $badgeFg = $bc.ConvertFromString('#F8FAFC')
-        foreach ($b in @($modeBrush.Values) + $badgeFg) { $b.Freeze() }
+        $modeBrush = if ($state.ThemeIsLight) {
+            @{ change = $bc.ConvertFromString('#FFEDD5'); launch = $bc.ConvertFromString('#DBEAFE'); read = $bc.ConvertFromString('#DCFCE7') }
+        } else {
+            @{ change = $bc.ConvertFromString('#7C2D12'); launch = $bc.ConvertFromString('#1E3A8A'); read = $bc.ConvertFromString('#14532D') }
+        }
+        $modeFg = if ($state.ThemeIsLight) {
+            @{ change = $bc.ConvertFromString('#9A3412'); launch = $bc.ConvertFromString('#1E40AF'); read = $bc.ConvertFromString('#166534') }
+        } else {
+            @{ change = $bc.ConvertFromString('#F8FAFC'); launch = $bc.ConvertFromString('#F8FAFC'); read = $bc.ConvertFromString('#F8FAFC') }
+        }
+        foreach ($b in @($modeBrush.Values) + @($modeFg.Values)) { $b.Freeze() }
         if (-not $state.Pro.NameCache -or $state.Pro.NameCacheLang -ne $state.Lang) { $state.Pro.NameCache = @{}; $state.Pro.NameCacheLang = $state.Lang }
         $nameCache = $state.Pro.NameCache
         $controls.LstPro.Items.Clear()
@@ -6717,7 +6731,7 @@ function Start-TechFlexGui {
             $row = [System.Windows.Controls.StackPanel]::new(); $row.Orientation = 'Horizontal'
             $badge = [System.Windows.Controls.Border]::new(); $badge.CornerRadius = [System.Windows.CornerRadius]::new(4); $badge.Padding = [System.Windows.Thickness]::new(5, 0, 5, 0); $badge.Margin = [System.Windows.Thickness]::new(0, 2, 8, 2); $badge.MinWidth = 54
             $badge.Background = $(if ($f.Mode -eq 'change') { $modeBrush.change } elseif ($f.Mode -eq 'launch') { $modeBrush.launch } else { $modeBrush.read })
-            $bt = [System.Windows.Controls.TextBlock]::new(); $bt.FontSize = 10; $bt.FontWeight = 'SemiBold'; $bt.Foreground = $badgeFg; $bt.HorizontalAlignment = 'Center'
+            $bt = [System.Windows.Controls.TextBlock]::new(); $bt.FontSize = 10; $bt.FontWeight = 'SemiBold'; $bt.Foreground = $(if ($f.Mode -eq 'change') { $modeFg.change } elseif ($f.Mode -eq 'launch') { $modeFg.launch } else { $modeFg.read }); $bt.HorizontalAlignment = 'Center'
             $bt.Text = switch ($f.Mode) { 'change' { $s.ProModeChange } 'launch' { $s.ProModeLaunch } default { $s.ProModeRead } }
             $badge.Child = $bt
             $tx = [System.Windows.Controls.TextBlock]::new(); $nm = $nameCache[$f.Id]; if ($null -eq $nm) { $nm = & $proName $f; $nameCache[$f.Id] = $nm }

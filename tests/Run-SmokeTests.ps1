@@ -224,6 +224,19 @@ Assert-True ((Get-TechFlexCommandIcon -Command 'netsh advfirewall show allprofil
 Assert-True ((Get-TechFlexCommandIcon -Command 'Get-Process' -Category 'All PowerShell commands' -Type 'PowerShell').Icon -eq '⚙️') 'CmdHub icons: process command gets the gear'
 Assert-True ((Get-TechFlexCommandIcon -Command 'Remove-Item' -Category 'All PowerShell commands' -Type 'PowerShell').Icon -eq '🗑️') 'CmdHub icons: Remove verb gets the trash can'
 
+# Light themes fully light (v1.14.3): console surfaces light, no dark console overrides
+$mainText = Get-Content -LiteralPath (Join-Path $root 'TechFlex-Toolkit.ps1') -Raw
+foreach ($themeName in 'Light', 'Paper', 'Mint') {
+    $themeLine = ($mainText -split "`n" | Where-Object { $_ -match "\`$t\['$themeName'\]" } | Select-Object -First 1)
+    foreach ($key in 'BgConsole', 'BgConsoleInner', 'DangerBg', 'AlertCritBg', 'AlertWarnBg', 'AlertOkBg') {
+        $hex = if ($themeLine -match "$key = '#([0-9A-Fa-f]{6})'") { $Matches[1] } else { '' }
+        $lum = if ($hex) { ([Convert]::ToInt32($hex.Substring(0,2),16) + [Convert]::ToInt32($hex.Substring(2,2),16) + [Convert]::ToInt32($hex.Substring(4,2),16)) / 3 } else { 0 }
+        Assert-True ($lum -gt 200) "Light theme $themeName`: $key is light ($hex)"
+    }
+}
+Assert-True ($mainText -notmatch 'Background="#07080C" Foreground="#E2E8F0"') 'Console: no hardcoded dark output surface'
+Assert-True ($mainText -match 'Background="\{DynamicResource BgConsoleInner\}"') 'Console: output uses themed BgConsoleInner'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }
