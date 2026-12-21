@@ -2923,7 +2923,7 @@ function Start-TechFlexGui {
         'PageRemote', 'TxtRemoteHeader', 'TxtRemoteSubheader', 'LblRemoteMyId', 'ValRemoteMyId', 'BtnRemoteCopyId', 'TxtRemoteConnectId', 'BtnRemoteConnect', 'RemoteHome', 'RemoteSession', 'TxtRemoteThisPc', 'PillRemoteStatus', 'DotRemoteStatus', 'TxtRemoteStatus', 'TxtRemoteCopyId', 'TxtRemoteAlias', 'TxtRemoteVersion', 'TxtRemoteShareHint', 'BannerRemoteIncoming', 'TxtRemoteIncoming', 'TxtRemoteUaTitle', 'TxtRemoteUaHint', 'PwdRemoteUa', 'HintRemoteUa', 'PwdRemoteUa2', 'HintRemoteUa2', 'BtnRemoteUaSet', 'TxtRemoteUaSet', 'BtnRemoteOpenAnyDesk', 'BtnRemoteSettings', 'TxtRemoteConnectTitle', 'TxtRemoteConnectSub', 'HintRemoteConnectId', 'PwdRemoteConnect', 'HintRemoteConnectPwd', 'TxtRemoteConnect', 'BtnRemoteFileTransfer', 'TxtRemoteFileTransfer', 'ChkRemoteAutoFull', 'TxtRemoteConnectStatus', 'TxtRemoteRecentTitle', 'BtnRemoteRecentRefresh', 'LstRemoteRecent', 'TxtRemoteRecentEmpty', 'DotRemoteSession', 'TxtRemoteSessionTitle', 'TxtRemoteSessionSub', 'BtnRemoteEnd', 'TxtRemoteEnd', 'BtnRemotePopOut', 'BtnRemoteQuickAssist', 'BtnRemoteMstsc', 'BtnRemoteRdpOn', 'BtnRemoteRdpOff', 'BorderRemoteHost', 'TxtRemotePlaceholder',
         'NavBtnPiAgent', 'TxtNavPiAgent', 'PagePiAgent', 'TxtPiHeader', 'TxtPiSubheader', 'LblPiProvider', 'CmbPiProvider', 'LblPiModel', 'TxtPiModel', 'CmbPiModels', 'BtnPiLoadModels', 'BtnPiRedetect', 'PanelPiKey', 'LblPiKey', 'TxtPiKey', 'ChkPiRemember', 'BtnPiSaveKey', 'BtnPiGetKey', 'TxtPiDetect', 'TxtPiChat', 'TxtPiPrompt', 'BtnPiSend', 'BtnPiTerminal', 'BtnPiCopy', 'BtnPiClear',
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
-        'MainTabs', 'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
         'TxtDrvHeader', 'TxtDrvSubheader', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
@@ -3154,6 +3154,7 @@ function Start-TechFlexGui {
         $txtMut = $state.Palette.TextMuted
 
         foreach ($app in (Get-TechFlexAppCatalog)) {
+            if ($app.Category -like 'Oss*') { continue }   # OSS tools live in their own side menu, not the Freeware panel
             if ($filter -and ($app.Name.ToLowerInvariant() -notlike "*$filter*") -and ($app.WingetId.ToLowerInvariant() -notlike "*$filter*")) {
                 continue
             }

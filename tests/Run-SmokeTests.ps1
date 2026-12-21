@@ -203,6 +203,18 @@ $red = ConvertTo-TfxRedacted 'mail a@b.com ip 10.1.2.3 mac 00-11-22-33-44-55'
 Assert-True ($red -notmatch 'a@b\.com|10\.1\.2\.3|00-11-22') 'Pro: redaction hides email, IP and MAC'
 Assert-True ((@(Get-PiAgentCheckRequest -Text 'RUN: sto-bloat, sec-wifi-key') -join ',') -eq 'sto-bloat') 'Pi Agent: Pro read tools allowed, sensitive tools refused'
 
+# Button audit fixes (v1.14.1): OPENS wired, CmdHub dedupe/Opens, anchored offline patterns
+. (Join-Path $root 'modules\toolbox.ps1')
+$tb = @(Get-TechFlexToolboxCatalog)
+foreach ($n in 'TailRemote', 'CyberChef', 'Sniffnet', 'ServiWin', 'AD Explorer', 'Policy Analyzer') {
+    Assert-True (@($tb | Where-Object { $_.En -eq $n -and $_.Cat -eq 'opens' }).Count -eq 1) "Toolbox OPENS card wired: $n"
+}
+$cmdAll = @(Get-TechFlexCommandCatalog -IncludeInstalled)
+Assert-True (@($cmdAll.Command | Group-Object | Where-Object { $_.Count -gt 1 }).Count -eq 0) 'CmdHub: no duplicate commands (core/TSV/installed)'
+Assert-True (@($cmdAll | Where-Object { $_.Command -match '^\S+\.(msc|cpl)$' -and -not $_.Opens }).Count -eq 0) 'CmdHub: .msc/.cpl launchers are marked Opens'
+$shortPats = @(Get-TechFlexAppCatalog | Where-Object { $_.FilePattern -match '^\*[A-Za-z]{1,3}\*$' })
+Assert-True ($shortPats.Count -eq 0) 'Apps: no overly broad 1-3 letter offline FilePattern'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

@@ -430,15 +430,15 @@ function Set-RustDeskPermanentPassword {
 
 # ----- one entry point per action, for either tool -----
 function Get-RemoteToolExe { param([ValidateSet('anydesk', 'rustdesk')][string]$Tool) if ($Tool -eq 'rustdesk') { Get-RustDeskExe } else { Get-AnyDeskExe } }
-function Get-RemoteToolInfo { param([string]$Tool) if ($Tool -eq 'rustdesk') { Get-RustDeskInfo } else { Get-AnyDeskInfo } }
-function Get-RemoteToolRecent { param([string]$Tool, [int]$Max = 40) if ($Tool -eq 'rustdesk') { @(Get-RustDeskRecentConnections -Max $Max) } else { @(Get-AnyDeskRecentConnections -Max $Max) } }
-function Get-RemoteToolProcessName { param([string]$Tool) if ($Tool -eq 'rustdesk') { 'rustdesk' } else { 'AnyDesk' } }
+function Get-RemoteToolInfo { param([ValidateSet('anydesk', 'rustdesk')][string]$Tool) if ($Tool -eq 'rustdesk') { Get-RustDeskInfo } else { Get-AnyDeskInfo } }
+function Get-RemoteToolRecent { param([ValidateSet('anydesk', 'rustdesk')][string]$Tool, [int]$Max = 40) if ($Tool -eq 'rustdesk') { @(Get-RustDeskRecentConnections -Max $Max) } else { @(Get-AnyDeskRecentConnections -Max $Max) } }
+function Get-RemoteToolProcessName { param([ValidateSet('anydesk', 'rustdesk')][string]$Tool) if ($Tool -eq 'rustdesk') { 'rustdesk' } else { 'AnyDesk' } }
 
 function Stop-RemoteToolProcesses {
     # When TechFlex closes: stop the tool's windows TechFlex opened (session windows and the main window started
     # since Since). Background parts that serve incoming
     # connections (--service, --control, --backend, --server, --tray, --cm) and anything older are left alone.
-    param([string]$Tool, [datetime]$Since)
+    param([ValidateSet('anydesk', 'rustdesk')][string]$Tool, [datetime]$Since)
     $name = Get-RemoteToolProcessName -Tool $Tool
     $mySession = (Get-Process -Id $PID).SessionId
     $keep = '--(service|control|backend|server|tray|cm|install)\b'

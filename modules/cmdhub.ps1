@@ -189,10 +189,10 @@ function Get-TechFlexCommandCatalog {
             $p = $line -split "`t"
             if ($p.Count -lt 4 -or -not $p[2] -or $seen.ContainsKey($p[2])) { continue }
             $seen[$p[2]] = 1
-            $out.Add([PSCustomObject]@{ Category = $p[0]; Type = $p[1]; Command = $p[2]; Description = $p[3] })
+            $out.Add([PSCustomObject]@{ Category = $p[0]; Type = $p[1]; Command = $p[2]; Description = $p[3]; HelpOnly = $false; Opens = [bool]($p[2] -match '^\S+\.(msc|cpl)$') })
         }
     }
-    if ($IncludeInstalled) { foreach ($c in (Get-TechFlexInstalledCommands)) { $out.Add($c) } }
+    if ($IncludeInstalled) { foreach ($c in (Get-TechFlexInstalledCommands)) { if (-not $seen.ContainsKey($c.Command)) { $seen[$c.Command] = 1; $out.Add($c) } } }
     return $out.ToArray()
 }
 

@@ -262,7 +262,8 @@ function Get-TechFlexToolboxCategories {
         [PSCustomObject]@{ Id = 'diag';   En = 'System Info';        He = 'מידע מערכת' },
         [PSCustomObject]@{ Id = 'hw';     En = 'Hardware Tests';     He = 'בדיקות חומרה' },
         [PSCustomObject]@{ Id = 'feat';   En = 'Windows Features';   He = 'תכונות Windows' },
-        [PSCustomObject]@{ Id = 'cpl';    En = 'Classic Panels';     He = 'לוחות בקרה' }
+        [PSCustomObject]@{ Id = 'cpl';    En = 'Classic Panels';     He = 'לוחות בקרה' },
+        [PSCustomObject]@{ Id = 'opens';  En = 'External Tools (OPENS)'; He = 'כלים חיצוניים' }
     )
 }
 
@@ -373,5 +374,12 @@ function Get-TechFlexToolboxCatalog {
     $i += New-ToolboxItem cpl 'Optional Features' 'תכונות Windows' 'optionalfeatures.exe' 'optionalfeatures.exe' { Start-Process 'optionalfeatures.exe' } -Kind Ui
     $i += New-ToolboxItem cpl 'Startup Apps' 'אפליקציות הפעלה' 'Settings > Startup apps' 'הגדרות > אפליקציות הפעלה' { Start-Process 'ms-settings:startupapps' } -Kind Ui
     $i += New-ToolboxItem cpl 'God Mode Folder' 'תיקיית God Mode' 'All 200+ settings in one folder on the Desktop' 'כל ההגדרות בתיקייה אחת על שולחן העבודה' { New-GodModeFolder } -Kind Ui
+    # ---------------- External tools (OPENS: official page / installed app only) ----------------
+    $i += New-ToolboxItem opens 'TailRemote' 'TailRemote' 'Remote host over Tailscale/LAN (opens installed app or official releases)' 'שליטה מרחוק דרך Tailscale/LAN' { Open-TailRemote | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'CyberChef' 'CyberChef' 'Encode, decode and analyze data in the browser (official site)' 'קידוד, פענוח וניתוח נתונים בדפדפן' { Open-CyberChef | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Sniffnet' 'Sniffnet' 'Network traffic monitor (official releases)' 'ניטור תעבורת רשת' { Open-Sniffnet | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'ServiWin' 'ServiWin' 'NirSoft services/drivers manager (official page)' 'מנהל שירותים ודרייברים של NirSoft' { Open-ServiWin | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'AD Explorer' 'AD Explorer' 'Sysinternals Active Directory explorer (official page)' 'סייר Active Directory של Sysinternals' { Open-ADExplorer | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Policy Analyzer' 'Policy Analyzer' 'Microsoft Group Policy analyzer (official download)' 'מנתח מדיניות קבוצתית של Microsoft' { Open-PolicyAnalyzer | Out-Null } -Kind Ui
     return $i
 }

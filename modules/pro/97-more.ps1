@@ -20,12 +20,12 @@ public static int Store(string key, string value) {
 }
 '@
 function Set-TfxLsaSecret {
-    param([string]$Key, [string]$Value)
+    param([string]$Key, $Value)   # untyped: $null must reach C# to delete the secret
     if (-not ('Tfx.Lsa' -as [type])) { Add-Type -Namespace Tfx -Name Lsa -MemberDefinition $tfxLsaType }
     [Tfx.Lsa]::Store($Key, $Value)
 }
 
-Add-TfxPro -Id 'sys-autologon' -Cat 'system' -Mode change -Refs '451' -Params @('User', 'Password', 'Domain') -En 'Auto-logon for kiosk / lab PCs (password kept as an LSA secret, not in the registry)' -He 'כניסה אוטומטית לקיוסק או מחשב מעבדה (הסיסמה נשמרת כסוד LSA, לא ברג''יסטרי)' -Plan 'Winlogon: AutoAdminLogon=1, DefaultUserName, DefaultDomainName; password stored with LsaStorePrivateData("DefaultPassword"); any plain-text DefaultPassword value is removed' -Run {
+Add-TfxPro -Id 'sys-autologon' -Cat 'system' -Mode change -Refs '451' -Params @('User', 'Password', 'Domain') -Sensitive -En 'Auto-logon for kiosk / lab PCs (password kept as an LSA secret, not in the registry)' -He 'כניסה אוטומטית לקיוסק או מחשב מעבדה (הסיסמה נשמרת כסוד LSA, לא ברג''יסטרי)' -Plan 'Winlogon: AutoAdminLogon=1, DefaultUserName, DefaultDomainName; password stored with LsaStorePrivateData("DefaultPassword"); any plain-text DefaultPassword value is removed' -Run {
     param($a)
     if (-not $a.User) { 'Give User (and Password).'; return }
     $w = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'

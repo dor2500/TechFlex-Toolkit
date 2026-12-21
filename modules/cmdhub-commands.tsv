@@ -202,7 +202,6 @@ Processes & Services	PowerShell	Get-ScheduledTask | Where-Object { $_.State -ne 
 Processes & Services	PowerShell	Get-CimInstance Win32_StartupCommand | Format-Table Name,Command,Location -Wrap	Startup programs
 Processes & Services	PowerShell	Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Run, HKCU:\Software\Microsoft\Windows\CurrentVersion\Run	Run keys (startup programs)
 Users & Accounts	CMD	net user %USERNAME%	Details of the current user
-Users & Accounts	CMD	net localgroup administrators	Members of Administrators
 Users & Accounts	CMD	net localgroup	Local groups
 Users & Accounts	CMD	net accounts	Password and lockout policy
 Users & Accounts	CMD	net user administrator /active:yes	Turn on the built-in Administrator

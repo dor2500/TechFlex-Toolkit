@@ -36,7 +36,7 @@ Add-TfxPro -Id 'sec-break-glass' -Cat $T -Mode change -Sensitive -Refs '210' -Pa
     $pw = -join ($bytes | ForEach-Object { $chars[$_ % $chars.Length] })
     New-LocalUser -Name $a.Name -Password (ConvertTo-SecureString $pw -AsPlainText -Force) -PasswordNeverExpires -Description 'IT break-glass (TechFlex)' | Out-Null
     Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $a.Name
-    "Created $($a.Name). Password: $pw  (store it in the vault: lab-vault-add)"
+    "Created $($a.Name). Password: $pw  (store it in the vault: bak-vault-add)"
 }
 
 Add-TfxPro -Id 'sec-policy-locks' -Cat $T -Refs '176' -En 'Malware policy locks (TaskMgr, Regedit, CMD, Folder Options)' -He 'נעילות מדיניות של נוזקה (מנהל משימות, ‏Regedit, ‏CMD)' -Run {

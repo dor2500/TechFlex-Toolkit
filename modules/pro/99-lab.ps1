@@ -152,7 +152,7 @@ Add-TfxPro -Id 'lab-fix-my' -Cat $T -Refs '132,117' -Params @('Problem') -En 'Fi
         'onedrive|sync|סנכרון' = 'off-onedrive, off-onedrive-reset, sys-special-folders'
         'usb' = 'hw-usb-tree, hw-usb-reset, sto-write-protect, hw-ghost'
         'activation|license|רישיון|הפעלה' = 'lic-status, lic-error, lic-kms-clear'
-        'app|program|תוכנה|dll' = 'app-missing-dll, app-runtimes, app-msi-busy, app-store'
+        'app|program|תוכנה|dll' = 'app-missing-dll, app-runtimes, app-msi-busy, sys-store'
     }
     $hit = $map.GetEnumerator() | Where-Object { $a.Problem -match $_.Key }
     if (-not $hit) { "No match. Try Ctrl+K search with one word (for example: dns, spooler, bitlocker)."; return }
@@ -201,7 +201,7 @@ Add-Type -Namespace Tfx -Name Pwr -MemberDefinition '[DllImport("kernel32.dll")]
     Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -match 'tray\.ps1' | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
     Start-Process powershell.exe "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$p`""; 'Tray icon started (right-click it). Exit from its menu.'
 }
-Add-TfxPro -Id 'lab-status-web' -Cat $T -Mode launch -Refs '30,85' -Params @('Port') -En 'Phone status page on the LAN (read-only, token-protected)' -He 'דף מצב לטלפון ברשת המקומית (קריאה בלבד, עם קוד)' -Run {
+Add-TfxPro -Id 'lab-status-web' -Cat $T -Mode change -Plan 'Adds a netsh http urlacl and a Private-profile inbound firewall rule for the chosen port, then starts the token-protected status page. Close the minimized PowerShell window to stop it; remove the rule named TechFlex status page <port> afterwards.' -Refs '30,85' -Params @('Port') -En 'Phone status page on the LAN (read-only, token-protected)' -He 'דף מצב לטלפון ברשת המקומית (קריאה בלבד, עם קוד)' -Run {
     param($a)
     $port = if ($a.Port) { [int]$a.Port } else { 8765 }
     $rb = [byte[]]::new(16); [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($rb); $tok = -join ($rb | ForEach-Object { $_.ToString('x2') })
@@ -360,13 +360,14 @@ Add-TfxPro -Id 'lab-sam-offline' -Cat $T -Mode change -Refs '345' -Params @('Win
 }
 Add-TfxPro -Id 'lab-safe-change' -Cat $T -Mode change -Refs '106' -Params @('Tool', 'Check') -En 'Safe change: snapshot, run a fix, verify, auto-rollback if worse' -He 'שינוי בטוח: צילום מצב, תיקון, בדיקה וחזרה אוטומטית אם החמיר' -Plan "Closest feasible part of the 'digital twin' idea (no VM clone of the live PC):`r`n1. System restore point + export of HKLM\SOFTWARE and HKLM\SYSTEM\CurrentControlSet\Services + health snapshot`r`n2. Run the change tool <Tool>`r`n3. Run read-only <Check> (default lab-after) and compare: if device errors, stopped auto services or DNS got worse, re-import the registry exports and say so (a restart may be needed); the restore point stays as a second way back" -Run {
     param($a)
-    $f = $script:TfxPro | Where-Object Id -eq $a.Tool; if (-not $f) { throw "Unknown tool $($a.Tool)" }
+    $f = $script:TfxPro | Where-Object Id -eq $a.Tool; if (-not $f) { throw "Unknown tool $($a.Tool)" }; if ($f.Mode -ne 'change') { throw 'Tool must be a change tool.' }; if ($f.Params.Count) { throw 'Tool takes parameters; run it directly so its inputs are not empty.' }
+    $check = if ($a.Check) { $a.Check } else { 'lab-after' }; $cf = $script:TfxPro | Where-Object Id -eq $check; if (-not $cf -or $cf.Mode -ne 'read' -or $cf.Params.Count) { throw 'Check must be a read-only tool without parameters.' }
     $d = Join-Path (Get-TfxStateDir) "safe-$(Get-Date -Format yyyyMMdd-HHmmss)"; New-Item -ItemType Directory $d | Out-Null
     try { Checkpoint-Computer -Description "TechFlex before $($a.Tool)" -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; 'Restore point created.' } catch { "Restore point: $($_.Exception.Message.Split("`n")[0])" }
     Invoke-TfxNative reg "export HKLM\SOFTWARE `"$d\software.reg`" /y" 600 | Out-Null; Invoke-TfxNative reg "export HKLM\SYSTEM\CurrentControlSet\Services `"$d\services.reg`" /y" 600 | Out-Null
     $before = Get-TfxHealthSnapshot
     "--- running $($a.Tool)"; Invoke-TfxPro -Id $a.Tool
-    if ($a.Check) { "--- check $($a.Check)"; Invoke-TfxPro -Id $a.Check }
+    "--- check $check"; Invoke-TfxPro -Id $check
     $after = Get-TfxHealthSnapshot
     $worse = @(foreach ($k in 'DeviceErrors', 'AutoServicesStopped') { if ($after[$k] -gt $before[$k]) { "$k $($before[$k]) -> $($after[$k])" } }); if ($before.DnsMs -ge 0 -and ($after.DnsMs -lt 0)) { $worse += 'DNS stopped resolving' }
     if ($worse) { "WORSE: $($worse -join '; ') - rolling back registry"; Invoke-TfxNative reg "import `"$d\services.reg`"" 600 | Out-Null; Invoke-TfxNative reg "import `"$d\software.reg`"" 600 | Out-Null; 'Rolled back. Restart, then check again; System Restore point is also available.' }

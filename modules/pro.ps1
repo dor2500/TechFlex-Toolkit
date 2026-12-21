@@ -34,6 +34,7 @@ function Add-TfxPro {
         [string[]]$Params = @(),
         [switch]$Sensitive
     )
+    if ($Mode -eq 'change' -and -not $Plan) { throw "Change tool needs a Plan: $Id" }
     if ($script:TfxPro | Where-Object { $_.Id -eq $Id }) { throw "Duplicate Pro id: $Id" }
     if (-not $script:TfxProCats.Contains($Cat)) { throw "Unknown Pro category: $Cat ($Id)" }
     $script:TfxPro.Add([PSCustomObject]@{ Id = $Id; Cat = $Cat; Mode = $Mode; Refs = $Refs; En = $En; He = $He; Plan = $Plan; Run = $Run; Params = $Params; Sensitive = [bool]$Sensitive })
@@ -228,6 +229,7 @@ function Invoke-TfxPro {
     param([Parameter(Mandatory)][string]$Id, [switch]$DryRun, [hashtable]$Arguments = @{})
     $f = $script:TfxPro | Where-Object { $_.Id -eq $Id } | Select-Object -First 1
     if (-not $f) { return "Unknown Pro feature: $Id" }
+    $unknown = @($Arguments.Keys | Where-Object { $_ -notin $f.Params }); if ($unknown) { return "Unknown argument(s) for ${Id}: $($unknown -join ', ')" }
     if ($DryRun -and $f.Mode -eq 'change') {
         return "DRY-RUN - nothing was changed. '$($f.En)' would run:`r`n$($f.Plan)"
     }

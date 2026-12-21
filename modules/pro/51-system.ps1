@@ -129,7 +129,7 @@ Add-TfxPro -Id 'sys-special-folders-default' -Cat $T -Mode change -Refs '55,415'
         Set-ItemProperty $k $e.Key "%USERPROFILE%\$($e.Value)" -Type ExpandString; Set-ItemProperty $k2 $e.Key $new
         "$($e.Value): $old -> $new"
     }
-    Stop-Process -Name explorer -Force; 'Done. Files online-only in OneDrive must be downloaded first (off-04 hydrate).'
+    Stop-Process -Name explorer -Force; 'Done. Files online-only in OneDrive must be downloaded first (off-onedrive-hydrate).'
 }
 Add-TfxPro -Id 'sys-dead-shortcuts' -Cat $T -Refs '342' -En 'Dead shortcuts and UNC links that freeze the desktop' -He 'קיצורי דרך מתים וקישורי רשת שמקפיאים את שולחן העבודה' -Run {
     $sh = New-Object -ComObject WScript.Shell
