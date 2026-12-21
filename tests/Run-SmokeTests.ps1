@@ -144,6 +144,9 @@ $rdEv = @(ConvertFrom-RustDeskLogLines -Since ([datetime]'2026-12-18 20:00') -Li
 Assert-True ($rdEv.Count -eq 2 -and $rdEv[0].Type -eq 'OutError' -and $rdEv[0].Reason -eq 'the target device is offline or does not exist' -and $rdEv[1].Type -eq 'OutStarted') 'RustDesk: connect errors and logins read from its log'
 $rdBad = 0; foreach ($t in '1 --remove', '"x"', '-x') { try { Get-RustDeskSessionArguments -Target $t | Out-Null } catch { $rdBad++ } }
 Assert-True ((Get-RustDeskSessionArguments -Target '123 456 789' -Password 'p w') -eq '--connect 123456789 --password "p w"' -and (Get-RustDeskSessionArguments -Target '192.168.10.25' -FileTransfer) -eq '--file-transfer 192.168.10.25' -and $rdBad -eq 3) 'RustDesk: connect arguments accept IDs/IPs and reject anything else'
+Assert-True (-not (Get-Command Install-RemoteTool, Install-AnyDesk, Install-RustDesk, Get-AnyDeskPath, Get-RustDeskPath -ErrorAction SilentlyContinue)) 'Remote support uses installed AnyDesk/RustDesk only (no download/install helpers)'
+$mainText = Get-Content (Join-Path $root 'TechFlex-Toolkit.ps1') -Raw -Encoding UTF8
+Assert-True ($mainText -match 'Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass') 'Portable startup bypasses ExecutionPolicy for its own process before loading modules'
 
 # Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which garbles Hebrew text.
 # run.ps1 is the exception: it is fetched with `irm ... | iex`, which keeps a BOM as a stray character and fails.

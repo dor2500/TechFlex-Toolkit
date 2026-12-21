@@ -1,5 +1,5 @@
 ﻿# remote.ps1
-# Remote support: AnyDesk embedded inside the TechFlex window (no browser, no manual download),
+# Remote support: already-installed AnyDesk/RustDesk embedded inside the TechFlex window.
 # plus Quick Assist / Remote Desktop helpers.
 
 if (-not ('TechFlexWin32' -as [type])) {
@@ -115,47 +115,9 @@ public static class TechFlexWin32
 '@
 }
 
-$script:AnyDeskDownloadUrl = 'https://download.anydesk.com/AnyDesk.exe'
-
-function Get-AnyDeskCachePath {
-    return (Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\AnyDesk\AnyDesk.exe')
-}
-
-function Test-AnyDeskSignature {
-    param([Parameter(Mandatory)][string]$Path)
-    $sig = Get-AuthenticodeSignature -LiteralPath $Path
-    return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '^CN=(AnyDesk Software GmbH|philandro Software GmbH),')
-}
-
-function Get-AnyDeskPath {
-    # Installed AnyDesk first, then the portable copy TechFlex keeps; fetch the portable build silently if neither exists.
-    param([scriptblock]$LogCallback)
-    $candidates = @(
-        (Join-Path ${env:ProgramFiles(x86)} 'AnyDesk\AnyDesk.exe'),
-        (Join-Path $env:ProgramFiles 'AnyDesk\AnyDesk.exe'),
-        (Get-AnyDeskCachePath)
-    )
-    foreach ($c in $candidates) {
-        if ($c -and (Test-Path -LiteralPath $c)) { return $c }
-    }
-    $dest = Get-AnyDeskCachePath
-    New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
-    if ($LogCallback) { & $LogCallback 'AnyDesk not found - fetching the official portable AnyDesk (one time, ~5 MB)...' 'INFO' }
-    $tmp = "$dest.download"
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -Uri $script:AnyDeskDownloadUrl -OutFile $tmp -UseBasicParsing
-    if (-not (Test-AnyDeskSignature -Path $tmp)) {
-        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-        throw 'The downloaded AnyDesk file is not signed by AnyDesk Software GmbH. Aborted.'
-    }
-    Move-Item -LiteralPath $tmp -Destination $dest -Force
-    if ($LogCallback) { & $LogCallback "AnyDesk ready: $dest" 'OK' }
-    return $dest
-}
-
 function Get-AnyDeskExe {
-    # Installed AnyDesk first, then TechFlex's portable copy. Empty when neither exists (nothing is downloaded here).
-    foreach ($c in @((Join-Path ${env:ProgramFiles(x86)} 'AnyDesk\AnyDesk.exe'), (Join-Path $env:ProgramFiles 'AnyDesk\AnyDesk.exe'), (Get-AnyDeskCachePath))) {
+    # Installed AnyDesk only. Empty when it is not installed; TechFlex never downloads it.
+    foreach ($c in @((Join-Path ${env:ProgramFiles(x86)} 'AnyDesk\AnyDesk.exe'), (Join-Path $env:ProgramFiles 'AnyDesk\AnyDesk.exe'))) {
         if ($c -and (Test-Path -LiteralPath $c)) { return $c }
     }
     return ''
@@ -177,7 +139,7 @@ function Get-AnyDeskInfo {
     $exe = Get-AnyDeskExe
     $svc = Get-Service -Name 'AnyDesk*' -ErrorAction SilentlyContinue | Select-Object -First 1
     $info = [ordered]@{
-        Exe = $exe; Found = [bool]$exe; Installed = [bool]$svc -or ($exe -and $exe -notlike "$env:LOCALAPPDATA*")
+        Exe = $exe; Found = [bool]$exe; Installed = [bool]$svc -or [bool]$exe
         ServiceRunning = [bool]($svc -and $svc.Status -eq 'Running'); Id = ''; Alias = ''; Status = ''; Version = ''
     }
     if ($exe) {
@@ -353,102 +315,19 @@ function Set-AnyDeskUnattendedPassword {
     return $p.ExitCode
 }
 
-function Test-RemoteAdmin {
-    return ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
-
-function Install-AnyDesk {
-    # Installs AnyDesk for real (service + Start menu + start with Windows) from the signed official build.
-    # Needs administrator rights; without them TechFlex keeps using the portable copy. Returns the exe to use.
-    param([scriptblock]$LogCallback)
-    $installed = @((Join-Path ${env:ProgramFiles(x86)} 'AnyDesk\AnyDesk.exe'), (Join-Path $env:ProgramFiles 'AnyDesk\AnyDesk.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($installed) { return $installed }
-    $portable = Get-AnyDeskCachePath
-    if (-not (Test-Path -LiteralPath $portable)) { $portable = Get-AnyDeskPath -LogCallback $LogCallback }
-    if (-not (Test-RemoteAdmin)) {
-        if ($LogCallback) { & $LogCallback 'AnyDesk: installing needs administrator rights - using the portable copy.' 'WARN' }
-        return $portable
-    }
-    $target = Join-Path ${env:ProgramFiles(x86)} 'AnyDesk'
-    if ($LogCallback) { & $LogCallback "AnyDesk: installing to $target ..." 'INFO' }
-    $p = Start-Process -FilePath $portable -ArgumentList "--install `"$target`" --start-with-win --create-shortcuts --create-desktop-icon --silent" -PassThru
-    $exe = Join-Path $target 'AnyDesk.exe'
-    $sw = [Diagnostics.Stopwatch]::StartNew()
-    while ($sw.Elapsed.TotalSeconds -lt 90 -and -not ((Test-Path -LiteralPath $exe) -and (Get-Service -Name 'AnyDesk*' -ErrorAction SilentlyContinue))) { Start-Sleep -Milliseconds 700 }
-    if (Test-Path -LiteralPath $exe) {
-        if ($LogCallback) { & $LogCallback 'AnyDesk installed.' 'OK' }
-        return $exe
-    }
-    if ($LogCallback) { & $LogCallback "AnyDesk: installation did not finish (exit $(if ($p.HasExited) { $p.ExitCode } else { 'still running' })) - using the portable copy." 'WARN' }
-    return $portable
-}
-
 # ===================== RustDesk (open source, same screen as AnyDesk) =====================
 # Learned from RustDesk's own source (src/core_main.rs, flutter/windows/runner):
 #   --connect <id> [--password <pw>] / --file-transfer <id>   new connection (its own window, class RustdeskMultiWindow,
 #                                                             title "<id> - Remote Desktop - RustDesk")
 #   --get-id, --version                                       print through a pipe
 #   --password <pw>                                           permanent (unattended) password: installed + admin
-#   --silent-install                                          install for all users: admin
 # Connection history = %APPDATA%\RustDesk\config\peers\<id>.toml; client log = %APPDATA%\RustDesk\log\flutter_ffi.
 
-function Get-RustDeskCachePath { return (Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\RustDesk\rustdesk.exe') }
-
 function Get-RustDeskExe {
-    foreach ($c in @((Join-Path $env:ProgramFiles 'RustDesk\RustDesk.exe'), (Join-Path ${env:ProgramFiles(x86)} 'RustDesk\RustDesk.exe'), (Get-RustDeskCachePath))) {
+    foreach ($c in @((Join-Path $env:ProgramFiles 'RustDesk\RustDesk.exe'), (Join-Path ${env:ProgramFiles(x86)} 'RustDesk\RustDesk.exe'))) {
         if ($c -and (Test-Path -LiteralPath $c)) { return $c }
     }
     return ''
-}
-
-function Test-RustDeskSignature {
-    param([Parameter(Mandatory)][string]$Path)
-    $sig = Get-AuthenticodeSignature -LiteralPath $Path
-    return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '^CN=Purslane,')
-}
-
-function Get-RustDeskPath {
-    # Installed RustDesk, else TechFlex's copy; else the latest official release from GitHub (signature checked).
-    param([scriptblock]$LogCallback)
-    $exe = Get-RustDeskExe
-    if ($exe) { return $exe }
-    $dest = Get-RustDeskCachePath
-    New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/rustdesk/rustdesk/releases/latest' -Headers @{ 'User-Agent' = 'TechFlex-Toolkit' } -UseBasicParsing
-    $asset = @($rel.assets) | Where-Object { $_.name -match '^rustdesk-[\d\.]+-x86_64\.exe$' } | Select-Object -First 1
-    if (-not $asset) { throw 'No Windows build in the latest RustDesk release.' }
-    if ($LogCallback) { & $LogCallback "RustDesk not found - fetching the official $($asset.name) ($([Math]::Round($asset.size / 1MB)) MB)..." 'INFO' }
-    $tmp = "$dest.download"
-    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tmp -UseBasicParsing
-    if (-not (Test-RustDeskSignature -Path $tmp)) {
-        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-        throw 'The downloaded RustDesk file is not signed by Purslane (RustDesk). Aborted.'
-    }
-    Move-Item -LiteralPath $tmp -Destination $dest -Force
-    if ($LogCallback) { & $LogCallback "RustDesk ready: $dest" 'OK' }
-    return $dest
-}
-
-function Install-RustDesk {
-    param([scriptblock]$LogCallback)
-    $installed = Join-Path $env:ProgramFiles 'RustDesk\RustDesk.exe'
-    if (Test-Path -LiteralPath $installed) { return $installed }
-    $portable = Get-RustDeskPath -LogCallback $LogCallback
-    if (-not (Test-RemoteAdmin)) {
-        if ($LogCallback) { & $LogCallback 'RustDesk: installing needs administrator rights - using the portable copy.' 'WARN' }
-        return $portable
-    }
-    if ($LogCallback) { & $LogCallback 'RustDesk: installing...' 'INFO' }
-    Start-Process -FilePath $portable -ArgumentList '--silent-install' | Out-Null
-    $sw = [Diagnostics.Stopwatch]::StartNew()
-    while ($sw.Elapsed.TotalSeconds -lt 120 -and -not ((Test-Path -LiteralPath $installed) -and (Get-Service -Name 'RustDesk' -ErrorAction SilentlyContinue))) { Start-Sleep -Milliseconds 800 }
-    if (Test-Path -LiteralPath $installed) {
-        if ($LogCallback) { & $LogCallback 'RustDesk installed.' 'OK' }
-        return $installed
-    }
-    if ($LogCallback) { & $LogCallback 'RustDesk: installation did not finish - using the portable copy.' 'WARN' }
-    return $portable
 }
 
 function Get-RustDeskInfo {
@@ -456,7 +335,7 @@ function Get-RustDeskInfo {
     $svc = Get-Service -Name 'RustDesk' -ErrorAction SilentlyContinue
     $running = [bool]($svc -and $svc.Status -eq 'Running')
     $info = [ordered]@{
-        Exe = $exe; Found = [bool]$exe; Installed = [bool]$svc; ServiceRunning = $running; Id = ''; Alias = ''; Status = ''; Version = ''
+        Exe = $exe; Found = [bool]$exe; Installed = [bool]$svc -or [bool]$exe; ServiceRunning = $running; Id = ''; Alias = ''; Status = ''; Version = ''
     }
     if ($exe) {
         $id = Invoke-AnyDeskCli -ExePath $exe -Argument '--get-id'
@@ -553,24 +432,21 @@ function Set-RustDeskPermanentPassword {
 function Get-RemoteToolExe { param([ValidateSet('anydesk', 'rustdesk')][string]$Tool) if ($Tool -eq 'rustdesk') { Get-RustDeskExe } else { Get-AnyDeskExe } }
 function Get-RemoteToolInfo { param([string]$Tool) if ($Tool -eq 'rustdesk') { Get-RustDeskInfo } else { Get-AnyDeskInfo } }
 function Get-RemoteToolRecent { param([string]$Tool, [int]$Max = 40) if ($Tool -eq 'rustdesk') { @(Get-RustDeskRecentConnections -Max $Max) } else { @(Get-AnyDeskRecentConnections -Max $Max) } }
-function Install-RemoteTool { param([string]$Tool, [scriptblock]$LogCallback) if ($Tool -eq 'rustdesk') { Install-RustDesk -LogCallback $LogCallback } else { Install-AnyDesk -LogCallback $LogCallback } }
 function Get-RemoteToolProcessName { param([string]$Tool) if ($Tool -eq 'rustdesk') { 'rustdesk' } else { 'AnyDesk' } }
 
 function Stop-RemoteToolProcesses {
     # When TechFlex closes: stop the tool's windows TechFlex opened (session windows and the main window started
-    # since Since) and everything running from TechFlex's own portable folder. Background parts that serve incoming
+    # since Since). Background parts that serve incoming
     # connections (--service, --control, --backend, --server, --tray, --cm) and anything older are left alone.
     param([string]$Tool, [datetime]$Since)
     $name = Get-RemoteToolProcessName -Tool $Tool
-    $cache = Split-Path $(if ($Tool -eq 'rustdesk') { Get-RustDeskCachePath } else { Get-AnyDeskCachePath })
     $mySession = (Get-Process -Id $PID).SessionId
     $keep = '--(service|control|backend|server|tray|cm|install)\b'
     foreach ($c in @(Get-CimInstance Win32_Process -Filter "Name='$name.exe'" -ErrorAction SilentlyContinue)) {
         if ($c.SessionId -ne $mySession) { continue }
-        $path = [string]$c.ExecutablePath; $cmd = [string]$c.CommandLine
-        $fromCache = $path -and $path -like "$cache*"
+        $cmd = [string]$c.CommandLine
         $ours = $c.CreationDate -and $c.CreationDate -ge $Since -and $cmd -and $cmd -notmatch $keep
-        if ($fromCache -or $ours) { Stop-Process -Id $c.ProcessId -Force -ErrorAction SilentlyContinue }
+        if ($ours) { Stop-Process -Id $c.ProcessId -Force -ErrorAction SilentlyContinue }
     }
 }
 

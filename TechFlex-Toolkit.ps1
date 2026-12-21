@@ -15,6 +15,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# The portable EXE dot-sources modules\*.ps1 from disk. Allow that for this process only,
+# so a Restricted machine policy does not block sysinfo.ps1 (and the other modules) at startup.
+try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch { }
+
 # Resolve AppRoot reliably for both .ps1 script and ps2exe compiled .exe
 function Get-TechFlexAppRoot {
     if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'languages'))) {
@@ -2372,12 +2376,6 @@ $script:MainWindowXaml = @'
                                             </Grid>
                                             <TextBlock x:Name="TxtRemoteAlias" Text="" FontSize="12.5" Foreground="{DynamicResource NavText}" FlowDirection="LeftToRight" HorizontalAlignment="Left" Visibility="Collapsed"/>
                                             <TextBlock x:Name="TxtRemoteVersion" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                            <Button x:Name="BtnRemoteInstall" Style="{StaticResource AccentButton}" Padding="12,7" Margin="0,10,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                    <TextBlock x:Name="TxtRemoteInstall" Text="Install" VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                            </Button>
                                             <TextBlock x:Name="TxtRemoteShareHint" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
 
                                             <Border x:Name="BannerRemoteIncoming" Background="#1F7F1D1D" BorderBrush="#F87171" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,12,0,0" Visibility="Collapsed">
@@ -2911,7 +2909,7 @@ function Start-TechFlexGui {
 
     $controls = @{}
     foreach ($name in @(
-        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'BtnRemoteTabRustDesk', 'TxtRemoteTabRustDesk', 'BtnRemoteInstall', 'TxtRemoteInstall', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'BtnRemoteFull', 'TxtRemoteFull', 'PanelRemoteIdle', 'BtnRemoteStart', 'TxtRemoteStart', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
+        'OuterHost', 'RootGrid', 'BtnRemoteTabAnyDesk', 'BtnRemoteTabScan', 'BtnRemoteTabRustDesk', 'TxtRemoteTabRustDesk', 'TxtRemoteTabAnyDesk', 'TxtRemoteTabScan', 'RemoteAnyDeskPane', 'RemoteScanPane', 'BtnRemoteTabs', 'BtnRemoteFull', 'TxtRemoteFull', 'PanelRemoteIdle', 'BtnRemoteStart', 'TxtRemoteStart', 'BtnRemoteMore', 'TxtRemoteMore', 'PopRemoteMore', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanAnyDesk', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle', 'BtnModeToggle', 'TxtModeToggle',
         'NavBtnPro', 'TxtNavPro', 'PagePro', 'TxtProHeader', 'TxtProSubheader', 'TxtProSearch', 'CmbProCat', 'CmbProProfile', 'ChkProDryRun', 'PanelProSuggest', 'PanelProFav', 'TxtProCount', 'LstPro',
         'TxtProTitle', 'TxtProMeta', 'TxtProPlan', 'PanelProParams', 'BtnProRun', 'BtnProPreview', 'BtnProCancel', 'BtnProFav', 'BtnProCopy', 'BtnProCopyRedacted', 'BtnProSave', 'TxtProOut',
@@ -3899,10 +3897,6 @@ function Start-TechFlexGui {
                     $state.ScanNew = $false
                     & $showScanResults
                     if ($state.ActivePage -eq 11) { & $setNavHighlight 11 }
-                }
-                if ($state.PendingAnyDeskEmbed) {
-                    $state.PendingAnyDeskEmbed = $false
-                    & $embedAnyDesk ([string]$state.PendingAnyDeskConnect) -Tool ([string]$state.PendingRemoteTool) -FileTransfer:([bool]$state.PendingRemoteFileTransfer) -AfterInstall
                 }
                 if ($null -ne $state.PendingAutoFixes) {
                     $fixesToRun = @($state.PendingAutoFixes)
@@ -5611,7 +5605,6 @@ function Start-TechFlexGui {
         $controls.BtnRemoteOpenAnyDesk.Content = $s.RemoteOpenAnyDesk -f $n
         $controls.BtnRemoteSettings.Content = $s.RemoteSettings -f $n
         $controls.BtnRemoteSettings.Visibility = if ($remote.Tool -eq 'anydesk') { 'Visible' } else { 'Collapsed' }
-        $controls.TxtRemoteInstall.Text = $s.RemoteInstall -f $n
         $sn = $remoteToolName[$remote.SessionTool]
         $controls.BtnRemoteTabs.Content = if ($state.RemoteHideBar[$remote.SessionTool]) { $s.RemoteShowTabs -f $sn } else { $s.RemoteHideTabs -f $sn }
     }
@@ -5624,7 +5617,7 @@ function Start-TechFlexGui {
             $controls.TxtRemoteStatus.Text = $s.RemoteStatusChecking
             $controls.DotRemoteStatus.Fill = [System.Windows.Media.Brushes]::Gray
             $controls.ValRemoteMyId.Text = '---'; $controls.TxtRemoteAlias.Visibility = 'Collapsed'
-            $controls.TxtRemoteVersion.Text = ''; $controls.BtnRemoteInstall.Visibility = 'Collapsed'
+            $controls.TxtRemoteVersion.Text = ''
             return
         }
         $controls.ValRemoteMyId.Text = if ($i.Id) { Format-AnyDeskId $i.Id } else { '---' }
@@ -5633,8 +5626,7 @@ function Start-TechFlexGui {
         $col, $txt = if (-not $i.Found) { '#8A90A2', ($s.RemoteStatusMissing -f $n) } elseif ($i.Status -eq 'online') { '#3FB950', $s.RemoteStatusOnline } else { '#F5A524', $s.RemoteStatusOffline }
         $controls.DotRemoteStatus.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFrom($col)
         $controls.TxtRemoteStatus.Text = $txt
-        $controls.TxtRemoteVersion.Text = if ($i.Found) { $s.RemoteVersionLine -f $i.Version, $(if ($i.Installed) { $s.RemoteInstalled } else { $s.RemotePortable }), $n } else { $s.RemoteMissingHint -f $n }
-        $controls.BtnRemoteInstall.Visibility = if ($i.Installed -or $state.RemoteInstalling) { 'Collapsed' } else { 'Visible' }
+        $controls.TxtRemoteVersion.Text = if ($i.Found) { $s.RemoteVersionLine -f $i.Version, $s.RemoteInstalled, $n } else { $s.RemoteMissingHint -f $n }
     }
     $refreshRemoteInfo = {
         param([string]$Tool = $remote.Tool)
@@ -5707,7 +5699,7 @@ function Start-TechFlexGui {
         $controls.TxtRemoteSessionTitle.Text = ($s.RemoteSessionWith -f $idText) + "  ·  $($remoteToolName[$remote.SessionTool])"
         if ($remote.Mode -eq 'connecting' -or -not $remote.Started) {
             $controls.TxtRemoteSessionSub.Text = $s.RemoteWaiting
-            if (-not $state.RemoteInstalling) { $controls.TxtRemotePlaceholder.Text = $s.RemoteConnecting -f $idText }
+            $controls.TxtRemotePlaceholder.Text = $s.RemoteConnecting -f $idText
         } elseif ($remote.StartTime) {
             $controls.TxtRemoteSessionSub.Text = $s.RemoteSessionTime -f ((Get-Date) - $remote.StartTime).ToString('hh\:mm\:ss')
         } else {
@@ -5938,36 +5930,13 @@ function Start-TechFlexGui {
     })
     $remoteWatch.Start()
 
-    # Downloads and installs the tool in the background; when done, connects to PendingAnyDeskConnect (if any).
-    $remoteInstallThen = {
-        param([string]$Tool, [string]$Target = '', [switch]$FileTransfer, [switch]$OpenApp)
-        $state.RemoteInstalling = $true
-        $state.PendingRemoteTool = $Tool; $state.PendingAnyDeskConnect = $Target
-        $state.PendingRemoteFileTransfer = [bool]$FileTransfer; $state.PendingRemoteOpen = [bool]$OpenApp
-        & $state.RemoteApplyInfo
-        & $startAsyncTask {
-            try { Install-RemoteTool -Tool $TaskParams.Tool -LogCallback $logCb | Out-Null }
-            catch { & $logCb "$($TaskParams.Tool): $($_.Exception.Message)" 'ERR' }
-            $SyncState.PendingAnyDeskEmbed = $true
-        } @{ Tool = $Tool }
-    }
-
-    # Connect (also used by the IP scanner and after the first-use download).
+    # Connect (also used by the IP scanner). Uses the installed tool only.
     $embedAnyDesk = {
-        param([string]$ConnectTo = '', [switch]$FileTransfer, [string]$Tool = $remote.Tool, [switch]$AfterInstall)
+        param([string]$ConnectTo = '', [switch]$FileTransfer, [string]$Tool = $remote.Tool)
         $s = $state.Strings; $n = $remoteToolName[$Tool]
-        if ($AfterInstall) {
-            $state.RemoteInstalling = $false
-            $state.RemoteInfoBy[$Tool] = $null
-            & $refreshRemoteInfo $Tool; & $refreshRemoteRecent $Tool
-            if ($state.PendingRemoteOpen) { $state.PendingRemoteOpen = $false; $e = Get-RemoteToolExe -Tool $Tool; if ($e) { Start-Process -FilePath $e } }
-        }
         $target = ($ConnectTo -replace '\s', '')
-        if (-not $target) {
-            if ($AfterInstall -and $remote.Mode -eq 'connecting' -and -not $remote.Target) { & $remoteShowHome }
-            return
-        }
-        if ($remote.Mode -ne 'home' -and -not $AfterInstall) {
+        if (-not $target) { return }
+        if ($remote.Mode -ne 'home') {
             [System.Windows.MessageBox]::Show($s.RemoteBusy, $s.AppTitle, 'OK', 'Information') | Out-Null
             return
         }
@@ -5984,14 +5953,8 @@ function Start-TechFlexGui {
         $remote.SessionTool = $Tool; $remote.Target = $target
         $exe = Get-RemoteToolExe -Tool $Tool
         if (-not $exe) {
-            if ($AfterInstall) { & $remoteShowHome; return }   # the download failed: the log says why
-            # First use on this PC: download the official signed build, install it, then connect.
-            $remote.Mode = 'connecting'; $remote.Ticks = 0
-            $controls.TxtRemotePlaceholder.Text = $s.RemoteInstalling -f $n
-            $controls.TxtRemoteSessionTitle.Text = ($s.RemoteSessionWith -f (Format-AnyDeskId $target)) + "  ·  $n"
-            $controls.TxtRemoteSessionSub.Text = $s.RemoteWaiting
-            & $remoteInstallThen $Tool $target -FileTransfer:$FileTransfer
-            $remote.Mode = 'installing'
+            & $remoteShowHome
+            [System.Windows.MessageBox]::Show(($s.RemoteMissingHint -f $n), $s.AppTitle, 'OK', 'Warning') | Out-Null
             return
         }
         $pids = @(Get-Process -Name (Get-RemoteToolProcessName -Tool $Tool) -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
@@ -6050,8 +6013,7 @@ function Start-TechFlexGui {
         if ($b -is [System.Windows.Controls.Button] -and $b.Tag -eq 'connect' -and $b.DataContext) { $e.Handled = $true; & $embedAnyDesk $b.DataContext.Id -Tool $remote.Tool }
     })
     $controls.BtnRemoteStart.Add_Click({
-        # Cancel while connecting (or while the tool is being installed).
-        if ($remote.Mode -eq 'installing') { $state.PendingAnyDeskConnect = ''; & $remoteShowHome; return }
+        # Cancel while connecting.
         & $remoteEnded
         & $remoteShowHome
     })
@@ -6074,15 +6036,7 @@ function Start-TechFlexGui {
     $controls.BtnRemoteOpenAnyDesk.Add_Click({
         $exe = Get-RemoteToolExe -Tool $remote.Tool
         if ($exe) { Start-Process -FilePath $exe; return }
-        & $remoteInstallThen $remote.Tool -OpenApp
-    })
-    $controls.BtnRemoteInstall.Add_Click({
-        if ($state.RemoteInstalling) { return }
-        if (-not (Test-IsAdmin)) {
-            [System.Windows.MessageBox]::Show(($state.Strings.RemoteInstallNeedAdmin -f $remoteToolName[$remote.Tool]), $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
-            return
-        }
-        & $remoteInstallThen $remote.Tool
+        [System.Windows.MessageBox]::Show(($state.Strings.RemoteMissingHint -f $remoteToolName[$remote.Tool]), $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
     })
     $controls.BtnRemoteSettings.Add_Click({ $exe = Get-AnyDeskExe; if ($exe) { Start-Process -FilePath $exe -ArgumentList '--settings' } })
     $controls.BtnRemoteUaSet.Add_Click({
