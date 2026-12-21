@@ -512,3 +512,15 @@ function Open-Sniffnet { Start-Process 'https://github.com/GyulyVGC/sniffnet/rel
 function Open-ServiWin { Start-Process 'https://www.nirsoft.net/utils/serviwin.html'; return 'opened-official-site' }
 function Open-ADExplorer { Start-Process 'https://learn.microsoft.com/sysinternals/downloads/adexplorer'; return 'opened-official-site' }
 function Open-PolicyAnalyzer { Start-Process 'https://www.microsoft.com/en-us/download/details.aspx?id=55319'; return 'opened-official-site' }
+
+# Wave C OPENS (advanced, official pages only, no bundled binary/download; warnings on the cards):
+function Open-MeshCentral { Start-Process 'https://github.com/Ylianst/MeshCentral/releases'; return 'opened-official-site' }
+function Open-Pangolin { Start-Process 'https://github.com/fosrl/pangolin'; return 'opened-official-site' }
+function Open-Hayabusa { Start-Process 'https://github.com/Yamato-Security/hayabusa/releases'; return 'opened-official-site' }
+function Open-Capa { Start-Process 'https://github.com/mandiant/capa/releases'; return 'opened-official-site' }
+function Open-Velociraptor { Start-Process 'https://github.com/Velocidex/velociraptor/releases'; return 'opened-official-site' }
+function Open-TinyWall { Start-Process 'https://tinywall.pados.hu/'; return 'opened-official-site' }
+function Open-PSAppDeployToolkit { Start-Process 'https://github.com/PSAppDeployToolkit/PSAppDeployToolkit'; return 'opened-official-site' }
+function Open-PingCastle { Start-Process 'https://www.pingcastle.com/'; return 'opened-official-site' }
+function Open-IntuneWinAppUtil { Start-Process 'https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool'; return 'opened-official-site' }
+function Open-Rescuezilla { Start-Process 'https://rescuezilla.com/'; return 'opened-official-site' }

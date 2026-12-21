@@ -237,6 +237,23 @@ foreach ($themeName in 'Light', 'Paper', 'Mint') {
 Assert-True ($mainText -notmatch 'Background="#07080C" Foreground="#E2E8F0"') 'Console: no hardcoded dark output surface'
 Assert-True ($mainText -match 'Background="\{DynamicResource BgConsoleInner\}"') 'Console: output uses themed BgConsoleInner'
 
+
+# Many more options (v1.15.0): Wave B/C winget cards, OPENS cards, native Toolbox items
+$appCat = @(Get-TechFlexAppCatalog)
+Assert-True ($appCat.Count -ge 270) "Apps: catalog grew to $($appCat.Count) entries"
+Assert-True (@($appCat.WingetId | Sort-Object -Unique).Count -eq $appCat.Count) 'Apps: winget ids are unique'
+Assert-True (@($appCat.Id | Sort-Object -Unique).Count -eq $appCat.Count) 'Apps: catalog ids are unique'
+foreach ($wid in 'memstechtips.Winhance','TeamSophia.SophiaScript','GlennDelahoy.SnappyDriverInstallerOrigin','HiBitSoftware.HiBitUninstaller','AlexanderShaduri.GSmartControl','AndyFul.ConfigureDefender','DNSCrypt.dnscrypt-proxy','AdGuard.AdGuardHome','ZeroTier.ZeroTierOne','kingToolbox.WindTerm','Romanitho.Winget-AutoUpdate','topgrade-rs.topgrade','Veeam.VeeamAgent','VirusTotal.YARA-X','Resplendence.LatencyMon','NetSetMan.NetSetMan','Yubico.YubikeyManager','NirSoft.WhatIsHang','NirSoft.FullEventLogView') {
+    Assert-True (@($appCat | Where-Object { $_.WingetId -eq $wid }).Count -eq 1) "Apps: $wid present once"
+    Assert-True ((Get-TfxAppDesc -Id $wid -Lang 'he') -and (Get-TfxAppDesc -Id $wid -Lang 'en')) "Apps: $wid has Hebrew and English descriptions"
+}
+$tbAll = @(Get-TechFlexToolboxCatalog)
+Assert-True ($tbAll.Count -ge 155) "Toolbox: catalog grew to $($tbAll.Count) items"
+foreach ($n in 'MeshCentral','Pangolin','Hayabusa','capa (Mandiant)','Velociraptor','TinyWall','PSAppDeployToolkit','PingCastle','IntuneWinAppUtil','Rescuezilla','Create Restore Point','Defender Quick Scan','SFC System File Scan','Flush DNS Cache','Startup Entries Audit','Problem Devices','Services','Device Manager','Group Policy Editor') {
+    Assert-True (@($tbAll | Where-Object { $_.En -eq $n }).Count -eq 1) "Toolbox item wired: $n"
+}
+Assert-True (@($tbAll | Where-Object { -not $_.En -or -not $_.He -or -not $_.DescEn -or -not $_.DescHe }).Count -eq 0) 'Toolbox: every item has English and Hebrew name and description'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

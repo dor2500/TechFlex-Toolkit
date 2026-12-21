@@ -213,6 +213,39 @@ $script:TfxAppIcons = @{
     'Nushell.Nushell' = 'tfx:cli.png'
     'JohnMacFarlane.Pandoc' = 'tfx:cli.png'
     'twpayne.chezmoi' = 'tfx:cli.png'
+    'memstechtips.Winhance' = 'tfx:cli.png'
+    'TeamSophia.SophiaScript' = 'tfx:cli.png'
+    'GlennDelahoy.SnappyDriverInstallerOrigin' = 'tfx:cli.png'
+    'HiBitSoftware.HiBitUninstaller' = 'tfx:cli.png'
+    'AlexanderShaduri.GSmartControl' = 'tfx:cli.png'
+    'AndyFul.ConfigureDefender' = 'tfx:cli.png'
+    'DNSCrypt.dnscrypt-proxy' = 'tfx:cli.png'
+    'AdGuard.AdGuardHome' = 'tfx:cli.png'
+    'ZeroTier.ZeroTierOne' = 'tfx:cli.png'
+    'kingToolbox.WindTerm' = 'tfx:cli.png'
+    'Romanitho.Winget-AutoUpdate' = 'tfx:cli.png'
+    'topgrade-rs.topgrade' = 'tfx:cli.png'
+    'Veeam.VeeamAgent' = 'tfx:cli.png'
+    'VirusTotal.YARA-X' = 'tfx:cli.png'
+    'Resplendence.LatencyMon' = 'tfx:cli.png'
+    'SoftPerfect.NetworkScanner' = 'tfx:cli.png'
+    'NetSetMan.NetSetMan' = 'tfx:cli.png'
+    'Yubico.YubikeyManager' = 'tfx:cli.png'
+    'NirSoft.LastActivityView' = 'tfx:cli.png'
+    'NirSoft.USBLogView' = 'tfx:cli.png'
+    'NirSoft.NetRouteView' = 'tfx:cli.png'
+    'NirSoft.NetworkOpenedFiles' = 'tfx:cli.png'
+    'NirSoft.AdvancedRun' = 'tfx:cli.png'
+    'NirSoft.RegistryChangesView' = 'tfx:cli.png'
+    'NirSoft.ShellMenuView' = 'tfx:cli.png'
+    'NirSoft.IPNetInfo' = 'tfx:cli.png'
+    'NirSoft.WakeMeOnLan' = 'tfx:cli.png'
+    'NirSoft.SimpleProgramDebugger' = 'tfx:cli.png'
+    'NirSoft.InstalledPackagesView' = 'tfx:cli.png'
+    'NirSoft.UninstallView' = 'tfx:cli.png'
+    'NirSoft.WhatIsHang' = 'tfx:cli.png'
+    'NirSoft.AppCrashView' = 'tfx:cli.png'
+    'NirSoft.FullEventLogView' = 'tfx:cli.png'
     'TeamViewer.TeamViewer' = 'https://api.winstall.app/icons/TeamViewer.TeamViewer.png'
     'TechPowerUp.GPU-Z' = 'https://api.winstall.app/icons/TechPowerUp.GPU-Z.png'
     'TheDocumentFoundation.LibreOffice' = 'https://api.winstall.app/icons/TheDocumentFoundation.LibreOffice.png'
@@ -297,6 +330,39 @@ $script:TfxAppDesc = @{
     'Nushell.Nushell' = @('של נתונים מובנים בטבלאות', 'Structured-data shell with tables')
     'JohnMacFarlane.Pandoc' = @('המרת מסמכים בין פורמטים', 'Convert documents between formats')
     'twpayne.chezmoi' = @('ניהול dotfiles בין מחשבים', 'Manage dotfiles across PCs')
+    'memstechtips.Winhance' = @('דיבלוט, הגדרות ו-ISO מותאם - זהירות בהסרת Edge/OneDrive', 'Debloat, settings and custom ISO - careful removing Edge/OneDrive')
+    'TeamSophia.SophiaScript' = @('150+ שיפורי Windows עם שחזור - מתקדם', '150+ Windows tweaks with restore - advanced')
+    'GlennDelahoy.SnappyDriverInstallerOrigin' = @('דרייברים אופליין מ-USB - דרייבר שגוי עלול לגרום ל-BSOD', 'Offline drivers from USB - wrong driver can BSOD')
+    'HiBitSoftware.HiBitUninstaller' = @('הסרה מלאה בכמות - לא לגעת ב-registry cleaner', 'Batch/forced uninstall - skip the registry cleaner')
+    'AlexanderShaduri.GSmartControl' = @('ממשק גרפי לבדיקות SMART לדיסקים', 'GUI for disk SMART tests')
+    'AndyFul.ConfigureDefender' = @('חיזוק Defender ו-ASR - פריסט MAX עלול לשבור דברים', 'Harden Defender/ASR - MAX preset can break things')
+    'DNSCrypt.dnscrypt-proxy' = @('DNS מוצפן מקומי - שים לב ל-rollback של DNS', 'Local encrypted DNS - note the DNS rollback')
+    'AdGuard.AdGuardHome' = @('סינון DNS לכל הרשת - שירות פורט 53', 'Network-wide DNS filtering - port 53 service')
+    'ZeroTier.ZeroTierOne' = @('רשת LAN וירטואלית בין מחשבים מרוחקים', 'Virtual LAN between remote PCs')
+    'kingToolbox.WindTerm' = @('SSH, SFTP, Serial ו-Telnet במסוף אחד', 'SSH, SFTP, Serial and Telnet in one terminal')
+    'Romanitho.Winget-AutoUpdate' = @('עדכוני winget אוטומטיים כ-SYSTEM - רק אם בטוח', 'Automatic winget updates as SYSTEM - opt-in only')
+    'topgrade-rs.topgrade' = @('מעדכן winget, Scoop, Cargo ועוד - הרץ dry-run קודם', 'Updates winget, Scoop, Cargo and more - dry-run first')
+    'Veeam.VeeamAgent' = @('גיבוי אימג׳ מלא ושחזור bare-metal - התקנה כבדה', 'Full image backup and bare-metal restore - heavy install')
+    'VirusTotal.YARA-X' = @('סריקת קבצים בחוקי YARA בלי להריץ אותם', 'Scan files with YARA rules without running them')
+    'Resplendence.LatencyMon' = @('איתור דרייבר שגורם לקפיצות אודיו ו-DPC', 'Find the driver causing audio/DPC spikes')
+    'SoftPerfect.NetworkScanner' = @('סריקת LAN: פורטים, SNMP, WMI - חינם עד 10 מכשירים', 'LAN audit: ports, SNMP, WMI - free up to 10 devices')
+    'NetSetMan.NetSetMan' = @('פרופילי IP/DNS למעבר מהיר בין רשתות', 'IP/DNS profiles for fast network switching')
+    'Yubico.YubikeyManager' = @('הגדרת YubiKey: PIV, FIDO ו-OTP', 'Configure YubiKey: PIV, FIDO and OTP')
+    'NirSoft.LastActivityView' = @('מה קרה במחשב לאחרונה: קבצים, תוכנות, כניסות', 'Recent PC activity: files, apps, logons')
+    'NirSoft.USBLogView' = @('יומן חיבור וניתוק התקני USB', 'USB device plug/unplug log')
+    'NirSoft.NetRouteView' = @('טבלת הניתוב של Windows בממשק נוח', 'Windows routing table in a friendly GUI')
+    'NirSoft.NetworkOpenedFiles' = @('קבצים פתוחים דרך שיתופי רשת', 'Files opened over network shares')
+    'NirSoft.AdvancedRun' = @('הרצת תוכנה כמשתמש אחר, SYSTEM או עם עדיפות', 'Run a program as another user, SYSTEM or priority')
+    'NirSoft.RegistryChangesView' = @('מה השתנה ברישום בין שתי תמונות מצב', 'Registry changes between two snapshots')
+    'NirSoft.ShellMenuView' = @('ניהול פריטי תפריט קליק ימני', 'Manage right-click context menu items')
+    'NirSoft.IPNetInfo' = @('פרטי בעלות ומיקום של כתובת IP', 'IP address ownership and location info')
+    'NirSoft.WakeMeOnLan' = @('הערת מחשבים ברשת עם Wake-on-LAN', 'Wake PCs on the LAN with Wake-on-LAN')
+    'NirSoft.SimpleProgramDebugger' = @('איזה DLL או קובץ חסר לתוכנה שלא עולה', 'Which DLL/file a failing program is missing')
+    'NirSoft.InstalledPackagesView' = @('כל חבילות ה-MSI וה-Store המותקנות', 'Every installed MSI and Store package')
+    'NirSoft.UninstallView' = @('רשימת תוכנות מותקנות עם ייצוא והסרה', 'Installed programs list with export and uninstall')
+    'NirSoft.WhatIsHang' = @('למה תוכנה תקועה ולא מגיבה', 'Why a program is hung and not responding')
+    'NirSoft.AppCrashView' = @('דוחות קריסת אפליקציות ממערכת Windows', 'Application crash reports from Windows')
+    'NirSoft.FullEventLogView' = @('יומן אירועים מלא עם חיפוש וייצוא', 'Full event log with search and export')
     'WireGuard.WireGuard' = @('VPN מהיר ופשוט', 'Fast, simple VPN')
     'OpenVPNTechnologies.OpenVPN' = @('לקוח VPN לחיבור לרשת העבודה', 'VPN client for work networks')
     'ar51an.iPerf3' = @('בדיקת מהירות בין שני מחשבים ברשת', 'Speed test between two PCs')
@@ -803,7 +869,41 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'OssXBMCFoundationKodi'; Name = 'Kodi (Media Center)'; Category = 'OssMedia'; WingetId = 'XBMCFoundation.Kodi'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Kodi*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssNikseSubtitleEdit'; Name = 'Subtitle Edit'; Category = 'OssMedia'; WingetId = 'Nikse.SubtitleEdit'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SubtitleEdit*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssMusescoreMusescore'; Name = 'MuseScore (Sheet Music)'; Category = 'OssMedia'; WingetId = 'Musescore.Musescore'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MuseScore*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OssImageMagickImageMagick'; Name = 'ImageMagick'; Category = 'OssMedia'; WingetId = 'ImageMagick.ImageMagick'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ImageMagick*'; TechPack = $false }
+        [PSCustomObject]@{ Id = 'OssImageMagickImageMagick'; Name = 'ImageMagick'; Category = 'OssMedia'; WingetId = 'ImageMagick.ImageMagick'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ImageMagick*'; TechPack = $false },
+        # === Wave B/C + extras 2026-12-21 (winget manifest verified, lightweight cards only) ===
+        [PSCustomObject]@{ Id = 'Winhance'; Name = 'Winhance (Debloat + ISO)'; Category = 'OssDesktop'; WingetId = 'memstechtips.Winhance'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Winhance*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SophiaScript'; Name = 'Sophia Script (150+ Tweaks)'; Category = 'OssDesktop'; WingetId = 'TeamSophia.SophiaScript'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SophiaScript*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SDIO'; Name = 'Snappy Driver Installer Origin'; Category = 'OssSystem'; WingetId = 'GlennDelahoy.SnappyDriverInstallerOrigin'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SnappyDriver*|*SDIO*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'HiBitUninstaller'; Name = 'HiBit Uninstaller'; Category = 'OssSystem'; WingetId = 'HiBitSoftware.HiBitUninstaller'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*HiBitUninstaller*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'GSmartControl'; Name = 'GSmartControl (SMART GUI)'; Category = 'OssSystem'; WingetId = 'AlexanderShaduri.GSmartControl'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*GSmartControl*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'ConfigureDefender'; Name = 'ConfigureDefender'; Category = 'OssSecurity'; WingetId = 'AndyFul.ConfigureDefender'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ConfigureDefender*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'DnscryptProxy'; Name = 'dnscrypt-proxy'; Category = 'OssNet'; WingetId = 'DNSCrypt.dnscrypt-proxy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*dnscrypt*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'AdGuardHome'; Name = 'AdGuard Home'; Category = 'OssNet'; WingetId = 'AdGuard.AdGuardHome'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AdGuardHome*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'ZeroTier'; Name = 'ZeroTier One'; Category = 'OssNet'; WingetId = 'ZeroTier.ZeroTierOne'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ZeroTier*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'WindTerm'; Name = 'WindTerm (SSH/SFTP/Serial)'; Category = 'OssNet'; WingetId = 'kingToolbox.WindTerm'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WindTerm*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'WingetAutoUpdate'; Name = 'Winget-AutoUpdate'; Category = 'OssSystem'; WingetId = 'Romanitho.Winget-AutoUpdate'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Winget-AutoUpdate*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Topgrade'; Name = 'topgrade (Update Everything)'; Category = 'OssCli'; WingetId = 'topgrade-rs.topgrade'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*topgrade*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'VeeamAgent'; Name = 'Veeam Agent Free'; Category = 'OssSystem'; WingetId = 'Veeam.VeeamAgent'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*VeeamAgent*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'YaraX'; Name = 'YARA-X'; Category = 'OssSecurity'; WingetId = 'VirusTotal.YARA-X'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*YARA-X*|*yara-x*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'LatencyMon'; Name = 'LatencyMon'; Category = 'OssSystem'; WingetId = 'Resplendence.LatencyMon'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LatencyMon*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SoftPerfectNetScan'; Name = 'SoftPerfect Network Scanner'; Category = 'OssNet'; WingetId = 'SoftPerfect.NetworkScanner'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NetworkScanner*|*netscan*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NetSetMan'; Name = 'NetSetMan'; Category = 'OssNet'; WingetId = 'NetSetMan.NetSetMan'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NetSetMan*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'YubiKeyManager'; Name = 'YubiKey Manager'; Category = 'OssSecurity'; WingetId = 'Yubico.YubikeyManager'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*YubiKeyManager*|*YubikeyManager*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirLastActivityView'; Name = 'LastActivityView'; Category = 'OssSystem'; WingetId = 'NirSoft.LastActivityView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LastActivityView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirUSBLogView'; Name = 'USBLogView'; Category = 'OssSystem'; WingetId = 'NirSoft.USBLogView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*USBLogView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirNetRouteView'; Name = 'NetRouteView'; Category = 'OssNet'; WingetId = 'NirSoft.NetRouteView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NetRouteView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirNetworkOpenedFiles'; Name = 'NetworkOpenedFiles'; Category = 'OssNet'; WingetId = 'NirSoft.NetworkOpenedFiles'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NetworkOpenedFiles*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirAdvancedRun'; Name = 'AdvancedRun'; Category = 'OssSystem'; WingetId = 'NirSoft.AdvancedRun'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AdvancedRun*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirRegistryChangesView'; Name = 'RegistryChangesView'; Category = 'OssSystem'; WingetId = 'NirSoft.RegistryChangesView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*RegistryChangesView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirShellMenuView'; Name = 'ShellMenuView'; Category = 'OssDesktop'; WingetId = 'NirSoft.ShellMenuView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ShellMenuView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirIPNetInfo'; Name = 'IPNetInfo'; Category = 'OssNet'; WingetId = 'NirSoft.IPNetInfo'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*IPNetInfo*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirWakeMeOnLan'; Name = 'WakeMeOnLan'; Category = 'OssNet'; WingetId = 'NirSoft.WakeMeOnLan'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WakeMeOnLan*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirSimpleProgramDebugger'; Name = 'SimpleProgramDebugger'; Category = 'OssDev'; WingetId = 'NirSoft.SimpleProgramDebugger'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SimpleProgramDebugger*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirInstalledPackagesView'; Name = 'InstalledPackagesView'; Category = 'OssSystem'; WingetId = 'NirSoft.InstalledPackagesView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*InstalledPackagesView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirUninstallView'; Name = 'UninstallView'; Category = 'OssSystem'; WingetId = 'NirSoft.UninstallView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*UninstallView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirWhatIsHang'; Name = 'WhatIsHang'; Category = 'OssSystem'; WingetId = 'NirSoft.WhatIsHang'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WhatIsHang*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirAppCrashView'; Name = 'AppCrashView'; Category = 'OssSystem'; WingetId = 'NirSoft.AppCrashView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AppCrashView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NirFullEventLogView'; Name = 'FullEventLogView'; Category = 'OssSystem'; WingetId = 'NirSoft.FullEventLogView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FullEventLogView*'; TechPack = $false }
     )
 }
 

@@ -185,7 +185,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 ## 🆕 What's New in v1.6.0 / מה חדש
 
 - **🖥️ Remote Support with AnyDesk embedded in the app (`modules/remote.ps1`)**: TechFlex has its own remote-support screen and AnyDesk works in the background: your ID, online status, unattended-access password, connect (with optional password or file transfer) and recent connections. A session opens as a clean AnyDesk session window (`--plain`) that TechFlex hosts inside the page, with Full screen / Hide AnyDesk bar / Pop Out / End session. AnyDesk/RustDesk must already be installed; TechFlex does not download or install remote-support tools. Also: Quick Assist, mstsc, and Enable/Disable RDP (NLA + firewall rule). **Pop Out** moves a session to its own window; closing TechFlex hands a live session back instead of killing it.
-- **🧰 Pro Toolbox (`modules/toolbox.ps1`)**: 84 one-click tools in 8 searchable categories:
+- **🧰 Pro Toolbox (`modules/toolbox.ps1`)**: 170 one-click tools in 9 searchable categories:
   - **Quick Fixes:** Explorer restart, icon cache, print spooler, time sync, Store/WinGet repair, search index, WMI, Start/Settings re-register, Office quick repair.
   - **Windows Tweaks:** classic context menu, file extensions, Bing/Copilot/Recall off, End Task, power plans, Fast Startup/hibernation, NumLock.
   - **Network Pro:** DNS benchmark and presets, saved Wi-Fi passwords, public IP, speed test, listening ports, tracert, hosts check/reset.
@@ -194,6 +194,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
   - **Hardware Tests:** dead pixel, keyboard, speakers, camera, mic.
   - **Windows Features:** .NET 3.5, Sandbox, WSL, Hyper-V, Telnet.
   - **Classic Panels:** 14 shortcuts, plus a God Mode folder.
+  - **v1.15.0 many more options:** app catalog grew to 270 winget tools (Winhance, Sophia Script, SDIO, HiBit, GSmartControl, ConfigureDefender, dnscrypt-proxy, AdGuard Home, ZeroTier, WindTerm, Winget-AutoUpdate, topgrade, Veeam Agent, YARA-X, LatencyMon, NetSetMan, YubiKey Manager and 15 NirSoft tools), 10 advanced OPENS cards (MeshCentral, Pangolin, Hayabusa, capa, Velociraptor, TinyWall, PSAppDeployToolkit, PingCastle, IntuneWinAppUtil, Rescuezilla) and 70 native Toolbox options (restore point, Defender/SFC/DISM/CHKDSK, network reset, audits, exports, Windows features and classic panels). All lightweight: no bundled binaries, no download-and-run.
 - **💿 Windows download never redirects to a browser anymore**:
   - Fixed a v1.5.14 regression that discarded Fido's URL.
   - Added an automatic Media Creation Tool fallback (official ESD, SHA1-verified, DISM → bootable ISO) for when Microsoft's anti-bot check rejects Fido.
