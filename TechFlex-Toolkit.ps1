@@ -7133,6 +7133,17 @@ function Start-TechFlexGui {
         }
     })
 
+    # Keep a recoverable WPF event error from tearing down the whole Toolkit window.
+    $window.Dispatcher.add_UnhandledException({
+        param($sender, $e)
+        try { & $writeLog "UI event error: $($e.Exception.Message)" 'ERR' } catch { }
+        try {
+            $message = if ($state.Lang -eq 'he') { "אירעה שגיאה במסך: $($e.Exception.Message)`nהחלון נשאר פתוח; אפשר לעבור למסך אחר ולנסות שוב." } else { "A screen error occurred: $($e.Exception.Message)`nThe window is still open; you can switch pages and try again." }
+            [System.Windows.MessageBox]::Show($message, $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
+        } catch { }
+        $e.Handled = $true
+    })
+
     $window.ShowDialog() | Out-Null
 }
 
