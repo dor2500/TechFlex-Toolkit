@@ -223,13 +223,17 @@ while (`$l.IsListening) { `$c = `$l.GetContext(); `$r = `$c.Response
 }
 Add-TfxPro -Id 'lab-remote-run' -Cat $T -Refs '21,205,216' -Params @('Computers', 'Tool') -En 'Run a read-only Pro check on other PCs (WinRM) - mini fleet console' -He 'הרצת בדיקה לקריאה בלבד על מחשבים אחרים (WinRM)' -Run {
     param($a)
+    if (-not $a.Tool) { throw 'Choose a tool: Tool=<pro-id> (read-only, no parameters).' }
+    if (-not $a.Computers) { throw 'Choose computers: Computers=PC1,PC2' }
     $f = $script:TfxPro | Where-Object Id -eq $a.Tool; if (-not $f) { throw "Unknown tool $($a.Tool)" }; if ($f.Mode -ne 'read' -or $f.Params.Count) { throw 'Only read-only tools without parameters run remotely.' }
+    if ("$($f.Run)" -match '\$PSScriptRoot|OfflineApps|OfflineISOs|OfflineOffice|AiMemory|DriverLibrary') { throw "'$($a.Tool)' depends on local TechFlex files/folders, so it cannot run on a remote PC by itself. Pick a self-contained read-only check, or run TechFlex on that PC." }
     $pro = Split-Path -Parent $PSScriptRoot
     $code = (Get-Content (Join-Path $pro 'pro.ps1') -Raw) -replace '(?s)# ---------- catalog ----------.*$', ''
     $cat = Get-ChildItem (Join-Path $pro 'pro') -Filter *.ps1 | Where-Object { (Get-Content $_.FullName -Raw) -match "-Id '$([regex]::Escape($a.Tool))'" } | Select-Object -First 1
     $code += "`n" + (Get-Content $cat.FullName -Raw)
-    $pcs = "$($a.Computers)" -split '[,; ]+' | Where-Object { $_ }
-    $r = Invoke-Command -ComputerName $pcs -ScriptBlock { param($c, $id) . ([scriptblock]::Create($c)); Invoke-TfxPro -Id $id } -ArgumentList $code, $a.Tool -ErrorAction SilentlyContinue -ErrorVariable errs
+    $pcs = @("$($a.Computers)" -split '[,; ]+' | Where-Object { $_ } | Select-Object -Unique)
+    if (-not $pcs.Count) { throw 'No computer names given.' }
+    $r = Invoke-Command -ComputerName $pcs -ThrottleLimit 16 -ScriptBlock { param($c, $id) . ([scriptblock]::Create($c)); Invoke-TfxPro -Id $id } -ArgumentList $code, $a.Tool -ErrorAction SilentlyContinue -ErrorVariable errs
     foreach ($x in $r) { "===== $($x.PSComputerName)"; $x }
     foreach ($e in $errs) { "===== $($e.TargetObject): FAILED - $($e.Exception.Message.Split("`n")[0])" }
 }
@@ -271,13 +275,19 @@ Add-TfxPro -Id 'lab-selftest' -Cat $T -Refs '60' -En 'Self-test of the Pro catal
 }
 
 Add-TfxPro -Id 'lab-usb-guard' -Cat $T -Refs '45,250' -En 'Technician USB health (free space, file system, write speed, missing folders)' -He 'בריאות ה-USB של הטכנאי (מקום, מערכת קבצים, מהירות)' -Run {
-    $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot); $v = Get-Volume -DriveLetter $root[0] -ErrorAction SilentlyContinue
-    $disk = Get-Partition -DriveLetter $root[0] -ErrorAction SilentlyContinue | Get-Disk
-    [PSCustomObject]@{ Drive = "$($root[0]):"; Bus = $disk.BusType; FileSystem = $v.FileSystem; FreeGB = [math]::Round($v.SizeRemaining / 1GB, 1); SizeGB = [math]::Round($v.Size / 1GB, 1); Health = $v.HealthStatus }
-    $f = Join-Path $root 'tfx-speed.tmp'; $buf = [byte[]]::new(64MB); $sw = [Diagnostics.Stopwatch]::StartNew(); [IO.File]::WriteAllBytes($f, $buf); $w = [math]::Round(64 / $sw.Elapsed.TotalSeconds); Remove-Item $f
-    "Write speed: $w MB/s $(if ($w -lt 20) { '(slow - USB 2 port or old stick)' })"
+    $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+    $drive = if ($root -match '^[A-Za-z]:') { $root[0] } else { $null }
+    $v = if ($drive) { Get-Volume -DriveLetter $drive -ErrorAction SilentlyContinue } else { $null }
+    $disk = if ($drive) { Get-Partition -DriveLetter $drive -ErrorAction SilentlyContinue | Get-Disk -ErrorAction SilentlyContinue } else { $null }
+    [PSCustomObject]@{ Drive = $(if ($drive) { "$drive`:" } else { $root }); Bus = $disk.BusType; FileSystem = $v.FileSystem; FreeGB = $(if ($v) { [math]::Round($v.SizeRemaining / 1GB, 1) }); SizeGB = $(if ($v) { [math]::Round($v.Size / 1GB, 1) }); Health = $v.HealthStatus }
+    $f = Join-Path $root 'tfx-speed.tmp'
+    try {
+        $buf = [byte[]]::new(64MB); $sw = [Diagnostics.Stopwatch]::StartNew(); [IO.File]::WriteAllBytes($f, $buf); $w = [math]::Round(64 / [math]::Max($sw.Elapsed.TotalSeconds, 0.001))
+        "Write speed: $w MB/s $(if ($w -lt 20) { '(slow - USB 2 port or old stick)' })"
+    } catch { "Write speed: could not test ($($_.Exception.Message.Split("`n")[0]))" }
+    finally { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
     foreach ($d in 'OfflineApps', 'OfflineISOs', 'OfflineOffice', 'DriverLibrary', 'flows', 'plugins') { [PSCustomObject]@{ Folder = $d; Exists = (Test-Path (Join-Path $root $d)); GB = [math]::Round(((Get-ChildItem (Join-Path $root $d) -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1GB, 2) } }
-    if ($v.FileSystem -eq 'FAT32') { 'FAT32 cannot hold files over 4 GB (ISOs!) - use exFAT or NTFS.' }
+    if ($v -and $v.FileSystem -eq 'FAT32') { 'FAT32 cannot hold files over 4 GB (ISOs!) - use exFAT or NTFS.' }
 }
 Add-TfxPro -Id 'lab-usb-kit' -Cat $T -Mode change -Refs '250,45' -Params @('TargetDrive') -En 'Build / update a master technician USB kit (copy TechFlex + offline folders)' -He 'בניית/עדכון ערכת USB של טכנאי (העתקת TechFlex ותיקיות)' -Plan "Refuse non-removable / system drives`r`nrobocopy the whole TechFlex folder to <TargetDrive>:\TechFlex (mirror of code, copy-only for Offline* folders, skips files that are already identical)`r`nRun app-offline-checksums on the copy" -Run {
     param($a)
@@ -292,7 +302,8 @@ Add-TfxPro -Id 'lab-version' -Cat $T -Refs '45' -En 'Check for a newer TechFlex 
     $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot); $mine = "$((Get-Content (Join-Path $root 'languages\en.json') -Raw -Encoding UTF8 | ConvertFrom-Json).VersionBadge)".TrimStart('v')
     $r = Invoke-RestMethod 'https://api.github.com/repos/dor2500/TechFlex-Toolkit/releases/latest' -Headers @{ 'User-Agent' = 'TechFlex' } -TimeoutSec 15
     $latest = $r.tag_name.TrimStart('v'); "This copy: $mine  Latest release: $latest ($($r.published_at))"
-    if ($mine -and $latest -and [version]$latest -gt [version]$mine) { "Update available: $($r.html_url)" } else { 'Up to date (or newer than the last release).' }
+    $mv = $null; $lv = $null; [void][version]::TryParse($mine, [ref]$mv); [void][version]::TryParse($latest, [ref]$lv)
+    if ($mv -and $lv -and $lv -gt $mv) { "Update available: $($r.html_url)" } else { 'Up to date (or newer than the last release).' }
 }
 Add-TfxPro -Id 'lab-redact' -Cat $T -Refs '126' -Params @('Text') -En 'Redact text (mask names, IPs, MACs, emails, keys) for sharing' -He 'הסתרת מידע בטקסט (שמות, כתובות, מפתחות) לשיתוף' -Run { param($a); ConvertTo-TfxRedacted "$($a.Text)" }
 

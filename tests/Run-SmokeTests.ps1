@@ -280,6 +280,21 @@ foreach ($fn in 'Save-MagicSnapshot','Compare-MagicSnapshot','Invoke-MagicSlowCh
 }
 
 
+# Fixes & polish (v1.17.1): counts, recommended ids, version consistency, lab preflight text
+$ossApps = @($appCat | Where-Object { $_.Category -like 'Oss*' })
+Assert-True ($ossApps.Count -ge 200) "Apps: open-source side menu has $($ossApps.Count) tools (>= 200)"
+Assert-True (@($script:TfxRecommendedApps | Where-Object { $appCat.WingetId -notcontains $_ }).Count -eq 0) 'Apps: every recommended pick exists in the catalog'
+Assert-True (@($script:TfxRecommendedApps | Sort-Object -Unique).Count -eq @($script:TfxRecommendedApps).Count) 'Apps: recommended picks are unique'
+$buildText = Get-Content -LiteralPath (Join-Path $root 'build.ps1') -Raw
+$buildVer = if ($buildText -match "\$Version = '([0-9.]+)'") { $Matches[1] } else { '' }
+Assert-True ($buildVer -and $wsEn.VersionBadge -eq "v$buildVer" -and $wsHe.VersionBadge -eq "v$buildVer") "Version: build.ps1 ($buildVer) matches EN/HE badges"
+$labText = Get-Content -LiteralPath (Join-Path $root 'modules\pro\99-lab.ps1') -Raw
+Assert-True ($labText -match 'depends on local TechFlex files') 'lab-remote-run: preflight explains local-file-dependent tools'
+Assert-True ($labText -match 'Select-Object -Unique') 'lab-remote-run: computer names are deduped'
+$tbText = Get-Content -LiteralPath (Join-Path $root 'modules\toolbox.ps1') -Raw
+Assert-True ($tbText -match 'Snapshot file is corrupt') 'Magic Lab: corrupt snapshot is handled with a clear message'
+
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

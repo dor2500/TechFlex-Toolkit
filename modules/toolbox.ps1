@@ -264,8 +264,8 @@ function Get-MagicSnapshotData {
     [PSCustomObject]@{
         TakenAt=(Get-Date).ToString('s'); Computer=$env:COMPUTERNAME; User=$env:USERNAME
         OS=$os.Caption; Build=$os.BuildNumber; Model=$cs.Model
-        RamGB=[math]::Round($cs.TotalPhysicalMemory/1GB,1)
-        FreeDiskGB=[math]::Round($disk.FreeSpace/1GB,1); IP=$ip
+        RamGB=$(if ($cs -and $cs.TotalPhysicalMemory) { [math]::Round($cs.TotalPhysicalMemory/1GB,1) } else { $null })
+        FreeDiskGB=$(if ($disk -and $null -ne $disk.FreeSpace) { [math]::Round($disk.FreeSpace/1GB,1) } else { $null }); IP=$ip
         AutoStoppedServices=@(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }).Count
         StartupApps=@(Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue).Count
         PendingReboot=[bool](Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')
@@ -279,7 +279,8 @@ function Save-MagicSnapshot { param($LogCallback)
 function Compare-MagicSnapshot { param($LogCallback)
     $o=Join-Path (Get-ToolboxOutDir) 'MagicSnapshot.json'
     if (-not (Test-Path -LiteralPath $o)) { Write-MagicLine $LogCallback 'No snapshot yet. Run Save Time Machine Snapshot first.' 'WARN'; return }
-    $old=Get-Content -LiteralPath $o -Raw | ConvertFrom-Json; $new=Get-MagicSnapshotData
+    try { $old=Get-Content -LiteralPath $o -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Write-MagicLine $LogCallback 'Snapshot file is corrupt. Run Save Time Machine Snapshot again to replace it.' 'WARN'; return }
+    $new=Get-MagicSnapshotData
     Write-MagicLine $LogCallback "Comparing $($old.TakenAt) -> $($new.TakenAt)" 'INFO'
     foreach ($k in $new.PSObject.Properties.Name) {
         if ("$($old.$k)" -ne "$($new.$k)") { Write-MagicLine $LogCallback "$k : $($old.$k) -> $($new.$k)" 'WARN' }
@@ -287,13 +288,13 @@ function Compare-MagicSnapshot { param($LogCallback)
     Write-MagicLine $LogCallback 'Comparison done. Only changed lines are shown.' 'OK'
 }
 function Invoke-MagicSlowCheck { param($LogCallback)
-    $os=Get-CimInstance Win32_OperatingSystem; $free=[math]::Round($os.FreePhysicalMemory/1MB,1)
+    $os=Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue; $free=$(if ($os) { [math]::Round($os.FreePhysicalMemory/1MB,1) } else { 0 })
     Write-MagicLine $LogCallback "Free RAM: $free GB. Top memory processes:" 'INFO'
     Write-ToolboxTable (Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 8 Name,@{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB)}},@{n='CPU_s';e={[math]::Round($_.CPU)}}) $LogCallback
-    $disk=Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'"
-    Write-MagicLine $LogCallback ("Free disk: {0} GB" -f [math]::Round($disk.FreeSpace/1GB,1)) 'INFO'
+    $disk=Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'" -ErrorAction SilentlyContinue
+    Write-MagicLine $LogCallback ("Free disk: {0} GB" -f $(if ($disk) { [math]::Round($disk.FreeSpace/1GB,1) } else { 'unknown' })) 'INFO'
     if ($free -lt 1) { Write-MagicLine $LogCallback 'Verdict: RAM pressure is the likely culprit.' 'WARN' }
-    elseif ($disk.FreeSpace -lt 10GB) { Write-MagicLine $LogCallback 'Verdict: low free disk space is the likely culprit.' 'WARN' }
+    elseif ($disk -and $disk.FreeSpace -lt 10GB) { Write-MagicLine $LogCallback 'Verdict: low free disk space is the likely culprit.' 'WARN' }
     else { Write-MagicLine $LogCallback 'Verdict: no obvious RAM/disk culprit; check the top processes above.' 'OK' }
 }
 function Invoke-MagicChangedYesterday { param($LogCallback)
