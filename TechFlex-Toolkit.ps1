@@ -6319,9 +6319,11 @@ function Start-TechFlexGui {
         }
 
         $q = if ($controls.TxtToolboxSearch.Text) { $controls.TxtToolboxSearch.Text.Trim().ToLowerInvariant() } else { '' }
+        $toolboxCategoryNames = @{}
+        foreach ($category in $cats) { $toolboxCategoryNames[[string]$category.Id] = "$($category.En) $($category.He) $($category.Id)" }
         $filtered = @($all | Where-Object {
             ($state.ToolboxCat -eq 'all' -or $_.Cat -eq $state.ToolboxCat) -and
-            (-not $q -or (("$($_.En) $($_.He) $($_.DescEn) $($_.DescHe)".ToLowerInvariant() -replace '[\s\-]', '').Contains(($q -replace '[\s\-]', ''))))
+            (-not $q -or (("$($_.Id) $($_.Cat) $($toolboxCategoryNames[[string]$_.Cat]) $($_.En) $($_.He) $($_.DescEn) $($_.DescHe)".ToLowerInvariant() -replace '[\s\-]', '').Contains(($q -replace '[\s\-]', ''))))
         })
         $controls.TxtToolboxCount.Text = "$($filtered.Count) / $($all.Count)"
         $controls.PanelToolboxCards.Children.Clear()
