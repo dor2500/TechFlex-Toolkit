@@ -551,5 +551,15 @@
   "ProCount": "{0} of {1} tools",
   "ModeStandard": "Standard",
   "ModeExtended": "Extended",
-  "ModeHint": "Extended mode adds the Pro Tools page. Ctrl+K opens it in both modes."
+  "ModeHint": "Extended mode adds the Pro Tools page. Ctrl+K opens it in both modes.",
+  "AppsBulkUninstallHint": "Select one or more programs. The registered uninstaller will be run for each selected program.",
+  "AppsBulkUninstallError": "Could not uninstall {0}: {1}",
+  "AppsBulkUninstallTitle": "Remove installed programs",
+  "AppsBulkUninstallEmpty": "No removable desktop programs were found.",
+  "AppsBulkUninstall": "Bulk uninstall…",
+  "AppsBulkUninstallConfirm": "Uninstall {0} selected program(s)?\n\n{1}",
+  "AppsBulkUninstallSuccess": "Finished uninstalling {0} (exit code {1}).",
+  "AppsBulkUninstallWorking": "Uninstalling {0}",
+  "AppsBulkUninstallRun": "Uninstall selected",
+  "AppsBulkUninstallFailed": "Uninstall failed for {0} (exit code {1})."
 }

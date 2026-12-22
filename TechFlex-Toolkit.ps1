@@ -1626,6 +1626,7 @@ $script:MainWindowXaml = @'
                                     <Button x:Name="BtnAppsTechPack" Style="{StaticResource FluentButton}" Content="Select Tech Pack" Margin="0,0,6,0" Padding="10,6"/>
                                     <Button x:Name="BtnAppsClearAll" Style="{StaticResource FluentButton}" Content="Clear Selection" Margin="0,0,6,0" Padding="10,6"/>
                                     <Button x:Name="BtnAppsInstall" Style="{StaticResource AccentButton}" Content="Install Selected" Margin="0,0,6,0" Padding="10,6"/>
+                                    <Button x:Name="BtnAppsBulkUninstall" Style="{StaticResource FluentButton}" Content="Bulk uninstall…" Margin="0,0,6,0" Padding="10,6"/>
                                     <Button x:Name="BtnAppsDownloadOffline" Style="{StaticResource FluentButton}" Content="Download for Offline" Margin="0,0,10,0" Padding="10,6"/>
                                     <TextBox x:Name="TxtAppsSearch" Width="150" Height="28" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,4" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
                                     <TextBlock x:Name="TxtAppsSelectedCount" Text="Selected: 0" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
@@ -3441,6 +3442,7 @@ function Start-TechFlexGui {
         $controls.BtnAppsTechPack.Content = $s.AppsSelectTechPack
         $controls.BtnAppsClearAll.Content = $s.AppsClearAll
         $controls.BtnAppsInstall.Content = $s.AppsInstallSelected
+        $controls.BtnAppsBulkUninstall.Content = $s.AppsBulkUninstall
         $controls.BtnAppsDownloadOffline.Content = $s.AppsDownloadOffline
         $controls.BtnAppsWinstallOpen.Content = $s.AppsWinstallOpen
         $controls.TxtWsSearchHint.Text = $s.WsSearchHint
@@ -4879,6 +4881,61 @@ function Start-TechFlexGui {
                 Install-ToolkitApp -App $app -OfflineDir $OfflineAppsDir -ForceOffline:$SyncState.ForceOffline -IsOnline:$SyncState.IsOnline -LogCallback $logCb | Out-Null
             }
         } @{ SelectedApps = $selected }
+    })
+    $controls.BtnAppsBulkUninstall.Add_Click({
+        $uninstallRoots = @(
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+            'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+        )
+        $installed = @(Get-ItemProperty -Path $uninstallRoots -ErrorAction SilentlyContinue |
+            Where-Object { $_.DisplayName -and ($_.QuietUninstallString -or $_.UninstallString) -and -not $_.SystemComponent -and -not $_.ParentKeyName -and -not $_.ReleaseType } |
+            Sort-Object DisplayName -Unique |
+            ForEach-Object { [PSCustomObject]@{ Name = [string]$_.DisplayName; Version = [string]$_.DisplayVersion; Command = [string]$(if ($_.QuietUninstallString) { $_.QuietUninstallString } else { $_.UninstallString }) } })
+        if ($installed.Count -eq 0) {
+            [System.Windows.MessageBox]::Show($state.Strings.AppsBulkUninstallEmpty, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null
+            return
+        }
+
+        $dlg = [System.Windows.Window]::new()
+        $dlg.Title = $state.Strings.AppsBulkUninstallTitle
+        $dlg.Owner = $window; $dlg.WindowStartupLocation = 'CenterOwner'; $dlg.Width = 620; $dlg.Height = 680
+        $dlg.MinWidth = 500; $dlg.MinHeight = 420; $dlg.Background = $window.Background; $dlg.Foreground = $window.Foreground
+        $root = [System.Windows.Controls.DockPanel]::new(); $root.Margin = [System.Windows.Thickness]::new(18)
+        $hint = [System.Windows.Controls.TextBlock]::new(); $hint.Text = $state.Strings.AppsBulkUninstallHint; $hint.TextWrapping = 'Wrap'; $hint.Margin = [System.Windows.Thickness]::new(0,0,0,12)
+        [System.Windows.Controls.DockPanel]::SetDock($hint, 'Top'); $root.Children.Add($hint) | Out-Null
+        $buttons = [System.Windows.Controls.StackPanel]::new(); $buttons.Orientation = 'Horizontal'; $buttons.HorizontalAlignment = 'Right'; $buttons.Margin = [System.Windows.Thickness]::new(0,12,0,0)
+        $remove = [System.Windows.Controls.Button]::new(); $remove.Content = $state.Strings.AppsBulkUninstallRun; $remove.Padding = [System.Windows.Thickness]::new(14,7,14,7); $remove.Margin = [System.Windows.Thickness]::new(0,0,8,0); $remove.IsDefault = $true
+        $cancel = [System.Windows.Controls.Button]::new(); $cancel.Content = $state.Strings.RemoteCancel; $cancel.Padding = [System.Windows.Thickness]::new(14,7,14,7); $cancel.IsCancel = $true
+        $buttons.Children.Add($remove) | Out-Null; $buttons.Children.Add($cancel) | Out-Null
+        [System.Windows.Controls.DockPanel]::SetDock($buttons, 'Bottom'); $root.Children.Add($buttons) | Out-Null
+        $list = [System.Windows.Controls.ListBox]::new(); $list.SelectionMode = 'Extended'; $list.DisplayMemberPath = 'Label'; $list.Margin = [System.Windows.Thickness]::new(0,0,0,4)
+        foreach ($app in $installed) { $app | Add-Member -NotePropertyName Label -NotePropertyValue $(if ($app.Version) { "$($app.Name)  ($($app.Version))" } else { $app.Name }); $list.Items.Add($app) | Out-Null }
+        $root.Children.Add($list) | Out-Null; $dlg.Content = $root
+        $remove.Add_Click({
+            $selected = @($list.SelectedItems | ForEach-Object { $_ })
+            if ($selected.Count -eq 0) { [System.Windows.MessageBox]::Show($state.Strings.AppsNoneSelected, $state.Strings.AppTitle, 'OK', 'Information') | Out-Null; return }
+            $names = ($selected | ForEach-Object { $_.Name }) -join "`n"
+            $confirm = [System.Windows.MessageBox]::Show(($state.Strings.AppsBulkUninstallConfirm -f $selected.Count, $names), $state.Strings.AppTitle, 'YesNo', 'Warning')
+            if ($confirm -ne 'Yes') { return }
+            $dlg.Close()
+            & $startAsyncTask {
+                foreach ($app in $TaskParams.SelectedApps) {
+                    try {
+                        $command = [string]$app.Command
+                        if ($command -match '^\s*"([^"]+)"\s*(.*)$') { $exe = $matches[1]; $args = $matches[2] }
+                        elseif ($command -match '^\s*(.+?\.exe)\s*(.*)$') { $exe = $matches[1].Trim(); $args = $matches[2] }
+                        else { throw "Could not parse the uninstall command: $command" }
+                        if ([IO.Path]::GetFileName($exe) -match '^msiexec(\.exe)?$') { $args = $args -replace '(?i)(^|\s)/I(?=\s*\{)', '$1/X'; if ($args -notmatch '(?i)/q') { $args += ' /qn /norestart' } }
+                        Write-TaskStage -Step 1 -Total $TaskParams.SelectedApps.Count -En ($SyncState.Strings.AppsBulkUninstallWorking -f $app.Name) -He ($SyncState.Strings.AppsBulkUninstallWorking -f $app.Name)
+                        $process = Start-Process -FilePath $exe -ArgumentList $args -Wait -PassThru -ErrorAction Stop
+                        if ($process.ExitCode -in @(0, 1605, 1614, 1641, 3010)) { & $logCb (($SyncState.Strings.AppsBulkUninstallSuccess -f $app.Name, $process.ExitCode)) 'OK' }
+                        else { & $logCb (($SyncState.Strings.AppsBulkUninstallFailed -f $app.Name, $process.ExitCode)) 'WARN' }
+                    } catch { & $logCb (($SyncState.Strings.AppsBulkUninstallError -f $app.Name, $_.Exception.Message)) 'ERR' }
+                }
+            } @{ SelectedApps = $selected }
+        }.GetNewClosure())
+        $dlg.ShowDialog() | Out-Null
     })
     $controls.BtnAppsDownloadOffline.Add_Click({
         $selected = @($state.AppChecks | Where-Object { $_.IsChecked -eq $true } | ForEach-Object { $_.Tag })

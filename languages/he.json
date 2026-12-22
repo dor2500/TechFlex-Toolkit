@@ -551,5 +551,15 @@
   "ProCount": "{0} מתוך {1} כלים",
   "ModeStandard": "רגיל",
   "ModeExtended": "מורחב",
-  "ModeHint": "מצב מורחב מוסיף את דף כלי Pro. ‏Ctrl+K פותח אותו בשני המצבים."
+  "ModeHint": "מצב מורחב מוסיף את דף כלי Pro. ‏Ctrl+K פותח אותו בשני המצבים.",
+  "AppsBulkUninstallHint": "בחרו תוכנה אחת או יותר. תוכנית ההסרה הרשומה של כל תוכנה תופעל לפי הסדר.",
+  "AppsBulkUninstallError": "לא ניתן להסיר את {0}: {1}",
+  "AppsBulkUninstallTitle": "הסרת תוכנות מותקנות",
+  "AppsBulkUninstallEmpty": "לא נמצאו תוכנות שולחן עבודה שניתן להסיר.",
+  "AppsBulkUninstall": "הסרה מרוכזת…",
+  "AppsBulkUninstallConfirm": "להסיר {0} תוכנות שנבחרו?\n\n{1}",
+  "AppsBulkUninstallSuccess": "הסרת {0} הסתיימה (קוד יציאה {1}).",
+  "AppsBulkUninstallWorking": "מסיר את {0}",
+  "AppsBulkUninstallRun": "הסר את הנבחרות",
+  "AppsBulkUninstallFailed": "הסרת {0} נכשלה (קוד יציאה {1})."
 }
