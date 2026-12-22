@@ -1185,3 +1185,103 @@ Office & Apps	CMD	clicktorun /?	Office Click-to-Run help
 Office & Apps	CMD	officec2rclient /update user	Update Office Click-to-Run
 Office & Apps	PowerShell	Get-Process OUTLOOK,WINWORD,EXCEL,POWERPNT -ErrorAction SilentlyContinue | Format-Table Name,Id,WorkingSet64 -AutoSize	Office processes running
 Office & Apps	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue | Select-Object VersionToReport,ProductReleaseIds,UpdateChannel	Office C2R version/channel
+Windows Settings	CMD	start ms-settings:delivery-optimization	Open Delivery Optimization settings
+Windows Settings	CMD	start ms-settings:disksandvolumes	Open Disks and volumes settings
+Windows Settings	CMD	start ms-settings:network-proxy	Open proxy settings
+Windows Settings	CMD	start ms-settings:network-mobilehotspot	Open mobile hotspot settings
+Windows Settings	CMD	start ms-settings:connecteddevices	Open connected devices settings
+Windows Settings	CMD	start ms-settings:cameras	Open camera settings
+Windows Settings	CMD	start ms-settings:privacy-microphone	Open microphone privacy permissions
+Windows Settings	CMD	start ms-settings:privacy-backgroundapps	Open background apps permissions
+Windows Settings	CMD	start ms-settings:privacy-appdiagnostics	Open app diagnostics permissions
+Windows Settings	CMD	start ms-settings:deviceencryption	Open device encryption settings
+Windows Settings	CMD	start ms-settings:developers	Open Developer Mode settings
+Windows Settings	CMD	control admintools	Open Windows Tools folder
+Windows Settings	CMD	control /name Microsoft.NetworkAndSharingCenter	Open Network and Sharing Center
+System & Hardware	PowerShell	Get-ComputerInfo | Select-Object CsName,WindowsProductName,WindowsVersion,OsBuildNumber,OsArchitecture,BiosFirmwareType	Windows edition, build and firmware type
+System & Hardware	PowerShell	Get-CimInstance Win32_BIOS | Select-Object Manufacturer,SMBIOSBIOSVersion,ReleaseDate,SerialNumber	BIOS version, date and serial number
+System & Hardware	PowerShell	Get-CimInstance Win32_BaseBoard | Select-Object Manufacturer,Product,Version,SerialNumber	Motherboard model and serial number
+System & Hardware	PowerShell	Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed,VirtualizationFirmwareEnabled	CPU cores and virtualization status
+System & Hardware	PowerShell	Get-CimInstance Win32_PhysicalMemory | Select-Object BankLabel,Capacity,Speed,Manufacturer,PartNumber	Installed RAM modules
+System & Hardware	PowerShell	Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,DriverDate,AdapterRAM,CurrentHorizontalResolution,CurrentVerticalResolution	GPU and display driver details
+System & Hardware	PowerShell	Get-PnpDevice -PresentOnly | Where-Object Status -ne 'OK' | Select-Object Class,FriendlyName,Status,InstanceId	Present devices with problems
+System & Hardware	CMD	driverquery /v /fo list	List installed drivers with details
+Event Logs & Updates	PowerShell	Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 20 HotFixID,Description,InstalledOn	20 most recent Windows updates
+Packages & PowerShell	PowerShell	Get-WindowsOptionalFeature -Online | Where-Object State -eq 'Enabled' | Select-Object FeatureName,State	Enabled Windows optional features (admin)
+Packages & PowerShell	PowerShell	Get-WindowsCapability -Online | Where-Object State -eq 'Installed' | Select-Object Name,State	Installed Windows capabilities (admin)
+Packages & PowerShell	PowerShell	Get-AppxPackage | Select-Object Name,Version,InstallLocation | Sort-Object Name	Current user Store apps
+Packages & PowerShell	PowerShell	Get-ProvisionedAppxPackage -Online | Select-Object DisplayName,Version,PackageName	Provisioned Store apps for new users (admin)
+Users & Accounts	PowerShell	Get-LocalUser | Select-Object Name,Enabled,LastLogon,PasswordExpires	Local users and last logon
+Users & Accounts	PowerShell	Get-LocalGroupMember -Group 'Administrators' | Select-Object Name,ObjectClass,PrincipalSource	Local Administrators group members
+Processes & Services	PowerShell	Get-ScheduledTask | Get-ScheduledTaskInfo | Where-Object LastTaskResult -ne 0 | Select-Object TaskName,TaskPath,LastRunTime,LastTaskResult	Scheduled tasks with non-zero last result
+Processes & Services	PowerShell	Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -eq 'Stopped' } | Select-Object Name,DisplayName,Status	Stopped automatic services
+Packages & PowerShell	PowerShell	Get-ExecutionPolicy -List	PowerShell execution policy by scope
+Packages & PowerShell	PowerShell	Get-Module -ListAvailable | Select-Object Name,Version,Path | Sort-Object Name	Available PowerShell modules
+Network & DNS	CMD	netsh interface tcp show global	Global TCP settings
+Network & DNS	PowerShell	Get-NetAdapter | Select-Object Name,InterfaceDescription,Status,LinkSpeed,MacAddress	Network adapters and link speed
+Network & DNS	PowerShell	Get-NetAdapterStatistics | Select-Object Name,ReceivedBytes,SentBytes,ReceivedDiscardedPackets,OutboundDiscardedPackets	Adapter traffic and discarded packets
+Network & DNS	PowerShell	Get-NetConnectionProfile | Select-Object Name,InterfaceAlias,NetworkCategory,IPv4Connectivity,IPv6Connectivity	Network profile category and connectivity
+Network & DNS	PowerShell	Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Select-Object InterfaceAlias,NextHop,RouteMetric,InterfaceMetric	IPv4 default routes
+Network & DNS	PowerShell	Resolve-DnsName www.microsoft.com -Type A	Test DNS A-record resolution
+Network & DNS	PowerShell	Test-NetConnection www.microsoft.com -Port 443	Test DNS, ping and TCP 443 connectivity
+Network & DNS	PowerShell	Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress,LocalPort,OwningProcess	Listening TCP ports and process IDs
+Domain & Enterprise	CMD	nltest /sc_query:%USERDNSDOMAIN%	Check secure channel to the domain
+Domain & Enterprise	PowerShell	Get-ADDomainController -Discover -ForceDiscover	Discover a domain controller (RSAT)
+Domain & Enterprise	PowerShell	Search-ADAccount -LockedOut -UsersOnly | Select-Object Name,SamAccountName,LockedOut,LastLogonDate	Locked-out AD users (RSAT)
+Domain & Enterprise	PowerShell	Get-ADGroupMember -Identity 'Domain Admins' | Select-Object Name,SamAccountName	Domain Admins members (RSAT)
+Domain & Enterprise	PowerShell	Get-ScheduledTask | Where-Object TaskPath -like '\Microsoft\Windows\EnterpriseMgmt\*' | Select-Object TaskName,TaskPath,State	Intune MDM scheduled tasks
+Domain & Enterprise	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-DeviceManagement-Enterprise-Diagnostics-Provider/Admin' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent MDM enrollment and policy events (admin)
+Domain & Enterprise	CMD	mdmdiagnosticstool.exe -out "%TEMP%\MDMDiag"	Export MDM diagnostic report (admin, writes files)
+Domain & Enterprise	PowerShell	Get-Service IntuneManagementExtension -ErrorAction SilentlyContinue; Get-Process IntuneManagementExtension -ErrorAction SilentlyContinue	Intune Management Extension service and process
+Security & Firewall	PowerShell	Get-MpComputerStatus | Select-Object AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,IsTamperProtected,AntivirusSignatureVersion,AntivirusSignatureLastUpdated,QuickScanAge,FullScanAge	Defender protection and signature status
+Security & Firewall	PowerShell	Get-MpPreference | Select-Object DisableRealtimeMonitoring,ExclusionPath,ExclusionExtension,ExclusionProcess,PUAProtection	Defender exclusions and PUA protection
+Security & Firewall	PowerShell	Get-MpThreatDetection | Sort-Object InitialDetectionTime -Descending | Select-Object -First 20 InitialDetectionTime,ThreatID,ActionSuccess,Resources	Recent Defender threat detections
+Security & Firewall	PowerShell	Get-BitLockerVolume | Select-Object MountPoint,VolumeStatus,ProtectionStatus,EncryptionPercentage	BitLocker protection and encryption percentage (admin)
+Security & Firewall	PowerShell	Get-Tpm | Select-Object TpmPresent,TpmReady,TpmEnabled,TpmActivated,ManufacturerVersion	TPM readiness and version (admin)
+Repair & Disk	CMD	bcdedit /enum "{current}"	Current boot entry configuration (admin)
+WSL & Virtualization	PowerShell	Get-VM | Select-Object Name,State,CPUUsage,MemoryAssigned,Uptime,Version	Hyper-V virtual machines (admin)
+WSL & Virtualization	PowerShell	Get-VMSwitch | Select-Object Name,SwitchType,NetAdapterInterfaceDescription	Hyper-V virtual switches (admin)
+WSL & Virtualization	PowerShell	Get-VMNetworkAdapter -All | Select-Object VMName,Name,SwitchName,MacAddress,Status,IPAddresses	VM network adapters and IP addresses (admin)
+WSL & Virtualization	PowerShell	Get-VMSnapshot -VMName * | Select-Object VMName,Name,SnapshotType,CreationTime	All VM checkpoints (admin)
+WSL & Virtualization	PowerShell	Get-VMHost | Select-Object ComputerName,LogicalProcessorCount,MemoryCapacity,VirtualMachinePath,VirtualHardDiskPath	Hyper-V host resources and paths (admin)
+WSL & Virtualization	CMD	virtmgmt.msc	Open Hyper-V Manager (admin)
+Storage & Files	PowerShell	Get-PhysicalDisk | Select-Object FriendlyName,MediaType,BusType,Size,HealthStatus,OperationalStatus	Physical disks and health
+Storage & Files	PowerShell	Get-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object DeviceId,Temperature,Wear,ReadErrorsTotal,WriteErrorsTotal,PowerOnHours	Disk temperature, wear and errors (admin)
+Storage & Files	PowerShell	Get-Disk | Select-Object Number,FriendlyName,BusType,PartitionStyle,Size,HealthStatus,IsBoot,IsSystem	Disks and partition style
+Storage & Files	PowerShell	Get-Volume | Select-Object DriveLetter,FileSystemLabel,FileSystem,SizeRemaining,Size,HealthStatus	Volumes and free space
+Power & Battery	CMD	powercfg /sleepstudy /output "%TEMP%\sleepstudy.html"	Generate Modern Standby sleep study report (admin, writes file)
+Printers	PowerShell	Get-Printer | Select-Object Name,DriverName,PortName,PrinterStatus,Shared,Published	Printers, drivers and ports
+Printers	PowerShell	Get-PrintJob -PrinterName * | Select-Object PrinterName,ID,DocumentName,JobStatus,SubmittedTime,Size	All print jobs
+Printers	PowerShell	Get-PrinterDriver | Select-Object Name,Manufacturer,MajorVersion,PrinterEnvironment	Printer drivers
+Printers	PowerShell	Get-PrinterPort | Select-Object Name,PrinterHostAddress,PortNumber,Protocol	Printer ports
+Printers	PowerShell	Restart-Service -Name Spooler -Force	Restart Print Spooler service (admin, change)
+Office & Apps	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' | Select-Object ProductReleaseIds,VersionToReport,Platform,UpdateChannel	Microsoft 365 Apps version and channel
+Office & Apps	CMD	start winword /safe	Open Word in Safe Mode
+Office & Apps	CMD	start outlook /safe	Open Outlook in Safe Mode
+Office & Apps	CMD	start outlook /profiles	Open Outlook profile chooser
+Office & Apps	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Edge\BLBeacon' | Select-Object version	Installed Microsoft Edge version
+Office & Apps	CMD	start msedge edge://settings/help	Open Edge version and update page
+Office & Apps	CMD	start chrome chrome://settings/help	Open Chrome version and update page
+Office & Apps	CMD	start firefox -P	Open Firefox Profile Manager
+Office & Apps	CMD	start firefox -troubleshoot-mode	Open Firefox in Troubleshoot Mode
+Event Logs & Updates	PowerShell	Get-WinEvent -FilterHashtable @{LogName='System';Level=1,2;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 50 | Select-Object TimeCreated,Id,ProviderName,LevelDisplayName,Message	System errors and critical events from last day
+Event Logs & Updates	PowerShell	Get-WinEvent -FilterHashtable @{LogName='Application';Level=1,2;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 50 | Select-Object TimeCreated,Id,ProviderName,LevelDisplayName,Message	Application errors and critical events from last day
+Event Logs & Updates	PowerShell	Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 50 | Select-Object TimeCreated,Id,Message	Failed logons from last day (admin)
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-WindowsUpdateClient/Operational' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent Windows Update client events
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-GroupPolicy/Operational' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent Group Policy processing events
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-Dhcp-Client/Admin' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent DHCP client events (admin)
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-DNS-Client/Operational' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent DNS client events
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-WLAN-AutoConfig/Operational' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent Wi-Fi connection events
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-PrintService/Admin' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent print service events (admin)
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-TaskScheduler/Operational' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent Task Scheduler events
+Event Logs & Updates	PowerShell	Get-WinEvent -LogName 'Microsoft-Windows-TerminalServices-LocalSessionManager/Operational' -MaxEvents 30 | Select-Object TimeCreated,Id,LevelDisplayName,Message	Recent RDP session events
+Performance & Diagnostics	PowerShell	Get-Counter '\Processor(_Total)\% Processor Time','\Memory\Available MBytes','\PhysicalDisk(_Total)\Avg. Disk Queue Length' -SampleInterval 1 -MaxSamples 5	Sample CPU, memory and disk queue for 5 seconds
+Performance & Diagnostics	CMD	typeperf "\Processor(_Total)\% Processor Time" "\Memory\Available MBytes" -sc 5	Sample CPU and available memory for 5 seconds
+Processes & Services	PowerShell	Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WorkingSet64	Top 15 processes by CPU time
+Processes & Services	PowerShell	Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 15 Name,Id,CPU,WorkingSet64	Top 15 processes by memory use
+Registry	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName,DisplayVersion,CurrentBuild,UBR,EditionID,InstallDate	Windows build, edition and install date
+Registry	CMD	reg query "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /s	Windows Update policy registry values if present
+Registry	CMD	reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableLUA	Check whether UAC is enabled in registry
+Registry	CMD	reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /s	System environment variables from registry
+Registry	CMD	reg query "HKCU\Environment" /s	User environment variables from registry
+Packages & PowerShell	PowerShell	Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' | Select-Object Release,Version,Install	.NET Framework 4.x release

@@ -421,6 +421,416 @@ function Invoke-MagicPanicReport { param($LogCallback)
     Write-MagicLine $LogCallback 'Panic report complete: snapshot + slow check + changes + redacted bundle.' 'OK'
 }
 
+
+# ---------------- Magic Lab II (original native helpers, v1.18.0) ----------------
+# All READ/OPENS: capped scans, no secrets, no password/key/recovery-key output.
+function Invoke-MagicPathDoctor { param($LogCallback)
+    foreach ($scope in 'Machine','User') {
+        $raw=[Environment]::GetEnvironmentVariable('Path',$scope)
+        $parts=@($raw -split ';' | Where-Object { $_ })
+        Write-MagicLine $LogCallback "$scope PATH: $($parts.Count) entries, $($raw.Length) chars." 'INFO'
+        $dupes=$parts | Group-Object { $_.TrimEnd('\').ToLowerInvariant() } | Where-Object Count -gt 1
+        foreach ($d in $dupes) { Write-MagicLine $LogCallback "Duplicate PATH entry ($scope): $($d.Group[0])" 'WARN' }
+        foreach ($p in $parts) { if ($p -notmatch '%' -and -not (Test-Path -LiteralPath $p)) { Write-MagicLine $LogCallback "Missing PATH folder ($scope): $p" 'WARN' } }
+    }
+    Write-MagicLine $LogCallback 'PATH Doctor done. Read-only, nothing changed.' 'OK'
+}
+function Invoke-MagicWakeCulprit { param($LogCallback)
+    foreach ($args in @('/lastwake'),@('/waketimers'),@('/devicequery','wake_armed')) {
+        Write-MagicLine $LogCallback "powercfg $($args -join ' '):" 'INFO'
+        try { (& powercfg.exe @args 2>&1 | Select-Object -First 25) | ForEach-Object { Write-MagicLine $LogCallback "  $_" 'INFO' } } catch { Write-MagicLine $LogCallback "  $($_.Exception.Message)" 'WARN' }
+    }
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Power-Troubleshooter';StartTime=(Get-Date).AddDays(-14)} -MaxEvents 5 -ErrorAction SilentlyContinue)
+    foreach ($e in $ev) { Write-MagicLine $LogCallback "$($e.TimeCreated) $($e.Message.Split([Environment]::NewLine)[0])" 'INFO' }
+}
+function Invoke-MagicSleepBlocker { param($LogCallback)
+    foreach ($args in @('/requests'),@('/a')) {
+        Write-MagicLine $LogCallback "powercfg $($args -join ' '):" 'INFO'
+        try { (& powercfg.exe @args 2>&1 | Select-Object -First 40) | ForEach-Object { Write-MagicLine $LogCallback "  $_" 'INFO' } } catch { Write-MagicLine $LogCallback "  $($_.Exception.Message) (requests may need admin)" 'WARN' }
+    }
+}
+function Invoke-MagicBootAutopsy { param($LogCallback)
+    $os=Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+    if ($os) { Write-MagicLine $LogCallback "Last boot: $($os.LastBootUpTime) (uptime $([math]::Round(((Get-Date)-$os.LastBootUpTime).TotalHours,1)) h)" 'INFO' }
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';Id=100,101;StartTime=(Get-Date).AddDays(-30)} -MaxEvents 10 -ErrorAction SilentlyContinue)
+    if (-not $ev) { Write-MagicLine $LogCallback 'No Diagnostics-Performance boot events found (log may be disabled).' 'WARN'; return }
+    foreach ($e in $ev) { Write-MagicLine $LogCallback "$($e.TimeCreated) event $($e.Id): $($e.Message.Split([Environment]::NewLine)[0])" 'INFO' }
+}
+function Invoke-MagicLogonAutopsy { param($LogCallback)
+    foreach ($log in 'Microsoft-Windows-Winlogon/Operational','Microsoft-Windows-GroupPolicy/Operational','Microsoft-Windows-User Profile Service/Operational') {
+        $ev=@(Get-WinEvent -FilterHashtable @{LogName=$log;Level=1,2,3;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 8 -ErrorAction SilentlyContinue)
+        Write-MagicLine $LogCallback "$log : $($ev.Count) warning/error events in 7 days (capped)." 'INFO'
+        foreach ($e in $ev | Select-Object -First 4) { Write-MagicLine $LogCallback "  $($e.TimeCreated) [$($e.Id)] $($e.Message.Split([Environment]::NewLine)[0])" 'WARN' }
+    }
+    Write-MagicLine $LogCallback 'Timing is approximate; use these as leads, not proof.' 'INFO'
+}
+function Invoke-MagicPendingReboot { param($LogCallback)
+    $cbs=Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'
+    $wu=Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
+    $rename=@((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations).Count
+    Write-MagicLine $LogCallback "CBS RebootPending: $cbs | Windows Update RebootRequired: $wu | Pending file renames: $rename" 'INFO'
+    if ($cbs -or $wu -or $rename -gt 0) { Write-MagicLine $LogCallback 'Verdict: a reboot really is pending.' 'WARN' } else { Write-MagicLine $LogCallback 'Verdict: no pending-reboot markers found.' 'OK' }
+}
+function Invoke-MagicUpdateTranslator { param($LogCallback)
+    $known=@{ '0x80070005'='Access denied'; '0x80070002'='File not found'; '0x80070643'='Installation failure (often .NET/Office)'; '0x80240022'='All updates failed'; '0x80073712'='Component store corrupt'; '0x800F081F'='Source files not found'; '0x800705B4'='Timeout'; '0x8024402C'='Update server unreachable' }
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-WindowsUpdateClient/Operational';Level=1,2;StartTime=(Get-Date).AddDays(-30)} -MaxEvents 15 -ErrorAction SilentlyContinue)
+    if (-not $ev) { Write-MagicLine $LogCallback 'No Windows Update failure events in 30 days.' 'OK' }
+    foreach ($e in $ev) {
+        $line="$($e.TimeCreated) $($e.Message.Split([Environment]::NewLine)[0])"
+        foreach ($k in $known.Keys) { if ($e.Message -match [regex]::Escape($k)) { $line += "  => $($known[$k])" } }
+        Write-MagicLine $LogCallback $line 'WARN'
+    }
+    $hot=Get-HotFix -ErrorAction SilentlyContinue | Sort-Object InstalledOn -Descending | Select-Object -First 3
+    Write-ToolboxTable $hot $LogCallback
+}
+function Invoke-MagicDriverCapsule { param($LogCallback)
+    $err=@(Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object Status -eq 'Error' | Select-Object -First 20 Class,FriendlyName,InstanceId)
+    if ($err) { Write-MagicLine $LogCallback 'Devices in error state:' 'WARN'; Write-ToolboxTable $err $LogCallback 220 } else { Write-MagicLine $LogCallback 'No devices in error state.' 'OK' }
+    $old=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Where-Object { $_.DriverDate -and $_.DriverDate -lt (Get-Date).AddYears(-5) } | Sort-Object DriverDate | Select-Object -First 20 DeviceName,DriverVersion,DriverDate,IsSigned
+    if ($old) { Write-MagicLine $LogCallback 'Oldest signed drivers (5+ years):' 'INFO'; Write-ToolboxTable $old $LogCallback 220 }
+    $unsigned=@(Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Where-Object { -not $_.IsSigned } | Select-Object -First 15 DeviceName,DriverVersion)
+    if ($unsigned) { Write-MagicLine $LogCallback 'Unsigned drivers:' 'WARN'; Write-ToolboxTable $unsigned $LogCallback 220 }
+}
+function Invoke-MagicAudioDoctor { param($LogCallback)
+    $svc=Get-Service Audiosrv -ErrorAction SilentlyContinue
+    Write-MagicLine $LogCallback "Windows Audio service: $($svc.Status) / $($svc.StartType)" 'INFO'
+    $dev=Get-PnpDevice -Class AudioEndpoint,Media -ErrorAction SilentlyContinue | Select-Object -First 25 Class,FriendlyName,Status
+    if ($dev) { Write-ToolboxTable $dev $LogCallback 220 } else { Write-MagicLine $LogCallback 'No audio endpoints listed.' 'WARN' }
+    $mic=(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone' -Name Value -ErrorAction SilentlyContinue).Value
+    Write-MagicLine $LogCallback "Microphone privacy consent (user): $mic" 'INFO'
+}
+function Invoke-MagicCameraMicWitness { param($LogCallback)
+    Write-MagicLine $LogCallback 'Local only. App names only, nothing is sent anywhere.' 'WARN'
+    foreach ($cap in 'webcam','microphone') {
+        $base="HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$cap"
+        $rows=@()
+        Get-ChildItem $base -ErrorAction SilentlyContinue | ForEach-Object {
+            $p=Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+            if ($p.LastUsedTimeStart) { $rows += [PSCustomObject]@{Capability=$cap;App=$_.PSChildName;LastUsed=[DateTime]::FromFileTime($p.LastUsedTimeStart)} }
+        }
+        if ($rows) { Write-ToolboxTable ($rows | Sort-Object LastUsed -Descending | Select-Object -First 15) $LogCallback 220 }
+        else { Write-MagicLine $LogCallback "No $cap usage records found." 'INFO' }
+    }
+    $cam=Get-PnpDevice -Class Camera -ErrorAction SilentlyContinue | Select-Object FriendlyName,Status
+    if ($cam) { Write-ToolboxTable $cam $LogCallback }
+}
+function Invoke-MagicDisplayDock { param($LogCallback)
+    $gpu=Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | Select-Object Name,DriverVersion,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate
+    Write-ToolboxTable $gpu $LogCallback 220
+    $mon=Get-PnpDevice -Class Monitor -ErrorAction SilentlyContinue | Select-Object FriendlyName,Status
+    if ($mon) { Write-ToolboxTable $mon $LogCallback 220 }
+    try { Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop; [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { Write-MagicLine $LogCallback "Screen $($_.DeviceName): $($_.Bounds.Width)x$($_.Bounds.Height) primary=$($_.Primary)" 'INFO' } } catch {}
+}
+function Invoke-MagicKeyboardChaos { param($LogCallback)
+    try { Get-WinUserLanguageList | ForEach-Object { Write-MagicLine $LogCallback "Language: $($_.LanguageTag) input: $($_.InputMethodTips -join ', ')" 'INFO' } } catch {}
+    $toggle=(Get-ItemProperty 'HKCU:\Keyboard Layout\Toggle' -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "Layout toggle hotkey: $($toggle.'Layout Hotkey') / language hotkey: $($toggle.'Language Hotkey') (1=Alt+Shift, 2=Ctrl+Shift, 3=none)" 'INFO'
+    $acc=Get-ItemProperty 'HKCU:\Control Panel\Accessibility\StickyKeys' -ErrorAction SilentlyContinue
+    Write-MagicLine $LogCallback "StickyKeys flags: $($acc.Flags) (510 = off default)" 'INFO'
+    $fk=Get-ItemProperty 'HKCU:\Control Panel\Accessibility\Keyboard Response' -ErrorAction SilentlyContinue
+    Write-MagicLine $LogCallback "FilterKeys flags: $($fk.Flags) (126 = off default)" 'INFO'
+}
+function Invoke-MagicTimeDrift { param($LogCallback)
+    Write-MagicLine $LogCallback "Timezone: $((Get-TimeZone).Id) | Local time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" 'INFO'
+    try { (& w32tm.exe query /status 2>&1 | Select-Object -First 15) | ForEach-Object { Write-MagicLine $LogCallback "  $_" 'INFO' } } catch { Write-MagicLine $LogCallback "w32tm: $($_.Exception.Message)" 'WARN' }
+    try { (& w32tm.exe query /source 2>&1) | ForEach-Object { Write-MagicLine $LogCallback "Time source: $_" 'INFO' } } catch {}
+}
+function Invoke-MagicProxyTrap { param($LogCallback)
+    $ie=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
+    $pac=$ie.AutoConfigURL; if ($pac) { $pac=($pac -replace '://[^@/]+@','://***@') }
+    $proxy=$ie.ProxyServer; if ($proxy) { $proxy=($proxy -replace '://[^@/]+@','://***@') }
+    Write-MagicLine $LogCallback "WinINET proxy enabled: $($ie.ProxyEnable) | server: $proxy | PAC: $pac" 'INFO'
+    try { (& netsh.exe winhttp show proxy 2>&1 | Select-Object -First 10) | ForEach-Object { Write-MagicLine $LogCallback "  $_" 'INFO' } } catch {}
+    foreach ($v in 'HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY') { Write-MagicLine $LogCallback "Env $v present: $([bool][Environment]::GetEnvironmentVariable($v))" 'INFO' }
+}
+function Invoke-MagicHostsWatchdog { param($LogCallback)
+    $path=Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
+    if (-not (Test-Path $path)) { Write-MagicLine $LogCallback 'Hosts file not found.' 'WARN'; return }
+    $entries=@(Get-Content $path -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\s*\d' })
+    Write-MagicLine $LogCallback "Hosts file: $path | active entries: $($entries.Count) | SHA256: $((Get-FileHash $path -Algorithm SHA256).Hash.Substring(0,16))..." 'INFO'
+    $entries | Select-Object -First 30 | ForEach-Object { Write-MagicLine $LogCallback "  $($_.Trim())" 'INFO' }
+    if ($entries.Count -gt 2) { Write-MagicLine $LogCallback 'More entries than a default hosts file - review the list above.' 'WARN' }
+}
+function Invoke-MagicMappedDriveDoctor { param($LogCallback)
+    $rows=@()
+    Get-CimInstance Win32_MappedLogicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
+        $hostName=$null; if ($_.ProviderName -match '^\\\\([^\\]+)') { $hostName=$Matches[1] }
+        $reachable='unknown'
+        if ($hostName) {
+            try { $tcp=New-Object System.Net.Sockets.TcpClient; $iar=$tcp.BeginConnect($hostName,445,$null,$null); $reachable=$iar.AsyncWaitHandle.WaitOne(1500,$false) -and $tcp.Connected; $tcp.Close() } catch { $reachable=$false }
+        }
+        $rows += [PSCustomObject]@{Drive=$_.Name;Share=$_.ProviderName;SMB445=$reachable}
+    }
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No mapped network drives.' 'OK' }
+    Write-MagicLine $LogCallback 'Probed TCP 445 with a timeout only; no share was opened.' 'INFO'
+}
+function Invoke-MagicPortOwner { param($LogCallback)
+    $rows=Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Select-Object -First 60 | ForEach-Object {
+        $proc=Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue
+        $sig=''; try { if ($proc.Path) { $sig=(Get-AuthenticodeSignature $proc.Path -ErrorAction Stop).Status } } catch {}
+        [PSCustomObject]@{Port=$_.LocalPort;Address=$_.LocalAddress;Process=$proc.ProcessName;PID=$_.OwningProcess;Signature=$sig}
+    } | Sort-Object Port
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No listening TCP ports found.' 'INFO' }
+}
+function Invoke-MagicAdminCensus { param($LogCallback)
+    try { $admins=Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction Stop | Select-Object Name,ObjectClass,PrincipalSource; Write-ToolboxTable $admins $LogCallback 220 }
+    catch { Write-MagicLine $LogCallback "Local Administrators: $($_.Exception.Message)" 'WARN' }
+    $users=Get-LocalUser -ErrorAction SilentlyContinue | Select-Object Name,Enabled,LastLogon,PasswordExpires
+    if ($users) { Write-ToolboxTable $users $LogCallback 220 }
+}
+function Invoke-MagicStartupCourt { param($LogCallback)
+    $rows=Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue | Select-Object Name,Location,Command
+    if ($rows) { Write-MagicLine $LogCallback "Startup commands: $(@($rows).Count)" 'INFO'; Write-ToolboxTable ($rows | Select-Object -First 30) $LogCallback 220 }
+    $tasks=@(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.Triggers | Where-Object { $_.CimClass.CimClassName -match 'Logon|Boot' } })
+    Write-MagicLine $LogCallback "Logon/boot scheduled tasks: $($tasks.Count)" 'INFO'
+    $auto=@(Get-Service -ErrorAction SilentlyContinue | Where-Object StartType -eq 'Automatic')
+    Write-MagicLine $LogCallback "Automatic services: $($auto.Count) (running: $(@($auto | Where-Object Status -eq 'Running').Count))" 'INFO'
+}
+function Invoke-MagicOneDriveDoctor { param($LogCallback)
+    $proc=Get-Process OneDrive -ErrorAction SilentlyContinue
+    Write-MagicLine $LogCallback "OneDrive running: $([bool]$proc)" 'INFO'
+    $root=[Environment]::GetEnvironmentVariable('OneDrive')
+    Write-MagicLine $LogCallback "OneDrive folder: $root" 'INFO'
+    if ($root -and (Test-Path $root)) {
+        $bad=@(Get-ChildItem $root -Recurse -File -Force -ErrorAction SilentlyContinue | Select-Object -First 3000 | Where-Object { $_.Name -match '[<>:"/\\|?*]|^\.|\.$| $' -or $_.FullName.Length -gt 400 })
+        if ($bad) { Write-MagicLine $LogCallback "Files with invalid names or very long paths (first scan): $($bad.Count)" 'WARN'; Write-ToolboxTable ($bad | Select-Object -First 15 Name,@{n='PathLen';e={$_.FullName.Length}}) $LogCallback 220 }
+        else { Write-MagicLine $LogCallback 'No invalid filenames or over-long paths in the capped scan.' 'OK' }
+    }
+}
+function Invoke-MagicOutlookCourt { param($LogCallback)
+    $base=Join-Path $env:LOCALAPPDATA 'Microsoft\Outlook'
+    if (Test-Path $base) {
+        $rows=Get-ChildItem $base -File -Include *.ost,*.pst -ErrorAction SilentlyContinue | Select-Object Name,@{n='GB';e={[math]::Round($_.Length/1GB,2)}},LastWriteTime
+        if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No OST/PST files in the default Outlook folder.' 'INFO' }
+    } else { Write-MagicLine $LogCallback 'Outlook data folder not found (new Outlook stores mail differently).' 'INFO' }
+    $addins=@()
+    foreach ($k in 'HKCU:\Software\Microsoft\Office\Outlook\Addins','HKLM:\Software\Microsoft\Office\Outlook\Addins') {
+        Get-ChildItem $k -ErrorAction SilentlyContinue | ForEach-Object { $p=Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue; $addins += [PSCustomObject]@{Addin=$_.PSChildName;LoadBehavior=$p.LoadBehavior} }
+    }
+    if ($addins) { Write-ToolboxTable $addins $LogCallback 220 } else { Write-MagicLine $LogCallback 'No classic Outlook add-ins registered.' 'INFO' }
+    Write-MagicLine $LogCallback 'Mail content was not read.' 'INFO'
+}
+function Invoke-MagicDefaultAppDoctor { param($LogCallback)
+    foreach ($ext in '.pdf','.html','http','https','mailto') {
+        $p=Get-ItemProperty "HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\$ext\UserChoice" -ErrorAction SilentlyContinue
+        if (-not $p) { $p=Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\$ext\UserChoice" -ErrorAction SilentlyContinue }
+        Write-MagicLine $LogCallback "$ext -> $($p.ProgId)" 'INFO'
+    }
+    $dead=@()
+    $shell=New-Object -ComObject WScript.Shell
+    foreach ($folder in [Environment]::GetFolderPath('Desktop'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs')) {
+        Get-ChildItem $folder -Filter *.lnk -Recurse -ErrorAction SilentlyContinue | Select-Object -First 200 | ForEach-Object {
+            try { $target=$shell.CreateShortcut($_.FullName).TargetPath; if ($target -and $target -notmatch '^\\\\' -and -not (Test-Path -LiteralPath $target)) { $dead += [PSCustomObject]@{Shortcut=$_.Name;MissingTarget=$target} } } catch {}
+        }
+    }
+    if ($dead) { Write-MagicLine $LogCallback 'Dead shortcuts:' 'WARN'; Write-ToolboxTable ($dead | Select-Object -First 20) $LogCallback 220 } else { Write-MagicLine $LogCallback 'No dead shortcuts found in the capped scan.' 'OK' }
+}
+function Invoke-MagicContextMenuBloat { param($LogCallback)
+    $rows=@()
+    foreach ($k in 'Registry::HKEY_CLASSES_ROOT\*\shellex\ContextMenuHandlers','Registry::HKEY_CLASSES_ROOT\Directory\shellex\ContextMenuHandlers','Registry::HKEY_CLASSES_ROOT\Drive\shellex\ContextMenuHandlers') {
+        Get-ChildItem $k -ErrorAction SilentlyContinue | ForEach-Object {
+            $clsid=(Get-ItemProperty $_.PSPath -Name '(default)' -ErrorAction SilentlyContinue).'(default)'
+            $dll=$null; if ($clsid) { $dll=(Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\CLSID\$clsid\InprocServer32" -Name '(default)' -ErrorAction SilentlyContinue).'(default)' }
+            $exists=if ($dll) { Test-Path -LiteralPath ([Environment]::ExpandEnvironmentVariables($dll)) } else { $false }
+            $rows += [PSCustomObject]@{Handler=$_.PSChildName;DllExists=$exists}
+        }
+    }
+    if ($rows) { Write-MagicLine $LogCallback "Context-menu handlers: $($rows.Count) (read-only list)" 'INFO'; Write-ToolboxTable ($rows | Select-Object -First 40) $LogCallback 220 }
+    else { Write-MagicLine $LogCallback 'No third-party context-menu handlers found.' 'OK' }
+}
+function Invoke-MagicAppArchaeology { param($LogCallback)
+    $apps=@()
+    foreach ($k in 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*') {
+        $apps += Get-ItemProperty $k -ErrorAction SilentlyContinue | Where-Object DisplayName | Select-Object DisplayName,DisplayVersion,InstallDate,Publisher
+    }
+    Write-MagicLine $LogCallback "Installed programs listed: $($apps.Count)" 'INFO'
+    $dupes=$apps | Group-Object DisplayName | Where-Object Count -gt 1 | Select-Object Count,Name
+    if ($dupes) { Write-MagicLine $LogCallback 'Duplicate program names:' 'WARN'; Write-ToolboxTable ($dupes | Select-Object -First 15) $LogCallback 220 }
+    $ancient=$apps | Where-Object { $_.InstallDate -match '^\d{8}$' -and $_.InstallDate -lt (Get-Date).AddYears(-5).ToString('yyyyMMdd') } | Sort-Object InstallDate | Select-Object -First 15 DisplayName,DisplayVersion,InstallDate
+    if ($ancient) { Write-MagicLine $LogCallback 'Oldest installs (5+ years):' 'INFO'; Write-ToolboxTable $ancient $LogCallback 220 }
+}
+function Invoke-MagicEventNoiseCourt { param($LogCallback)
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='System','Application';Level=1,2;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 2000 -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "Error/critical events in 7 days (capped at 2000): $($ev.Count)" 'INFO'
+    if ($ev) { Write-ToolboxTable ($ev | Group-Object ProviderName,Id | Sort-Object Count -Descending | Select-Object -First 15 Count,Name) $LogCallback 220 }
+    foreach ($log in 'System','Application','Security') {
+        $info=Get-WinEvent -ListLog $log -ErrorAction SilentlyContinue
+        if ($info) { Write-MagicLine $LogCallback "$log log: $([math]::Round($info.FileSize/1MB,1)) MB, records: $($info.RecordCount), mode: $($info.LogMode)" 'INFO' }
+    }
+}
+function Invoke-MagicBatteryTruth { param($LogCallback)
+    $bat=Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue
+    if (-not $bat) { Write-MagicLine $LogCallback 'No battery found (desktop PC?).' 'INFO'; return }
+    Write-ToolboxTable ($bat | Select-Object Name,EstimatedChargeRemaining,BatteryStatus,DesignCapacity,FullChargeCapacity) $LogCallback 220
+    $out=Join-Path (Get-ToolboxOutDir) 'battery-report.html'
+    try { & powercfg.exe /batteryreport /output $out 2>&1 | Out-Null; Write-MagicLine $LogCallback "Full battery report saved: $out" 'OK' } catch { Write-MagicLine $LogCallback "batteryreport failed: $($_.Exception.Message)" 'WARN' }
+}
+function Invoke-MagicTempProfileAlarm { param($LogCallback)
+    $rows=Get-CimInstance Win32_UserProfile -ErrorAction SilentlyContinue | Select-Object LocalPath,Loaded,Special,LastUseTime
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 }
+    $bak=@(Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList' -ErrorAction SilentlyContinue | Where-Object PSChildName -match '\.bak$')
+    if ($bak) { Write-MagicLine $LogCallback "ProfileList has $($bak.Count) .bak profile key(s) - temp-profile sign. Read-only, no registry repair done." 'WARN' }
+    else { Write-MagicLine $LogCallback 'No .bak profile keys found.' 'OK' }
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='Application';Id=1511,1515;StartTime=(Get-Date).AddDays(-30)} -MaxEvents 5 -ErrorAction SilentlyContinue)
+    foreach ($e in $ev) { Write-MagicLine $LogCallback "$($e.TimeCreated) temp-profile event $($e.Id)" 'WARN' }
+}
+function Invoke-MagicVpnSplitBrain { param($LogCallback)
+    $vpn=@(Get-VpnConnection -ErrorAction SilentlyContinue | Select-Object Name,ServerAddress,ConnectionStatus,SplitTunneling)
+    if ($vpn) { Write-ToolboxTable $vpn $LogCallback 220 } else { Write-MagicLine $LogCallback 'No built-in Windows VPN connections.' 'INFO' }
+    $nrpt=@(Get-DnsClientNrptPolicy -ErrorAction SilentlyContinue | Select-Object Namespace,NameServers)
+    if ($nrpt) { Write-MagicLine $LogCallback 'NRPT (split-DNS) rules:' 'INFO'; Write-ToolboxTable $nrpt $LogCallback 220 }
+    $routes=Get-NetRoute -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object DestinationPrefix -eq '0.0.0.0/0' | Select-Object InterfaceAlias,NextHop,RouteMetric
+    if ($routes) { Write-ToolboxTable $routes $LogCallback 220 }
+}
+function Invoke-MagicDnsSplitView { param($LogCallback)
+    $rows=Get-DnsClientServerAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object ServerAddresses | Select-Object InterfaceAlias,@{n='DNS';e={$_.ServerAddresses -join ', '}}
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 }
+    $cache=@(Get-DnsClientCache -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "DNS cache entries: $($cache.Count)" 'INFO'
+    $doh=(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters' -Name EnableAutoDoh -ErrorAction SilentlyContinue).EnableAutoDoh
+    Write-MagicLine $LogCallback "DNS-over-HTTPS auto mode value: $doh" 'INFO'
+}
+function Invoke-MagicWifiDiary { param($LogCallback)
+    Write-MagicLine $LogCallback 'Wi-Fi key is never shown.' 'INFO'
+    try { (& netsh.exe wlan show interfaces 2>&1 | Select-String 'SSID|Signal|Channel|Radio type|State' | Select-Object -First 12) | ForEach-Object { Write-MagicLine $LogCallback "  $($_.Line.Trim())" 'INFO' } } catch {}
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-WLAN-AutoConfig/Operational';Id=8001,8002,8003,11004,11005;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 15 -ErrorAction SilentlyContinue)
+    foreach ($e in $ev) { Write-MagicLine $LogCallback "$($e.TimeCreated) [$($e.Id)] $($e.Message.Split([Environment]::NewLine)[0])" 'INFO' }
+    if (-not $ev) { Write-MagicLine $LogCallback 'No Wi-Fi connect/disconnect events in 7 days.' 'OK' }
+}
+function Invoke-MagicEthernetTruth { param($LogCallback)
+    $rows=Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object Status -eq 'Up' | ForEach-Object {
+        $stats=Get-NetAdapterStatistics -Name $_.Name -ErrorAction SilentlyContinue
+        [PSCustomObject]@{Adapter=$_.Name;LinkSpeed=$_.LinkSpeed;ReceivedErrors=$stats.ReceivedPacketErrors;OutboundErrors=$stats.OutboundPacketErrors;Discards=$stats.ReceivedDiscardedPackets}
+    }
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No active network adapters.' 'WARN' }
+    Write-MagicLine $LogCallback 'A 100 Mbps link on a gigabit network usually means cable/port negotiation.' 'INFO'
+}
+function Invoke-MagicBluetoothDoctor { param($LogCallback)
+    $svc=Get-Service bthserv -ErrorAction SilentlyContinue
+    Write-MagicLine $LogCallback "Bluetooth service: $($svc.Status) / $($svc.StartType)" 'INFO'
+    $dev=Get-PnpDevice -Class Bluetooth -ErrorAction SilentlyContinue | Select-Object -First 25 FriendlyName,Status,Present
+    if ($dev) { Write-ToolboxTable $dev $LogCallback 220 } else { Write-MagicLine $LogCallback 'No Bluetooth devices listed.' 'WARN' }
+}
+function Invoke-MagicDefenderExclusionAudit { param($LogCallback)
+    try {
+        $pref=Get-MpPreference -ErrorAction Stop
+        Write-MagicLine $LogCallback "Exclusion paths: $(@($pref.ExclusionPath).Count) | processes: $(@($pref.ExclusionProcess).Count) | extensions: $(@($pref.ExclusionExtension).Count)" 'INFO'
+        @($pref.ExclusionPath) | Select-Object -First 15 | ForEach-Object { Write-MagicLine $LogCallback "  path exclusion: $_" 'WARN' }
+        @($pref.ExclusionProcess) | Select-Object -First 15 | ForEach-Object { Write-MagicLine $LogCallback "  process exclusion: $_" 'WARN' }
+        $status=Get-MpComputerStatus -ErrorAction SilentlyContinue
+        if ($status) { Write-MagicLine $LogCallback "Real-time protection: $($status.RealTimeProtectionEnabled) | Tamper protection: $($status.IsTamperProtected) | Signature age (days): $($status.AntivirusSignatureAge)" 'INFO' }
+    } catch { Write-MagicLine $LogCallback "Defender audit needs admin or Defender is not the active AV: $($_.Exception.Message)" 'WARN' }
+}
+function Invoke-MagicFirewallConflictMap { param($LogCallback)
+    $profiles=Get-NetFirewallProfile -ErrorAction SilentlyContinue | Select-Object Name,Enabled,DefaultInboundAction,DefaultOutboundAction
+    if ($profiles) { Write-ToolboxTable $profiles $LogCallback 220 }
+    $rules=@(Get-NetFirewallRule -Enabled True -Direction Inbound -Action Allow -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "Enabled inbound allow rules: $($rules.Count)" 'INFO'
+    $any=@($rules | Where-Object { $_.Profile -match 'Any' })
+    Write-MagicLine $LogCallback "Inbound allow rules applying to all profiles: $($any.Count)" 'INFO'
+}
+function Invoke-MagicRemoteExposureMap { param($LogCallback)
+    $shares=Get-SmbShare -ErrorAction SilentlyContinue | Select-Object Name,Path,Description
+    if ($shares) { Write-ToolboxTable $shares $LogCallback 220 }
+    $smb=Get-SmbServerConfiguration -ErrorAction SilentlyContinue
+    if ($smb) { Write-MagicLine $LogCallback "SMB1 enabled: $($smb.EnableSMB1Protocol) | SMB2 enabled: $($smb.EnableSMB2Protocol)" 'INFO' }
+    $rdp=(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -ErrorAction SilentlyContinue).fDenyTSConnections
+    Write-MagicLine $LogCallback "Remote Desktop allowed: $($rdp -eq 0)" 'INFO'
+    $listen=Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -in 445,3389,5985,5986 | Select-Object LocalAddress,LocalPort,OwningProcess
+    if ($listen) { Write-ToolboxTable $listen $LogCallback 220 }
+}
+function Invoke-MagicRootCaIntruder { param($LogCallback)
+    $rows=Get-ChildItem 'Cert:\LocalMachine\Root' -ErrorAction SilentlyContinue | Where-Object { $_.Subject -notmatch 'Microsoft|DigiCert|GlobalSign|Sectigo|Entrust|GoDaddy|Starfield|Baltimore|USERTrust|Amazon|Google|Apple|ISRG|Let' } | Select-Object -First 30 Subject,NotAfter,@{n='ThumbprintPrefix';e={$_.Thumbprint.Substring(0,8)}}
+    if ($rows) { Write-MagicLine $LogCallback 'Root CAs to review (heuristic list, not proof of anything bad):' 'WARN'; Write-ToolboxTable $rows $LogCallback 220 }
+    else { Write-MagicLine $LogCallback 'No unusual root CAs by the heuristic list.' 'OK' }
+    $expired=@(Get-ChildItem 'Cert:\LocalMachine\Root' -ErrorAction SilentlyContinue | Where-Object NotAfter -lt (Get-Date))
+    Write-MagicLine $LogCallback "Expired root certificates: $($expired.Count)" 'INFO'
+}
+function Invoke-MagicServiceRisk { param($LogCallback)
+    $rows=Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object { $_.StartName -and $_.StartName -notmatch 'LocalSystem|LocalService|NetworkService|NT SERVICE' } | Select-Object -First 25 Name,StartName,State
+    if ($rows) { Write-MagicLine $LogCallback 'Services running as a named account:' 'INFO'; Write-ToolboxTable $rows $LogCallback 220 }
+    $unquoted=Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object { $_.PathName -and $_.PathName -notmatch '^\s*"' -and $_.PathName -match '^[A-Za-z]:\\[^ ]* [^ ]*\\' } | Select-Object -First 15 Name,PathName
+    if ($unquoted) { Write-MagicLine $LogCallback 'Unquoted service paths with spaces (review):' 'WARN'; Write-ToolboxTable $unquoted $LogCallback 220 }
+    else { Write-MagicLine $LogCallback 'No unquoted service paths with spaces found.' 'OK' }
+}
+function Invoke-MagicOrphanTaskHunter { param($LogCallback)
+    $rows=@()
+    Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object TaskPath -notmatch '^\\Microsoft\\' | Select-Object -First 200 | ForEach-Object {
+        foreach ($action in $_.Actions) {
+            $exe=[Environment]::ExpandEnvironmentVariables("$($action.Execute)".Trim('"'))
+            if ($exe -and $exe -match '^[A-Za-z]:\\' -and -not (Test-Path -LiteralPath $exe)) {
+                $rows += [PSCustomObject]@{Task=$_.TaskName;MissingTarget=$exe}
+            }
+        }
+    }
+    if ($rows) { Write-ToolboxTable ($rows | Select-Object -First 25) $LogCallback 220 } else { Write-MagicLine $LogCallback 'No orphan scheduled tasks found (non-Microsoft tasks scanned).' 'OK' }
+}
+function Invoke-MagicDiskProphet { param($LogCallback)
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='disk','Ntfs','storahci','stornvme';Level=1,2,3;StartTime=(Get-Date).AddDays(-30)} -MaxEvents 100 -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "Disk/NTFS/storage events in 30 days: $($ev.Count)" 'INFO'
+    if ($ev) { Write-ToolboxTable ($ev | Group-Object ProviderName,Id | Sort-Object Count -Descending | Select-Object -First 10 Count,Name) $LogCallback 220 }
+    $disks=Get-PhysicalDisk -ErrorAction SilentlyContinue | Select-Object FriendlyName,MediaType,HealthStatus,OperationalStatus,@{n='SizeGB';e={[math]::Round($_.Size/1GB)}}
+    if ($disks) { Write-ToolboxTable $disks $LogCallback 220 }
+}
+function Invoke-MagicRamSlotMap { param($LogCallback)
+    $rows=Get-CimInstance Win32_PhysicalMemory -ErrorAction SilentlyContinue | Select-Object DeviceLocator,@{n='GB';e={[math]::Round($_.Capacity/1GB,1)}},Speed,ConfiguredClockSpeed,Manufacturer
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No RAM slot data exposed.' 'WARN' }
+    $arr=Get-CimInstance Win32_PhysicalMemoryArray -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($arr) { Write-MagicLine $LogCallback "Memory slots on board: $($arr.MemoryDevices) | installed sticks: $(@($rows).Count)" 'INFO' }
+}
+function Invoke-MagicThermalWitness { param($LogCallback)
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Kernel-Processor-Power';Id=37;StartTime=(Get-Date).AddDays(-30)} -MaxEvents 10 -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "Firmware CPU throttling events (id 37) in 30 days: $($ev.Count)" 'INFO'
+    foreach ($e in $ev | Select-Object -First 5) { Write-MagicLine $LogCallback "  $($e.TimeCreated) $($e.Message.Split([Environment]::NewLine)[0])" 'WARN' }
+    try { $perf=(Get-Counter '\Processor Information(_Total)\% Processor Performance' -ErrorAction Stop).CounterSamples[0].CookedValue; Write-MagicLine $LogCallback "Current processor performance: $([math]::Round($perf))%" 'INFO' } catch {}
+    Write-MagicLine $LogCallback 'Temperature sensors are not exposed reliably by Windows, so no temperature is invented here.' 'INFO'
+}
+function Invoke-MagicSearchIndexerHog { param($LogCallback)
+    $svc=Get-Service WSearch -ErrorAction SilentlyContinue
+    Write-MagicLine $LogCallback "Windows Search service: $($svc.Status) / $($svc.StartType)" 'INFO'
+    $proc=Get-Process SearchIndexer -ErrorAction SilentlyContinue
+    if ($proc) { Write-MagicLine $LogCallback "SearchIndexer RAM: $([math]::Round($proc.WorkingSet64/1MB)) MB | CPU seconds: $([math]::Round($proc.CPU))" 'INFO' }
+    $catalog=Join-Path $env:ProgramData 'Microsoft\Search\Data\Applications\Windows'
+    if (Test-Path $catalog) { Write-MagicLine $LogCallback "Search catalog folder size: $(Get-MagicFolderSizeGB $catalog) GB" 'INFO' }
+}
+function Invoke-MagicBrowserBloat { param($LogCallback)
+    Write-MagicLine $LogCallback 'Sizes and extension counts only. History and cookies are never read.' 'WARN'
+    $browsers=@(
+        @{Name='Edge';Path=Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'},
+        @{Name='Chrome';Path=Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data'},
+        @{Name='Firefox';Path=Join-Path $env:APPDATA 'Mozilla\Firefox\Profiles'}
+    )
+    foreach ($b in $browsers) {
+        if (Test-Path $b.Path) {
+            $ext=@(Get-ChildItem $b.Path -Directory -Recurse -Depth 3 -Filter 'Extensions' -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -Directory -ErrorAction SilentlyContinue })
+            Write-MagicLine $LogCallback "$($b.Name): profile $(Get-MagicFolderSizeGB $b.Path) GB | extension folders: $($ext.Count)" 'INFO'
+        }
+    }
+}
+function Invoke-MagicTeamsTangle { param($LogCallback)
+    $apps=Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object Name -match 'Teams' | Select-Object Name,Version
+    if ($apps) { Write-ToolboxTable $apps $LogCallback 220 } else { Write-MagicLine $LogCallback 'No Teams AppX package found.' 'INFO' }
+    $classic=Test-Path (Join-Path $env:LOCALAPPDATA 'Microsoft\Teams\current\Teams.exe')
+    Write-MagicLine $LogCallback "Classic Teams installed: $classic" 'INFO'
+    foreach ($p in (Join-Path $env:LOCALAPPDATA 'Packages\MSTeams_8wekyb3d8bbwe'),(Join-Path $env:APPDATA 'Microsoft\Teams')) {
+        if (Test-Path $p) { Write-MagicLine $LogCallback "Teams data $p : $(Get-MagicFolderSizeGB $p) GB" 'INFO' }
+    }
+    Write-MagicLine $LogCallback 'Read-only. Cache is not renamed or deleted.' 'INFO'
+}
+function Invoke-MagicEncryptionPosture { param($LogCallback)
+    Write-MagicLine $LogCallback 'Status only. Recovery keys are never read or shown.' 'WARN'
+    try { $vol=Get-BitLockerVolume -ErrorAction Stop | Select-Object MountPoint,VolumeStatus,ProtectionStatus,EncryptionPercentage; Write-ToolboxTable $vol $LogCallback 220 }
+    catch { Write-MagicLine $LogCallback "BitLocker status unavailable (edition/admin): $($_.Exception.Message)" 'WARN' }
+    try { $tpm=Get-Tpm -ErrorAction Stop; Write-MagicLine $LogCallback "TPM present: $($tpm.TpmPresent) | ready: $($tpm.TpmReady) | enabled: $($tpm.TpmEnabled)" 'INFO' } catch {}
+    try { Write-MagicLine $LogCallback "Secure Boot: $(Confirm-SecureBootUEFI -ErrorAction Stop)" 'INFO' } catch { Write-MagicLine $LogCallback 'Secure Boot state unavailable (legacy BIOS or no admin).' 'INFO' }
+}
+function Invoke-MagicRestoreGuardian { param($LogCallback)
+    $points=@(Get-ComputerRestorePoint -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "Restore points: $($points.Count)" 'INFO'
+    if ($points) { Write-ToolboxTable ($points | Select-Object -Last 8 SequenceNumber,Description,CreationTime) $LogCallback 220 }
+    try { (& vssadmin.exe list shadowstorage 2>&1 | Select-Object -First 20) | ForEach-Object { Write-MagicLine $LogCallback "  $_" 'INFO' } } catch {}
+}
+
 function Get-TechFlexToolboxCategories {
     return @(
         [PSCustomObject]@{ Id = 'fix';    En = 'Quick Fixes';        He = 'תיקונים מהירים' },
@@ -632,6 +1042,38 @@ function Get-TechFlexToolboxCatalog {
     $i += New-ToolboxItem opens 'IntuneWinAppUtil' 'IntuneWinAppUtil' 'Build .intunewin packages (official Microsoft repo)' 'בניית חבילות intunewin' { Open-IntuneWinAppUtil | Out-Null } -Kind Ui
     $i += New-ToolboxItem opens 'Rescuezilla' 'Rescuezilla' 'Bootable disk imaging ISO - pick the right disk (official site)' 'אימג׳ דיסק bootable - לבחור דיסק נכון' { Open-Rescuezilla | Out-Null } -Kind Ui
 
+    $i += New-ToolboxItem opens 'Microsoft Connectivity Analyzer' 'בודק קישוריות Microsoft' 'Exchange, Teams and Autodiscover tests (official)' 'בדיקות Exchange, Teams ו-Autodiscover' { Open-MsConnectivityAnalyzer | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Message Header Analyzer' 'מנתח כותרות מייל' 'Paste mail headers, see the route (official)' 'הדבקת כותרות מייל וראיית המסלול' { Open-MsHeaderAnalyzer | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Microsoft 365 Admin' 'ניהול Microsoft 365' 'Microsoft 365 admin center (official)' 'מרכז הניהול של Microsoft 365' { Open-M365Admin | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Microsoft Entra Admin' 'ניהול Entra' 'Users, groups, MFA and sign-ins (official)' 'משתמשים, קבוצות, MFA וכניסות' { Open-EntraAdmin | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Microsoft Intune Admin' 'ניהול Intune' 'Devices, compliance and apps (official)' 'מכשירים, תאימות ואפליקציות' { Open-IntuneAdmin | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Azure Portal' 'פורטל Azure' 'Azure resources portal (official)' 'פורטל משאבי Azure' { Open-AzurePortal | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Windows Release Health' 'בריאות גרסאות Windows' 'Known issues per Windows release (official)' 'בעיות ידועות לכל גרסת Windows' { Open-WindowsReleaseHealth | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Sysinternals Home' 'בית Sysinternals' 'All Sysinternals tools (official)' 'כל כלי Sysinternals' { Open-SysinternalsHome | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'VirusTotal' 'VirusTotal' 'Scan a file or URL with many engines' 'סריקת קובץ או קישור במנועים רבים' { Open-VirusTotal | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Have I Been Pwned' 'Have I Been Pwned' 'Check an email against known breaches' 'בדיקת מייל מול דליפות ידועות' { Open-HaveIBeenPwned | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'MXToolbox' 'MXToolbox' 'MX, SPF, DKIM and blacklist checks' 'בדיקות MX, SPF, DKIM ורשימות שחורות' { Open-MxToolbox | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'DNS Checker' 'בודק DNS' 'DNS propagation around the world' 'התפשטות DNS בעולם' { Open-DnsChecker | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'SSL Labs Test' 'בדיקת SSL Labs' 'Grade a server TLS configuration' 'ציון לתצורת TLS של שרת' { Open-SslLabs | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Fast.com Speed Test' 'בדיקת מהירות Fast.com' 'Quick internet speed test' 'בדיקת מהירות אינטרנט מהירה' { Open-FastCom | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'IPinfo' 'IPinfo' 'What an IP address reveals' 'מה כתובת IP מגלה' { Open-IpInfo | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'regex101' 'regex101' 'Build and test regular expressions' 'בנייה ובדיקה של ביטויים רגולריים' { Open-Regex101 | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'crontab.guru' 'crontab.guru' 'Cron schedule in plain language' 'לוח זמנים cron בשפה פשוטה' { Open-CrontabGuru | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'ExplainShell' 'ExplainShell' 'Explain a shell command piece by piece' 'הסבר פקודת shell חלק אחר חלק' { Open-ExplainShell | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'NVD Vulnerability Database' 'מאגר פגיעויות NVD' 'CVE details and scores (official)' 'פרטי CVE וציונים' { Open-Nvd | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'CISA Known Exploited Vulns' 'פגיעויות מנוצלות CISA' 'Vulnerabilities exploited in the wild' 'פגיעויות שמנוצלות בפועל' { Open-CisaKev | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Microsoft Update Catalog' 'קטלוג העדכונים של Microsoft' 'Manual KB and driver packages (official)' 'חבילות KB ודרייברים ידנית' { Open-MsUpdateCatalog | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Google Admin Toolbox' 'ארגז כלים Google Admin' 'Dig, Check MX and header tools (official)' 'כלי Dig, בדיקת MX וכותרות' { Open-GoogleAdminToolbox | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Cloudflare Speed Test' 'בדיקת מהירות Cloudflare' 'Speed, latency, jitter and packet loss' 'מהירות, שיהוי, ריצוד ואיבוד מנות' { Open-CloudflareSpeed | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'urlscan.io' 'urlscan.io' 'Render a suspicious URL safely, scans may be public' 'הצגת קישור חשוד בבטחה, סריקות עלולות להיות פומביות' { Open-Urlscan | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'SecurityHeaders' 'SecurityHeaders' 'Grade HTTP security headers' 'ציון לכותרות אבטחת HTTP' { Open-SecurityHeaders | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'crt.sh' 'crt.sh' 'Certificate Transparency search' 'חיפוש שקיפות תעודות' { Open-CrtSh | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Dell Support' 'תמיכת Dell' 'Dell drivers and diagnostics, Dell PCs only' 'דרייברים ואבחון Dell, למחשבי Dell בלבד' { Open-DellSupport | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'HP Support' 'תמיכת HP' 'HP drivers and diagnostics, HP PCs only' 'דרייברים ואבחון HP, למחשבי HP בלבד' { Open-HpSupport | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'Lenovo Support' 'תמיכת Lenovo' 'Lenovo drivers and diagnostics, Lenovo PCs only' 'דרייברים ואבחון Lenovo, למחשבי Lenovo בלבד' { Open-LenovoSupport | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'ASUS Support' 'תמיכת ASUS' 'ASUS drivers and BIOS, ASUS PCs only' 'דרייברים ו-BIOS של ASUS, למחשבי ASUS בלבד' { Open-AsusSupport | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'AMD Drivers' 'דרייברי AMD' 'Radeon and chipset drivers (official)' 'דרייברי Radeon וציפסט' { Open-AmdDrivers | Out-Null } -Kind Ui
+    $i += New-ToolboxItem opens 'NVIDIA Drivers' 'דרייברי NVIDIA' 'GeForce and Studio drivers (official)' 'דרייברי GeForce ו-Studio' { Open-NvidiaDrivers | Out-Null } -Kind Ui
     # ---------------- Magic Lab: original one-click ideas (v1.17.0) ----------------
     $i += New-ToolboxItem magic 'Save Time Machine Snapshot' 'שמירת צילום מכונת זמן' 'Save a tiny PC snapshot to compare later' 'שמירת צילום קטן של המחשב להשוואה אחר כך' { Save-MagicSnapshot -LogCallback $logCb }
     $i += New-ToolboxItem magic 'Compare Time Machine' 'השוואת מכונת זמן' 'What changed since the snapshot?' 'מה השתנה מאז הצילום?' { Compare-MagicSnapshot -LogCallback $logCb }
@@ -661,5 +1103,52 @@ function Get-TechFlexToolboxCatalog {
     $i += New-ToolboxItem magic 'Wi-Fi Identity Card' 'כרטיס זהות Wi-Fi' 'Current Wi-Fi details, no password' 'פרטי Wi-Fi נוכחיים, בלי סיסמה' { Export-MagicWifiCard -LogCallback $logCb }
     $i += New-ToolboxItem magic 'USB Trust Check' 'בדיקת אמון USB' 'autorun and risky files on USB drives' 'autorun וקבצים מסוכנים בכונני USB' { Invoke-MagicUsbTrust -LogCallback $logCb }
     $i += New-ToolboxItem magic 'Panic Button Report' 'דוח כפתור פאניקה' 'Snapshot, slow check, changes and bundle' 'צילום, בדיקת איטיות, שינויים וחבילה' { Invoke-MagicPanicReport -LogCallback $logCb }
+    # ---------------- Magic Lab II: 46 more original READ tools (v1.18.0) ----------------
+    $i += New-ToolboxItem magic 'PATH Doctor' 'רופא PATH' 'Duplicate, missing and over-long PATH entries' 'ערכי PATH כפולים, חסרים וארוכים מדי' { Invoke-MagicPathDoctor -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Wake-Up Culprit' 'מי העיר את המחשב' 'Who or what woke the PC from sleep' 'מי או מה העיר את המחשב משינה' { Invoke-MagicWakeCulprit -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Sleep Blocker' 'מי מונע שינה' 'What prevents sleep or display-off' 'מה מונע שינה או כיבוי מסך' { Invoke-MagicSleepBlocker -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Boot Autopsy' 'נתיחת אתחול' 'Last boot and slowest boot degraders' 'אתחול אחרון ומה האט אותו' { Invoke-MagicBootAutopsy -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Logon Autopsy' 'נתיחת כניסה' 'Slow sign-in: profile, policy, Winlogon' 'כניסה איטית: פרופיל, מדיניות, Winlogon' { Invoke-MagicLogonAutopsy -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Pending Reboot X-Ray' 'רנטגן אתחול ממתין' 'Why Windows insists on a reboot' 'למה Windows מתעקש על אתחול' { Invoke-MagicPendingReboot -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Update Failure Translator' 'מתרגם כשלי עדכון' 'Update failures in plain language' 'כשלי עדכון בשפה פשוטה' { Invoke-MagicUpdateTranslator -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Driver Time Capsule' 'קפסולת דרייברים' 'Old, unsigned and error-state drivers' 'דרייברים ישנים, לא חתומים ובשגיאה' { Invoke-MagicDriverCapsule -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Audio Route Doctor' 'רופא נתיב השמע' 'Audio endpoints, service and mic privacy' 'נקודות שמע, שירות ופרטיות מיקרופון' { Invoke-MagicAudioDoctor -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Camera and Mic Witness' 'עד מצלמה ומיקרופון' 'Which apps last used camera or mic' 'אילו תוכנות השתמשו במצלמה או מיקרופון' { Invoke-MagicCameraMicWitness -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Display and Dock Detective' 'בלש מסכים ותחנת עגינה' 'Monitors, refresh rate, GPU and dock' 'מסכים, קצב רענון, GPU ותחנת עגינה' { Invoke-MagicDisplayDock -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Keyboard Layout Chaos' 'כאוס פריסת מקלדת' 'HE/EN layout order and sticky keys' 'סדר פריסות עברית/אנגלית ומקשים דביקים' { Invoke-MagicKeyboardChaos -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Time Drift Doctor' 'רופא סטיית שעון' 'Clock source, sync and timezone' 'מקור שעון, סנכרון ואזור זמן' { Invoke-MagicTimeDrift -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Proxy Trap' 'מלכודת פרוקסי' 'WinINET, WinHTTP and env proxy mismatch' 'אי התאמת פרוקסי בין המערכות' { Invoke-MagicProxyTrap -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Hosts File Watchdog' 'שומר קובץ Hosts' 'Non-default hosts entries' 'ערכים לא ברירת מחדל בקובץ hosts' { Invoke-MagicHostsWatchdog -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Mapped Drive Doctor' 'רופא כונני רשת' 'Dead or slow mapped drives, with timeout' 'כונני רשת מתים או איטיים, עם טיימאאוט' { Invoke-MagicMappedDriveDoctor -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Listening Port Owner' 'בעל הפורט המאזין' 'Listening ports and owning process' 'פורטים מאזינים והתהליך שמאחוריהם' { Invoke-MagicPortOwner -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Local Admin Census' 'מפקד מנהלים מקומיים' 'Local administrators and stale users' 'מנהלים מקומיים ומשתמשים ישנים' { Invoke-MagicAdminCensus -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Startup Impact Court' 'בית משפט לאתחול' 'Startup apps, logon tasks, auto services' 'תוכנות אתחול, משימות כניסה ושירותים' { Invoke-MagicStartupCourt -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'OneDrive Sync Doctor' 'רופא סנכרון OneDrive' 'Invalid filenames and long paths' 'שמות קבצים לא תקינים ונתיבים ארוכים' { Invoke-MagicOneDriveDoctor -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Outlook Weight and Add-ins' 'משקל Outlook ותוספים' 'OST/PST size and add-in load behavior' 'גודל OST/PST והתנהגות תוספים' { Invoke-MagicOutlookCourt -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Default App and Shortcut Doctor' 'רופא ברירות מחדל וקיצורים' 'Broken defaults and dead shortcuts' 'ברירות מחדל שבורות וקיצורים מתים' { Invoke-MagicDefaultAppDoctor -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Context Menu Bloat' 'נפיחות תפריט הקשר' 'Right-click handlers and missing DLLs' 'מטפלי קליק ימני ו-DLL חסרים' { Invoke-MagicContextMenuBloat -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Installed App Archaeology' 'ארכאולוגיית תוכנות' 'Duplicate versions and ancient installs' 'גרסאות כפולות והתקנות עתיקות' { Invoke-MagicAppArchaeology -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Event Log Noise Court' 'בית משפט לרעש לוגים' 'Top error providers in 7 days' 'ספקי השגיאות המובילים ב-7 ימים' { Invoke-MagicEventNoiseCourt -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Battery Truth' 'אמת הסוללה' 'Design vs full-charge capacity plus report' 'קיבולת מתוכננת מול מלאה ודוח' { Invoke-MagicBatteryTruth -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Temp Profile Alarm' 'אזעקת פרופיל זמני' 'Temporary profile signs, read-only' 'סימני פרופיל זמני, לקריאה בלבד' { Invoke-MagicTempProfileAlarm -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'VPN Split-Brain' 'מוח חצוי VPN' 'Split tunnel, NRPT and route conflicts' 'מנהרה מפוצלת, NRPT והתנגשויות ניתוב' { Invoke-MagicVpnSplitBrain -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'DNS Split View' 'תצוגת DNS מפוצלת' 'Per-adapter DNS, cache and DoH' 'DNS לכל מתאם, מטמון ו-DoH' { Invoke-MagicDnsSplitView -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Wi-Fi Roaming Diary' 'יומן נדידת Wi-Fi' 'Disconnect timeline, never the key' 'ציר ניתוקים, אף פעם לא המפתח' { Invoke-MagicWifiDiary -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Ethernet Link Truth' 'אמת קישור קווי' 'Negotiated speed, errors and discards' 'מהירות מוסכמת, שגיאות והשלכות' { Invoke-MagicEthernetTruth -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Bluetooth Pairing Doctor' 'רופא צימוד בלוטות׳' 'Radio, service and device states' 'רדיו, שירות ומצב התקנים' { Invoke-MagicBluetoothDoctor -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Defender Exclusion Audit' 'ביקורת חריגי Defender' 'Excluded paths, processes, extensions' 'נתיבים, תהליכים וסיומות מוחרגים' { Invoke-MagicDefenderExclusionAudit -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Firewall Conflict Map' 'מפת התנגשויות חומת אש' 'Profiles and inbound allow rules' 'פרופילים וחוקי היתר נכנסים' { Invoke-MagicFirewallConflictMap -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Remote Exposure Map' 'מפת חשיפה מרחוק' 'Shares, SMB1, RDP and remote listeners' 'שיתופים, SMB1, RDP ומאזיני רחוק' { Invoke-MagicRemoteExposureMap -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Root CA Intruder' 'פולש למאגר שורש' 'Unusual or expired root certificates' 'תעודות שורש חריגות או פגות' { Invoke-MagicRootCaIntruder -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Service Account and Path Risk' 'סיכון חשבונות שירות' 'Named service accounts, unquoted paths' 'חשבונות שירות ונתיבים בלי גרשיים' { Invoke-MagicServiceRisk -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Orphan Task Hunter' 'צייד משימות יתומות' 'Scheduled tasks whose target vanished' 'משימות שהיעד שלהן נעלם' { Invoke-MagicOrphanTaskHunter -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Disk Error Prophet' 'נביא שגיאות דיסק' 'Disk error trend and SMART health' 'מגמת שגיאות דיסק ובריאות SMART' { Invoke-MagicDiskProphet -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'RAM Slot Map' 'מפת חריצי זיכרון' 'Slots used, speeds and free slots' 'חריצים בשימוש, מהירויות ופנויים' { Invoke-MagicRamSlotMap -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Thermal Throttle Witness' 'עד האטה תרמית' 'Firmware throttling events, no fake temps' 'אירועי האטת קושחה, בלי טמפרטורות מומצאות' { Invoke-MagicThermalWitness -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Search Indexer Hog' 'זולל אינדוקס החיפוש' 'Index catalog size and indexer load' 'גודל קטלוג ועומס האינדקסר' { Invoke-MagicSearchIndexerHog -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Browser Profile Bloat' 'נפיחות פרופיל דפדפן' 'Profile size and extension count only' 'גודל פרופיל ומספר תוספים בלבד' { Invoke-MagicBrowserBloat -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Teams Identity Tangle' 'סבך זהות Teams' 'New vs classic Teams and cache size' 'Teams חדש מול קלאסי וגודל מטמון' { Invoke-MagicTeamsTangle -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Encryption Posture' 'יציבת הצפנה ואתחול' 'BitLocker, TPM, Secure Boot status only' 'מצב BitLocker, TPM ו-Secure Boot בלבד' { Invoke-MagicEncryptionPosture -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Restore Point Guardian' 'שומר נקודות שחזור' 'Restore points and shadow storage' 'נקודות שחזור ואחסון צללים' { Invoke-MagicRestoreGuardian -LogCallback $logCb }
     return $i
 }

@@ -295,6 +295,35 @@ $tbText = Get-Content -LiteralPath (Join-Path $root 'modules\toolbox.ps1') -Raw
 Assert-True ($tbText -match 'Snapshot file is corrupt') 'Magic Lab: corrupt snapshot is handled with a clear message'
 
 
+
+# Hour-scan expansion (v1.18.0): Magic Lab II, OPENS wave, winget wave, CmdHub wave
+$tb18 = @(Get-TechFlexToolboxCatalog)
+Assert-True ($tb18.Count -ge 276) "v1.18.0: Toolbox grew to $($tb18.Count) items"
+Assert-True (@($tb18 | Where-Object Cat -eq 'magic').Count -ge 74) 'v1.18.0: Magic Lab has at least 74 options'
+foreach ($n in 'PATH Doctor','Wake-Up Culprit','Sleep Blocker','Boot Autopsy','Pending Reboot X-Ray','Keyboard Layout Chaos','Mapped Drive Doctor','Camera and Mic Witness','Encryption Posture','Restore Point Guardian') {
+    Assert-True (@($tb18 | Where-Object { $_.En -eq $n -and $_.Cat -eq 'magic' }).Count -eq 1) "v1.18.0 Magic Lab II item wired: $n"
+}
+foreach ($fn in 'Invoke-MagicPathDoctor','Invoke-MagicWakeCulprit','Invoke-MagicPendingReboot','Invoke-MagicKeyboardChaos','Invoke-MagicEncryptionPosture') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "v1.18.0 Magic Lab II function exists: $fn"
+}
+foreach ($n in 'Microsoft Connectivity Analyzer','Microsoft 365 Admin','Microsoft Intune Admin','VirusTotal','MXToolbox','Microsoft Update Catalog','Dell Support','NVIDIA Drivers') {
+    Assert-True (@($tb18 | Where-Object { $_.En -eq $n -and $_.Cat -eq 'opens' }).Count -eq 1) "v1.18.0 OPENS card wired: $n"
+}
+$app18 = @(Get-TechFlexAppCatalog)
+Assert-True ($app18.Count -ge 321) "v1.18.0: app catalog grew to $($app18.Count) entries"
+Assert-True (@($app18 | Where-Object { $_.Category -like 'Oss*' }).Count -ge 240) 'v1.18.0: at least 240 open-source tools'
+foreach ($wid in 'rcmaehl.WhyNotWin11','Cyanfish.NAPS2','Genymobile.scrcpy','Google.PlatformTools','Microsoft.Sysinternals.Handle','Microsoft.Sysinternals.ZoomIt','UweSieber.UsbTreeView','AquaSecurity.Trivy','Sandboxie.Plus','Dell.CommandUpdate.Universal') {
+    Assert-True (@($app18 | Where-Object { $_.WingetId -eq $wid }).Count -eq 1) "v1.18.0 Apps: $wid present once"
+    Assert-True ((Get-TfxAppDesc -Id $wid -Lang 'he') -and (Get-TfxAppDesc -Id $wid -Lang 'en')) "v1.18.0 Apps: $wid has Hebrew and English descriptions"
+}
+$cmd18 = @(Get-TechFlexCommandCatalog)
+Assert-True ($cmd18.Count -ge 1358) "v1.18.0: CmdHub curated catalog has $($cmd18.Count) commands"
+foreach ($probe in 'start ms-settings:privacy-webcam','Get-MpComputerStatus | Select-Object AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,IsTamperProtected,AntivirusSignatureVersion,AntivirusSignatureLastUpdated,QuickScanAge,FullScanAge','Get-VM | Select-Object Name,State,CPUUsage,MemoryAssigned,Uptime,Version') {
+    Assert-True (@($cmd18 | Where-Object { $_.Command -eq $probe }).Count -eq 1) "v1.18.0 CmdHub command present: $probe"
+}
+Assert-True ($tbText -match 'Recovery keys are never read or shown') 'v1.18.0: Encryption Posture never shows recovery keys'
+
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

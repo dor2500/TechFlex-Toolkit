@@ -275,6 +275,57 @@ $script:TfxAppIcons = @{
     'yt-dlp.yt-dlp' = 'https://github.com/yt-dlp.png?size=96'
     'ZedIndustries.Zed' = 'https://api.winstall.app/icons/ZedIndustries.Zed.png'
     'Zettlr.Zettlr' = 'https://api.winstall.app/icons/Zettlr.Zettlr.png'
+    'rcmaehl.WhyNotWin11' = 'https://api.winstall.app/icons/rcmaehl.WhyNotWin11.png'
+    'Cyanfish.NAPS2' = 'https://api.winstall.app/icons/Cyanfish.NAPS2.png'
+    'Genymobile.scrcpy' = 'https://api.winstall.app/icons/Genymobile.scrcpy.png'
+    'Google.PlatformTools' = 'https://api.winstall.app/icons/Google.PlatformTools.png'
+    'SSHFS-Win.SSHFS-Win' = 'https://api.winstall.app/icons/SSHFS-Win.SSHFS-Win.png'
+    'Microsoft.DiskSpd' = 'https://api.winstall.app/icons/Microsoft.DiskSpd.png'
+    'Cloudflare.cloudflared' = 'https://api.winstall.app/icons/Cloudflare.cloudflared.png'
+    'Anchore.Syft' = 'https://api.winstall.app/icons/Anchore.Syft.png'
+    'Sigstore.Cosign' = 'https://api.winstall.app/icons/Sigstore.Cosign.png'
+    'Gitleaks.Gitleaks' = 'https://api.winstall.app/icons/Gitleaks.Gitleaks.png'
+    'MHNexus.HxD' = 'https://api.winstall.app/icons/MHNexus.HxD.png'
+    'muesli.duf' = 'https://api.winstall.app/icons/muesli.duf.png'
+    'zyedidia.micro' = 'https://api.winstall.app/icons/zyedidia.micro.png'
+    'OliverBetz.ExifTool' = 'https://api.winstall.app/icons/OliverBetz.ExifTool.png'
+    'aria2.aria2' = 'https://api.winstall.app/icons/aria2.aria2.png'
+    'Microsoft.Sysinternals.Handle' = 'https://api.winstall.app/icons/Microsoft.Sysinternals.Handle.png'
+    'Microsoft.Sysinternals.Sigcheck' = 'https://api.winstall.app/icons/Microsoft.Sysinternals.Sigcheck.png'
+    'Microsoft.Sysinternals.ZoomIt' = 'https://api.winstall.app/icons/Microsoft.Sysinternals.ZoomIt.png'
+    'Microsoft.Sysinternals.BGInfo' = 'https://api.winstall.app/icons/Microsoft.Sysinternals.BGInfo.png'
+    'Microsoft.Sysinternals.RDCMan' = 'https://api.winstall.app/icons/Microsoft.Sysinternals.RDCMan.png'
+    'UweSieber.UsbTreeView' = 'https://api.winstall.app/icons/UweSieber.UsbTreeView.png'
+    'KDE.KDEConnect' = 'https://api.winstall.app/icons/KDE.KDEConnect.png'
+    'Famatech.AdvancedIPScanner' = 'https://api.winstall.app/icons/Famatech.AdvancedIPScanner.png'
+    'AquaSecurity.Trivy' = 'https://api.winstall.app/icons/AquaSecurity.Trivy.png'
+    'FiloSottile.mkcert' = 'https://api.winstall.app/icons/FiloSottile.mkcert.png'
+    'osquery.osquery' = 'https://api.winstall.app/icons/osquery.osquery.png'
+    'Sandboxie.Plus' = 'https://api.winstall.app/icons/Sandboxie.Plus.png'
+    'DuckDB.cli' = 'https://api.winstall.app/icons/DuckDB.cli.png'
+    'Wilfred.difftastic' = 'https://api.winstall.app/icons/Wilfred.difftastic.png'
+    'Clement.bottom' = 'https://api.winstall.app/icons/Clement.bottom.png'
+    'dail8859.NotepadNext' = 'https://api.winstall.app/icons/dail8859.NotepadNext.png'
+    'Casey.Just' = 'https://api.winstall.app/icons/Casey.Just.png'
+    'DBBrowserForSQLite.DBBrowserForSQLite' = 'https://api.winstall.app/icons/DBBrowserForSQLite.DBBrowserForSQLite.png'
+    'Typst.Typst' = 'https://api.winstall.app/icons/Typst.Typst.png'
+    'MoritzBunkus.MKVToolNix' = 'https://api.winstall.app/icons/MoritzBunkus.MKVToolNix.png'
+    'FarManager.FarManager' = 'https://api.winstall.app/icons/FarManager.FarManager.png'
+    'ksnip.ksnip' = 'https://api.winstall.app/icons/ksnip.ksnip.png'
+    'RaspberryPiFoundation.RaspberryPiImager' = 'https://api.winstall.app/icons/RaspberryPiFoundation.RaspberryPiImager.png'
+    'icsharpcode.ILSpy' = 'https://api.winstall.app/icons/icsharpcode.ILSpy.png'
+    'Microsoft.WinDbg' = 'https://api.winstall.app/icons/Microsoft.WinDbg.png'
+    'JRSoftware.InnoSetup' = 'https://api.winstall.app/icons/JRSoftware.InnoSetup.png'
+    'NSIS.NSIS' = 'https://api.winstall.app/icons/NSIS.NSIS.png'
+    'StirlingTools.StirlingPDF' = 'https://api.winstall.app/icons/StirlingTools.StirlingPDF.png'
+    'MediaArea.MediaInfo.GUI' = 'https://api.winstall.app/icons/MediaArea.MediaInfo.GUI.png'
+    'JernejSimoncic.Wget' = 'https://api.winstall.app/icons/JernejSimoncic.Wget.png'
+    'CPUID.HWMonitor' = 'https://api.winstall.app/icons/CPUID.HWMonitor.png'
+    'Intel.IntelDriverAndSupportAssistant' = 'https://api.winstall.app/icons/Intel.IntelDriverAndSupportAssistant.png'
+    'Seagate.SeaTools' = 'https://api.winstall.app/icons/Seagate.SeaTools.png'
+    'HP.ImageAssistant' = 'https://api.winstall.app/icons/HP.ImageAssistant.png'
+    'Dell.CommandUpdate.Universal' = 'https://api.winstall.app/icons/Dell.CommandUpdate.Universal.png'
+    'Lenovo.SystemUpdate' = 'https://api.winstall.app/icons/Lenovo.SystemUpdate.png'
 }
 
 # One short line per app for the cards, in both languages.
@@ -549,6 +600,57 @@ $script:TfxAppDesc = @{
     'Nikse.SubtitleEdit' = @('יצירה ותיקון של כתוביות', 'Create and fix subtitles')
     'Musescore.Musescore' = @('כתיבת תווים ונגינתם', 'Write and play sheet music')
     'ImageMagick.ImageMagick' = @('המרה ועיבוד תמונות משורת הפקודה', 'Convert and process images from the CLI')
+    'rcmaehl.WhyNotWin11' = @('בדיקת תאימות מפורטת ל-Windows 11', 'Detailed Windows 11 compatibility check')
+    'Cyanfish.NAPS2' = @('סריקה ל-PDF עם OCR ופרופילים', 'Scan to PDF with OCR and profiles')
+    'Genymobile.scrcpy' = @('שיקוף ושליטה באנדרואיד, דורש USB debugging', 'Mirror and control Android, needs USB debugging')
+    'Google.PlatformTools' = @('כלי adb/fastboot רשמיים, זהירות ב-fastboot', 'Official adb/fastboot tools, careful with fastboot')
+    'SSHFS-Win.SSHFS-Win' = @('מיפוי SSH/SFTP ככונן Windows', 'Mount SSH/SFTP as a Windows drive')
+    'Microsoft.DiskSpd' = @('בדיקת ביצועי אחסון, יעד שגוי דורס נתונים', 'Storage performance test, wrong target overwrites data')
+    'Cloudflare.cloudflared' = @('לקוח מנהרות Cloudflare', 'Cloudflare Tunnel client')
+    'Anchore.Syft' = @('יצירת SBOM מתמונות ותיקיות', 'Generate an SBOM from images and folders')
+    'Sigstore.Cosign' = @('חתימה ואימות של artifacts', 'Sign and verify containers and artifacts')
+    'Gitleaks.Gitleaks' = @('סריקת סודות במאגרי Git', 'Secret scanning in Git repos')
+    'MHNexus.HxD' = @('עורך הקס, עריכת דיסק גולמי מסוכנת', 'Hex editor, raw disk editing is dangerous')
+    'muesli.duf' = @('שימוש בדיסק מהטרמינל', 'Disk usage from the terminal')
+    'zyedidia.micro' = @('עורך טקסט בטרמינל', 'Terminal text editor')
+    'OliverBetz.ExifTool' = @('קריאת מטא-דאטה מקבצים', 'Read metadata from files')
+    'aria2.aria2' = @('הורדות מהירות מהטרמינל', 'Fast downloads from the terminal')
+    'Microsoft.Sysinternals.Handle' = @('אילו קבצים תהליך מחזיק פתוחים', 'Which files a process holds open')
+    'Microsoft.Sysinternals.Sigcheck' = @('חתימות דיגיטליות וגרסאות קבצים', 'File signatures and versions')
+    'Microsoft.Sysinternals.ZoomIt' = @('זום והערות על המסך להדרכה', 'Screen zoom and annotation for training')
+    'Microsoft.Sysinternals.BGInfo' = @('פרטי מחשב על רקע שולחן העבודה', 'PC details on the desktop background')
+    'Microsoft.Sysinternals.RDCMan' = @('ניהול חיבורי RDP רבים', 'Manage many RDP connections')
+    'UweSieber.UsbTreeView' = @('עץ התקני USB, מהירות ופורטים', 'USB device tree, speeds and ports')
+    'KDE.KDEConnect' = @('טלפון ומחשב: התראות, קבצים ולוח', 'Phone and PC: notifications, files, clipboard')
+    'Famatech.AdvancedIPScanner' = @('גילוי LAN ושיתופים, מציע Radmin בתשלום', 'LAN discovery and shares, promotes paid Radmin')
+    'AquaSecurity.Trivy' = @('סריקת פגיעויות וסודות, מוריד DB גדול', 'Vulnerability and secret scanner, downloads a large DB')
+    'FiloSottile.mkcert' = @('תעודות פיתוח מקומיות, מתקין CA מקומי', 'Local dev certificates, installs a local CA')
+    'osquery.osquery' = @('מצב מערכת כטבלאות SQL', 'OS state as SQL tables')
+    'Sandboxie.Plus' = @('הרצת אפליקציות בבידוד, דרייבר', 'Run apps isolated, installs a driver')
+    'DuckDB.cli' = @('SQL אנליטי על קבצים', 'Analytical SQL over files')
+    'Wilfred.difftastic' = @('השוואת קוד חכמה', 'Structural code diff')
+    'Clement.bottom' = @('מוניטור מערכת בטרמינל', 'Terminal system monitor')
+    'dail8859.NotepadNext' = @('עורך טקסט כמו Notepad++', 'Text editor like Notepad++')
+    'Casey.Just' = @('הרצת משימות מקובץ justfile', 'Run tasks from a justfile')
+    'DBBrowserForSQLite.DBBrowserForSQLite' = @('עריכת מסדי SQLite בממשק גרפי', 'Edit SQLite databases in a GUI')
+    'Typst.Typst' = @('כתיבת מסמכים וקומפילציה ל-PDF', 'Typeset documents to PDF')
+    'MoritzBunkus.MKVToolNix' = @('עריכת קבצי MKV וכתוביות', 'Edit MKV files and subtitles')
+    'FarManager.FarManager' = @('מנהל קבצים קלאסי בשני פאנלים', 'Classic two-panel file manager')
+    'ksnip.ksnip' = @('צילומי מסך והערות', 'Screenshots and annotation')
+    'RaspberryPiFoundation.RaspberryPiImager' = @('כתיבת מערכת לכרטיס Raspberry Pi', 'Write a Raspberry Pi OS image')
+    'icsharpcode.ILSpy' = @('פירוק קוד .NET', 'Decompile .NET code')
+    'Microsoft.WinDbg' = @('דיבאג של קריסות ודאמפים', 'Debug crashes and dumps')
+    'JRSoftware.InnoSetup' = @('בניית מתקיני Windows', 'Build Windows installers')
+    'NSIS.NSIS' = @('בניית מתקינים בסקריפט', 'Scriptable installer builder')
+    'StirlingTools.StirlingPDF' = @('עריכת PDF מקומית', 'Local PDF editing toolbox')
+    'MediaArea.MediaInfo.GUI' = @('פרטי קודקים ומדיה', 'Codec and media details')
+    'JernejSimoncic.Wget' = @('הורדות מהטרמינל', 'Downloads from the terminal')
+    'CPUID.HWMonitor' = @('טמפרטורות ומתחים', 'Temperatures and voltages')
+    'Intel.IntelDriverAndSupportAssistant' = @('עדכוני דרייבר Intel, עדיף OEM בלפטופ', 'Intel driver updates, OEM first on laptops')
+    'Seagate.SeaTools' = @('בדיקות דיסק Seagate, גיבוי לפני בדיקה ארוכה', 'Seagate disk tests, back up before long tests')
+    'HP.ImageAssistant' = @('דרייברים ו-BIOS למחשבי HP בלבד', 'Drivers and BIOS for HP PCs only')
+    'Dell.CommandUpdate.Universal' = @('דרייברים ו-BIOS למחשבי Dell בלבד', 'Drivers and BIOS for Dell PCs only')
+    'Lenovo.SystemUpdate' = @('דרייברים ו-BIOS למחשבי Lenovo בלבד', 'Drivers and BIOS for Lenovo PCs only')
 }
 
 function Get-TfxAppIcon {
@@ -903,6 +1005,57 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'NirUninstallView'; Name = 'UninstallView'; Category = 'OssSystem'; WingetId = 'NirSoft.UninstallView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*UninstallView*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'NirWhatIsHang'; Name = 'WhatIsHang'; Category = 'OssSystem'; WingetId = 'NirSoft.WhatIsHang'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WhatIsHang*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'NirAppCrashView'; Name = 'AppCrashView'; Category = 'OssSystem'; WingetId = 'NirSoft.AppCrashView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AppCrashView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'WhyNotWin11'; Name = 'WhyNotWin11 (Win11 Check)'; Category = 'OssSystem'; WingetId = 'rcmaehl.WhyNotWin11'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WhyNotWin11*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NAPS2'; Name = 'NAPS2 (Scan to PDF)'; Category = 'OssOffice'; WingetId = 'Cyanfish.NAPS2'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NAPS2*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Scrcpy'; Name = 'scrcpy (Android Mirror)'; Category = 'OssNet'; WingetId = 'Genymobile.scrcpy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Scrcpy*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'PlatformTools'; Name = 'Google Platform Tools (adb)'; Category = 'OssDev'; WingetId = 'Google.PlatformTools'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PlatformTools*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SshfsWin'; Name = 'SSHFS-Win'; Category = 'OssNet'; WingetId = 'SSHFS-Win.SSHFS-Win'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SshfsWin*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'DiskSpd'; Name = 'Microsoft DiskSpd'; Category = 'OssSystem'; WingetId = 'Microsoft.DiskSpd'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DiskSpd*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Cloudflared'; Name = 'cloudflared (Tunnel)'; Category = 'OssNet'; WingetId = 'Cloudflare.cloudflared'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Cloudflared*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Syft'; Name = 'Syft (SBOM)'; Category = 'OssSecurity'; WingetId = 'Anchore.Syft'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Syft*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Cosign'; Name = 'Cosign (Signing)'; Category = 'OssSecurity'; WingetId = 'Sigstore.Cosign'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Cosign*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Gitleaks'; Name = 'Gitleaks (Secret Scan)'; Category = 'OssSecurity'; WingetId = 'Gitleaks.Gitleaks'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Gitleaks*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'HxD'; Name = 'HxD Hex Editor'; Category = 'OssDev'; WingetId = 'MHNexus.HxD'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*HxD*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Duf'; Name = 'duf (Disk Usage)'; Category = 'OssCli'; WingetId = 'muesli.duf'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Duf*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Micro'; Name = 'micro (Terminal Editor)'; Category = 'OssCli'; WingetId = 'zyedidia.micro'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Micro*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'ExifTool'; Name = 'ExifTool'; Category = 'OssMedia'; WingetId = 'OliverBetz.ExifTool'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ExifTool*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Aria2'; Name = 'aria2 (Downloader)'; Category = 'OssCli'; WingetId = 'aria2.aria2'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Aria2*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SysHandle'; Name = 'Sysinternals Handle'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.Handle'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SysHandle*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SysSigcheck'; Name = 'Sysinternals Sigcheck'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.Sigcheck'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SysSigcheck*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SysZoomIt'; Name = 'Sysinternals ZoomIt'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.ZoomIt'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SysZoomIt*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SysBgInfo'; Name = 'Sysinternals BGInfo'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.BGInfo'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SysBgInfo*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SysRdcMan'; Name = 'Sysinternals RDCMan'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.RDCMan'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SysRdcMan*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'UsbTreeView'; Name = 'USB Device Tree Viewer'; Category = 'OssSystem'; WingetId = 'UweSieber.UsbTreeView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*UsbTreeView*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'KdeConnect'; Name = 'KDE Connect'; Category = 'OssDesktop'; WingetId = 'KDE.KDEConnect'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*KdeConnect*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'AdvancedIpScanner'; Name = 'Advanced IP Scanner'; Category = 'OssNet'; WingetId = 'Famatech.AdvancedIPScanner'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*AdvancedIpScanner*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Trivy'; Name = 'Trivy (Vuln Scanner)'; Category = 'OssSecurity'; WingetId = 'AquaSecurity.Trivy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Trivy*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Mkcert'; Name = 'mkcert (Local Certs)'; Category = 'OssDev'; WingetId = 'FiloSottile.mkcert'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Mkcert*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Osquery'; Name = 'osquery'; Category = 'OssSecurity'; WingetId = 'osquery.osquery'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Osquery*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SandboxiePlus'; Name = 'Sandboxie Plus'; Category = 'OssSecurity'; WingetId = 'Sandboxie.Plus'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SandboxiePlus*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'DuckDb'; Name = 'DuckDB CLI'; Category = 'OssDev'; WingetId = 'DuckDB.cli'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DuckDb*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Difftastic'; Name = 'difftastic (Diff)'; Category = 'OssCli'; WingetId = 'Wilfred.difftastic'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Difftastic*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Bottom'; Name = 'bottom (System Monitor)'; Category = 'OssCli'; WingetId = 'Clement.bottom'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Bottom*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'NotepadNext'; Name = 'NotepadNext'; Category = 'OssDesktop'; WingetId = 'dail8859.NotepadNext'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*NotepadNext*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Just'; Name = 'just (Task Runner)'; Category = 'OssDev'; WingetId = 'Casey.Just'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Just*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'DbBrowserSqlite'; Name = 'DB Browser for SQLite'; Category = 'OssDev'; WingetId = 'DBBrowserForSQLite.DBBrowserForSQLite'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DbBrowserSqlite*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Typst'; Name = 'Typst'; Category = 'OssOffice'; WingetId = 'Typst.Typst'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Typst*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'MkvToolNix'; Name = 'MKVToolNix'; Category = 'OssMedia'; WingetId = 'MoritzBunkus.MKVToolNix'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MkvToolNix*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'FarManager'; Name = 'Far Manager'; Category = 'OssDesktop'; WingetId = 'FarManager.FarManager'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FarManager*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Ksnip'; Name = 'ksnip (Screenshots)'; Category = 'OssDesktop'; WingetId = 'ksnip.ksnip'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Ksnip*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'RaspberryPiImager'; Name = 'Raspberry Pi Imager'; Category = 'OssSystem'; WingetId = 'RaspberryPiFoundation.RaspberryPiImager'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*RaspberryPiImager*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'IlsPy'; Name = 'ILSpy (.NET Decompiler)'; Category = 'OssDev'; WingetId = 'icsharpcode.ILSpy'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*IlsPy*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'WinDbg'; Name = 'Microsoft WinDbg'; Category = 'OssDev'; WingetId = 'Microsoft.WinDbg'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WinDbg*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'InnoSetup'; Name = 'Inno Setup'; Category = 'OssDev'; WingetId = 'JRSoftware.InnoSetup'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*InnoSetup*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Nsis'; Name = 'NSIS'; Category = 'OssDev'; WingetId = 'NSIS.NSIS'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Nsis*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'StirlingPdf'; Name = 'Stirling PDF'; Category = 'OssOffice'; WingetId = 'StirlingTools.StirlingPDF'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*StirlingPdf*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'MediaInfoGui'; Name = 'MediaInfo'; Category = 'OssMedia'; WingetId = 'MediaArea.MediaInfo.GUI'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MediaInfoGui*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Wget'; Name = 'Wget'; Category = 'OssCli'; WingetId = 'JernejSimoncic.Wget'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Wget*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'HwMonitor'; Name = 'CPUID HWMonitor'; Category = 'Hardware'; WingetId = 'CPUID.HWMonitor'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*HwMonitor*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'IntelDsa'; Name = 'Intel Driver and Support Assistant'; Category = 'Hardware'; WingetId = 'Intel.IntelDriverAndSupportAssistant'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*IntelDsa*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'SeaTools'; Name = 'Seagate SeaTools'; Category = 'Hardware'; WingetId = 'Seagate.SeaTools'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SeaTools*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'HpImageAssistant'; Name = 'HP Image Assistant'; Category = 'Hardware'; WingetId = 'HP.ImageAssistant'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*HpImageAssistant*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'DellCommandUpdate'; Name = 'Dell Command Update'; Category = 'Hardware'; WingetId = 'Dell.CommandUpdate.Universal'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DellCommandUpdate*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'LenovoSystemUpdate'; Name = 'Lenovo System Update'; Category = 'Hardware'; WingetId = 'Lenovo.SystemUpdate'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LenovoSystemUpdate*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'NirFullEventLogView'; Name = 'FullEventLogView'; Category = 'OssSystem'; WingetId = 'NirSoft.FullEventLogView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FullEventLogView*'; TechPack = $false }
     )
 }
