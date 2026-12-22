@@ -83,6 +83,7 @@
   "OfficeModeOnline": "Online Install (/configure)",
   "OfficeModeDownload": "Download Offline Package (/download)",
   "OfficeModeOffline": "Offline Install (/configure from local cache)",
+  "OfficeModeDownloadInstall": "Download + Install selected Office package",
   "OfficeProductKeyLabel": "Product Key (Optional)",
   "OfficeBtnDeploy": "Start Office Deployment",
   "OfficeBtnScrub": "Remove / Scrub Existing Office",

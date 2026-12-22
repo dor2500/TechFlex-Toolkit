@@ -83,6 +83,7 @@
   "OfficeModeOnline": "התקנה מקוונת (/configure)",
   "OfficeModeDownload": "הורדת חבילה לאופליין (/download)",
   "OfficeModeOffline": "התקנה מאופליין (/configure מתיקייה מקומית)",
+  "OfficeModeDownloadInstall": "הורדה והתקנה של חבילת Office שנבחרה",
   "OfficeProductKeyLabel": "מפתח מוצר (אופציונלי)",
   "OfficeBtnDeploy": "התחל פריסת Office",
   "OfficeBtnScrub": "הסרה נקייה של Office קיים",

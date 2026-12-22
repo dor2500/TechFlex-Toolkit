@@ -221,7 +221,7 @@ $script:MainWindowXaml = @'
         x:Name="MainWin"
         Title="TechFlex Toolkit"
         Width="1300" Height="860"
-        MinWidth="1100" MinHeight="720"
+        MinWidth="760" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgSidebar}"
         Foreground="{DynamicResource TextPrimary}"
@@ -3254,6 +3254,7 @@ function Start-TechFlexGui {
         $controls.CmbOfficeMode.Items.Add($s.OfficeModeOnline) | Out-Null
         $controls.CmbOfficeMode.Items.Add($s.OfficeModeDownload) | Out-Null
         $controls.CmbOfficeMode.Items.Add($s.OfficeModeOffline) | Out-Null
+        $controls.CmbOfficeMode.Items.Add($s.OfficeModeDownloadInstall) | Out-Null
         $controls.CmbOfficeMode.SelectedIndex = 0
     }
 
@@ -5488,7 +5489,11 @@ function Start-TechFlexGui {
         }
         $arch = if ($controls.CmbOfficeArch.SelectedIndex -eq 1) { '32' } else { '64' }
         $modeIdx = $controls.CmbOfficeMode.SelectedIndex
-        $mode = if ($modeIdx -eq 1) { 'Download' } else { 'Configure' }
+        $mode = switch ($modeIdx) {
+            1 { 'Download' }
+            3 { 'DownloadInstall' }
+            default { 'Configure' }
+        }
         $srcPath = if ($modeIdx -ge 1) { $script:OfflineOfficeDir } else { '' }
         $rawKey = $controls.TxtOfficeProductKey.Text.Trim().ToUpperInvariant()
         return @{
@@ -5522,9 +5527,20 @@ function Start-TechFlexGui {
         $engine = if ($p.VersionId -eq '2013') { 'ODT2013' } else { 'ODT' }
         & $startAsyncTask {
             $workDir = if ($TaskParams.Mode -eq 'Download' -or $TaskParams.SourcePath) { $OfflineOfficeDir } else { Join-Path $env:TEMP 'TechFlexOffice' }
-            $code = Invoke-OfficeDeployment -Engine $TaskParams.Engine -XmlContent $TaskParams.Xml -Mode $TaskParams.Mode -WorkDir $workDir -LogCallback {
+            $officeLog = {
                 param($m)
                 & $logCb $m 'INFO'
+            }
+            if ($TaskParams.Mode -eq 'DownloadInstall') {
+                & $logCb 'Downloading the selected Office package before installation.' 'INFO'
+                $code = Invoke-OfficeDeployment -Engine $TaskParams.Engine -XmlContent $TaskParams.Xml -Mode Download -WorkDir $workDir -LogCallback $officeLog
+                if ($code -eq 0) {
+                    & $logCb 'Download finished. Starting installation from the downloaded package.' 'INFO'
+                    $code = Invoke-OfficeDeployment -Engine $TaskParams.Engine -XmlContent $TaskParams.Xml -Mode Configure -WorkDir $workDir -LogCallback $officeLog
+                }
+            }
+            else {
+                $code = Invoke-OfficeDeployment -Engine $TaskParams.Engine -XmlContent $TaskParams.Xml -Mode $TaskParams.Mode -WorkDir $workDir -LogCallback $officeLog
             }
             if ($code -eq 0) { & $logCb 'Office deployment completed successfully.' 'OK' }
             elseif ($code -eq 3010) { & $logCb 'Office deployment completed (reboot required).' 'WARN' }
@@ -7115,6 +7131,9 @@ function Start-TechFlexGui {
         $controls.OuterHost.BorderThickness = if ($max) { [System.Windows.Thickness]::new(0) } else { [System.Windows.Thickness]::new(1) }
         $controls.BtnWinMax.Content = if ($max) { [string][char]0xE923 } else { [string][char]0xE922 }
     })
+
+    # Start full-screen on both regular Windows and compact WinPE desktops.
+    $window.WindowState = 'Maximized'
 
     $window.Add_Loaded({
         $logoFile = Join-Path $script:AppRoot 'assets\logo.png'
