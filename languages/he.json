@@ -46,6 +46,7 @@
   "NetAdaptersTitle": "מתאמי רשת פעילים",
   "AppsHeader": "התקנות תוכנה וחנות Microsoft",
   "AppsSubheader": "מנוע היברידי: מתקין תחילה מתיקיית ./OfflineApps המקומית, ובאין קובץ עובר ל-winget.",
+  "AppsIntegrityHint": "הורדות אופליין כוללות SHA-256 והוראות אימות. הגיבוב בודק שלמות קובץ, אך אינו מאשר את זהות המפרסם או את בטיחותו.",
   "AppsSelectAll": "בחר הכל",
   "AppsSelectTechPack": "בחר חבילת טכנאי",
   "AppsClearAll": "נקה בחירה",

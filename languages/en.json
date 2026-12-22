@@ -46,6 +46,7 @@
   "NetAdaptersTitle": "Active Network Adapters",
   "AppsHeader": "Software & Microsoft Store",
   "AppsSubheader": "Hybrid engine: installs from local ./OfflineApps first, then falls back to winget when online.",
+  "AppsIntegrityHint": "Offline downloads include SHA-256 hashes and verification instructions. A hash checks integrity; it does not certify the publisher or safety.",
   "AppsSelectAll": "Select All",
   "AppsSelectTechPack": "Select Tech Pack",
   "AppsClearAll": "Clear Selection",

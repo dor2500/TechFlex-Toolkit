@@ -1259,7 +1259,37 @@ function Save-ToolkitAppOffline {
             if ($t -and $t -notmatch '^[\-\|\\\/\s]+$') { & $log "  $t" 'INFO' }
         }
         if ($LASTEXITCODE -eq 0) {
+            $payloadFiles = @(Get-ChildItem -LiteralPath $targetDir -File -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -notin @('SHA256SUMS.txt', 'VERIFY-INSTRUCTIONS.txt') } |
+                Sort-Object FullName)
+            if ($payloadFiles.Count -eq 0) {
+                & $log "winget reported success, but no installer files were found in $targetDir." 'WARN'
+                return $false
+            }
+
+            $manifestLines = [System.Collections.Generic.List[string]]::new()
+            foreach ($file in $payloadFiles) {
+                $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+                $relativePath = $file.FullName.Substring($targetDir.TrimEnd('\').Length).TrimStart('\')
+                $manifestLines.Add("$hash  $relativePath")
+                & $log "SHA-256 $hash  $relativePath" 'INFO'
+            }
+            $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+            [System.IO.File]::WriteAllLines((Join-Path $targetDir 'SHA256SUMS.txt'), $manifestLines, $utf8NoBom)
+
+            $instructions = @(
+                "SHA-256 verification for $($App.Name) ($($App.WingetId))"
+                ''
+                'The hashes below identify the exact bytes saved in this folder.'
+                'To check a file in PowerShell, run:'
+                "Get-FileHash -Algorithm SHA256 -LiteralPath '.\<file-name>'"
+                'Compare the SHA256 value with the matching line in SHA256SUMS.txt.'
+                ''
+                'A matching hash confirms file integrity relative to this manifest. It does not prove who published the app or that the app is safe. Check the publisher and, when available, the Digital Signatures tab. A checksum is not a code signature and does not disable antivirus scanning.'
+            )
+            [System.IO.File]::WriteAllLines((Join-Path $targetDir 'VERIFY-INSTRUCTIONS.txt'), $instructions, $utf8NoBom)
             & $log "Downloaded offline package for $($App.Name)." 'OK'
+            & $log "Saved SHA256SUMS.txt and VERIFY-INSTRUCTIONS.txt in $targetDir." 'OK'
             return $true
         }
         else {
