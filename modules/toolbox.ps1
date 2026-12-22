@@ -253,6 +253,173 @@ function New-GodModeFolder {
     Start-Process explorer.exe -ArgumentList "`"$p`""
 }
 
+
+# ---------------- Magic Lab (original native helpers, v1.17.0) ----------------
+function Write-MagicLine { param($LogCallback,[string]$Text,[string]$Level='INFO') if ($LogCallback) { & $LogCallback $Text $Level } }
+function Get-MagicSnapshotData {
+    $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+    $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue
+    $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'" -ErrorAction SilentlyContinue
+    $ip = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '169.254*' -and $_.IPAddress -ne '127.0.0.1' } | Select-Object -First 1).IPAddress
+    [PSCustomObject]@{
+        TakenAt=(Get-Date).ToString('s'); Computer=$env:COMPUTERNAME; User=$env:USERNAME
+        OS=$os.Caption; Build=$os.BuildNumber; Model=$cs.Model
+        RamGB=[math]::Round($cs.TotalPhysicalMemory/1GB,1)
+        FreeDiskGB=[math]::Round($disk.FreeSpace/1GB,1); IP=$ip
+        AutoStoppedServices=@(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }).Count
+        StartupApps=@(Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue).Count
+        PendingReboot=[bool](Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')
+    }
+}
+function Save-MagicSnapshot { param($LogCallback)
+    $o=Join-Path (Get-ToolboxOutDir) 'MagicSnapshot.json'
+    Get-MagicSnapshotData | ConvertTo-Json | Set-Content -LiteralPath $o -Encoding UTF8
+    Write-MagicLine $LogCallback "Time Machine snapshot saved: $o" 'OK'
+}
+function Compare-MagicSnapshot { param($LogCallback)
+    $o=Join-Path (Get-ToolboxOutDir) 'MagicSnapshot.json'
+    if (-not (Test-Path -LiteralPath $o)) { Write-MagicLine $LogCallback 'No snapshot yet. Run Save Time Machine Snapshot first.' 'WARN'; return }
+    $old=Get-Content -LiteralPath $o -Raw | ConvertFrom-Json; $new=Get-MagicSnapshotData
+    Write-MagicLine $LogCallback "Comparing $($old.TakenAt) -> $($new.TakenAt)" 'INFO'
+    foreach ($k in $new.PSObject.Properties.Name) {
+        if ("$($old.$k)" -ne "$($new.$k)") { Write-MagicLine $LogCallback "$k : $($old.$k) -> $($new.$k)" 'WARN' }
+    }
+    Write-MagicLine $LogCallback 'Comparison done. Only changed lines are shown.' 'OK'
+}
+function Invoke-MagicSlowCheck { param($LogCallback)
+    $os=Get-CimInstance Win32_OperatingSystem; $free=[math]::Round($os.FreePhysicalMemory/1MB,1)
+    Write-MagicLine $LogCallback "Free RAM: $free GB. Top memory processes:" 'INFO'
+    Write-ToolboxTable (Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 8 Name,@{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB)}},@{n='CPU_s';e={[math]::Round($_.CPU)}}) $LogCallback
+    $disk=Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'"
+    Write-MagicLine $LogCallback ("Free disk: {0} GB" -f [math]::Round($disk.FreeSpace/1GB,1)) 'INFO'
+    if ($free -lt 1) { Write-MagicLine $LogCallback 'Verdict: RAM pressure is the likely culprit.' 'WARN' }
+    elseif ($disk.FreeSpace -lt 10GB) { Write-MagicLine $LogCallback 'Verdict: low free disk space is the likely culprit.' 'WARN' }
+    else { Write-MagicLine $LogCallback 'Verdict: no obvious RAM/disk culprit; check the top processes above.' 'OK' }
+}
+function Invoke-MagicChangedYesterday { param($LogCallback)
+    $since=(Get-Date).AddDays(-1)
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='System','Application';Level=1,2;StartTime=$since} -MaxEvents 300 -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "Errors/critical events in last 24h: $($ev.Count)" 'INFO'
+    Write-ToolboxTable ($ev | Group-Object ProviderName | Sort-Object Count -Descending | Select-Object -First 10 Count,Name) $LogCallback
+    $dl=Join-Path $env:USERPROFILE 'Downloads'
+    $new=@(Get-ChildItem $dl -File -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt $since)
+    Write-MagicLine $LogCallback "New/changed files in Downloads (24h): $($new.Count)" 'INFO'
+}
+function Test-MagicPing { param([string]$Target) try { $r=Test-Connection $Target -Count 2 -Quiet -ErrorAction Stop; return [bool]$r } catch { return $false } }
+function Invoke-MagicInternetBlame { param($LogCallback)
+    $cfg=Get-NetIPConfiguration -ErrorAction SilentlyContinue | Where-Object IPv4DefaultGateway | Select-Object -First 1
+    $gw=$cfg.IPv4DefaultGateway.NextHop; $dns=($cfg.DNSServer.ServerAddresses | Select-Object -First 1)
+    $gwOk=if($gw){Test-MagicPing $gw}else{$false}; $netOk=Test-MagicPing '1.1.1.1'
+    $dnsOk=$false; try { $null=Resolve-DnsName 'microsoft.com' -QuickTimeout -ErrorAction Stop; $dnsOk=$true } catch {}
+    Write-MagicLine $LogCallback "Gateway $gw : $gwOk | Internet 1.1.1.1 : $netOk | DNS $dns resolve : $dnsOk" 'INFO'
+    if (-not $gwOk) { Write-MagicLine $LogCallback 'Verdict: local network / router / cable / Wi-Fi.' 'WARN' }
+    elseif (-not $netOk) { Write-MagicLine $LogCallback 'Verdict: router is alive, ISP/internet side is down.' 'WARN' }
+    elseif (-not $dnsOk) { Write-MagicLine $LogCallback 'Verdict: internet works, DNS is the problem.' 'WARN' }
+    else { Write-MagicLine $LogCallback 'Verdict: gateway, internet and DNS all answer.' 'OK' }
+}
+function Invoke-MagicCrashDetective { param($LogCallback)
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001,1002;StartTime=(Get-Date).AddDays(-14)} -MaxEvents 200 -ErrorAction SilentlyContinue)
+    Write-MagicLine $LogCallback "App crashes/hangs in 14 days: $($ev.Count)" 'INFO'
+    Write-ToolboxTable ($ev | ForEach-Object { if ($_.Message -match 'Faulting application name:\s*([^,]+)') { $Matches[1].Trim() } elseif ($_.Message -match 'The program\s+(\S+)') { $Matches[1] } else { $_.ProviderName } } | Group-Object | Sort-Object Count -Descending | Select-Object -First 12 Count,Name) $LogCallback
+}
+function Invoke-MagicBsodStory { param($LogCallback)
+    $ev=@(Get-WinEvent -FilterHashtable @{LogName='System';Id=1001;StartTime=(Get-Date).AddDays(-90)} -MaxEvents 20 -ErrorAction SilentlyContinue | Where-Object ProviderName -match 'BugCheck|WER')
+    if (-not $ev) { Write-MagicLine $LogCallback 'No blue-screen BugCheck events in 90 days.' 'OK'; return }
+    foreach ($e in $ev) { Write-MagicLine $LogCallback "$($e.TimeCreated) $($e.Message.Split([Environment]::NewLine)[0])" 'WARN' }
+}
+function Invoke-MagicCertRadar { param($LogCallback)
+    $rows=@()
+    foreach ($store in 'Cert:\LocalMachine\My','Cert:\CurrentUser\My') {
+        $rows += Get-ChildItem $store -ErrorAction SilentlyContinue | Where-Object NotAfter -lt (Get-Date).AddDays(90) | Select-Object @{n='Store';e={$store}},Subject,NotAfter,@{n='DaysLeft';e={[int]($_.NotAfter-(Get-Date)).TotalDays}}
+    }
+    if ($rows) { Write-ToolboxTable ($rows | Sort-Object NotAfter) $LogCallback 220 } else { Write-MagicLine $LogCallback 'No certificates expiring in the next 90 days.' 'OK' }
+}
+function Invoke-MagicPasswordRadar { param($LogCallback)
+    $rows=Get-LocalUser -ErrorAction SilentlyContinue | Select-Object Name,Enabled,PasswordLastSet,PasswordExpires,@{n='DaysLeft';e={if($_.PasswordExpires){[int]($_.PasswordExpires-(Get-Date)).TotalDays}else{'never'}}}
+    Write-ToolboxTable $rows $LogCallback 220
+}
+function Invoke-MagicTaskBombs { param($LogCallback)
+    $rows=Get-ScheduledTask -ErrorAction SilentlyContinue | ForEach-Object { $info=$_ | Get-ScheduledTaskInfo -ErrorAction SilentlyContinue; [PSCustomObject]@{Task=$_.TaskName;State=$_.State;LastResult=$info.LastTaskResult;NextRun=$info.NextRunTime} } | Where-Object { $_.LastResult -ne 0 -and $_.LastResult -ne 267009 } | Select-Object -First 25
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No failed scheduled tasks found.' 'OK' }
+}
+function Invoke-MagicZombieServices { param($LogCallback)
+    $rows=Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name,DisplayName,Status
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No zombie automatic services.' 'OK' }
+}
+function Invoke-MagicGhostDevices { param($LogCallback)
+    $rows=Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { -not $_.Present } | Select-Object -First 40 Class,FriendlyName,Status
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No ghost (disconnected) devices listed.' 'OK' }
+}
+function Get-MagicFolderSizeGB { param([string]$Path) if (-not (Test-Path $Path)) { return 0 }; $sum=(Get-ChildItem $Path -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum; return [math]::Round($sum/1GB,2) }
+function Invoke-MagicDiskTreasure { param($LogCallback)
+    $rows=@('Desktop','Downloads','Documents','Pictures','Videos','Music') | ForEach-Object { [PSCustomObject]@{Folder=$_;GB=Get-MagicFolderSizeGB (Join-Path $env:USERPROFILE $_)} } | Sort-Object GB -Descending
+    Write-ToolboxTable $rows $LogCallback
+}
+function Invoke-MagicDesktopChaos { param($LogCallback)
+    $d=[Environment]::GetFolderPath('Desktop'); $items=@(Get-ChildItem $d -Force -ErrorAction SilentlyContinue)
+    $score=[math]::Min(100,$items.Count*2)
+    Write-MagicLine $LogCallback "Desktop items: $($items.Count). Chaos score: $score/100." $(if($score -gt 60){'WARN'}else{'OK'})
+    Write-ToolboxTable ($items | Group-Object Extension | Sort-Object Count -Descending | Select-Object -First 10 Count,Name) $LogCallback
+}
+function Invoke-MagicOldDownloads { param($LogCallback)
+    $dl=Join-Path $env:USERPROFILE 'Downloads'
+    $rows=Get-ChildItem $dl -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-90) } | Sort-Object Length -Descending | Select-Object -First 25 Name,@{n='MB';e={[math]::Round($_.Length/1MB,1)}},LastWriteTime
+    if ($rows) { Write-MagicLine $LogCallback 'Preview only - nothing was deleted.' 'WARN'; Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No downloads older than 90 days.' 'OK' }
+}
+function Invoke-MagicDuplicateDownloads { param($LogCallback)
+    $dl=Join-Path $env:USERPROFILE 'Downloads'
+    $files=@(Get-ChildItem $dl -File -ErrorAction SilentlyContinue | Where-Object Length -gt 10MB | Select-Object -First 200)
+    $groups=$files | Group-Object Length | Where-Object Count -gt 1
+    $rows=@()
+    foreach ($g in $groups) { $hashes=$g.Group | ForEach-Object { [PSCustomObject]@{Name=$_.Name;MB=[math]::Round($_.Length/1MB,1);Hash=(Get-FileHash $_.FullName -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash} }; $rows += $hashes | Group-Object Hash | Where-Object Count -gt 1 | ForEach-Object { $_.Group } }
+    if ($rows) { Write-ToolboxTable $rows $LogCallback 220 } else { Write-MagicLine $LogCallback 'No duplicate large files found in Downloads.' 'OK' }
+}
+function Invoke-MagicPrinterWhisperer { param($LogCallback)
+    Write-ToolboxTable (Get-Printer -ErrorAction SilentlyContinue | Select-Object Name,DriverName,PortName,PrinterStatus,Default) $LogCallback 220
+    $sp=Get-Service Spooler -ErrorAction SilentlyContinue
+    Write-MagicLine $LogCallback "Print Spooler: $($sp.Status)" $(if($sp.Status -eq 'Running'){'OK'}else{'WARN'})
+    $jobs=@(Get-Printer -ErrorAction SilentlyContinue | ForEach-Object { Get-PrintJob -PrinterName $_.Name -ErrorAction SilentlyContinue })
+    Write-MagicLine $LogCallback "Queued print jobs: $($jobs.Count)" 'INFO'
+}
+function Invoke-MagicMeetingReady { param($LogCallback)
+    $cam=@(Get-PnpDevice -Class Camera -ErrorAction SilentlyContinue | Where-Object Status -eq 'OK')
+    $audio=@(Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | Where-Object Status -eq 'OK')
+    Write-MagicLine $LogCallback "Cameras OK: $($cam.Count) | Audio endpoints OK: $($audio.Count) | Internet: $(Test-MagicPing '1.1.1.1')" 'INFO'
+    if ($cam.Count -and $audio.Count) { Write-MagicLine $LogCallback 'Meeting ready: camera and audio are present.' 'OK' } else { Write-MagicLine $LogCallback 'Meeting risk: check camera/microphone permissions and devices.' 'WARN' }
+}
+function Export-MagicHandoverCard { param($LogCallback)
+    $d=Get-MagicSnapshotData; $o=Join-Path (Get-ToolboxOutDir) "HandoverCard-$env:COMPUTERNAME.html"
+    $html="<html><head><meta charset='utf-8'><title>TechFlex Handover</title></head><body style='font-family:Segoe UI'><h1>$($d.Computer)</h1><p>Model: $($d.Model)<br>OS: $($d.OS) build $($d.Build)<br>RAM: $($d.RamGB) GB<br>Free disk: $($d.FreeDiskGB) GB<br>IP: $($d.IP)<br>Startup apps: $($d.StartupApps)<br>Pending reboot: $($d.PendingReboot)<br>Created: $($d.TakenAt)</p><p>No passwords or recovery keys are included.</p></body></html>"
+    Set-Content -LiteralPath $o -Value $html -Encoding UTF8; Write-MagicLine $LogCallback "Handover card saved: $o" 'OK'; Start-Process $o
+}
+function Export-MagicSupportBundle { param($LogCallback)
+    $o=Join-Path (Get-ToolboxOutDir) "SupportBundle-$env:COMPUTERNAME.txt"
+    $lines=@('TechFlex redacted support bundle','No passwords, Wi-Fi keys or BitLocker keys included.','')
+    $lines += (Get-MagicSnapshotData | Format-List | Out-String)
+    $lines += 'Recent System/Application errors:'
+    $lines += @(Get-WinEvent -FilterHashtable @{LogName='System','Application';Level=1,2;StartTime=(Get-Date).AddDays(-2)} -MaxEvents 30 -ErrorAction SilentlyContinue | ForEach-Object { "$($_.TimeCreated) $($_.ProviderName) $($_.Id)" })
+    Set-Content -LiteralPath $o -Value $lines -Encoding UTF8; Write-MagicLine $LogCallback "Support bundle saved: $o" 'OK'; Start-Process explorer.exe "/select,`"$o`""
+}
+function Invoke-MagicUsbTrust { param($LogCallback)
+    $drives=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2' -ErrorAction SilentlyContinue
+    if (-not $drives) { Write-MagicLine $LogCallback 'No removable USB drives connected.' 'OK'; return }
+    foreach ($d in $drives) {
+        $root="$($d.DeviceID)\"; $autorun=Test-Path (Join-Path $root 'autorun.inf')
+        $risky=@(Get-ChildItem $root -File -Force -ErrorAction SilentlyContinue | Where-Object Extension -in '.exe','.scr','.bat','.cmd','.ps1','.vbs','.js','.lnk')
+        Write-MagicLine $LogCallback "$root $($d.VolumeName) autorun.inf=$autorun risky-root-files=$($risky.Count)" $(if($autorun -or $risky.Count){'WARN'}else{'OK'})
+    }
+}
+function Export-MagicWifiCard { param($LogCallback)
+    $o=Join-Path (Get-ToolboxOutDir) "WifiCard-$env:COMPUTERNAME.txt"
+    $txt=& netsh.exe wlan show interfaces 2>&1 | Out-String
+    Set-Content -LiteralPath $o -Value $txt -Encoding UTF8
+    Write-MagicLine $LogCallback "Wi-Fi identity card saved (no password): $o" 'OK'; Start-Process explorer.exe "/select,`"$o`""
+}
+function Invoke-MagicPanicReport { param($LogCallback)
+    Save-MagicSnapshot $LogCallback; Invoke-MagicSlowCheck $LogCallback; Invoke-MagicChangedYesterday $LogCallback; Export-MagicSupportBundle $LogCallback
+    Write-MagicLine $LogCallback 'Panic report complete: snapshot + slow check + changes + redacted bundle.' 'OK'
+}
+
 function Get-TechFlexToolboxCategories {
     return @(
         [PSCustomObject]@{ Id = 'fix';    En = 'Quick Fixes';        He = 'תיקונים מהירים' },
@@ -263,7 +430,8 @@ function Get-TechFlexToolboxCategories {
         [PSCustomObject]@{ Id = 'hw';     En = 'Hardware Tests';     He = 'בדיקות חומרה' },
         [PSCustomObject]@{ Id = 'feat';   En = 'Windows Features';   He = 'תכונות Windows' },
         [PSCustomObject]@{ Id = 'cpl';    En = 'Classic Panels';     He = 'לוחות בקרה' },
-        [PSCustomObject]@{ Id = 'opens';  En = 'External Tools (OPENS)'; He = 'כלים חיצוניים' }
+        [PSCustomObject]@{ Id = 'opens';  En = 'External Tools (OPENS)'; He = 'כלים חיצוניים' },
+        [PSCustomObject]@{ Id = 'magic';  En = 'Magic Lab';        He = 'מעבדת קסמים' }
     )
 }
 
@@ -462,5 +630,35 @@ function Get-TechFlexToolboxCatalog {
     $i += New-ToolboxItem opens 'PingCastle' 'PingCastle' 'AD health report - commercial use needs a licence (official site)' 'דוח בריאות AD - שימוש מסחרי דורש רישיון' { Open-PingCastle | Out-Null } -Kind Ui
     $i += New-ToolboxItem opens 'IntuneWinAppUtil' 'IntuneWinAppUtil' 'Build .intunewin packages (official Microsoft repo)' 'בניית חבילות intunewin' { Open-IntuneWinAppUtil | Out-Null } -Kind Ui
     $i += New-ToolboxItem opens 'Rescuezilla' 'Rescuezilla' 'Bootable disk imaging ISO - pick the right disk (official site)' 'אימג׳ דיסק bootable - לבחור דיסק נכון' { Open-Rescuezilla | Out-Null } -Kind Ui
+
+    # ---------------- Magic Lab: original one-click ideas (v1.17.0) ----------------
+    $i += New-ToolboxItem magic 'Save Time Machine Snapshot' 'שמירת צילום מכונת זמן' 'Save a tiny PC snapshot to compare later' 'שמירת צילום קטן של המחשב להשוואה אחר כך' { Save-MagicSnapshot -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Compare Time Machine' 'השוואת מכונת זמן' 'What changed since the snapshot?' 'מה השתנה מאז הצילום?' { Compare-MagicSnapshot -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Why Is It Slow?' 'למה המחשב איטי?' 'RAM, disk and top processes with a verdict' 'זיכרון, דיסק ותהליכים עם מסקנה' { Invoke-MagicSlowCheck -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'What Changed Yesterday?' 'מה השתנה אתמול?' 'Errors and new downloads in 24 hours' 'שגיאות והורדות חדשות ב-24 שעות' { Invoke-MagicChangedYesterday -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Internet Blame Game' 'מי אשם באינטרנט?' 'Router, ISP or DNS - one verdict' 'ראוטר, ספק או DNS - מסקנה אחת' { Invoke-MagicInternetBlame -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Crash Detective' 'בלש קריסות' 'Which apps crashed most in 14 days' 'אילו תוכנות קרסו הכי הרבה ב-14 יום' { Invoke-MagicCrashDetective -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Blue Screen Story' 'סיפור המסך הכחול' 'Blue-screen events from the last 90 days' 'אירועי מסך כחול מ-90 הימים האחרונים' { Invoke-MagicBsodStory -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Certificate Expiry Radar' 'רדאר תפוגת תעודות' 'Certificates expiring within 90 days' 'תעודות שפגות בתוך 90 יום' { Invoke-MagicCertRadar -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Password Expiry Radar' 'רדאר תפוגת סיסמאות' 'Local users and password expiry' 'משתמשים מקומיים ותפוגת סיסמאות' { Invoke-MagicPasswordRadar -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Scheduled Task Time Bombs' 'פצצות זמן במשימות' 'Failed scheduled tasks that may bite later' 'משימות מתוזמנות שנכשלו' { Invoke-MagicTaskBombs -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Zombie Services' 'שירותי זומבי' 'Automatic services that are not running' 'שירותים אוטומטיים שלא רצים' { Invoke-MagicZombieServices -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Ghost Devices' 'התקני רפאים' 'Disconnected devices Windows still remembers' 'התקנים מנותקים ש-Windows זוכר' { Invoke-MagicGhostDevices -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Disk Treasure Map' 'מפת אוצר הדיסק' 'Which user folders eat the disk' 'אילו תיקיות משתמש אוכלות את הדיסק' { Invoke-MagicDiskTreasure -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Desktop Chaos Score' 'ציון כאוס שולחן עבודה' 'How messy is the desktop, 0-100' 'כמה מבולגן שולחן העבודה, 0-100' { Invoke-MagicDesktopChaos -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Old Downloads Preview' 'תצוגת הורדות ישנות' 'Big old downloads, preview only' 'הורדות ישנות וגדולות, תצוגה בלבד' { Invoke-MagicOldDownloads -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Duplicate Large Downloads' 'הורדות כפולות גדולות' 'Find identical large files by hash' 'מציאת קבצים גדולים זהים לפי hash' { Invoke-MagicDuplicateDownloads -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Printer Whisperer' 'לוחש למדפסות' 'Printers, spooler and stuck jobs' 'מדפסות, שירות הדפסה ועבודות תקועות' { Invoke-MagicPrinterWhisperer -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Meeting Ready Check' 'בדיקת מוכנות לפגישה' 'Camera, audio and internet in one check' 'מצלמה, שמע ואינטרנט בבדיקה אחת' { Invoke-MagicMeetingReady -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'PC Handover Card' 'כרטיס מסירת מחשב' 'Clean HTML card, no secrets inside' 'כרטיס HTML נקי, בלי סודות' { Export-MagicHandoverCard -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Redacted Support Bundle' 'חבילת תמיכה מצונזרת' 'Support file without passwords or keys' 'קובץ תמיכה בלי סיסמאות או מפתחות' { Export-MagicSupportBundle -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Find My PC Beep' 'מצא את המחשב בצפצוף' 'Beeps so you can find the PC in the room' 'מצפצף כדי למצוא את המחשב בחדר' { 1..5 | ForEach-Object { [Console]::Beep(880,250); Start-Sleep -Milliseconds 150 } } -Kind Ui
+    $i += New-ToolboxItem magic 'Boss Key' 'מקש בוס' 'Minimize everything instantly' 'מזעור הכל מיד' { (New-Object -ComObject Shell.Application).MinimizeAll() } -Kind Ui
+    $i += New-ToolboxItem magic 'Focus Mode Toggle' 'מתג מצב ריכוז' 'Toggle Windows toast notifications' 'הדלקה וכיבוי של התראות Windows' { $k='HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications'; $cur=(Get-ItemProperty -Path $k -Name ToastEnabled -ErrorAction SilentlyContinue).ToastEnabled; Set-TechFlexRegValue $k 'ToastEnabled' $(if($cur -eq 0){1}else{0}); & $logCb 'Focus notifications toggled.' 'OK' }
+    $i += New-ToolboxItem magic 'Screen Flashlight' 'פנס מסך' 'Full white screen, click to close' 'מסך לבן מלא, קליק לסגירה' { Add-Type -AssemblyName PresentationFramework; $w=New-Object System.Windows.Window; $w.WindowStyle='None'; $w.WindowState='Maximized'; $w.Background='White'; $w.Topmost=$true; $w.Add_MouseLeftButtonDown({ $w.Close() }); $null=$w.ShowDialog() } -Kind Ui
+    $i += New-ToolboxItem magic 'Mouse Finder Toggle' 'מתג מאתר עכבר' 'Bigger pointer on/off for presentations' 'מצביע גדול יותר להצגות' { $k='HKCU:\Control Panel\Cursors'; $cur=(Get-ItemProperty -Path $k -Name CursorBaseSize -ErrorAction SilentlyContinue).CursorBaseSize; Set-TechFlexRegValue $k 'CursorBaseSize' $(if($cur -gt 48){32}else{96}); & $logCb 'Pointer size toggled (sign out to apply fully).' 'OK' }
+    $i += New-ToolboxItem magic 'Wi-Fi Identity Card' 'כרטיס זהות Wi-Fi' 'Current Wi-Fi details, no password' 'פרטי Wi-Fi נוכחיים, בלי סיסמה' { Export-MagicWifiCard -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'USB Trust Check' 'בדיקת אמון USB' 'autorun and risky files on USB drives' 'autorun וקבצים מסוכנים בכונני USB' { Invoke-MagicUsbTrust -LogCallback $logCb }
+    $i += New-ToolboxItem magic 'Panic Button Report' 'דוח כפתור פאניקה' 'Snapshot, slow check, changes and bundle' 'צילום, בדיקת איטיות, שינויים וחבילה' { Invoke-MagicPanicReport -LogCallback $logCb }
     return $i
 }

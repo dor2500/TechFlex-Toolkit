@@ -1,4 +1,4 @@
-# Run-SmokeTests.ps1
+﻿# Run-SmokeTests.ps1
 # Automated syntax, localization parity, and core module unit smoke tests for TechFlex-Toolkit.
 
 $ErrorActionPreference = 'Stop'
@@ -266,6 +266,19 @@ foreach ($n in 'MeshCentral','Pangolin','Hayabusa','capa (Mandiant)','Velocirapt
     Assert-True (@($tbAll | Where-Object { $_.En -eq $n }).Count -eq 1) "Toolbox item wired: $n"
 }
 Assert-True (@($tbAll | Where-Object { -not $_.En -or -not $_.He -or -not $_.DescEn -or -not $_.DescHe }).Count -eq 0) 'Toolbox: every item has English and Hebrew name and description'
+
+# Magic Lab original options (v1.17.0)
+$tbMagic = @(Get-TechFlexToolboxCatalog)
+Assert-True ($tbMagic.Count -ge 198) "Magic Lab: Toolbox grew to $($tbMagic.Count) items"
+Assert-True (@(Get-TechFlexToolboxCategories | Where-Object Id -eq 'magic').Count -eq 1) 'Magic Lab: category exists'
+Assert-True (@($tbMagic | Where-Object Cat -eq 'magic').Count -ge 28) 'Magic Lab: at least 28 original options'
+foreach ($n in 'Save Time Machine Snapshot','Compare Time Machine','Why Is It Slow?','Internet Blame Game','Crash Detective','Printer Whisperer','PC Handover Card','Redacted Support Bundle','Boss Key','Panic Button Report') {
+    Assert-True (@($tbMagic | Where-Object { $_.En -eq $n -and $_.Cat -eq 'magic' }).Count -eq 1) "Magic Lab item wired: $n"
+}
+foreach ($fn in 'Save-MagicSnapshot','Compare-MagicSnapshot','Invoke-MagicSlowCheck','Invoke-MagicInternetBlame','Invoke-MagicCrashDetective','Export-MagicHandoverCard','Export-MagicSupportBundle','Invoke-MagicPanicReport') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Magic Lab function exists: $fn"
+}
+
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
