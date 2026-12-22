@@ -6260,7 +6260,7 @@ function Start-TechFlexGui {
     # ===== Pro Toolbox =====
     $state.ToolboxCat = 'all'
     $state.ToolboxCatalog = @(Get-TechFlexToolboxCatalog)
-    $catColors = @{ fix = '#F87171'; tweak = '#A78BFA'; net = '#38BDF8'; backup = '#34D399'; diag = '#FBBF24'; hw = '#FB923C'; feat = '#60A5FA'; cpl = '#94A3B8' }
+    $catColors = @{ fix = '#F87171'; tweak = '#A78BFA'; net = '#38BDF8'; backup = '#34D399'; diag = '#FBBF24'; hw = '#FB923C'; feat = '#60A5FA'; cpl = '#94A3B8'; opens = '#2DD4BF'; magic = '#E879F9' }
 
     $runToolboxItem = {
         param($it)
@@ -6330,7 +6330,8 @@ function Start-TechFlexGui {
         $txtPri = $bc.ConvertFromString($($state.Palette.TextPrimary))
         $txtMut = $bc.ConvertFromString($($state.Palette.TextMuted))
         foreach ($it in $filtered) {
-            $accent = $bc.ConvertFromString($catColors[$it.Cat])
+            $accentHex = if ($catColors.ContainsKey([string]$it.Cat)) { $catColors[[string]$it.Cat] } else { $state.Palette.AccentStrong }
+            $accent = $bc.ConvertFromString([string]$accentHex)
             $btn = [System.Windows.Controls.Button]::new()
             $btn.Style = $window.FindResource('FluentButton')
             $btn.Background = $cardBg
@@ -6376,8 +6377,14 @@ function Start-TechFlexGui {
             $controls.PanelToolboxCards.Children.Add($btn) | Out-Null
         }
     }
-    $controls.NavBtnToolbox.Add_Click({ & $setNavHighlight 12; & $refreshToolbox })
-    $controls.TxtToolboxSearch.Add_TextChanged({ & $refreshToolbox })
+    $controls.NavBtnToolbox.Add_Click({
+        try { & $setNavHighlight 12; & $refreshToolbox }
+        catch { & $writeLog "Pro Toolbox failed to open: $($_.Exception.Message)" 'ERR'; [System.Windows.MessageBox]::Show($_.Exception.Message, $state.Strings.AppTitle, 'OK', 'Error') | Out-Null }
+    })
+    $controls.TxtToolboxSearch.Add_TextChanged({
+        try { & $refreshToolbox }
+        catch { & $writeLog "Pro Toolbox refresh failed: $($_.Exception.Message)" 'ERR' }
+    })
 
     # ===== PI AGENT PAGE: OpenRouter (API key) + Claude Code / Codex / Gemini CLI when logged in =====
     $piCfg = Get-PiAgentConfig
