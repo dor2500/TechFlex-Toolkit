@@ -155,7 +155,7 @@
   "LogCopied": "Full execution log copied to clipboard.",
   "StatusReady": "Ready",
   "StatusRunning": "Running task...",
-  "TaskBusy": "Another background task is currently running. Please wait.",
+  "TaskBusy": "{0} is still running. Its progress is shown in the Live Execution Console. Wait for it to finish before starting another task.",
   "DiagHeader": "Deep System & BSOD Diagnostics",
   "DiagSubheader": "Single-screen health analysis: Minidumps, BugCheck & WHEA events, SMART storage, Device Manager faults, and top processes.",
   "DiagBtnScan": "Run Full Deep Scan",

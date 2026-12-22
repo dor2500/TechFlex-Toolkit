@@ -3743,7 +3743,8 @@ function Start-TechFlexGui {
     $startAsyncTask = {
         param([scriptblock]$WorkScript, [hashtable]$Params = @{})
         if ($state.IsRunning) {
-            [System.Windows.MessageBox]::Show($state.Strings.TaskBusy, $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
+            $busyTask = [string]$controls.TxtTaskTitle.Text
+            [System.Windows.MessageBox]::Show(($state.Strings.TaskBusy -f $busyTask), $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
             return
         }
 
