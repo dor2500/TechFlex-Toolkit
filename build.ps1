@@ -1,5 +1,6 @@
 # build.ps1
-# Compiles TechFlex-Toolkit.ps1 into dist/TechFlex-Toolkit.exe using ps2exe and packages a portable offline template.
+# Builds dist/TechFlex-Toolkit.exe (a small C# launcher that runs TechFlex-Toolkit.ps1 from its own folder)
+# and dist/TechFlex-Online.exe with the C# compiler that ships with Windows, then packages a portable offline template.
 # -PackageOnly: only rebuilds the ZIP from the EXE files already in dist (used after the EXEs come back signed).
 
 param(
@@ -24,67 +25,47 @@ $onlineExe = Join-Path $distDir 'TechFlex-Online.exe'
 
 if (-not $PackageOnly) {
 
-# Ensure ps2exe is installed non-interactively
-if (-not (Get-Module -ListAvailable -Name ps2exe)) {
-    Write-Host 'Installing ps2exe module for CurrentUser...' -ForegroundColor Cyan
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    if (-not (Get-PackageProvider -Name NuGet -ErrorAction SilentlyContinue)) {
-        Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser | Out-Null
-    }
-    if ((Get-PSRepository -Name PSGallery).InstallationPolicy -ne 'Trusted') {
-        Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-    }
-    Install-Module -Name ps2exe -Scope CurrentUser -Force -AllowClobber -Confirm:$false
-}
-Import-Module ps2exe -Force
-
-$ps2exeParams = @{
-    InputFile    = $inputPs1
-    OutputFile   = $outputExe
-    NoConsole    = $true
-    RequireAdmin = $true
-    Title        = 'TechFlex Toolkit'
-    Description  = 'Bilingual (HE/EN) IT Technician & System Deployment Toolkit'
-    Company      = 'dor2500'
-    Product      = $productName
-    Copyright    = 'Copyright (c) 2026 dor2500 (AGPL-3.0 License)'
-    Version      = $fileVersion
-    STA          = $true
-}
-
-if (Test-Path -LiteralPath $iconFile) {
-    $ps2exeParams['IconFile'] = $iconFile
-}
-
-Write-Host 'Compiling TechFlex-Toolkit.exe...' -ForegroundColor Cyan
-Invoke-ps2exe @ps2exeParams
-
-if (-not (Test-Path -LiteralPath $outputExe)) {
-    throw "Build failed: $outputExe was not created."
-}
-
-# Small online launcher: opens PowerShell and runs irm https://dor2500.github.io/tf/ | iex
+# Both launchers are compiled with the C# compiler that ships with Windows (.NET Framework 4).
+# No ps2exe: antivirus engines flag ps2exe's packed script host itself, whatever script is inside.
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-if (Test-Path -LiteralPath $csc) {
-    Write-Host 'Compiling TechFlex-Online.exe...' -ForegroundColor Cyan
-    $info = Join-Path $distDir 'LauncherInfo.cs'
+if (-not (Test-Path -LiteralPath $csc)) { throw "C# compiler not found: $csc" }
+
+function New-LauncherInfo([string]$Path, [string]$Title, [string]$Description) {
     @(
         'using System.Reflection;'
-        "[assembly: AssemblyTitle(`"TechFlex Online launcher`")]"
-        "[assembly: AssemblyDescription(`"Opens PowerShell and runs irm dor2500.github.io/tf | iex`")]"
+        "[assembly: AssemblyTitle(`"$Title`")]"
+        "[assembly: AssemblyDescription(`"$Description`")]"
         "[assembly: AssemblyCompany(`"dor2500`")]"
         "[assembly: AssemblyProduct(`"$productName`")]"
         "[assembly: AssemblyCopyright(`"Copyright (c) 2026 dor2500 (AGPL-3.0 License)`")]"
         "[assembly: AssemblyVersion(`"$fileVersion`")]"
         "[assembly: AssemblyFileVersion(`"$fileVersion`")]"
-    ) | Set-Content -LiteralPath $info -Encoding UTF8
-    $cscArgs = @('-nologo', '-target:winexe', '-optimize+', '-r:System.Windows.Forms.dll', "-out:$onlineExe")
-    if (Test-Path -LiteralPath $iconFile) { $cscArgs += "-win32icon:$iconFile" }
-    & $csc @cscArgs (Join-Path $root 'launcher\TechFlexLauncher.cs') $info
-    $code = $LASTEXITCODE
-    Remove-Item -LiteralPath $info -Force
-    if ($code -ne 0) { throw 'Build failed: TechFlex-Online.exe' }
+    ) | Set-Content -LiteralPath $Path -Encoding UTF8
 }
+
+# Local launcher: starts Windows PowerShell and runs TechFlex-Toolkit.ps1 next to the EXE.
+# The manifest asks for admin once at start, as ps2exe's -RequireAdmin did.
+Write-Host 'Compiling TechFlex-Toolkit.exe...' -ForegroundColor Cyan
+$localInfo = Join-Path $distDir 'LocalLauncherInfo.cs'
+New-LauncherInfo -Path $localInfo -Title 'TechFlex Toolkit' -Description 'Bilingual (HE/EN) IT Technician & System Deployment Toolkit'
+$cscArgs = @('-nologo', '-target:winexe', '-optimize+', '-r:System.Windows.Forms.dll',
+    "-win32manifest:$(Join-Path $root 'launcher\TechFlexLocalLauncher.manifest')", "-out:$outputExe")
+if (Test-Path -LiteralPath $iconFile) { $cscArgs += "-win32icon:$iconFile" }
+& $csc @cscArgs (Join-Path $root 'launcher\TechFlexLocalLauncher.cs') $localInfo
+$code = $LASTEXITCODE
+Remove-Item -LiteralPath $localInfo -Force
+if ($code -ne 0 -or -not (Test-Path -LiteralPath $outputExe)) { throw "Build failed: $outputExe was not created." }
+
+# Small online launcher: opens PowerShell and runs irm https://dor2500.github.io/tf/ | iex
+Write-Host 'Compiling TechFlex-Online.exe...' -ForegroundColor Cyan
+$info = Join-Path $distDir 'LauncherInfo.cs'
+New-LauncherInfo -Path $info -Title 'TechFlex Online launcher' -Description 'Opens PowerShell and runs irm dor2500.github.io/tf | iex'
+$cscArgs = @('-nologo', '-target:winexe', '-optimize+', '-r:System.Windows.Forms.dll', "-out:$onlineExe")
+if (Test-Path -LiteralPath $iconFile) { $cscArgs += "-win32icon:$iconFile" }
+& $csc @cscArgs (Join-Path $root 'launcher\TechFlexLauncher.cs') $info
+$code = $LASTEXITCODE
+Remove-Item -LiteralPath $info -Force
+if ($code -ne 0) { throw 'Build failed: TechFlex-Online.exe' }
 }   # end of compile (skipped with -PackageOnly)
 
 if (-not (Test-Path -LiteralPath $outputExe)) { throw "No $outputExe to package." }
@@ -95,6 +76,8 @@ if (Test-Path -LiteralPath $portableStaging) { Remove-Item -LiteralPath $portabl
 New-Item -ItemType Directory -Path $portableStaging -Force | Out-Null
 
 Copy-Item -LiteralPath $outputExe -Destination (Join-Path $portableStaging 'TechFlex-Toolkit.exe') -Force
+# The local launcher runs this script, so it ships next to the EXE as plain text.
+Copy-Item -LiteralPath $inputPs1 -Destination (Join-Path $portableStaging 'TechFlex-Toolkit.ps1') -Force
 if (Test-Path -LiteralPath $onlineExe) {
     Copy-Item -LiteralPath $onlineExe -Destination (Join-Path $portableStaging 'TechFlex-Online.exe') -Force
 }
