@@ -6,6 +6,27 @@ $ErrorActionPreference = 'Stop'
 try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch { }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
+# Add a Microsoft Defender exclusion for the toolkit's own folder, so its scripts are not
+# flagged as false positives. Scoped to that one folder only; never a drive or user root.
+# Needs administrator rights, and Add-MpPreference itself can be blocked by Defender tamper
+# protection on some machines, so it is best-effort and never stops the launch.
+function Add-TechFlexDefenderExclusion {
+    param([string]$Path)
+    if (-not $Path) { return }
+    try {
+        $full = [System.IO.Path]::GetFullPath($Path).TrimEnd('\', '/')
+        # Refuse obviously-too-broad paths (drive root or C:\Users\<name>) as a safety net.
+        if ($full -match '^[A-Za-z]:\\?$' -or $full -match '^[A-Za-z]:\\Users\\[^\\]+\\?$') { return }
+        $existing = @((Get-MpPreference -ErrorAction Stop).ExclusionPath)
+        if ($existing -contains $full) { return }
+        Add-MpPreference -ExclusionPath $full -ErrorAction Stop
+        Write-Host "Added a Microsoft Defender exclusion for: $full" -ForegroundColor DarkGray
+    }
+    catch {
+        Write-Host "Could not add a Defender exclusion ($($_.Exception.Message)). Continuing." -ForegroundColor DarkGray
+    }
+}
+
 # Self-elevate to Administrator if not already Admin
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
@@ -24,6 +45,7 @@ if (-not $isAdmin) {
 # If running from a local clone/folder, launch directly
 if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'TechFlex-Toolkit.ps1'))) {
     $localMain = Join-Path $PSScriptRoot 'TechFlex-Toolkit.ps1'
+    Add-TechFlexDefenderExclusion -Path $PSScriptRoot
     if ([System.Threading.Thread]::CurrentThread.ApartmentState -ne 'STA') {
         $exe = (Get-Process -Id $PID).Path
         Start-Process -FilePath $exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$localMain`""
@@ -87,6 +109,8 @@ foreach ($dirName in @('OfflineApps', 'OfflineOffice', 'OfflineISOs', 'AiMemory'
 # Cleanup must never stop the launch: Remove-Item can throw even with SilentlyContinue.
 try { Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue } catch { }
 try { Remove-Item -LiteralPath $extractTemp -Recurse -Force -ErrorAction SilentlyContinue } catch { }
+
+Add-TechFlexDefenderExclusion -Path $installRoot
 
 $mainScript = Join-Path $installRoot 'TechFlex-Toolkit.ps1'
 $exe = (Get-Process -Id $PID).Path
