@@ -37,6 +37,12 @@ if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'TechFlex-Toolkit.ps1
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $installRoot = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit'
 $runId = [guid]::NewGuid().ToString('N')
+# A non-English user name can make %TEMP% an 8.3 path (C:\Users\5D7A~1\...), which Remove-Item may reject.
+# Prefer the long path; the toolkit started below inherits it.
+if ($env:TEMP -match '~\d') {
+    $longTemp = Join-Path $env:LOCALAPPDATA 'Temp'
+    if ($longTemp -notmatch '~\d' -and (Test-Path -LiteralPath $longTemp)) { $env:TEMP = $longTemp; $env:TMP = $longTemp }
+}
 $zipPath = Join-Path $env:TEMP "TechFlex-Toolkit-$runId.zip"
 $extractTemp = Join-Path $env:TEMP "TechFlex-Toolkit-Extract-$runId"
 $zipUrl = 'https://github.com/dor2500/TechFlex-Toolkit/archive/refs/heads/main.zip'
@@ -78,9 +84,29 @@ foreach ($dirName in @('OfflineApps', 'OfflineOffice', 'OfflineISOs', 'AiMemory'
     }
 }
 
-Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
-Remove-Item -LiteralPath $extractTemp -Recurse -Force -ErrorAction SilentlyContinue
+# Cleanup must never stop the launch: Remove-Item can throw even with SilentlyContinue.
+try { Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue } catch { }
+try { Remove-Item -LiteralPath $extractTemp -Recurse -Force -ErrorAction SilentlyContinue } catch { }
 
 $mainScript = Join-Path $installRoot 'TechFlex-Toolkit.ps1'
 $exe = (Get-Process -Id $PID).Path
-Start-Process -FilePath $exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$mainScript`" -SkipElevation"
+$launchTime = Get-Date
+$proc = Start-Process -FilePath $exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$mainScript`" -SkipElevation" -PassThru
+
+# If the toolkit dies right after starting, say why (including an antivirus block) instead of closing silently.
+if ($proc) {
+    $null = $proc.Handle
+    if ($proc.WaitForExit(15000) -and $proc.ExitCode -ne 0) {
+        Write-Host "TechFlex-Toolkit closed during startup (exit code $($proc.ExitCode))." -ForegroundColor Yellow
+        try {
+            $hits = @(Get-MpThreatDetection -ErrorAction Stop | Where-Object { $_.InitialDetectionTime -ge $launchTime.AddMinutes(-2) -and ($_.Resources -join ' ') -match 'TechFlex' })
+            foreach ($hit in $hits) {
+                $name = (Get-MpThreat -ThreatID $hit.ThreatID -ErrorAction SilentlyContinue).ThreatName
+                Write-Host "Microsoft Defender blocked it: $name (ID $($hit.ThreatID))" -ForegroundColor Red
+                $hit.Resources | ForEach-Object { Write-Host "  $_" }
+            }
+            if ($hits.Count) { Write-Host 'Please send a photo of this message to the developer.' -ForegroundColor Yellow }
+        }
+        catch { }
+    }
+}
