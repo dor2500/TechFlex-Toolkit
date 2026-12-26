@@ -79,6 +79,62 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.19.1: README corrections
+
+- Documentation fix reported in issue #3: the What's New sections are back in version order (v1.19.1 down to v1.6.0, instead of the newest notes being nested under v1.6.0), and the CmdHub feature count now says 1,358 commands instead of 69+.
+
+## 🆕 What's New in v1.19.0: faster start & a more reliable launcher
+
+- the menu now opens about 2.5 seconds sooner — building the 582-tool Pro catalog no longer rescans the whole list on every entry (an O(n²) load that cost ~2 s is now O(1)), cutting module load from ~3.3 s to ~0.6 s. The `irm | iex` launcher no longer stops before the app opens on PCs whose user name makes `%TEMP%` a short 8.3 path (e.g. a Hebrew user name → `C:\Users\5D7A~1\…`): it uses the long temp path and never lets cleanup abort the launch. If the toolkit is blocked during startup it now prints the exact Microsoft Defender threat name instead of closing silently, and it adds a Defender exclusion for its own folder only (never a drive or user root; skipped silently if tamper protection blocks the change).
+
+## 🆕 What's New in v1.18.0: hour-scan expansion (+229 options)
+
+- Magic Lab II adds 46 original native READ tools (PATH Doctor, Wake-Up Culprit, Sleep Blocker, Boot/Logon Autopsy, Pending Reboot X-Ray, Update Failure Translator, Driver Time Capsule, Audio/Camera-Mic/Display doctors, Keyboard Layout Chaos, Time Drift, Proxy Trap, Hosts Watchdog, Mapped Drive Doctor, Listening Port Owner, Local Admin Census, Startup Court, OneDrive/Outlook doctors, Default App and Context Menu audits, Event Log Noise Court, Battery Truth, Temp Profile Alarm, VPN/DNS/Wi-Fi/Ethernet/Bluetooth doctors, Defender/Firewall/Remote Exposure/Root CA/Service Risk audits, Orphan Tasks, Disk Prophet, RAM Slot Map, Thermal Witness, Search Indexer, Browser Bloat, Teams Tangle, Encryption Posture and Restore Guardian; capped scans, no secrets, recovery keys never shown); 32 new OPENS cards (Microsoft portals and diagnostics, Update Catalog, Google Admin Toolbox, VirusTotal, Have I Been Pwned, MXToolbox, DNS Checker, SSL Labs, speed tests, regex101, crontab.guru, ExplainShell, NVD, CISA KEV, urlscan, SecurityHeaders, crt.sh and Dell/HP/Lenovo/ASUS/AMD/NVIDIA official support); app catalog grew to 321 winget tools (240 open-source) with WhyNotWin11, NAPS2, scrcpy, adb Platform Tools, SSHFS-Win, DiskSpd, cloudflared, Syft, Cosign, Gitleaks, HxD, duf, micro, ExifTool, aria2, five more Sysinternals tools, UsbTreeView, KDE Connect, Trivy, mkcert, osquery, Sandboxie Plus, DuckDB, difftastic, bottom, NotepadNext, just, DB Browser for SQLite, Typst, MKVToolNix, Far Manager, ksnip, Raspberry Pi Imager, ILSpy, WinDbg, Inno Setup, NSIS, Stirling PDF, MediaInfo, Wget, HWMonitor and Dell/HP/Lenovo/Intel/Seagate vendor tools, each winget ID verified against winget-pkgs, warnings on the cards); CmdHub grew to 1,358 curated commands   (+100: Settings panels, diagnostics, AD/Entra/Intune, Defender/BitLocker/TPM status, Hyper-V, storage/power, printers/Office/browsers, event logs, registry). Toolbox is now 276 tools. Lightweight as always: no bundled binaries, no download-and-run.
+
+## 🆕 What's New in v1.17.1: fixes & polish
+
+- corrected open-source counts (200 tools, 38 recommended picks) in README/site; Magic Lab snapshot/compare no longer fail on missing CIM data or a corrupt snapshot file; `lab-remote-run` now preflight-checks the chosen tool and explains clearly when it depends on local TechFlex files instead of failing remotely, validates/dedupes computer names; `lab-usb-guard` handles UNC/no-drive-letter roots and always cleans its speed-test file; `lab-version` tolerates non-numeric tags; new smoke tests lock catalog counts, recommended IDs and version-badge consistency.
+
+## 🆕 What's New in v1.17.0: Magic Lab
+
+- 28 original native Toolbox options in a new Magic Lab category (198 tools, 10 categories): Time Machine snapshot/compare, Why Is It Slow, What Changed Yesterday, Internet Blame Game, Crash Detective, Blue Screen Story, certificate/password expiry radars, scheduled-task time bombs, zombie services, ghost devices, disk treasure map, desktop chaos score, old/duplicate downloads preview, Printer Whisperer, Meeting Ready Check, PC Handover Card, redacted support bundle, Find My PC beep, Boss Key, Focus Mode, Screen Flashlight, Mouse Finder, Wi-Fi Identity Card, USB Trust Check and Panic Button Report. Lightweight: built-in Windows/PowerShell only, no bundled binaries, no download-and-run, no secrets in reports.
+
+## 🆕 What's New in v1.16.0: many more CMD/PowerShell commands
+
+- CmdHub curated catalog grew from 840 to 1,258 commands (418 new: network/DNS, system/hardware, repair/disk, processes/services, event logs/updates, security/firewall/certificates, packages/PowerShell, files/text, users, domain, remote/SSH, power, printers, Wi-Fi, performance, Office, WSL, display/audio, registry, Windows Settings panels and tweaks), each with a per-command icon; 18 new icon topics (certificates, hashes, clipboard, SSH, VPN, SMB, Kerberos, time, JSON/CSV, activation and more).
+
+## 🆕 What's New in v1.15.0: many more options
+
+- app catalog grew to 270 winget tools (Winhance, Sophia Script, SDIO, HiBit, GSmartControl, ConfigureDefender, dnscrypt-proxy, AdGuard Home, ZeroTier, WindTerm, Winget-AutoUpdate, topgrade, Veeam Agent, YARA-X, LatencyMon, NetSetMan, YubiKey Manager and 15 NirSoft tools), 10 advanced OPENS cards (MeshCentral, Pangolin, Hayabusa, capa, Velociraptor, TinyWall, PSAppDeployToolkit, PingCastle, IntuneWinAppUtil, Rescuezilla) and 70 native Toolbox options (restore point, Defender/SFC/DISM/CHKDSK, network reset, audits, exports, Windows features and classic panels). All lightweight: no bundled binaries, no download-and-run.
+
+## 🆕 What's New in v1.14.3
+
+- Fully light themes (Light / Paper / Mint), including the console and log colours.
+
+## 🆕 What's New in v1.14.2
+
+- A distinct icon next to every CmdHub command, chosen by what the command does.
+
+## 🆕 What's New in v1.14.1
+
+- Button-by-button audit fixes: external OPENS tools got their own Toolbox category, safer installer file patterns, CmdHub de-duplication and Pro-tool safety fixes.
+
+## 🆕 What's New in v1.14.0
+
+- 21 new lightweight tools: 17 winget catalog additions and 4 external OPENS cards (Sniffnet, ServiWin, AD Explorer, Policy Analyzer).
+
+## 🆕 What's New in v1.13.0
+
+- License changed from MIT to AGPL-3.0. Argus and Deskflow joined the winget catalog; TailRemote and CyberChef are external OPENS cards (nothing extra bundled).
+
+## 🆕 What's New in v1.12.3
+
+- AnyDesk and RustDesk were removed from the app catalog; remote support works with already-installed tools only.
+
+## 🆕 What's New in v1.12.2
+
+- No more automatic download/install of remote-support tools, and the portable build now loads its modules even when PowerShell script execution is restricted (process-scoped bypass).
+
 ## 🆕 What's New in v1.12.1
 
 - **12 colour themes:** Dark, Light, Midnight, Nord, Dracula, Forest, Ocean, Sunset, Rose, Paper, Mint and High contrast. Pick one from the theme button in the header; it is remembered.
@@ -194,12 +250,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
   - **Hardware Tests:** dead pixel, keyboard, speakers, camera, mic.
   - **Windows Features:** .NET 3.5, Sandbox, WSL, Hyper-V, Telnet.
   - **Classic Panels:** 14 shortcuts, plus a God Mode folder.
-  - **v1.19.0 faster start & a more reliable launcher:** the menu now opens about 2.5 seconds sooner — building the 582-tool Pro catalog no longer rescans the whole list on every entry (an O(n²) load that cost ~2 s is now O(1)), cutting module load from ~3.3 s to ~0.6 s. The `irm | iex` launcher no longer stops before the app opens on PCs whose user name makes `%TEMP%` a short 8.3 path (e.g. a Hebrew user name → `C:\Users\5D7A~1\…`): it uses the long temp path and never lets cleanup abort the launch. If the toolkit is blocked during startup it now prints the exact Microsoft Defender threat name instead of closing silently, and it adds a Defender exclusion for its own folder only (never a drive or user root; skipped silently if tamper protection blocks the change).
-  - **v1.18.0 hour-scan expansion (+229 options):** Magic Lab II adds 46 original native READ tools (PATH Doctor, Wake-Up Culprit, Sleep Blocker, Boot/Logon Autopsy, Pending Reboot X-Ray, Update Failure Translator, Driver Time Capsule, Audio/Camera-Mic/Display doctors, Keyboard Layout Chaos, Time Drift, Proxy Trap, Hosts Watchdog, Mapped Drive Doctor, Listening Port Owner, Local Admin Census, Startup Court, OneDrive/Outlook doctors, Default App and Context Menu audits, Event Log Noise Court, Battery Truth, Temp Profile Alarm, VPN/DNS/Wi-Fi/Ethernet/Bluetooth doctors, Defender/Firewall/Remote Exposure/Root CA/Service Risk audits, Orphan Tasks, Disk Prophet, RAM Slot Map, Thermal Witness, Search Indexer, Browser Bloat, Teams Tangle, Encryption Posture and Restore Guardian; capped scans, no secrets, recovery keys never shown); 32 new OPENS cards (Microsoft portals and diagnostics, Update Catalog, Google Admin Toolbox, VirusTotal, Have I Been Pwned, MXToolbox, DNS Checker, SSL Labs, speed tests, regex101, crontab.guru, ExplainShell, NVD, CISA KEV, urlscan, SecurityHeaders, crt.sh and Dell/HP/Lenovo/ASUS/AMD/NVIDIA official support); app catalog grew to 321 winget tools (240 open-source) with WhyNotWin11, NAPS2, scrcpy, adb Platform Tools, SSHFS-Win, DiskSpd, cloudflared, Syft, Cosign, Gitleaks, HxD, duf, micro, ExifTool, aria2, five more Sysinternals tools, UsbTreeView, KDE Connect, Trivy, mkcert, osquery, Sandboxie Plus, DuckDB, difftastic, bottom, NotepadNext, just, DB Browser for SQLite, Typst, MKVToolNix, Far Manager, ksnip, Raspberry Pi Imager, ILSpy, WinDbg, Inno Setup, NSIS, Stirling PDF, MediaInfo, Wget, HWMonitor and Dell/HP/Lenovo/Intel/Seagate vendor tools, each winget ID verified against winget-pkgs, warnings on the cards); CmdHub grew to 1,358 curated commands   (+100: Settings panels, diagnostics, AD/Entra/Intune, Defender/BitLocker/TPM status, Hyper-V, storage/power, printers/Office/browsers, event logs, registry). Toolbox is now 276 tools. Lightweight as always: no bundled binaries, no download-and-run.
-  - **v1.17.1 fixes & polish:** corrected open-source counts (200 tools, 38 recommended picks) in README/site; Magic Lab snapshot/compare no longer fail on missing CIM data or a corrupt snapshot file; `lab-remote-run` now preflight-checks the chosen tool and explains clearly when it depends on local TechFlex files instead of failing remotely, validates/dedupes computer names; `lab-usb-guard` handles UNC/no-drive-letter roots and always cleans its speed-test file; `lab-version` tolerates non-numeric tags; new smoke tests lock catalog counts, recommended IDs and version-badge consistency.
-  - **v1.17.0 Magic Lab:** 28 original native Toolbox options in a new Magic Lab category (198 tools, 10 categories): Time Machine snapshot/compare, Why Is It Slow, What Changed Yesterday, Internet Blame Game, Crash Detective, Blue Screen Story, certificate/password expiry radars, scheduled-task time bombs, zombie services, ghost devices, disk treasure map, desktop chaos score, old/duplicate downloads preview, Printer Whisperer, Meeting Ready Check, PC Handover Card, redacted support bundle, Find My PC beep, Boss Key, Focus Mode, Screen Flashlight, Mouse Finder, Wi-Fi Identity Card, USB Trust Check and Panic Button Report. Lightweight: built-in Windows/PowerShell only, no bundled binaries, no download-and-run, no secrets in reports.
-  - **v1.16.0 many more CMD/PowerShell commands:** CmdHub curated catalog grew from 840 to 1,258 commands (418 new: network/DNS, system/hardware, repair/disk, processes/services, event logs/updates, security/firewall/certificates, packages/PowerShell, files/text, users, domain, remote/SSH, power, printers, Wi-Fi, performance, Office, WSL, display/audio, registry, Windows Settings panels and tweaks), each with a per-command icon; 18 new icon topics (certificates, hashes, clipboard, SSH, VPN, SMB, Kerberos, time, JSON/CSV, activation and more).
-  - **v1.15.0 many more options:** app catalog grew to 270 winget tools (Winhance, Sophia Script, SDIO, HiBit, GSmartControl, ConfigureDefender, dnscrypt-proxy, AdGuard Home, ZeroTier, WindTerm, Winget-AutoUpdate, topgrade, Veeam Agent, YARA-X, LatencyMon, NetSetMan, YubiKey Manager and 15 NirSoft tools), 10 advanced OPENS cards (MeshCentral, Pangolin, Hayabusa, capa, Velociraptor, TinyWall, PSAppDeployToolkit, PingCastle, IntuneWinAppUtil, Rescuezilla) and 70 native Toolbox options (restore point, Defender/SFC/DISM/CHKDSK, network reset, audits, exports, Windows features and classic panels). All lightweight: no bundled binaries, no download-and-run.
 - **💿 Windows download never redirects to a browser anymore**:
   - Fixed a v1.5.14 regression that discarded Fido's URL.
   - Added an automatic Media Creation Tool fallback (official ESD, SHA1-verified, DISM → bootable ISO) for when Microsoft's anti-bot check rejects Fido.
@@ -282,7 +332,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 - **Pause Windows Updates (35 Days) / Resume**, **Block / Allow Automatic Driver Updates**, **Disable Automatic Reboots**, **Pin `TargetReleaseVersion` (`24H2`/`25H2`)**, and **1-Click `winget upgrade --all`**.
 
 ### ⌨️ CMD & PowerShell Technician Hub (`modules/cmdhub.ps1`)
-- **69+ Categorized Windows CMD & PowerShell Commands:** Filter by 7 categories (`Network & DNS`, `System & Hardware`, `Repair & Disk`, `Processes & Services`, `Event Logs & Updates`, `Security & Firewall`, `Packages & PowerShell`) or search by keyword, run in 1 click with live output, or execute any custom CMD/PowerShell command.
+- **1,358 Categorized Windows CMD & PowerShell Commands:** Search by keyword or filter by category, run in 1 click with live output, or execute any custom CMD/PowerShell command. Every command has its own icon.
 
 ### 🛠️ Quick System, Debloat & Rescue Tools (`modules/sysutils.ps1` + `modules/debloat.ps1`)
 - **Safe Windows Debloat & Privacy Hardening:** 1-click **Safe Windows Debloat** (removes pre-installed bloatware, disables telemetry/Bing ads, enables classic Win11 right-click menu & file extensions) or **Privacy & Classic Explorer Only**.
