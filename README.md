@@ -318,6 +318,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ### 🚗 Drivers, BIOS & Hardware Inventory (`modules/drivers.ps1`)
 - **Backup & Restore All 3rd-Party Drivers:** 1-click `pnputil /export-driver *` before formatting and `pnputil /add-driver *.inf /subdirs /install` after clean install.
+- **OEM / manufacturer driver tools:** Intel Driver & Support Assistant, HP Image Assistant, Dell Command Update and Lenovo System Update are in the app catalog, next to Snappy Driver Installer Origin (offline driver packs) - so drivers can be installed/updated from the manufacturer, not only version-checked.
+- **Block / unblock driver updates via Windows Update** and export/restore third-party drivers with `pnputil` (Driver Backup & Restore).
+- **Data recovery tools:** TestDisk & PhotoRec, DMDE, Windows File Recovery (winfr, Microsoft Store), Disk Drill and Recuva.
 - **Full Hardware & License Inspector:** Motherboard, BIOS Version & Serial, CPU, 64-bit GPU VRAM/Driver, Laptop Battery Health `%`, RAM DIMM slots/speeds, Windows Activation status, and UEFI/BIOS embedded OA3 key.
 
 ### 🔐 Security, Startup & Local Users (`modules/security.ps1`)
