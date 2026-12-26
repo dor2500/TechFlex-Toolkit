@@ -360,7 +360,7 @@ cd TechFlex-Toolkit
 .\build.ps1
 ```
 
-`build.ps1` automatically installs `ps2exe` (if missing) and compiles `TechFlex-Toolkit.ps1` into `dist\TechFlex-Toolkit.exe` (with `-NoConsole`, `-RequireAdmin`, and `assets\app.ico`) plus `dist\TechFlex-Toolkit-Portable.zip`.
+`build.ps1` compiles a small launcher, `dist\TechFlex-Toolkit.exe`, with the C# compiler that ships with Windows (no downloads). The launcher asks for admin and runs `TechFlex-Toolkit.ps1` from its own folder. The build also makes `dist\TechFlex-Toolkit-Portable.zip`, with the script next to the EXE.
 
 ---
 
