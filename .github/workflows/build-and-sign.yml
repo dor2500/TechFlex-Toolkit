@@ -104,4 +104,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-                run: gh release upload 'v${{ steps.ver.outputs.version }}' dist/TechFlex-Toolkit.exe dist/TechFlex-Online.exe dist/TechFlex-Toolkit-Portable.zip TechFlex.cmd dist/SHA256SUMS.txt --clobber
+        run: gh release upload 'v${{ steps.ver.outputs.version }}' dist/TechFlex-Toolkit.exe dist/TechFlex-Online.exe dist/TechFlex-Toolkit-Portable.zip TechFlex.cmd dist/SHA256SUMS.txt --clobber
