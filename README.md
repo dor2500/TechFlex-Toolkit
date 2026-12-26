@@ -79,6 +79,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.19.2: security & trust
+
+- New **Security & trust** section (README, Hebrew README, site and SECURITY.md): unsigned-build disclosure, SHA-256 verification, process-scoped execution-policy guidance, exact AnyDesk/RustDesk wording (never installed silently; only after an explicit Install/connect click), and a false-positive reporting guide asking for the exact detection name, version, flagged file and screenshot/log (issue #9, from The Windows Forum / DevHunt feedback).
+- Release workflow now publishes a `SHA256SUMS.txt` asset with the SHA-256 hash of every release file.
+
+## 🔐 Security & trust — read before downloading
+
+- **Open source, currently unsigned.** TechFlex Toolkit is open source under the **AGPL-3.0** license, so you can inspect exactly what runs. The release EXE files do **not** have a code-signing certificate yet, so Windows SmartScreen and some antivirus/anti-malware scanners may warn about or flag them — unsigned PowerShell-based tools commonly trigger heuristic detections. That warning alone does not prove a file is malicious, and it also does not prove it is safe: verify the download (below) and read the source if in doubt. See the [code signing policy](CODE_SIGNING_POLICY.md) and [SECURITY.md](SECURITY.md).
+- **Verify your download (SHA-256).** Every release from v1.19.2 publishes a `SHA256SUMS.txt` asset next to the EXE/ZIP/CMD files. In PowerShell, compare:
+  ```powershell
+  Get-FileHash .\TechFlex-Toolkit.exe -Algorithm SHA256
+  Get-Content .\SHA256SUMS.txt
+  ```
+  The hash for the file you downloaded must match the line in `SHA256SUMS.txt` exactly. If it does not match, delete the file and download it again from the official release page.
+- **Execution policy stays process-scoped.** The one-liners use `-ExecutionPolicy Bypass` for that single PowerShell process only; it does not change the machine-wide or user policy, and it ends when the window closes. Do **not** permanently lower your system-wide execution policy (for example `Set-ExecutionPolicy Unrestricted -Scope LocalMachine`) to run TechFlex — it is not needed.
+- **Remote-support tools are never installed silently.** TechFlex shows the status/ID of AnyDesk or RustDesk when they are present. It does not download or install AnyDesk, RustDesk or TeamViewer in the background or on launch; a missing tool is only fetched from its official source after you explicitly click **Install** or start a connection, and TeamViewer is not bundled or installed by TechFlex at all.
+- **What changes on your PC?** Read-only tools only read. Tools marked CHANGE ask for confirmation first and can be previewed with `-DryRun` where supported; nothing is changed just by opening the app (apart from its own settings folder and, when permitted, a Defender exclusion for that folder only).
+- **Reporting a scanner detection (false positive).** Please open an issue with: the exact **detection name**, your **TechFlex version**, the **flagged file**, the scanner name/version, and a **screenshot or log**. With the exact detection name we can submit a false-positive report to the vendor; without it, there is nothing precise to submit.
+
 ## 🆕 What's New in v1.19.1: README corrections
 
 - Documentation fix reported in issue #3: the What's New sections are back in version order (v1.19.1 down to v1.6.0, instead of the newest notes being nested under v1.6.0), and the CmdHub feature count now says 1,358 commands instead of 69+.
@@ -318,9 +337,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ### 🚗 Drivers, BIOS & Hardware Inventory (`modules/drivers.ps1`)
 - **Backup & Restore All 3rd-Party Drivers:** 1-click `pnputil /export-driver *` before formatting and `pnputil /add-driver *.inf /subdirs /install` after clean install.
-- **OEM / manufacturer driver tools:** Intel Driver & Support Assistant, HP Image Assistant, Dell Command Update and Lenovo System Update are in the app catalog, next to Snappy Driver Installer Origin (offline driver packs) - so drivers can be installed/updated from the manufacturer, not only version-checked.
-- **Block / unblock driver updates via Windows Update** and export/restore third-party drivers with `pnputil` (Driver Backup & Restore).
-- **Data recovery tools:** TestDisk & PhotoRec, DMDE, Windows File Recovery (winfr, Microsoft Store), Disk Drill and Recuva.
 - **Full Hardware & License Inspector:** Motherboard, BIOS Version & Serial, CPU, 64-bit GPU VRAM/Driver, Laptop Battery Health `%`, RAM DIMM slots/speeds, Windows Activation status, and UEFI/BIOS embedded OA3 key.
 
 ### 🔐 Security, Startup & Local Users (`modules/security.ps1`)

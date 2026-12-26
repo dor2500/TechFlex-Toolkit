@@ -324,6 +324,15 @@ foreach ($probe in 'start ms-settings:privacy-webcam','Get-MpComputerStatus | Se
 Assert-True ($tbText -match 'Recovery keys are never read or shown') 'v1.18.0: Encryption Posture never shows recovery keys'
 
 
+# v1.19.2 security & trust (issue #9)
+$readmeText = Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw
+$securityText = Get-Content -LiteralPath (Join-Path $root 'SECURITY.md') -Raw
+$workflowText = Get-Content -LiteralPath (Join-Path $root '.github\workflows\build-and-sign.yml') -Raw
+Assert-True ($readmeText -match 'Security & trust' -and $readmeText -match 'SHA256SUMS\.txt' -and $readmeText -match 'never installed silently') 'v1.19.2: README security & trust section with hashes and remote-tool wording'
+Assert-True ($securityText -match 'exact detection name' -and $securityText -match 'process only') 'v1.19.2: SECURITY.md false-positive guide and process-scoped policy'
+Assert-True ($workflowText -match 'SHA256SUMS\.txt' -and $workflowText -match 'Get-FileHash') 'v1.19.2: release workflow publishes SHA256SUMS.txt'
+
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

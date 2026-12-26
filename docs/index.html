@@ -156,7 +156,7 @@ footer a:hover{color:var(--txt)}
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.19.1</span></a>
+    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.19.2</span></a>
     <nav class="links">
       <a href="#features" data-en="Features">יכולות</a>
       <a href="#video" data-en="Video">וידאו</a>
@@ -270,6 +270,8 @@ footer a:hover{color:var(--txt)}
       <div><svg><use href="#i-check"/></svg><div><h3 data-en="Official sources">מקורות רשמיים</h3><p data-en="Office and Windows downloads come from Microsoft, and the Office setup must be signed by Microsoft before it runs.">הורדות של אופיס ו-Windows מגיעות מ-Microsoft, וקובץ ההתקנה של אופיס חייב להיות חתום על ידי Microsoft לפני שהוא רץ.</p></div></div>
       <div><svg><use href="#i-check"/></svg><div><h3 data-en="Secrets stay out of the AI">סודות לא עוברים ל-AI</h3><p data-en="Wi-Fi keys, BitLocker keys and generated passwords are never sent to the Pi agent.">מפתחות Wi-Fi, מפתחות BitLocker וסיסמאות שנוצרו לא נשלחים לסוכן Pi.</p></div></div>
       <div><svg><use href="#i-check"/></svg><div><h3 data-en="Open source">קוד פתוח</h3><p data-en="All the code is on GitHub under the AGPL-3.0 license, so you can read exactly what runs.">כל הקוד נמצא ב-GitHub ברישיון AGPL-3.0, כך שאפשר לקרוא בדיוק מה רץ.</p></div></div>
+      <div><svg><use href="#i-check"/></svg><div><h3 data-en="Unsigned build, verifiable download">בנייה לא חתומה, הורדה ניתנת לאימות</h3><p data-en="Release EXEs have no code-signing certificate yet, so SmartScreen/antivirus may warn. Every release publishes SHA256SUMS.txt - compare Get-FileHash with it before running.">לקבצי ה-EXE בריליס עדיין אין תעודת חתימת קוד, ולכן SmartScreen/אנטי-וירוס עלולים להזהיר. בכל ריליס מתפרסם SHA256SUMS.txt — משווים אליו את Get-FileHash לפני הרצה.</p></div></div>
+      <div><svg><use href="#i-check"/></svg><div><h3 data-en="No silent remote-tool installs">אין התקנות שקטות של כלי תמיכה מרחוק</h3><p data-en="AnyDesk/RustDesk are never installed silently or on launch; a missing tool is fetched from its official source only after an explicit Install/connect click. Execution-policy bypass is process-scoped only.">AnyDesk/RustDesk אף פעם לא מותקנים בשקט או בהפעלה; כלי חסר יורד מהמקור הרשמי רק אחרי לחיצת התקן/חיבור מפורשת. עקיפת מדיניות ההרצה היא לתהליך בלבד.</p></div></div>
     </div>
   </div>
 </section>
@@ -282,6 +284,7 @@ footer a:hover{color:var(--txt)}
     <details><summary data-en="Windows warns about TechFlex.cmd. Is that OK?">‏Windows מזהיר על TechFlex.cmd. זה בסדר?</summary><p data-en="Windows warns about any script downloaded from the internet. Click More info, then Run anyway. The file has four lines and you can open it in Notepad first.">‏Windows מזהיר על כל סקריפט שהורד מהאינטרנט. לוחצים "מידע נוסף" ואז "הפעל בכל זאת". בקובץ יש ארבע שורות, ואפשר לפתוח אותו קודם בפנקס רשימות.</p></details>
     <details><summary data-en="Does it work without internet?">עובד בלי אינטרנט?</summary><p data-en="Yes, with the Portable ZIP. Offline mode installs programs and Office from a local folder that you prepare in advance.">כן, עם ה-ZIP הנייד. מצב אופליין מתקין תוכנות ואופיס מתיקייה מקומית שמכינים מראש.</p></details>
     <details><summary data-en="What is the Pi agent?">מה זה סוכן Pi?</summary><p data-en="An AI helper. Describe a problem in plain words, for example 'my internet is slow', and it runs the matching read-only checks by itself. You use your own API key.">עוזר AI. מתארים בעיה במילים פשוטות, למשל "האינטרנט שלי איטי", והוא מריץ לבד את הבדיקות המתאימות, שרק קוראות מידע. משתמשים במפתח API משלכם.</p></details>
+    <details><summary data-en="My antivirus flagged TechFlex. What should I send?">האנטי-וירוס סימן את TechFlex. מה לשלוח?</summary><p data-en="Open a GitHub issue with the exact detection name, TechFlex version, flagged file, scanner name/version and a screenshot or log, so a false-positive report can be submitted to the vendor.">פותחים Issue ב-GitHub עם שם הזיהוי המדויק, גרסת TechFlex, הקובץ שסומן, שם וגרסת הסורק וצילום מסך או לוג, כדי שאפשר יהיה להגיש דיווח false-positive ליצרן.</p></details>
   </div>
 </section>
 
