@@ -10,6 +10,10 @@ $script:TfxAppIcons = @{
     'Adobe.Acrobat.Reader.64-bit' = 'https://www.google.com/s2/favicons?domain=adobe.com&sz=64'
     'ajeetdsouza.zoxide' = 'tfx:cli.png'
     'Alacritty.Alacritty' = 'https://www.google.com/s2/favicons?domain=alacritty.org&sz=64'
+    'DMDE.DataRecovery.GUI' = 'https://api.winstall.app/icons/DMDE.DataRecovery.GUI.png'
+    '9N26S50LN705' = 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=64'
+    'CleverFiles.DiskDrill' = 'https://api.winstall.app/icons/CleverFiles.DiskDrill.png'
+    'Piriform.Recuva' = 'https://api.winstall.app/icons/Piriform.Recuva.png'
     'AltSnap.AltSnap' = 'https://raw.githubusercontent.com/RamonUnch/AltSnap/main/media/AltSnap-128.png'
     'angryziber.AngryIPScanner' = 'https://api.winstall.app/icons/angryziber.AngryIPScanner.png'
     'AntibodySoftware.WizTree' = 'https://api.winstall.app/icons/AntibodySoftware.WizTree.png'
@@ -468,6 +472,10 @@ $script:TfxAppDesc = @{
     'Nilesoft.Shell' = @('תפריט לחצן ימני מסודר וניתן לעריכה', 'Tidy, editable right-click menu')
     'RamenSoftware.Windhawk' = @('חנות שינויים קטנים ל-Windows', 'A store of small Windows mods')
     'CharlesMilette.TranslucentTB' = @('שורת משימות שקופה', 'Transparent taskbar')
+    'DMDE.DataRecovery.GUI' = @('שחזור קבצים ומחיצות, כולל גרסה חינמית','File and partition recovery, free edition included')
+    '9N26S50LN705' = @('שחזור קבצים שנמחקו של Microsoft (winfr)','Microsoft deleted-file recovery (winfr)')
+    'CleverFiles.DiskDrill' = @('שחזור קבצים מכל דיסק, גרסה חינמית מוגבלת','Recover files from any drive, limited free plan')
+    'Piriform.Recuva' = @('שחזור קבצים שנמחקו מהסל','Undelete files removed from the Recycle Bin')
     'AltSnap.AltSnap' = @('גרירת חלונות עם Alt מכל מקום', 'Drag windows with Alt from anywhere')
     'glzr-io.glazewm' = @('סידור חלונות אוטומטי כמו פסיפס', 'Automatic tiling of windows')
     'Ditto.Ditto' = @('היסטוריית לוח (העתק/הדבק)', 'Clipboard history')
@@ -826,7 +834,12 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'OssHenryMemReduct'; Name = 'Mem Reduct'; Category = 'OssSystem'; WingetId = 'Henry++.MemReduct'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MemReduct*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssOpenRGBOpenRGB'; Name = 'OpenRGB (RGB Control)'; Category = 'OssSystem'; WingetId = 'OpenRGB.OpenRGB'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OpenRGB*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssKDEFilelight'; Name = 'Filelight (Disk Usage)'; Category = 'OssSystem'; WingetId = 'KDE.Filelight'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Filelight*'; TechPack = $false },
-        # === Open source: desktop & Windows tweaks (from GitHub, checked in winget) ===
+            # === Data recovery (FXP request 2026-12-26, winget/msstore verified) ===
+    [PSCustomObject]@{ Id = 'DMDE'; Name = 'DMDE (Data Recovery)'; Category = 'OssSystem'; WingetId = 'DMDE.DataRecovery.GUI'; Source = 'winget'; SilentArgs = ''; FilePattern = '*DMDE*'; TechPack = $false },
+    [PSCustomObject]@{ Id = 'WindowsFileRecovery'; Name = 'Windows File Recovery (winfr)'; Category = 'OssSystem'; WingetId = '9N26S50LN705'; Source = 'msstore'; SilentArgs = ''; FilePattern = '*winfr*'; TechPack = $false },
+    [PSCustomObject]@{ Id = 'DiskDrill'; Name = 'Disk Drill (Data Recovery)'; Category = 'OssSystem'; WingetId = 'CleverFiles.DiskDrill'; Source = 'winget'; SilentArgs = ''; FilePattern = '*DiskDrill*'; TechPack = $false },
+    [PSCustomObject]@{ Id = 'Recuva'; Name = 'Recuva (Undelete)'; Category = 'OssSystem'; WingetId = 'Piriform.Recuva'; Source = 'winget'; SilentArgs = ''; FilePattern = '*Recuva*'; TechPack = $false },
+# === Open source: desktop & Windows tweaks (from GitHub, checked in winget) ===
         [PSCustomObject]@{ Id = 'OssFlowLauncherFlowLauncher'; Name = 'Flow Launcher'; Category = 'OssDesktop'; WingetId = 'Flow-Launcher.Flow-Launcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FlowLauncher*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssFilesCommunityFiles'; Name = 'Files (Modern Explorer)'; Category = 'OssDesktop'; WingetId = 'FilesCommunity.Files'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Files*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssvalinetExplorerPatcher'; Name = 'ExplorerPatcher (Classic Taskbar)'; Category = 'OssDesktop'; WingetId = 'valinet.ExplorerPatcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ExplorerPatc*'; TechPack = $false },
