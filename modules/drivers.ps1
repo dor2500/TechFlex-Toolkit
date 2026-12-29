@@ -1,5 +1,6 @@
 ﻿# drivers.ps1
-# Driver Backup/Restore (pnputil / Export-WindowsDriver), Hardware/BIOS/Serial Inventory, and Windows License check.
+# Driver Backup/Restore (pnputil / Export-WindowsDriver), Hardware/BIOS/Serial Inventory,
+# Windows License check, and Automated Motherboard & Driver Scanner / Downloader / Installer.
 
 function Get-FullHardwareInventory {
     $items = [System.Collections.Generic.List[psobject]]::new()
@@ -91,7 +92,7 @@ function Get-FullHardwareInventory {
 
 function Get-ProblemDevices {
     # Devices Device Manager shows with a yellow/red mark (missing or broken driver), with the reason in plain words.
-    $reasons = @{ 1 = 'Not configured'; 3 = 'Driver corrupted or missing'; 10 = 'Cannot start'; 12 = 'Resource conflict'; 14 = 'Needs a restart'; 18 = 'Reinstall the driver'; 19 = 'Registry problem'; 22 = 'Disabled'; 24 = 'Not present / no driver'; 28 = 'Driver not installed'; 31 = 'Driver failed to load'; 32 = 'Driver service disabled'; 37 = 'Driver failed to initialize'; 39 = 'Driver corrupted or missing'; 43 = 'Device reported a failure'; 45 = 'Not connected'; 52 = 'Driver signature cannot be verified' }
+    $reasons = @{ 1 = 'Not configured'; 3 = 'Driver corrupted or missing'; 10 = 'Cannot start'; 12 = 'Resource conflict'; 14 = 'Needs a restart'; 18 = 'Reinstall the driver'; 19 = 'Registry problem'; 22 = 'Disabled'; 24 = 'Not present / no driver'; 28 = 'Driver not installed'; 31 = 'Driver failed to load'; 32 = 'Driver service disabled'; 37 = 'Driver failed to initialize'; 39 = 'Driver corrupt or missing'; 43 = 'Device reported a failure'; 45 = 'Not connected'; 52 = 'Driver signature cannot be verified' }
     $list = @()
     try {
         $bad = @(Get-CimInstance -ClassName Win32_PnPEntity -Filter 'ConfigManagerErrorCode <> 0' -ErrorAction Stop)
@@ -100,7 +101,7 @@ function Get-ProblemDevices {
             if ($code -in 22, 45) { continue } # disabled on purpose / unplugged: not a driver problem
             $why = if ($reasons.ContainsKey($code)) { $reasons[$code] } else { "Error code $code" }
             $name = if ($d.Name) { $d.Name } else { 'Unknown device' }
-            $list += [PSCustomObject]@{ Name = $name; Problem = "$why (code $code)"; InstanceId = $d.PNPDeviceID }
+            $list += [PSCustomObject]@{ Name = $name; Problem = "$why (code $code)"; Code = $code; InstanceId = $d.PNPDeviceID; Class = $d.PNPClass }
         }
     }
     catch { }
@@ -164,5 +165,769 @@ function Invoke-RestoreDriversFromFolder {
         & $log "Driver import/install finished (ExitCode: $LASTEXITCODE)." 'OK'
     } else {
         & $log "pnputil driver install finished with ExitCode: $LASTEXITCODE" 'WARN'
+    }
+}
+
+# ==============================================================================
+# Smart Motherboard & Driver Auto-Scan / Download / Install Engine
+# ==============================================================================
+
+function Resolve-BoardVendorName {
+    param([string]$RawName)
+    $s = "$RawName".Trim()
+    if (-not $s -or $s -match '^(Default string|To be filled by O\.E\.M\.|System manufacturer|Not Specified|None|OEM)$') {
+        return ''
+    }
+    if ($s -match 'ASUSTeK|ASUS') { return 'ASUS' }
+    if ($s -match 'Micro-Star|MSI\b') { return 'MSI' }
+    if ($s -match 'Gigabyte') { return 'Gigabyte' }
+    if ($s -match 'ASRock') { return 'ASRock' }
+    if ($s -match '\bDell\b') { return 'Dell' }
+    if ($s -match 'LENOVO|Lenovo') { return 'Lenovo' }
+    if ($s -match 'Hewlett-Packard|\bHP\b') { return 'HP' }
+    if ($s -match '\bAcer\b') { return 'Acer' }
+    if ($s -match 'Microsoft') { return 'Microsoft' }
+    if ($s -match 'Intel') { return 'Intel' }
+    if ($s -match '\bAMD\b|Advanced Micro Devices') { return 'AMD' }
+    if ($s -match 'Biostar') { return 'Biostar' }
+    if ($s -match 'Supermicro') { return 'Supermicro' }
+    if ($s -match 'EVGA') { return 'EVGA' }
+    if ($s -match 'Razer') { return 'Razer' }
+    if ($s -match 'Samsung') { return 'Samsung' }
+    if ($s -match 'LG Electronics') { return 'LG' }
+    if ($s -match 'Framework') { return 'Framework' }
+    if ($s -match 'VMware|QEMU|VirtualBox|innotek|Xen|Parallels') { return 'VirtualMachine' }
+    return ($s -replace '\s+(Inc\.?|Corp\.?|Corporation|Co\.?,?\s*Ltd\.?|Technology).*$', '').Trim()
+}
+
+function Get-MotherboardSupportUrl {
+    param(
+        [string]$Vendor,
+        [string]$BoardProduct,
+        [string]$SystemModel,
+        [string]$SerialNumber
+    )
+    $queryRaw = if ($BoardProduct -and $BoardProduct -notmatch '^(Default string|To be filled|Not Specified|Base Board)') { $BoardProduct } else { $SystemModel }
+    $q = [System.Uri]::EscapeDataString("$queryRaw".Trim())
+    $sn = "$SerialNumber".Trim()
+    if ($sn -match '^(Default string|To be filled|System Serial|None|0+|123456789)$') { $sn = '' }
+
+    switch ($Vendor) {
+        'Dell' {
+            if ($sn) { return "https://www.dell.com/support/home/en-us/product-support/servicetag/$([System.Uri]::EscapeDataString($sn))/drivers" }
+            return 'https://www.dell.com/support/home/en-us'
+        }
+        'Lenovo' {
+            if ($q) { return "https://pcsupport.lenovo.com/us/en/search?query=$q" }
+            return 'https://pcsupport.lenovo.com/'
+        }
+        'HP' { return 'https://support.hp.com/us-en/drivers' }
+        'ASUS' {
+            if ($q) { return "https://www.asus.com/searchresult?searchType=support&searchKey=$q" }
+            return 'https://www.asus.com/support/download-center/'
+        }
+        'MSI' {
+            if ($q) { return "https://www.msi.com/search/$q" }
+            return 'https://www.msi.com/support/download'
+        }
+        'Gigabyte' {
+            if ($q) { return "https://www.gigabyte.com/Search?kw=$q" }
+            return 'https://www.gigabyte.com/Support'
+        }
+        'ASRock' {
+            if ($q) { return "https://www.asrock.com/support/index.asp?Model=$q" }
+            return 'https://www.asrock.com/support/index.asp'
+        }
+        'Acer' { return 'https://www.acer.com/us-en/support/drivers-and-manuals' }
+        'Intel' { return 'https://www.intel.com/content/www/us/en/support/detect.html' }
+        'Framework' { return 'https://knowledgebase.frame.work/en_us/categories/bios-and-drivers-rk85S192h' }
+        default { return 'https://www.catalog.update.microsoft.com/' }
+    }
+}
+
+function Get-DriverDeviceCategory {
+    param(
+        [string]$DeviceClass,
+        [string]$DeviceName
+    )
+    $cls = "$DeviceClass".Trim()
+    $name = "$DeviceName".Trim()
+    if ($cls -eq 'Display' -or $name -match 'Graphics|Radeon|GeForce|RTX|GTX|Arc\(TM\)|UHD Graphics|Iris|Basic Display') { return 'Display / GPU' }
+    if ($cls -eq 'Net' -or $name -match 'Wi-Fi|Wireless|Ethernet|Gigabit|LAN|Network|802\.11|Realtek PCIe.*Family|Intel\(R\) Ethernet|Killer') { return 'Network / Wi-Fi' }
+    if ($cls -eq 'Bluetooth' -or $name -match 'Bluetooth') { return 'Bluetooth' }
+    if ($cls -in @('MEDIA', 'AudioEndpoint') -or $name -match 'Audio|Sound|Realtek.*Audio|Nahimic|High Definition Audio') { return 'Audio' }
+    if ($cls -in @('SCSIAdapter', 'HDC', 'DiskDrive', 'NVMe') -or $name -match 'NVMe|AHCI|RAID|Storage|SATA') { return 'Storage / NVMe' }
+    if ($cls -in @('USB', 'Thunderbolt') -or $name -match 'USB|xHCI|Thunderbolt|USB4') { return 'USB / Thunderbolt' }
+    if ($cls -in @('Camera', 'Image', 'HIDClass', 'Biometric') -or $name -match 'Camera|Webcam|Fingerprint|Touchpad|I2C HID|ELAN|Synaptics') { return 'Camera / HID' }
+    if ($cls -eq 'System' -or $name -match 'Chipset|SMBus|LPC|Management Engine|Serial IO|GPIO|I2C|PCI Express|PSP|Bridge|ACPI|Firmware') { return 'Chipset / System' }
+    return 'Other'
+}
+
+function Get-DriverHealthClassification {
+    param(
+        [string]$DeviceName,
+        [string]$DeviceClass,
+        [int]$ConfigManagerErrorCode = 0,
+        [string]$DriverProviderName = '',
+        [string]$DriverVersion = '',
+        [Nullable[datetime]]$DriverDate = $null,
+        [Nullable[bool]]$IsSigned = $true,
+        [string]$HardwareId = ''
+    )
+    if ($ConfigManagerErrorCode -notin @(0, 22, 45)) {
+        if ($ConfigManagerErrorCode -eq 28) {
+            return [PSCustomObject]@{ Status = 'Missing'; Priority = 1; Reason = 'No driver installed (Code 28)' }
+        }
+        return [PSCustomObject]@{ Status = 'Problem'; Priority = 1; Reason = "Device error (Code $ConfigManagerErrorCode)" }
+    }
+
+    $name = "$DeviceName".Trim()
+    $prov = "$DriverProviderName".Trim()
+    $cls = "$DeviceClass".Trim()
+
+    if ($name -match 'Microsoft Basic Display Adapter|Microsoft Basic Render Driver') {
+        return [PSCustomObject]@{ Status = 'Generic'; Priority = 2; Reason = 'Generic Microsoft display driver (GPU driver needed)' }
+    }
+
+    $isVirtualOrSystemHelper = $name -match 'Virtual|WAN Miniport|Loopback|RAS Async|Teredo|IPHTTPS|6to4|Kernel|Redirector|Root Enumerator|Composite Bus|Print Queue|Microsoft Wi-Fi Direct|Microsoft Bluetooth|Bluetooth Device \(RFCOMM|Bluetooth Device \(Personal Area|Remote Desktop|Hyper-V'
+    if (-not $isVirtualOrSystemHelper) {
+        if ($cls -eq 'MEDIA' -and $prov -eq 'Microsoft' -and $name -match '^High Definition Audio Device$') {
+            return [PSCustomObject]@{ Status = 'Generic'; Priority = 2; Reason = 'Generic Windows audio driver (OEM audio driver recommended)' }
+        }
+        if ($cls -in @('Display', 'Net', 'Bluetooth') -and $prov -eq 'Microsoft' -and $HardwareId -match '^(PCI|USB|BTH)\\') {
+            return [PSCustomObject]@{ Status = 'Generic'; Priority = 2; Reason = 'Generic Microsoft inbox driver' }
+        }
+    }
+
+    if ($IsSigned -eq $false -and $DriverVersion) {
+        return [PSCustomObject]@{ Status = 'Unsigned'; Priority = 3; Reason = 'Unsigned driver' }
+    }
+
+    # Windows ships inbox/baseline drivers dated 2006-06-21; only flag genuinely old vendor drivers (> 4 years) on key classes.
+    if ($DriverDate -and $cls -in @('Display', 'Net', 'MEDIA', 'Bluetooth') -and $prov -and $prov -ne 'Microsoft') {
+        if ($DriverDate -lt (Get-Date).AddYears(-4)) {
+            return [PSCustomObject]@{ Status = 'Outdated'; Priority = 4; Reason = "Driver older than 4 years ($($DriverDate.ToString('yyyy-MM-dd')))" }
+        }
+    }
+
+    return [PSCustomObject]@{ Status = 'OK'; Priority = 9; Reason = 'Driver installed' }
+}
+
+function Get-InstalledOemUpdateTool {
+    param([string]$OemVendor)
+    $candidates = @(
+        @{ Vendor = 'Dell'; Name = 'Dell Command Update'; WingetId = 'Dell.CommandUpdate.Universal'; Paths = @("${env:ProgramFiles}\Dell\CommandUpdate\dcu-cli.exe", "${env:ProgramFiles(x86)}\Dell\CommandUpdate\dcu-cli.exe") },
+        @{ Vendor = 'Lenovo'; Name = 'Lenovo System Update'; WingetId = 'Lenovo.SystemUpdate'; Paths = @("${env:ProgramFiles(x86)}\Lenovo\System Update\tvsu.exe", "${env:ProgramFiles}\Lenovo\System Update\tvsu.exe") },
+        @{ Vendor = 'HP'; Name = 'HP Image Assistant'; WingetId = 'HP.ImageAssistant'; Paths = @("${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe", "${env:ProgramFiles}\HP\HPIA\HPImageAssistant.exe") }
+    )
+    foreach ($c in $candidates) {
+        $found = @($c.Paths | Where-Object { $_ -and (Test-Path -LiteralPath $_) }) | Select-Object -First 1
+        if ($found -or ($OemVendor -and $c.Vendor -eq $OemVendor)) {
+            return [PSCustomObject]@{
+                Vendor    = $c.Vendor
+                ToolName  = $c.Name
+                WingetId  = $c.WingetId
+                Installed = [bool]$found
+                ExePath   = $found
+            }
+        }
+    }
+    return $null
+}
+
+function Get-SdioExecutablePath {
+    param([string]$AppRoot = '')
+    $roots = @()
+    if ($AppRoot) {
+        $roots += (Join-Path $AppRoot 'OfflineApps')
+        $roots += $AppRoot
+    }
+    $roots += @(
+        (Join-Path $env:ProgramFiles 'Snappy Driver Installer Origin'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Snappy Driver Installer Origin'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\Snappy Driver Installer Origin'),
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages')
+    )
+    foreach ($r in $roots) {
+        if (-not $r -or -not (Test-Path -LiteralPath $r)) { continue }
+        $exe = Get-ChildItem -LiteralPath $r -Filter 'SDIO*64*.exe' -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $exe) {
+            $exe = Get-ChildItem -LiteralPath $r -Filter 'SDIO*.exe' -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object -First 1
+        }
+        if ($exe) { return $exe.FullName }
+    }
+    return $null
+}
+
+function Get-MotherboardAndSystemProfile {
+    $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue
+    $board = Get-CimInstance -ClassName Win32_BaseBoard -ErrorAction SilentlyContinue
+    $bios = Get-CimInstance -ClassName Win32_BIOS -ErrorAction SilentlyContinue
+    $cpu = Get-CimInstance -ClassName Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1
+    $gpus = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction SilentlyContinue)
+    $nics = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -ne 'Not Present' })
+
+    $sysVendor = Resolve-BoardVendorName $cs.Manufacturer
+    $boardVendor = Resolve-BoardVendorName $board.Manufacturer
+    $oemVendor = if ($sysVendor -in @('Dell', 'Lenovo', 'HP', 'Acer', 'Microsoft', 'Framework')) { $sysVendor }
+                 elseif ($boardVendor) { $boardVendor }
+                 elseif ($sysVendor) { $sysVendor }
+                 else { 'Other' }
+
+    $boardProd = "$($board.Product)".Trim()
+    if ($boardProd -match '^(Default string|To be filled by O\.E\.M\.|Not Specified)$') { $boardProd = '' }
+    $sysModel = "$($cs.Model)".Trim()
+    if ($sysModel -match '^(Default string|To be filled by O\.E\.M\.|System Product Name|Not Specified)$') { $sysModel = '' }
+
+    $boardDisplay = if ($boardVendor -and $boardProd) {
+        if ($boardProd -like "$boardVendor*") { $boardProd } else { "$boardVendor $boardProd" }
+    } elseif ($sysVendor -and $sysModel) {
+        if ($sysModel -like "$sysVendor*") { $sysModel } else { "$sysVendor $sysModel" }
+    } elseif ($boardProd) { $boardProd } elseif ($sysModel) { $sysModel } else { 'Unknown Motherboard' }
+
+    $cpuName = if ($cpu -and $cpu.Name) { ($cpu.Name -replace '\s+', ' ').Trim() } else { 'Unknown CPU' }
+    $cpuVendor = if ($cpuName -match 'AMD|Ryzen|EPYC|Athlon') { 'AMD' } elseif ($cpuName -match 'Intel|Core|Xeon|Pentium|Celeron') { 'Intel' } elseif ($cpuName -match 'Snapdragon|Qualcomm') { 'Qualcomm' } else { 'Other' }
+
+    $chipsetHits = @(Get-CimInstance -ClassName Win32_PnPEntity -Filter "PNPClass='System'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match 'Chipset|SMBus|LPC|Management Engine|Serial IO|AMD PSP|AMD GPIO|Host Bridge|PCI Express Root' } |
+        Select-Object -ExpandProperty Name -Unique | Select-Object -First 4)
+
+    $gpuDisplay = @($gpus | ForEach-Object { "$($_.Name) (v$($_.DriverVersion))" }) -join '; '
+    if (-not $gpuDisplay) { $gpuDisplay = 'No GPU detected' }
+    $netDisplay = @($nics | ForEach-Object { "$($_.InterfaceDescription)" }) -join '; '
+    if (-not $netDisplay) { $netDisplay = 'No physical NIC' }
+
+    $biosDateStr = if ($bios -and $bios.ReleaseDate) {
+        try { ([datetime]$bios.ReleaseDate).ToString('yyyy-MM-dd') } catch { "$($bios.ReleaseDate)" }
+    } else { '' }
+    $biosDisplay = if ($bios) { "$($bios.SMBIOSBIOSVersion)$(if ($biosDateStr) { " ($biosDateStr)" })" } else { 'Unknown BIOS' }
+
+    $oemTool = Get-InstalledOemUpdateTool -OemVendor $oemVendor
+    $supportUrl = Get-MotherboardSupportUrl -Vendor $oemVendor -BoardProduct $boardProd -SystemModel $sysModel -SerialNumber $bios.SerialNumber
+
+    return [PSCustomObject]@{
+        OemVendor          = $oemVendor
+        SystemManufacturer = "$($cs.Manufacturer)".Trim()
+        SystemModel        = $sysModel
+        SystemFamily       = "$($cs.SystemFamily)".Trim()
+        BoardManufacturer  = "$($board.Manufacturer)".Trim()
+        BoardProduct       = $boardProd
+        BoardVersion       = "$($board.Version)".Trim()
+        BoardDisplay       = $boardDisplay
+        BiosVersion        = "$($bios.SMBIOSBIOSVersion)".Trim()
+        BiosDate           = $biosDateStr
+        BiosSerial         = "$($bios.SerialNumber)".Trim()
+        BiosDisplay        = $biosDisplay
+        FirmwareType       = "$($env:firmware_type)".Trim()
+        CpuName            = $cpuName
+        CpuVendor          = $cpuVendor
+        ChipsetDevices     = $chipsetHits
+        GpuDisplay         = $gpuDisplay
+        NetDisplay         = $netDisplay
+        OemTool            = $oemTool
+        SupportUrl         = $supportUrl
+    }
+}
+
+function Get-InstalledDriverAudit {
+    $signedMap = @{}
+    try {
+        foreach ($sd in @(Get-CimInstance -ClassName Win32_PnPSignedDriver -ErrorAction Stop)) {
+            if ($sd.DeviceID -and -not $signedMap.ContainsKey($sd.DeviceID)) {
+                $signedMap[$sd.DeviceID] = $sd
+            }
+        }
+    }
+    catch { }
+
+    $pnpEntities = @()
+    try {
+        $pnpEntities = @(Get-CimInstance -ClassName Win32_PnPEntity -ErrorAction Stop)
+    }
+    catch { }
+
+    $keyClasses = @('Display', 'Net', 'MEDIA', 'Bluetooth', 'SCSIAdapter', 'HDC', 'USB', 'Camera', 'Image', 'System', 'HIDClass', 'Biometric', 'Ports', 'Printer', 'Unknown')
+    $audit = [System.Collections.Generic.List[psobject]]::new()
+    $seenKeys = [System.Collections.Generic.HashSet[string]]::new()
+
+    foreach ($dev in $pnpEntities) {
+        $id = "$($dev.PNPDeviceID)"
+        if (-not $id) { continue }
+        $errCode = [int]$dev.ConfigManagerErrorCode
+        $cls = "$($dev.PNPClass)"
+        $name = if ($dev.Name) { "$($dev.Name)".Trim() } else { 'Unknown Device' }
+
+        # Skip disabled/unplugged devices and noisy root/software devices unless they have an error
+        if ($errCode -in @(22, 45)) { continue }
+        if ($errCode -eq 0) {
+            if ($cls -notin $keyClasses) { continue }
+            if ($id -notmatch '^(PCI|USB|HDAUDIO|ACPI|BTH|HID|SCSI|NVME|DISPLAY|SWD\\MMDEVAPI)') { continue }
+            if ($cls -eq 'System' -and $name -notmatch 'Chipset|SMBus|LPC|Management Engine|Serial IO|PSP|GPIO|I2C|Thunderbolt|USB4|ACPI') { continue }
+            if ($cls -eq 'HIDClass' -and $name -notmatch 'Touch|Pen|I2C|Precision|ELAN|Synaptics') { continue }
+        }
+
+        $sd = if ($signedMap.ContainsKey($id)) { $signedMap[$id] } else { $null }
+        $prov = if ($sd -and $sd.DriverProviderName) { "$($sd.DriverProviderName)".Trim() } else { '' }
+        $ver = if ($sd -and $sd.DriverVersion) { "$($sd.DriverVersion)".Trim() } else { '' }
+        $dt = $null
+        if ($sd -and $sd.DriverDate) {
+            try { $dt = [datetime]$sd.DriverDate } catch { $dt = $null }
+        }
+        $signed = if ($sd -and $null -ne $sd.IsSigned) { [bool]$sd.IsSigned } else { $true }
+        $hwId = if ($dev.HardwareID -and $dev.HardwareID.Count -gt 0) { "$($dev.HardwareID[0])" } else { $id }
+
+        $health = Get-DriverHealthClassification -DeviceName $name -DeviceClass $cls -ConfigManagerErrorCode $errCode `
+            -DriverProviderName $prov -DriverVersion $ver -DriverDate $dt -IsSigned $signed -HardwareId $hwId
+        $cat = Get-DriverDeviceCategory -DeviceClass $cls -DeviceName $name
+
+        $dedupKey = "$cat|$name|$ver|$($health.Status)"
+        if ($health.Status -eq 'OK' -and -not $seenKeys.Add($dedupKey)) { continue }
+
+        $audit.Add([PSCustomObject]@{
+            Priority     = $health.Priority
+            Status       = $health.Status
+            Category     = $cat
+            DeviceName   = $name
+            Provider     = if ($prov) { $prov } else { '-' }
+            Version      = if ($ver) { $ver } else { '-' }
+            DriverDate   = if ($dt) { $dt.ToString('yyyy-MM-dd') } else { '-' }
+            IsSigned     = $signed
+            ErrorCode    = $errCode
+            Reason       = $health.Reason
+            InstanceId   = $id
+            HardwareId   = $hwId
+        })
+    }
+
+    return @($audit | Sort-Object Priority, Category, DeviceName)
+}
+
+function Test-WindowsUpdateDriversBlocked {
+    try {
+        $wuPol = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -ErrorAction SilentlyContinue
+        if ($wuPol -and $wuPol.ExcludeWUDriversInQualityUpdate -eq 1) { return $true }
+    }
+    catch { }
+    return $false
+}
+
+function Get-DriverUpdateCandidates {
+    param(
+        [switch]$ForceOffline,
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $blocked = Test-WindowsUpdateDriversBlocked
+
+    if ($ForceOffline) {
+        return [PSCustomObject]@{ BlockedByPolicy = $blocked; Error = 'ForceOffline enabled'; Updates = @() }
+    }
+
+    $updates = [System.Collections.Generic.List[psobject]]::new()
+    try {
+        & $log 'Querying Microsoft Windows Update driver catalog for matched hardware...' 'INFO'
+        $session = New-Object -ComObject Microsoft.Update.Session
+        $searcher = $session.CreateUpdateSearcher()
+        $searcher.Online = $true
+        $res = $searcher.Search("IsInstalled=0 and IsHidden=0 and Type='Driver'")
+        foreach ($u in $res.Updates) {
+            if ($u.IsHidden) { continue }
+            $hwIds = @()
+            try { if ($u.DriverHardwareID) { $hwIds = @("$($u.DriverHardwareID)") } } catch { }
+            $sizeMb = try { [math]::Round([double]$u.MaxDownloadSize / 1MB, 1) } catch { 0 }
+            $verDate = try { if ($u.DriverVerDate) { ([datetime]$u.DriverVerDate).ToString('yyyy-MM-dd') } else { '' } } catch { '' }
+            $updates.Add([PSCustomObject]@{
+                Title              = "$($u.Title)"
+                DriverClass        = "$($u.DriverClass)"
+                DriverModel        = "$($u.DriverModel)"
+                DriverManufacturer = "$($u.DriverManufacturer)"
+                DriverVerDate      = $verDate
+                DriverVerVersion   = "$($u.DriverVerVersion)"
+                HardwareIDs        = $hwIds
+                UpdateID           = "$($u.Identity.UpdateID)"
+                MaxDownloadSizeMB  = $sizeMb
+                IsDownloaded       = [bool]$u.IsDownloaded
+                RebootRequired     = [bool]$u.RebootRequired
+                ComUpdate          = $u
+            })
+        }
+        & $log "Windows Update driver scan complete: $($updates.Count) matched driver update(s) found." $(if ($updates.Count -gt 0) { 'WARN' } else { 'OK' })
+        return [PSCustomObject]@{ BlockedByPolicy = $blocked; Error = ''; Updates = @($updates) }
+    }
+    catch {
+        $msg = $_.Exception.Message
+        & $log "Windows Update driver query could not complete: $msg" 'WARN'
+        return [PSCustomObject]@{ BlockedByPolicy = $blocked; Error = $msg; Updates = @() }
+    }
+}
+
+function Get-NvidiaOnlineDriverInfo {
+    param(
+        [string]$GpuName,
+        [string]$InstalledVersion
+    )
+    if ($GpuName -notmatch 'NVIDIA|GeForce|RTX|GTX|Quadro') { return $null }
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $url = 'https://gfwsl.geforce.com/services_toolkit/services/com/nvidia/services/AjaxDriverService.php?func=DriverManualLookup&psid=120&pfid=930&osID=57&languageCode=1033&isWHQL=1&dch=1&numberOfResults=1'
+        $resp = Invoke-RestMethod -Uri $url -TimeoutSec 8 -ErrorAction Stop
+        $info = $resp.IDS[0].downloadInfo
+        if (-not $info -or -not $info.Version) { return $null }
+        $latestVer = "$($info.Version)".Trim()
+        # Windows reports NVIDIA driver version like 32.0.15.6636 where last 5 digits = 566.36
+        $curNorm = ''
+        if ($InstalledVersion -match '(\d+)\.(\d{4})$') {
+            $tail = "$($Matches[1])$($Matches[2])"
+            if ($tail.Length -ge 5) {
+                $five = $tail.Substring($tail.Length - 5)
+                $curNorm = "$($five.Substring(0,3)).$($five.Substring(3,2))"
+            }
+        }
+        $isNewer = ($curNorm -and ($curNorm -ne $latestVer) -and ([version]"$latestVer.0" -gt [version]"$curNorm.0"))
+        return [PSCustomObject]@{
+            GpuName          = $GpuName
+            InstalledDisplay = if ($curNorm) { $curNorm } else { $InstalledVersion }
+            LatestVersion    = $latestVer
+            ReleaseDate      = "$($info.ReleaseDateTime)"
+            DownloadUrl      = "$($info.DownloadURL)"
+            IsUpdateAvailable = $isNewer
+        }
+    }
+    catch {
+        return $null
+    }
+}
+
+function Invoke-DriverHardwareScan {
+    param(
+        [switch]$ForceOffline,
+        [string]$AppRoot = '',
+        [switch]$SkipOnlineCatalog,
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 1 -Total 4 -En 'Detecting motherboard, BIOS and chipset' -He 'מזהה לוח אם, BIOS וציפסט'
+    }
+    try { & pnputil.exe /scan-devices 2>&1 | Out-Null } catch { }
+    $profile = Get-MotherboardAndSystemProfile
+    & $log "System: $($profile.SystemManufacturer) $($profile.SystemModel) | Motherboard: $($profile.BoardDisplay) | BIOS: $($profile.BiosDisplay)" 'INFO'
+    & $log "CPU/Platform: $($profile.CpuName) | GPU: $($profile.GpuDisplay)" 'INFO'
+
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 2 -Total 4 -En 'Auditing installed and missing drivers' -He 'בודק דרייברים מותקנים, חסרים ושגויים'
+    }
+    $audit = @(Get-InstalledDriverAudit)
+    $problems = @($audit | Where-Object { $_.Status -in @('Missing', 'Problem') })
+    $generic = @($audit | Where-Object { $_.Status -eq 'Generic' })
+    $outdated = @($audit | Where-Object { $_.Status -eq 'Outdated' })
+    $unsigned = @($audit | Where-Object { $_.Status -eq 'Unsigned' })
+
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 3 -Total 4 -En 'Checking OEM tools and SDIO availability' -He 'בודק כלי יצרן ו-SDIO'
+    }
+    $sdioPath = Get-SdioExecutablePath -AppRoot $AppRoot
+
+    $wuRes = if ($SkipOnlineCatalog) {
+        [PSCustomObject]@{ BlockedByPolicy = (Test-WindowsUpdateDriversBlocked); Error = 'Skipped'; Updates = @() }
+    } else {
+        if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+            Write-TaskStage -Step 4 -Total 4 -En 'Searching online catalogs for matched drivers' -He 'מחפש ברשת דרייברים מתאימים ללוח ולהתקנים'
+        }
+        Get-DriverUpdateCandidates -ForceOffline:$ForceOffline -LogCallback $LogCallback
+    }
+
+    $nvidiaOnline = $null
+    if (-not $SkipOnlineCatalog -and -not $ForceOffline) {
+        $nvGpu = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'NVIDIA|GeForce|RTX|GTX|Quadro' } | Select-Object -First 1)
+        if ($nvGpu) {
+            $nvidiaOnline = Get-NvidiaOnlineDriverInfo -GpuName $nvGpu.Name -InstalledVersion $nvGpu.DriverVersion
+            if ($nvidiaOnline -and $nvidiaOnline.IsUpdateAvailable) {
+                & $log "Online NVIDIA driver check: installed $($nvidiaOnline.InstalledDisplay) -> latest WHQL $($nvidiaOnline.LatestVersion) ($($nvidiaOnline.ReleaseDate))." 'WARN'
+            }
+        }
+    }
+
+    if ($wuRes.BlockedByPolicy) {
+        & $log 'Note: Driver updates via Windows Update are currently blocked by policy (ExcludeWUDriversInQualityUpdate=1).' 'WARN'
+    }
+
+    # Build unified DataGrid rows: available WU updates + problem/generic/outdated + installed hardware drivers
+    $rows = [System.Collections.Generic.List[psobject]]::new()
+    $rows.Add([PSCustomObject]@{
+        Status          = 'INFO'
+        Category        = 'Motherboard'
+        Device          = $profile.BoardDisplay
+        CurrentDriver   = "BIOS $($profile.BiosDisplay)"
+        AvailableUpdate = "OEM: $($profile.OemVendor)$(if ($profile.OemTool) { " ($($profile.OemTool.ToolName))" })"
+    })
+    foreach ($u in @($wuRes.Updates)) {
+        $metaParts = @()
+        if ($u.DriverVerVersion) { $metaParts += "v$($u.DriverVerVersion)" }
+        if ($u.DriverVerDate) { $metaParts += $u.DriverVerDate }
+        if ($u.MaxDownloadSizeMB -gt 0) { $metaParts += "$($u.MaxDownloadSizeMB) MB" }
+        $metaStr = if ($metaParts.Count -gt 0) { " ($($metaParts -join ' | '))" } else { '' }
+        $rows.Add([PSCustomObject]@{
+            Status          = 'UPDATE'
+            Category        = if ($u.DriverClass) { $u.DriverClass } else { 'Driver Update' }
+            Device          = if ($u.DriverModel) { $u.DriverModel } else { $u.Title }
+            CurrentDriver   = 'Installed / Inbox'
+            AvailableUpdate = "$($u.Title)$metaStr"
+        })
+    }
+    if ($nvidiaOnline -and $nvidiaOnline.IsUpdateAvailable) {
+        $rows.Add([PSCustomObject]@{
+            Status          = 'UPDATE'
+            Category        = 'Display / GPU'
+            Device          = $nvidiaOnline.GpuName
+            CurrentDriver   = "NVIDIA $($nvidiaOnline.InstalledDisplay)"
+            AvailableUpdate = "NVIDIA Official WHQL $($nvidiaOnline.LatestVersion) ($($nvidiaOnline.ReleaseDate))"
+        })
+    }
+    foreach ($d in $audit) {
+        $rows.Add([PSCustomObject]@{
+            Status          = $d.Status.ToUpperInvariant()
+            Category        = $d.Category
+            Device          = $d.DeviceName
+            CurrentDriver   = "$($d.Provider) | v$($d.Version) ($($d.DriverDate))"
+            AvailableUpdate = $d.Reason
+        })
+    }
+
+    $extraUpdates = if ($nvidiaOnline -and $nvidiaOnline.IsUpdateAvailable) { 1 } else { 0 }
+    $actionNeeded = $problems.Count + $generic.Count + @($wuRes.Updates).Count + $extraUpdates
+    & $log "Driver scan summary: $($problems.Count) problem/missing, $($generic.Count) generic, $($outdated.Count) outdated, $(@($wuRes.Updates).Count + $extraUpdates) online driver update(s) ready." $(if ($actionNeeded -gt 0) { 'WARN' } else { 'OK' })
+
+    return [PSCustomObject]@{
+        ScannedAt        = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+        Profile          = $profile
+        SdioPath         = $sdioPath
+        InstalledDrivers = $audit
+        ProblemDevices   = $problems
+        GenericDrivers   = $generic
+        OutdatedDrivers  = $outdated
+        UnsignedDrivers  = $unsigned
+        WuDriverUpdates  = @($wuRes.Updates)
+        NvidiaOnline     = $nvidiaOnline
+        WuDriversBlocked = [bool]$wuRes.BlockedByPolicy
+        WuSearchError    = "$($wuRes.Error)"
+        Summary          = [PSCustomObject]@{
+            TotalAudited      = $audit.Count
+            ProblemCount      = $problems.Count
+            GenericCount      = $generic.Count
+            OutdatedCount     = $outdated.Count
+            UnsignedCount     = $unsigned.Count
+            WuUpdatesCount    = (@($wuRes.Updates).Count + $extraUpdates)
+            ActionNeededCount = $actionNeeded
+        }
+        Rows             = @($rows)
+    }
+}
+
+function Invoke-AutoInstallDrivers {
+    param(
+        [psobject]$ScanReport = $null,
+        [bool]$CreateRestorePoint = $true,
+        [bool]$UseWindowsUpdate = $true,
+        [bool]$UseOemTool = $true,
+        [bool]$InstallOemToolIfMissing = $true,
+        [bool]$UseSdioFallback = $true,
+        [switch]$ForceOffline,
+        [string]$AppRoot = '',
+        [string]$OfflineAppsDir = '',
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $totalSteps = 6
+    $rebootRequired = $false
+    $installedCount = 0
+
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 1 -Total $totalSteps -En 'Scanning hardware, motherboard and missing drivers' -He 'סורק לוח אם, חומרה ודרייברים חסרים'
+    }
+    if (-not $ScanReport) {
+        $ScanReport = Invoke-DriverHardwareScan -ForceOffline:$ForceOffline -AppRoot $AppRoot -LogCallback $LogCallback
+    }
+    $profile = $ScanReport.Profile
+
+    # Step 2: Optional Restore Point for safety
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 2 -Total $totalSteps -En 'Creating safety restore point & scanning PnP' -He 'יוצר נקודת שחזור וסורק התקנים'
+    }
+    if ($CreateRestorePoint) {
+        try {
+            $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+            if ($isAdmin) {
+                & $log 'Creating System Restore Point before driver changes...' 'INFO'
+                Enable-ComputerRestore -Drive "$($env:SystemDrive)\" -ErrorAction SilentlyContinue
+                Checkpoint-Computer -Description "TechFlex Auto-Drivers ($($profile.BoardDisplay))" -RestorePointType 'DEVICE_DRIVER_INSTALL' -ErrorAction Stop
+                & $log 'System Restore Point created.' 'OK'
+            } else {
+                & $log 'Skipping Restore Point (requires Administrator).' 'WARN'
+            }
+        }
+        catch {
+            & $log "Restore point skipped/throttled by Windows: $($_.Exception.Message)" 'WARN'
+        }
+    }
+
+    try { & pnputil.exe /scan-devices 2>&1 | Out-Null } catch { }
+
+    # Step 3: Offline driver repository (OfflineApps\Drivers or OfflineDrivers)
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 3 -Total $totalSteps -En 'Checking offline driver packages' -He 'בודק חבילות דרייברים מקומיות'
+    }
+    $offlineDrvDirs = @()
+    if ($OfflineAppsDir) { $offlineDrvDirs += (Join-Path $OfflineAppsDir 'Drivers') }
+    if ($AppRoot) { $offlineDrvDirs += (Join-Path $AppRoot 'OfflineDrivers') }
+    foreach ($od in ($offlineDrvDirs | Select-Object -Unique)) {
+        if ($od -and (Test-Path -LiteralPath $od)) {
+            $infs = @(Get-ChildItem -LiteralPath $od -Filter '*.inf' -Recurse -ErrorAction SilentlyContinue)
+            if ($infs.Count -gt 0) {
+                & $log "Found $($infs.Count) offline .inf package(s) in $od. Installing..." 'INFO'
+                Invoke-RestoreDriversFromFolder -SourceDir $od -LogCallback $LogCallback
+            }
+        }
+    }
+
+    # Step 4: Download & Install matched drivers from Windows Update
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 4 -Total $totalSteps -En 'Downloading & installing Windows Update drivers' -He 'מוריד ומתקין דרייברים מ-Windows Update'
+    }
+    if ($UseWindowsUpdate -and -not $ForceOffline) {
+        if ($ScanReport.WuDriversBlocked) {
+            & $log 'Windows Update driver installation skipped because ExcludeWUDriversInQualityUpdate=1 policy is active.' 'WARN'
+        }
+        elseif (@($ScanReport.WuDriverUpdates).Count -gt 0) {
+            try {
+                $session = New-Object -ComObject Microsoft.Update.Session
+                $toDownload = New-Object -ComObject Microsoft.Update.UpdateColl
+                foreach ($item in $ScanReport.WuDriverUpdates) {
+                    $u = $item.ComUpdate
+                    if (-not $u) { continue }
+                    if (-not $u.EulaAccepted) {
+                        try { $u.AcceptEula() } catch { }
+                    }
+                    [void]$toDownload.Add($u)
+                }
+                if ($toDownload.Count -gt 0) {
+                    & $log "Downloading $($toDownload.Count) matched driver update(s) from Microsoft Update..." 'INFO'
+                    $dl = $session.CreateUpdateDownloader()
+                    $dl.Updates = $toDownload
+                    $dlRes = $dl.Download()
+                    & $log "Driver download finished (ResultCode=$($dlRes.ResultCode))." 'INFO'
+
+                    $toInstall = New-Object -ComObject Microsoft.Update.UpdateColl
+                    foreach ($u in $toDownload) {
+                        if ($u.IsDownloaded) { [void]$toInstall.Add($u) }
+                    }
+                    if ($toInstall.Count -gt 0) {
+                        & $log "Installing $($toInstall.Count) downloaded driver(s)..." 'INFO'
+                        $inst = $session.CreateUpdateInstaller()
+                        $inst.Updates = $toInstall
+                        $instRes = $inst.Install()
+                        $installedCount += $toInstall.Count
+                        if ($instRes.RebootRequired) { $rebootRequired = $true }
+                        for ($idx = 0; $idx -lt $toInstall.Count; $idx++) {
+                            $u = $toInstall.Item($idx)
+                            $ur = $instRes.GetUpdateResult($idx)
+                            $lvl = if ($ur.ResultCode -eq 2) { 'OK' } elseif ($ur.ResultCode -eq 3) { 'WARN' } else { 'ERR' }
+                            & $log "  [$($ur.ResultCode)] $($u.Title)" $lvl
+                        }
+                    } else {
+                        & $log 'No downloaded driver packages were ready to install.' 'WARN'
+                    }
+                }
+            }
+            catch {
+                & $log "Windows Update driver installation failed: $($_.Exception.Message)" 'ERR'
+            }
+        } else {
+            & $log 'Windows Update reported 0 pending driver updates for this hardware.' 'INFO'
+        }
+    }
+
+    # Step 5: OEM Official Silent CLI Updater (Dell / Lenovo / HP) + optional SDIO fallback
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 5 -Total $totalSteps -En 'Checking OEM updater & fallback driver packs' -He 'מריץ כלי יצרן וגיבוי SDIO לפי צורך'
+    }
+    if ($UseOemTool -and -not $ForceOffline -and $profile.OemTool) {
+        $oemTool = $profile.OemTool
+        if (-not $oemTool.Installed -and $InstallOemToolIfMissing -and (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+            & $log "Detected $($oemTool.Vendor) system. Installing $($oemTool.ToolName) via winget ($($oemTool.WingetId))..." 'INFO'
+            & winget.exe install --id $oemTool.WingetId -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | ForEach-Object {
+                $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' }
+            }
+            $oemTool = Get-InstalledOemUpdateTool -OemVendor $profile.OemVendor
+        }
+        if ($oemTool -and $oemTool.Installed -and $oemTool.ExePath) {
+            & $log "Running $($oemTool.ToolName) silent scan & install..." 'INFO'
+            try {
+                switch ($oemTool.Vendor) {
+                    'Dell' {
+                        & $oemTool.ExePath /applyUpdates -reboot=disable 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                    }
+                    'Lenovo' {
+                        & $oemTool.ExePath /CM -search A -action INSTALL -noreboot -noicons -nolicense 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                    }
+                    'HP' {
+                        $hpRep = Join-Path $env:TEMP 'TechFlex-HPIA'
+                        if (-not (Test-Path -LiteralPath $hpRep)) { New-Item -ItemType Directory -Path $hpRep -Force | Out-Null }
+                        & $oemTool.ExePath /Operation:Analyze /Action:Install /Selection:All /Silent /Noninteractive /ReportFolder:"$hpRep" 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                    }
+                }
+                & $log "$($oemTool.ToolName) finished (ExitCode: $LASTEXITCODE)." $(if ($LASTEXITCODE -in @(0, 3010)) { 'OK' } else { 'WARN' })
+                if ($LASTEXITCODE -eq 3010) { $rebootRequired = $true }
+            }
+            catch {
+                & $log "$($oemTool.ToolName) failed: $($_.Exception.Message)" 'WARN'
+            }
+        }
+    }
+
+    # Check if problems/generic/custom-board drivers remain and run SDIO online scan & auto-install
+    $midAudit = @(Get-InstalledDriverAudit)
+    $remainingIssues = @($midAudit | Where-Object { $_.Status -in @('Missing', 'Problem', 'Generic', 'Outdated') })
+    $isCustomBoard = -not $profile.OemTool
+    if ($UseSdioFallback -and ($remainingIssues.Count -gt 0 -or $isCustomBoard -or $installedCount -eq 0)) {
+        $sdioExe = Get-SdioExecutablePath -AppRoot $AppRoot
+        if (-not $sdioExe -and -not $ForceOffline -and (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+            & $log 'Installing Snappy Driver Installer Origin (SDIO) via winget to scan & install motherboard/chipset/device drivers online...' 'INFO'
+            & winget.exe install --id GlennDelahoy.SnappyDriverInstallerOrigin -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | ForEach-Object {
+                $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' }
+            }
+            $sdioExe = Get-SdioExecutablePath -AppRoot $AppRoot
+        }
+        if ($sdioExe) {
+            & $log "Launching Snappy Driver Installer Origin ($sdioExe) to scan online indexes, download and install needed drivers..." 'INFO'
+            try {
+                $sdioProc = Start-Process -FilePath $sdioExe -ArgumentList '-license -autoupdate -autoinstall -autoclose -norestorepnt' -WorkingDirectory (Split-Path -Parent $sdioExe) -Wait -PassThru
+                & $log "SDIO finished with ExitCode $($sdioProc.ExitCode)." $(if ($sdioProc.ExitCode -eq 0) { 'OK' } else { 'WARN' })
+            }
+            catch {
+                & $log "SDIO execution failed: $($_.Exception.Message)" 'WARN'
+            }
+        } else {
+            & $log 'SDIO executable not found. You can install it from Apps -> Snappy Driver Installer Origin.' 'WARN'
+        }
+    }
+
+    # Step 6: Post-install re-scan
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 6 -Total $totalSteps -En 'Re-scanning devices and verifying drivers' -He 'סורק מחדש ומוודא את מצב הדרייברים'
+    }
+    try { & pnputil.exe /scan-devices 2>&1 | Out-Null } catch { }
+    $postScan = Invoke-DriverHardwareScan -ForceOffline:$ForceOffline -AppRoot $AppRoot -SkipOnlineCatalog:$true -LogCallback $LogCallback
+
+    if ($rebootRequired) {
+        & $log 'One or more installed drivers require a Windows restart to finish applying.' 'WARN'
+    }
+    & $log "Auto-driver run finished. Remaining problem/missing devices: $($postScan.Summary.ProblemCount) | Generic: $($postScan.Summary.GenericCount)." 'OK'
+
+    return [PSCustomObject]@{
+        PostScan       = $postScan
+        InstalledCount = $installedCount
+        RebootRequired = $rebootRequired
     }
 }

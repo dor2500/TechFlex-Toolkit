@@ -76,6 +76,7 @@ catch {
 . (Join-Path $script:ModulesDir 'cmdhub.ps1')
 . (Join-Path $script:ModulesDir 'remote.ps1')
 . (Join-Path $script:ModulesDir 'toolbox.ps1')
+. (Join-Path $script:ModulesDir 'ossguide.ps1')
 . (Join-Path $script:ModulesDir 'netscan.ps1')
 . (Join-Path $script:ModulesDir 'piagent.ps1')
 . (Join-Path $script:ModulesDir 'pro.ps1')
@@ -921,6 +922,12 @@ $script:MainWindowXaml = @'
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE71D;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavSoftware" Text="Software &amp; Store" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnOss" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE82D;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavOss" Text="Open Source Guide" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="NavBtnOffice" Style="{StaticResource NavButton}">
@@ -2158,19 +2165,57 @@ $script:MainWindowXaml = @'
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, BIOS &amp; Hardware Inventory" FontSize="23" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="TxtDrvSubheader" Text="Export all 3rd-party drivers..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, Motherboard &amp; Hardware" FontSize="23" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TxtDrvSubheader" Text="Scan motherboard &amp; installed drivers, auto-download and install missing/outdated drivers, or back up &amp; restore drivers." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                         </StackPanel>
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-                            <Button x:Name="BtnDrvBackup" Style="{StaticResource AccentButton}" Content="Backup All Drivers" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnDrvRestore" Style="{StaticResource FluentButton}" Content="Restore Drivers from Folder" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnDrvRefresh" Style="{StaticResource FluentButton}" Content="Refresh Hardware" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnDrvDevMgr" Style="{StaticResource FluentButton}" Content="Device Manager"/>
-                        </StackPanel>
-                        <DataGrid x:Name="GridDriversHw" Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True"
+                        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,10">
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDrvCardBoard" Text="Motherboard &amp; BIOS" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDrvBoard" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDrvCardChipGpu" Text="CPU &amp; Graphics" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDrvChipGpu" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDrvCardHealth" Text="Driver Health" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDrvHealth" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="6,0,0,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblDrvCardUpdates" Text="Driver Updates" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                    <TextBlock x:Name="ValDrvUpdates" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Button x:Name="BtnDrvScan" Style="{StaticResource AccentButton}" Content="Scan Motherboard &amp; Drivers Online" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnDrvAutoInstall" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Auto-Scan, Download &amp; Install All" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnDrvSupportPage" Style="{StaticResource FluentButton}" Content="Motherboard Support" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnDrvBackup" Style="{StaticResource FluentButton}" Content="Backup All Drivers" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnDrvRestore" Style="{StaticResource FluentButton}" Content="Restore Drivers from Folder" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnDrvRefresh" Style="{StaticResource FluentButton}" Content="Refresh Hardware" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnDrvDevMgr" Style="{StaticResource FluentButton}" Content="Device Manager" Margin="0,0,0,6"/>
+                        </WrapPanel>
+                        <Border Grid.Row="3" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,10">
+                            <WrapPanel Orientation="Horizontal">
+                                <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvSdioFallback" Content="Scan &amp; install full motherboard/chipset drivers online via SDIO" IsChecked="True" FontSize="12" VerticalAlignment="Center"/>
+                            </WrapPanel>
+                        </Border>
+                        <DataGrid x:Name="GridDriversHw" Grid.Row="4" AutoGenerateColumns="True" IsReadOnly="True"
                                   Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
                                   BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
                                   HeadersVisibility="Column" ColumnHeaderHeight="30" RowHeight="26"/>
@@ -2677,6 +2722,38 @@ $script:MainWindowXaml = @'
                     </Grid>
                 </Border>
 
+                <!-- PAGE 15: OPEN SOURCE GUIDE (cards from modules/ossguide.json) -->
+                <Border x:Name="PageOss" Style="{StaticResource PageSurface}" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="TxtOssHeader" Text="Open Source Guide" FontSize="23" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtOssSubheader" Text="Common open-source programs, explained." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox x:Name="TxtOssSearch" Width="220" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,5" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtOssCount" Text="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel x:Name="PanelOssCats" Grid.Row="1" Margin="0,0,0,8"/>
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <WrapPanel x:Name="PanelOssCards"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
                 <!-- PAGE 14: PI AGENT (OpenRouter key / Claude Code / Codex / Gemini CLI) -->
                 <Border x:Name="PagePiAgent" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
@@ -2923,10 +3000,11 @@ function Start-TechFlexGui {
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnRemote', 'TxtNavRemote', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
         'PageRemote', 'TxtRemoteHeader', 'TxtRemoteSubheader', 'LblRemoteMyId', 'ValRemoteMyId', 'BtnRemoteCopyId', 'TxtRemoteConnectId', 'BtnRemoteConnect', 'RemoteHome', 'RemoteSession', 'TxtRemoteThisPc', 'PillRemoteStatus', 'DotRemoteStatus', 'TxtRemoteStatus', 'TxtRemoteCopyId', 'TxtRemoteAlias', 'TxtRemoteVersion', 'TxtRemoteShareHint', 'BannerRemoteIncoming', 'TxtRemoteIncoming', 'TxtRemoteUaTitle', 'TxtRemoteUaHint', 'PwdRemoteUa', 'HintRemoteUa', 'PwdRemoteUa2', 'HintRemoteUa2', 'BtnRemoteUaSet', 'TxtRemoteUaSet', 'BtnRemoteOpenAnyDesk', 'BtnRemoteSettings', 'TxtRemoteConnectTitle', 'TxtRemoteConnectSub', 'HintRemoteConnectId', 'PwdRemoteConnect', 'HintRemoteConnectPwd', 'TxtRemoteConnect', 'BtnRemoteFileTransfer', 'TxtRemoteFileTransfer', 'ChkRemoteAutoFull', 'TxtRemoteConnectStatus', 'TxtRemoteRecentTitle', 'BtnRemoteRecentRefresh', 'LstRemoteRecent', 'TxtRemoteRecentEmpty', 'DotRemoteSession', 'TxtRemoteSessionTitle', 'TxtRemoteSessionSub', 'BtnRemoteEnd', 'TxtRemoteEnd', 'BtnRemotePopOut', 'BtnRemoteQuickAssist', 'BtnRemoteMstsc', 'BtnRemoteRdpOn', 'BtnRemoteRdpOff', 'BorderRemoteHost', 'TxtRemotePlaceholder',
         'NavBtnPiAgent', 'TxtNavPiAgent', 'PagePiAgent', 'TxtPiHeader', 'TxtPiSubheader', 'LblPiProvider', 'CmbPiProvider', 'LblPiModel', 'TxtPiModel', 'CmbPiModels', 'BtnPiLoadModels', 'BtnPiRedetect', 'PanelPiKey', 'LblPiKey', 'TxtPiKey', 'ChkPiRemember', 'BtnPiSaveKey', 'BtnPiGetKey', 'TxtPiDetect', 'TxtPiChat', 'TxtPiPrompt', 'BtnPiSend', 'BtnPiTerminal', 'BtnPiCopy', 'BtnPiClear',
+        'NavBtnOss', 'TxtNavOss', 'PageOss', 'TxtOssHeader', 'TxtOssSubheader', 'TxtOssSearch', 'TxtOssCount', 'PanelOssCats', 'PanelOssCards',
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
-        'TxtDrvHeader', 'TxtDrvSubheader', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'GridDriversHw',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
         'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi',
@@ -2996,6 +3074,9 @@ function Start-TechFlexGui {
         LastDiagReport = $null
         LastAiResult   = $null
         PendingAutoFixes = $null
+        LastDriverScan = $null
+        DriverScanReady = $false
+        DriverAutoResult = $null
     })
 
     $writeLog = {
@@ -3031,15 +3112,15 @@ function Start-TechFlexGui {
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 140 } else { 250 })) }
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
             $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
         }
         # Breadcrumb: "<group> > <page>" in the title bar
-        $grp = if ($Index -in 0, 1, 11, 12, 13, 14) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
-        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavRemote, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro)
+        $grp = if ($Index -in 0, 1, 11, 12, 13, 14) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9, 15) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
+        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavRemote, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss)
         if ($controls.TxtPageTitle) {
             $g = "$($grp.Text)"
             $controls.TxtPageGroup.Text = if ($g.Length -gt 1) { $g.Substring(0, 1) + $g.Substring(1).ToLowerInvariant() } else { $g }
@@ -3292,6 +3373,7 @@ function Start-TechFlexGui {
         & $buildAppCards
         & $setNavHighlight $state.ActivePage
         if ($state.ActivePage -eq 12) { & $refreshToolbox }
+        if ($state.ActivePage -eq 15) { & $refreshOss }
         if ($setNetworkBadge) { & $setNetworkBadge }
         if ($refreshCmdGrid) { & $refreshCmdGrid }
         if ($proRefresh) { & $proRefresh }
@@ -3334,6 +3416,7 @@ function Start-TechFlexGui {
         $controls.TxtNavSysTools.Text = $s.NavSysTools
         $controls.TxtNavRemote.Text = $s.NavRemote
         $controls.TxtNavToolbox.Text = $s.NavToolbox
+        $controls.TxtNavOss.Text = $s.NavOss
         $controls.TxtNavPiAgent.Text = $s.NavPiAgent
         $controls.TxtNavGrpMain.Text = $s.NavGrpMain
         $controls.TxtNavGrpDeploy.Text = $s.NavGrpDeploy
@@ -3399,7 +3482,11 @@ function Start-TechFlexGui {
         $controls.TxtToolboxHeader.Text = $s.ToolboxHeader
         $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
+        $controls.TxtOssHeader.Text = $s.OssHeader
+        $controls.TxtOssSubheader.Text = $s.OssSubheader
+        $controls.TxtOssSearch.ToolTip = $s.OssSearchHint
         if ($state.ActivePage -eq 12) { & $refreshToolbox }
+        if ($state.ActivePage -eq 15) { & $refreshOss }
         $controls.TxtPiHeader.Text = $s.PiHeader
         if ($proApplyLang) { & $proApplyLang }
         $controls.TxtPiSubheader.Text = $s.PiSubheader
@@ -3600,10 +3687,25 @@ function Start-TechFlexGui {
 
         $controls.TxtDrvHeader.Text = $s.DrvHeader
         $controls.TxtDrvSubheader.Text = $s.DrvSubheader
+        $controls.LblDrvCardBoard.Text = $s.DrvCardBoard
+        $controls.LblDrvCardChipGpu.Text = $s.DrvCardChipGpu
+        $controls.LblDrvCardHealth.Text = $s.DrvCardHealth
+        $controls.LblDrvCardUpdates.Text = $s.DrvCardUpdates
+        $controls.BtnDrvScan.Content = $s.DrvBtnScan
+        $controls.BtnDrvAutoInstall.Content = $s.DrvBtnAutoInstall
+        $controls.BtnDrvSupportPage.Content = $s.DrvBtnSupportPage
         $controls.BtnDrvBackup.Content = $s.DrvBtnBackup
         $controls.BtnDrvRestore.Content = $s.DrvBtnRestore
         $controls.BtnDrvRefresh.Content = $s.DrvBtnRefresh
         $controls.BtnDrvDevMgr.Content = $s.DrvBtnDevMgr
+        $controls.ChkDrvRestorePt.Content = $s.DrvChkRestorePt
+        $controls.ChkDrvOemAuto.Content = $s.DrvChkOemAuto
+        $controls.ChkDrvSdioFallback.Content = $s.DrvChkSdioFallback
+        if ($state.LastDriverScan) { & $renderDriverScan $state.LastDriverScan }
+        else {
+            $controls.ValDrvHealth.Text = $s.DrvStatusNotScanned
+            $controls.ValDrvUpdates.Text = $s.DrvStatusNotScanned
+        }
         $controls.CmbIsoRelease.ToolTip = $s.IsoArchiveHint
 
         $controls.TxtSecHeader.Text = $s.SecHeader
@@ -3909,6 +4011,17 @@ function Start-TechFlexGui {
                     & $showScanResults
                     if ($state.ActivePage -eq 11) { & $setNavHighlight 11 }
                 }
+                if ($state.DriverScanReady) {
+                    $state.DriverScanReady = $false
+                    if ($state.LastDriverScan) { & $renderDriverScan $state.LastDriverScan }
+                    if ($state.DriverAutoResult) {
+                        $drvRes = $state.DriverAutoResult
+                        $state.DriverAutoResult = $null
+                        if ($drvRes.RebootRequired) {
+                            [System.Windows.MessageBox]::Show($state.Strings.DrvRebootNotice, $state.Strings.DrvHeader, 'OK', 'Information') | Out-Null
+                        }
+                    }
+                }
                 if ($null -ne $state.PendingAutoFixes) {
                     $fixesToRun = @($state.PendingAutoFixes)
                     $state.PendingAutoFixes = $null
@@ -4002,6 +4115,41 @@ function Start-TechFlexGui {
         $bgTimer.Start()
     }
 
+    $renderDriverScan = {
+        param($scan)
+        if (-not $scan) { return }
+        $s = $state.Strings
+        $p = $scan.Profile
+        $controls.ValDrvBoard.Text = "$($p.BoardDisplay) · $($p.BiosVersion)"
+        $controls.ValDrvBoard.ToolTip = "$($p.SystemManufacturer) $($p.SystemModel) | BIOS: $($p.BiosDisplay)"
+        $controls.ValDrvChipGpu.Text = "$($p.CpuVendor) · $($p.GpuDisplay)"
+        $controls.ValDrvChipGpu.ToolTip = "$($p.CpuName)`n$($p.GpuDisplay)`n$($p.NetDisplay)"
+
+        $bcDrv = [System.Windows.Media.BrushConverter]::new()
+        $issues = $scan.Summary.ProblemCount
+        $gen = $scan.Summary.GenericCount
+        if ($issues -eq 0 -and $gen -eq 0) {
+            $controls.ValDrvHealth.Text = $s.DrvHealthOk
+            $controls.ValDrvHealth.Foreground = $bcDrv.ConvertFromString($(if ($state.ThemeIsLight) { '#15803D' } else { '#4ADE80' }))
+        } else {
+            $controls.ValDrvHealth.Text = ($s.DrvHealthIssues -f $issues, $gen)
+            $controls.ValDrvHealth.Foreground = $bcDrv.ConvertFromString($(if ($issues -gt 0) { if ($state.ThemeIsLight) { '#DC2626' } else { '#F87171' } } else { if ($state.ThemeIsLight) { '#B45309' } else { '#FBBF24' } }))
+        }
+
+        if ($scan.WuDriversBlocked) {
+            $controls.ValDrvUpdates.Text = $s.DrvUpdatesBlocked
+            $controls.ValDrvUpdates.Foreground = $bcDrv.ConvertFromString($(if ($state.ThemeIsLight) { '#B45309' } else { '#FBBF24' }))
+        } elseif ($scan.Summary.WuUpdatesCount -gt 0) {
+            $controls.ValDrvUpdates.Text = ($s.DrvUpdatesCount -f $scan.Summary.WuUpdatesCount)
+            $controls.ValDrvUpdates.Foreground = $bcDrv.ConvertFromString($(if ($state.ThemeIsLight) { '#B45309' } else { '#FBBF24' }))
+        } else {
+            $controls.ValDrvUpdates.Text = $s.DrvUpdatesNone
+            $controls.ValDrvUpdates.Foreground = $bcDrv.ConvertFromString($(if ($state.ThemeIsLight) { '#15803D' } else { '#4ADE80' }))
+        }
+
+        $controls.GridDriversHw.ItemsSource = @($scan.Rows)
+    }
+
     # Runs in its own background runspace (not the shared task slot) so the window never freezes
     # and the page loads even while a long task such as an ISO download is running.
     $refreshDriversHw = {
@@ -4010,7 +4158,11 @@ function Start-TechFlexGui {
         $controls.BtnDrvRefresh.IsEnabled = $false
         $controls.GridDriversHw.ItemsSource = @([PSCustomObject]@{ Category = '...'; Component = $state.Strings.DrvLoading; Value = '' })
         $bg = [powershell]::Create()
-        $bg.AddScript({ param($m) . (Join-Path $m 'drivers.ps1'); @(Get-FullHardwareInventory) }).AddArgument($script:ModulesDir) | Out-Null
+        $bg.AddScript({
+            param($m)
+            . (Join-Path $m 'drivers.ps1')
+            @{ Rows = @(Get-FullHardwareInventory); Profile = (Get-MotherboardAndSystemProfile) }
+        }).AddArgument($script:ModulesDir) | Out-Null
         $bgTimer = [System.Windows.Threading.DispatcherTimer]::new()
         $bgTimer.Interval = [TimeSpan]::FromMilliseconds(250)
         $bgTimer.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke() }
@@ -4019,11 +4171,20 @@ function Start-TechFlexGui {
             $tg = $sender.Tag
             if (-not $tg.Handle.IsCompleted) { return }
             $sender.Stop()
-            $rows = @()
-            try { $rows = @($tg.PS.EndInvoke($tg.Handle)) } catch { & $writeLog "Hardware inventory failed: $($_.Exception.Message)" 'ERR' }
+            $res = $null
+            try { $res = @($tg.PS.EndInvoke($tg.Handle))[0] } catch { & $writeLog "Hardware inventory failed: $($_.Exception.Message)" 'ERR' }
             $tg.PS.Dispose()
+            $rows = if ($res -and $res.Rows) { @($res.Rows) } else { @() }
             if (-not ($rows | Where-Object { $_.Category -eq 'Problem' })) {
                 $rows += [PSCustomObject]@{ Category = 'Drivers'; Component = $state.Strings.DrvProblemsNone; Value = 'OK' }
+            }
+            if ($res -and $res.Profile -and -not $state.LastDriverScan) {
+                $p = $res.Profile
+                $controls.ValDrvBoard.Text = "$($p.BoardDisplay) · $($p.BiosVersion)"
+                $controls.ValDrvBoard.ToolTip = "$($p.SystemManufacturer) $($p.SystemModel) | BIOS: $($p.BiosDisplay)"
+                $controls.ValDrvChipGpu.Text = "$($p.CpuVendor) · $($p.GpuDisplay)"
+                $controls.ValDrvChipGpu.ToolTip = "$($p.CpuName)`n$($p.GpuDisplay)"
+                $state.LastBoardProfile = $p
             }
             $controls.GridDriversHw.ItemsSource = $rows
             $controls.BtnDrvRefresh.IsEnabled = $true
@@ -4173,7 +4334,7 @@ function Start-TechFlexGui {
             ($state.CmdCategory -eq 'All' -or $_.Category -eq $state.CmdCategory) -and
             (-not $q -or $_.Command.ToLowerInvariant().Contains($q) -or $_.Description.ToLowerInvariant().Contains($q) -or $_.Category.ToLowerInvariant().Contains($q))
         })
-        $controls.TxtCmdCount.Text = "$($filtered.Count) / $($all.Count)"
+        $controls.TxtCmdCount.Text = "$([char]0x200E)$($filtered.Count) / $($all.Count)"
         # Thousands of cards would freeze WPF: show the first part and ask to search for the rest.
         $cmdShowMax = 90
         $cmdHidden = $filtered.Count - $cmdShowMax
@@ -4557,6 +4718,47 @@ function Start-TechFlexGui {
     $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 10; & $refreshWuStatus })
 
     # Drivers & Hardware Events
+    $controls.BtnDrvScan.Add_Click({
+        & $startAsyncTask {
+            $scan = Invoke-DriverHardwareScan -ForceOffline:$SyncState.ForceOffline -AppRoot $AppRoot -LogCallback $logCb
+            $SyncState.LastDriverScan = $scan
+            $SyncState.LastBoardProfile = $scan.Profile
+            $SyncState.DriverScanReady = $true
+        }
+    })
+    $controls.BtnDrvAutoInstall.Add_Click({
+        $s = $state.Strings
+        if ([System.Windows.MessageBox]::Show($s.DrvAutoConfirm, $s.DrvHeader, 'YesNo', 'Question') -ne 'Yes') { return }
+        $opts = @{
+            CreateRestorePoint = ($controls.ChkDrvRestorePt.IsChecked -eq $true)
+            UseOemTool         = ($controls.ChkDrvOemAuto.IsChecked -eq $true)
+            UseSdioFallback    = ($controls.ChkDrvSdioFallback.IsChecked -eq $true)
+            ExistingScan       = $state.LastDriverScan
+        }
+        & $startAsyncTask {
+            $res = Invoke-AutoInstallDrivers -ScanReport $TaskParams.ExistingScan `
+                -CreateRestorePoint:$TaskParams.CreateRestorePoint `
+                -UseWindowsUpdate:$true `
+                -UseOemTool:$TaskParams.UseOemTool `
+                -InstallOemToolIfMissing:$TaskParams.UseOemTool `
+                -UseSdioFallback:$TaskParams.UseSdioFallback `
+                -ForceOffline:$SyncState.ForceOffline `
+                -AppRoot $AppRoot -OfflineAppsDir $OfflineAppsDir -LogCallback $logCb
+            $SyncState.DriverAutoResult = $res
+            if ($res -and $res.PostScan) {
+                $SyncState.LastDriverScan = $res.PostScan
+                $SyncState.LastBoardProfile = $res.PostScan.Profile
+            }
+            $SyncState.DriverScanReady = $true
+        } $opts
+    })
+    $controls.BtnDrvSupportPage.Add_Click({
+        $prof = if ($state.LastDriverScan -and $state.LastDriverScan.Profile) { $state.LastDriverScan.Profile } elseif ($state.LastBoardProfile) { $state.LastBoardProfile } else { Get-MotherboardAndSystemProfile }
+        if ($prof -and $prof.SupportUrl) {
+            & $writeLog "Opening motherboard support page: $($prof.SupportUrl)" 'INFO'
+            Start-Process $prof.SupportUrl
+        }
+    })
     $controls.BtnDrvRefresh.Add_Click({ & $refreshDriversHw })
     $controls.BtnDrvDevMgr.Add_Click({ Start-Process 'devmgmt.msc' })
     $controls.BtnDrvBackup.Add_Click({
@@ -5193,7 +5395,7 @@ function Start-TechFlexGui {
                 else { @(Get-TechFlexAppCatalog | Where-Object { $_.Category -eq $cat }) }
         foreach ($r in $rows) {
             $card = & $wsCardFromRow ([PSCustomObject]@{ Name = $r.Name; Id = $r.WingetId; Source = $r.Source; Version = '' })
-            $card.Publisher = $(if ($script:TfxRecommendedApps -contains $r.WingetId) { [char]0x2605 + ' ' + $state.Strings.WsOssRecommended } else { $state.Strings.WsOssBadge })
+            $card.Publisher = $(if ($script:TfxRecommendedApps -contains $r.WingetId) { [char]0x2605 + ' ' + $state.Strings.WsOssRecommended } elseif (Test-TfxOpenSource $r.WingetId) { $state.Strings.WsOssBadge } else { $state.Strings.WsFreeBadge })
             if ($state.Lang -eq 'he') { $card.Publisher = ConvertTo-TfxBidiSafe $card.Publisher }
             $state.WsApps.Add($card)
         }
@@ -6343,7 +6545,7 @@ function Start-TechFlexGui {
             ($state.ToolboxCat -eq 'all' -or $_.Cat -eq $state.ToolboxCat) -and
             (-not $q -or (("$($_.Id) $($_.Cat) $($toolboxCategoryNames[[string]$_.Cat]) $($_.En) $($_.He) $($_.DescEn) $($_.DescHe)".ToLowerInvariant() -replace '[\s\-]', '').Contains(($q -replace '[\s\-]', ''))))
         })
-        $controls.TxtToolboxCount.Text = "$($filtered.Count) / $($all.Count)"
+        $controls.TxtToolboxCount.Text = "$([char]0x200E)$($filtered.Count) / $($all.Count)"   # LRM: a Hebrew window would show "276 / 5"
         $controls.PanelToolboxCards.Children.Clear()
         $cardBg = $bc.ConvertFromString($($state.Palette.CardBg))
         $cardBd = $bc.ConvertFromString($($state.Palette.BorderBrushSubtle))
@@ -6405,6 +6607,99 @@ function Start-TechFlexGui {
         try { & $refreshToolbox }
         catch { & $writeLog "Pro Toolbox refresh failed: $($_.Exception.Message)" 'ERR' }
     })
+
+    # ===== Open Source Guide =====
+    $state.OssCat = 'all'
+    $ossOpen = { param($sender, $e) try { Start-Process ([string]$sender.Tag) } catch { & $writeLog "$($sender.Tag) - $($_.Exception.Message)" 'ERR' } }
+    $ossInstall = {
+        param($sender, $e)
+        $app = $sender.Tag
+        if ([System.Windows.MessageBox]::Show(($state.Strings.OssInstallConfirm -f $app.Name), $state.Strings.AppTitle, 'YesNo', 'Question') -ne 'Yes') { return }
+        & $startAsyncTask {
+            Install-WinstallBundle -InputText $TaskParams.Text -OfflineDir $OfflineAppsDir -ForceOffline:$SyncState.ForceOffline -IsOnline:$SyncState.IsOnline -LogCallback $logCb | Out-Null
+        } @{ Text = (Get-WinstallInstallLine -App ([PSCustomObject]@{ Id = $app.Id; Source = 'winget' })) }
+    }
+    $ossText = {
+        param([string]$Text, [double]$Size, [string]$Color, [string]$Weight = 'Normal', [double]$Top = 0)
+        $tb = [System.Windows.Controls.TextBlock]::new()
+        # An LRM before "7-Zip" keeps the digit in front of the name on a right-to-left line.
+        $tb.Text = if ($state.Lang -eq 'he') { (ConvertTo-TfxBidiSafe $Text) -replace '7-Zip', "$([char]0x200E)7-Zip" } else { $Text }
+        $tb.FontSize = $Size; $tb.FontWeight = $Weight; $tb.TextWrapping = 'Wrap'
+        $tb.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($Color)
+        $tb.Margin = [System.Windows.Thickness]::new(0, $Top, 0, 0)
+        $tb
+    }
+    $ossButton = {
+        param([string]$Text, $Tag, [scriptblock]$OnClick, [string]$Tip, [switch]$Main)
+        $bc = [System.Windows.Media.BrushConverter]::new()
+        $b = [System.Windows.Controls.Button]::new()
+        $b.Style = $window.FindResource('FluentButton')
+        $b.Content = $Text; $b.Tag = $Tag; $b.FontSize = 11.5
+        if ($Tip) { $b.ToolTip = $Tip }
+        $b.Padding = [System.Windows.Thickness]::new(10, 4, 10, 4)
+        $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
+        $b.Background = $bc.ConvertFromString($(if ($Main) { $state.Palette.AccentStrong } else { $state.Palette.PillBg }))
+        $b.Foreground = $bc.ConvertFromString($(if ($Main) { $state.Palette.AccentOnText } else { $state.Palette.TextPrimary }))
+        $b.BorderBrush = $bc.ConvertFromString($(if ($Main) { $state.Palette.AccentStrong } else { $state.Palette.BorderBrushSubtle }))
+        $b.Add_Click($OnClick)
+        $b
+    }
+    $refreshOss = {
+        $bc = [System.Windows.Media.BrushConverter]::new()
+        $s = $state.Strings; $p = $state.Palette
+        $isHe = ($state.Lang -eq 'he')
+        $all = @(Get-TfxOssGuide)
+        $colors = @{}
+        $controls.PanelOssCats.Children.Clear()
+        foreach ($c in @([PSCustomObject]@{ Id = 'all'; En = 'All'; He = 'הכל'; Color = $p.BorderBrushSubtle }) + @(Get-TfxOssGuideCategories)) {
+            $colors[$c.Id] = $c.Color
+            $isAct = ($state.OssCat -eq $c.Id)
+            $n = if ($c.Id -eq 'all') { $all.Count } else { @($all | Where-Object { $_.Cat -eq $c.Id }).Count }
+            $pill = & $ossButton "$(if ($isHe) { $c.He } else { $c.En })  $n" $c.Id { param($sender, $e) $state.OssCat = [string]$sender.Tag; & $refreshOss } -Main:$isAct
+            if (-not $isAct) { $pill.BorderBrush = $bc.ConvertFromString($c.Color) }
+            $controls.PanelOssCats.Children.Add($pill) | Out-Null
+        }
+        $found = @(Find-TfxOssGuide -Query $controls.TxtOssSearch.Text -Category $state.OssCat)
+        $controls.TxtOssCount.Text = "$([char]0x200E)$($found.Count) / $($all.Count)"
+        $controls.PanelOssCards.Children.Clear()
+        if ($found.Count -eq 0) { $controls.PanelOssCards.Children.Add((& $ossText $s.OssNoResults 13 $p.TextMuted)) | Out-Null }
+        foreach ($a in $found) {
+            $card = [System.Windows.Controls.Border]::new()
+            $card.Width = 376; $card.CornerRadius = [System.Windows.CornerRadius]::new(10)
+            $card.Margin = [System.Windows.Thickness]::new(0, 0, 12, 12)
+            $card.Padding = [System.Windows.Thickness]::new(14, 12, 14, 8)
+            $card.Background = $bc.ConvertFromString($p.CardBg)
+            $card.BorderBrush = $bc.ConvertFromString($p.BorderBrushSubtle); $card.BorderThickness = [System.Windows.Thickness]::new(1)
+            $dock = [System.Windows.Controls.DockPanel]::new()
+
+            $row = [System.Windows.Controls.WrapPanel]::new(); $row.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
+            [System.Windows.Controls.DockPanel]::SetDock($row, 'Bottom')
+            if ($a.Download) { $row.Children.Add((& $ossButton $s.OssDownload $a.Download $ossOpen $s.OssDownloadTip -Main)) | Out-Null }
+            else { $row.Children.Add((& $ossButton $s.OssInstall $a $ossInstall "winget: $($a.Id)" -Main)) | Out-Null }
+            if ($isHe -and $a.GuideHe) { $row.Children.Add((& $ossButton $s.OssGuideHe $a.GuideHe $ossOpen $a.NoteHe)) | Out-Null }
+            $row.Children.Add((& $ossButton $s.OssGuide $a.Guide $ossOpen $a.Guide)) | Out-Null
+            $row.Children.Add((& $ossButton $s.OssVideos (Get-TfxOssVideoUrl -Name $a.Name -Lang $state.Lang) $ossOpen $s.OssVideosTip)) | Out-Null
+            $row.Children.Add((& $ossButton $s.OssSite $a.Site $ossOpen $a.Site)) | Out-Null
+            $dock.Children.Add($row) | Out-Null
+
+            $sp = [System.Windows.Controls.StackPanel]::new()
+            $sp.Children.Add((& $ossText $a.Name 15 $p.TextPrimary 'Bold')) | Out-Null
+            $stripe = [System.Windows.Controls.Border]::new()
+            $stripe.Height = 3; $stripe.Width = 36; $stripe.HorizontalAlignment = 'Left'; $stripe.CornerRadius = [System.Windows.CornerRadius]::new(1.5)
+            $stripe.Background = $bc.ConvertFromString($colors[$a.Cat]); $stripe.Margin = [System.Windows.Thickness]::new(0, 5, 0, 0)
+            $sp.Children.Add($stripe) | Out-Null
+            $sp.Children.Add((& $ossText $(if ($isHe) { $a.He } else { $a.En }) 12.5 $p.TextPrimary 'Normal' 7)) | Out-Null
+            $sp.Children.Add((& $ossText $s.OssSteps 12 $p.TextMuted 'SemiBold' 9)) | Out-Null
+            $n = 1
+            foreach ($step in $(if ($isHe) { $a.StepsHe } else { $a.StepsEn })) { $sp.Children.Add((& $ossText "$n. $step" 12 $p.TextPrimary 'Normal' 3)) | Out-Null; $n++ }
+            $sp.Children.Add((& $ossText ($s.OssLicense -f $a.License) 11 $p.TextMuted 'Normal' 8)) | Out-Null
+            $dock.Children.Add($sp) | Out-Null
+            $card.Child = $dock
+            $controls.PanelOssCards.Children.Add($card) | Out-Null
+        }
+    }
+    $controls.NavBtnOss.Add_Click({ & $setNavHighlight 15; & $refreshOss })
+    $controls.TxtOssSearch.Add_TextChanged({ & $refreshOss })
 
     # ===== PI AGENT PAGE: OpenRouter (API key) + Claude Code / Codex / Gemini CLI when logged in =====
     $piCfg = Get-PiAgentConfig

@@ -175,7 +175,7 @@ function Get-TechFlexCommandIcon {
         @('wsl|docker|hyper-v|virtual|vmware|virtualbox', '🐧', '#F43F5E'),
         @('display|monitor|resolution|audio|sound|volume mixer|brightness', '🎧', '#D946EF'),
         @('explorer|desktop|taskbar|start menu|wallpaper|theme|tweak', '🎨', '#EAB308'),
-        @('file|folder|copy|move|del |dir |robocopy|xcopy|findstr|type |attrib', '📁', '#22C55E'),
+        @('file|folder|copy|\bmove|del |dir |robocopy|xcopy|findstr|type |attrib', '📁', '#22C55E'),
         @('ipconfig|netsh|arp|route|netstat|adapter|ipv4|ipv6|gateway|dhcp|winsock|tcp|udp|port', '🌐', '#3B82F6'),
         @('systeminfo|hostname|computer|hardware|motherboard|ciminstance|wmic|msinfo', '💻', '#06B6D4'),
         @('settings|control panel|\.cpl$|ms-settings', '🎛️', '#0EA5E9'),

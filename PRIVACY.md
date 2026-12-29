@@ -24,6 +24,9 @@ dor2500 לא מפעיל שרת שאוסף מידע דרך הפרויקט, ולא
 - **Microsoft**: הורדת קבצים ועדכונים רשמיים.
 - **Cloudflare**: בדיקת מהירות או חיבור; רואה את כתובת ה-IP שלך.
 - **GitHub**: הורדות, התקנה, בדיקת עדכונים; GitHub רואה את כתובת ה-IP שלך.
+- **winstall.app ו-winget**: רשימת התוכנות, פרטים והתקנה. winstall.app מקבל את מילות החיפוש.
+- **Google**: סמלים של חלק מהתוכנות בקטלוג.
+- **אתרי התוכנות ו-YouTube**: נפתחים בדפדפן רק כשלוחצים על כפתור מדריך, סרטונים או אתר.
 
 ### הרשאות
 
@@ -59,6 +62,9 @@ The project may contact these services, depending on the features you use. Their
 - **Microsoft**: downloading official files and updates.
 - **Cloudflare**: speed or connection test; sees your IP address.
 - **GitHub**: downloads, installation, update checks; GitHub sees your IP address.
+- **winstall.app and winget**: the app list, details and installs. winstall.app receives your search words.
+- **Google**: icons of some apps in the catalog.
+- **Program websites and YouTube**: opened in your browser only when you click a guide, videos or website button.
 
 ### Permissions
 

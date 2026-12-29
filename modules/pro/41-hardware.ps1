@@ -92,6 +92,16 @@ Add-TfxPro -Id 'hw-oem-scan' -Cat $T -Mode change -Refs '198,29' -En 'Run the OE
     $hp = "${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe"; if (Test-Path $hp) { Invoke-TfxNative $hp "/Operation:Analyze /Action:Install /Selection:All /Silent /Noninteractive /ReportFolder:`"$(Get-TfxReportDir)\HPIA`"" 3600; return }
     'No OEM tool installed. See hw-oem-tools.'
 }
+Add-TfxPro -Id 'hw-driver-scan' -Cat $T -Refs '198,379' -En 'Scan motherboard, installed drivers and available Windows Update drivers' -He 'סריקת לוח אם, דרייברים מותקנים ועדכוני דרייברים זמינים' -Run {
+    if (-not (Get-Command Invoke-DriverHardwareScan -ErrorAction SilentlyContinue)) { . (Join-Path (Split-Path -Parent $PSScriptRoot) 'drivers.ps1') }
+    $scan = Invoke-DriverHardwareScan
+    $scan.Rows
+}
+Add-TfxPro -Id 'hw-driver-autoinstall' -Cat $T -Mode change -Refs '198,379' -En 'Auto-detect motherboard & missing drivers, download and install automatically' -He 'זיהוי לוח אם ודרייברים חסרים והורדה והתקנה אוטומטית' -Plan "1. Scan motherboard, BIOS and installed PnP drivers`r`n2. Create a System Restore Point (DEVICE_DRIVER_INSTALL)`r`n3. Download & install matched WHQL drivers from Microsoft Update (Type='Driver')`r`n4. Run/install OEM silent updater if Dell/Lenovo/HP`r`n5. Re-scan PnP devices and report reboot status" -Run {
+    if (-not (Get-Command Invoke-AutoInstallDrivers -ErrorAction SilentlyContinue)) { . (Join-Path (Split-Path -Parent $PSScriptRoot) 'drivers.ps1') }
+    $res = Invoke-AutoInstallDrivers -CreateRestorePoint:$true -UseWindowsUpdate:$true -UseOemTool:$true -InstallOemToolIfMissing:$true -LogCallback { param($m, $l) "[$l] $m" }
+    $res.PostScan.Rows
+}
 Add-TfxPro -Id 'hw-oem-bios-settings' -Cat $T -Refs '323,292' -En 'Read BIOS settings via OEM WMI (Dell / Lenovo / HP)' -He 'קריאת הגדרות BIOS דרך WMI של היצרן' -Run {
     $l = Get-CimInstance -Namespace root\wmi -ClassName Lenovo_BiosSetting -ErrorAction SilentlyContinue; if ($l) { $l | Where-Object CurrentSetting | Select-Object -ExpandProperty CurrentSetting | Select-Object -First 120; return }
     $h = Get-CimInstance -Namespace root\HP\InstrumentedBIOS -ClassName HP_BIOSEnumeration -ErrorAction SilentlyContinue; if ($h) { $h | Select-Object Name, CurrentValue | Select-Object -First 120; return }
