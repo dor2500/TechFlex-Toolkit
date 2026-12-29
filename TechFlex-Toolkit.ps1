@@ -221,7 +221,7 @@ $script:MainWindowXaml = @'
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         x:Name="MainWin"
         Title="TechFlex Toolkit"
-        Width="1300" Height="860"
+        Width="1180" Height="740"
         MinWidth="760" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgSidebar}"
@@ -2170,8 +2170,8 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, Motherboard &amp; Hardware" FontSize="23" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="TxtDrvSubheader" Text="Scan motherboard &amp; installed drivers, auto-download and install missing/outdated drivers, or back up &amp; restore drivers." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, Motherboard &amp; Hardware" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="TxtDrvSubheader" Text="Scan motherboard &amp; installed drivers, auto-download and install missing/outdated drivers, or back up &amp; restore drivers." FontSize="13" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                         <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,10">
                             <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
@@ -2210,10 +2210,10 @@ $script:MainWindowXaml = @'
                         </WrapPanel>
                         <Border Grid.Row="3" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,10">
                             <WrapPanel Orientation="Horizontal">
-                                <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                                <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                                <CheckBox x:Name="ChkDrvVendorApps" Content="Install manufacturer software (Intel/NVIDIA/ASUS/MSI/HP/Samsung)" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                                <CheckBox x:Name="ChkDrvSdioFallback" Content="Scan &amp; install full motherboard/chipset drivers online via SDIO" IsChecked="True" FontSize="12" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvVendorApps" Content="Install vendor apps (Intel/NVIDIA/OEM/Samsung)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvSdioFallback" Content="Online motherboard/chipset drivers via SDIO" IsChecked="True" FontSize="12" Margin="0,2,0,2" VerticalAlignment="Center"/>
                             </WrapPanel>
                         </Border>
                         <DataGrid x:Name="GridDriversHw" Grid.Row="4" AutoGenerateColumns="True" IsReadOnly="True"

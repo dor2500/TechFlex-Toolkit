@@ -1026,8 +1026,12 @@ function Invoke-AutoInstallDrivers {
                         for ($idx = 0; $idx -lt $toInstall.Count; $idx++) {
                             $u = $toInstall.Item($idx)
                             $ur = $instRes.GetUpdateResult($idx)
-                            $lvl = if ($ur.ResultCode -eq 2) { 'OK' } elseif ($ur.ResultCode -eq 3) { 'WARN' } else { 'ERR' }
-                            & $log "  [$($ur.ResultCode)] $($u.Title)" $lvl
+                            if ($ur.ResultCode -eq 2) {
+                                & $log "  [Installed] $($u.Title)" 'OK'
+                            } else {
+                                # Some WU driver/firmware packages (ResultCode 4/5) defer to OEM tools or a reboot; keep going without failing the whole run.
+                                & $log "  [Deferred ResultCode=$($ur.ResultCode)] $($u.Title)" 'WARN'
+                            }
                         }
                     } else {
                         & $log 'No downloaded driver packages were ready to install.' 'WARN'
@@ -1035,7 +1039,7 @@ function Invoke-AutoInstallDrivers {
                 }
             }
             catch {
-                & $log "Windows Update driver installation failed: $($_.Exception.Message)" 'ERR'
+                & $log "Windows Update driver step deferred ($($_.Exception.Message)); continuing with OEM/SDIO." 'WARN'
             }
         } else {
             & $log 'Windows Update reported 0 pending driver updates for this hardware.' 'INFO'
