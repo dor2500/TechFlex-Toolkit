@@ -359,6 +359,181 @@ function Get-SdioExecutablePath {
     return $null
 }
 
+function Test-IsLaptopChassis {
+    try {
+        $enc = Get-CimInstance -ClassName Win32_SystemEnclosure -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($enc -and $enc.ChassisTypes) {
+            foreach ($t in @($enc.ChassisTypes)) {
+                if ([int]$t -in @(8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32)) { return $true }
+            }
+        }
+    }
+    catch { }
+    return $false
+}
+
+function Test-VendorAppInstalled {
+    param(
+        [string]$MatchPattern,
+        [string[]]$Paths = @()
+    )
+    foreach ($p in @($Paths)) {
+        if ($p -and (Test-Path -LiteralPath $p)) { return $true }
+    }
+    if ($MatchPattern) {
+        try {
+            $regPaths = @(
+                'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+            )
+            foreach ($rp in $regPaths) {
+                $hit = Get-ItemProperty -Path $rp -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match $MatchPattern } | Select-Object -First 1
+                if ($hit) { return $true }
+            }
+        }
+        catch { }
+        try {
+            $appx = Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $MatchPattern -or $_.PackageFamilyName -match $MatchPattern } | Select-Object -First 1
+            if ($appx) { return $true }
+        }
+        catch { }
+    }
+    return $false
+}
+
+function Get-RecommendedVendorSoftware {
+    param(
+        [string]$OemVendor,
+        [string]$CpuVendor,
+        [string]$GpuDisplay,
+        [string]$NetDisplay,
+        [string]$DiskDisplay = '',
+        [bool]$IsLaptop = $false,
+        [switch]$SkipInstalledCheck
+    )
+    $list = [System.Collections.Generic.List[psobject]]::new()
+    $addedIds = [System.Collections.Generic.HashSet[string]]::new()
+
+    $addApp = {
+        param([string]$Vendor, [string]$Name, [string]$Method, [string]$Id, [string]$Source, [string]$Url, [string]$Reason, [string]$MatchPattern, [string[]]$Paths)
+        $key = "$Name|$Id"
+        if (-not $addedIds.Add($key)) { return }
+        $installed = if ($SkipInstalledCheck) { $false } else { Test-VendorAppInstalled -MatchPattern $MatchPattern -Paths $Paths }
+        $list.Add([PSCustomObject]@{
+            Vendor    = $Vendor
+            Name      = $Name
+            Method    = $Method   # 'winget' | 'web'
+            Id        = $Id
+            Source    = $Source   # 'winget' | 'msstore' | 'web'
+            Url       = $Url
+            Reason    = $Reason
+            Installed = $installed
+        })
+    }
+
+    switch ($OemVendor) {
+        'Dell' {
+            & $addApp 'Dell' 'Dell Command | Update' 'winget' 'Dell.CommandUpdate.Universal' 'winget' 'https://www.dell.com/support/home/' 'Official Dell driver & BIOS updater' 'Dell Command.*Update' @("${env:ProgramFiles}\Dell\CommandUpdate\dcu-cli.exe", "${env:ProgramFiles(x86)}\Dell\CommandUpdate\dcu-cli.exe")
+        }
+        'Lenovo' {
+            & $addApp 'Lenovo' 'Lenovo System Update' 'winget' 'Lenovo.SystemUpdate' 'winget' 'https://pcsupport.lenovo.com/' 'Official Lenovo driver & BIOS updater' 'Lenovo System Update' @("${env:ProgramFiles(x86)}\Lenovo\System Update\tvsu.exe")
+            & $addApp 'Lenovo' 'Lenovo Vantage' 'winget' '9WZDNCRFJ4MV' 'msstore' 'https://pcsupport.lenovo.com/' 'Lenovo companion & firmware app' 'LenovoVantage|Lenovo Vantage' @()
+        }
+        'HP' {
+            & $addApp 'HP' 'HP Support Assistant' 'winget' 'HP.SupportAssistant' 'winget' 'https://support.hp.com/us-en/drivers' 'Official HP driver & diagnostics suite' 'HP Support Assistant' @("${env:ProgramFiles(x86)}\Hewlett-Packard\HP Support Framework\HPSF.exe")
+            & $addApp 'HP' 'HP Image Assistant' 'winget' 'HP.ImageAssistant' 'winget' 'https://ftp.ext.hp.com/pub/caps-softpaq/cmit/HPIA.html' 'HP automated driver/BIOS CLI' 'HP Image Assistant' @("${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe")
+        }
+        'ASUS' {
+            if ($IsLaptop) {
+                & $addApp 'ASUS' 'MyASUS' 'winget' '9N7R5S6B0ZZH' 'msstore' 'https://www.asus.com/support/' 'Official ASUS laptop driver & BIOS companion' 'MyASUS|ASUS.*SystemControlInterface' @()
+            } else {
+                & $addApp 'ASUS' 'ASUS Armoury Crate' 'winget' 'Asus.ArmouryCrate' 'winget' 'https://www.asus.com/support/' 'Official ASUS motherboard drivers & utility' 'Armoury Crate' @("${env:ProgramFiles}\ASUS\ARMOURY CRATE\ArmouryCrate.exe")
+            }
+        }
+        'MSI' {
+            & $addApp 'MSI' 'MSI Center' 'winget' 'MSI.MSICenter' 'winget' 'https://www.msi.com/support' 'Official MSI motherboard & driver center' 'MSI Center' @("${env:ProgramFiles(x86)}\MSI\MSI Center\MSI Center.exe", "${env:ProgramFiles}\MSI\MSI Center\MSI Center.exe")
+        }
+        'Acer' {
+            & $addApp 'Acer' 'Acer Care Center S' 'winget' '9P8BB54NQNQ4' 'msstore' 'https://www.acer.com/us-en/support' 'Official Acer driver & system companion' 'AcerCareCenter|Acer Care Center' @()
+        }
+        'Gigabyte' {
+            & $addApp 'Gigabyte' 'GIGABYTE Control Center (GCC)' 'web' '' 'web' 'https://www.gigabyte.com/Consumer/Software/GIGABYTE-Control-Center' 'Official Gigabyte motherboard driver & BIOS suite (web download)' 'GIGABYTE Control Center' @("${env:ProgramFiles}\GIGABYTE\Control Center\GCC.exe", "${env:ProgramFiles(x86)}\GIGABYTE\Control Center\GCC.exe")
+        }
+    }
+
+    if ($CpuVendor -eq 'Intel' -or $GpuDisplay -match 'Intel' -or $NetDisplay -match 'Intel') {
+        & $addApp 'Intel' 'Intel Driver & Support Assistant' 'winget' 'Intel.IntelDriverAndSupportAssistant' 'winget' 'https://www.intel.com/content/www/us/en/support/detect.html' 'Official Intel chipset, Wi-Fi, Bluetooth & iGPU updater' 'Intel.*Driver.*Support Assistant' @("${env:ProgramFiles(x86)}\Intel\Driver and Support Assistant\DSAService.exe", "${env:ProgramFiles}\Intel\Driver and Support Assistant\DSAService.exe")
+    }
+    if ($GpuDisplay -match 'NVIDIA|GeForce|RTX|GTX|Quadro') {
+        & $addApp 'NVIDIA' 'NVIDIA App' 'winget' 'XP8CLZL93F5Z4P' 'msstore' 'https://www.nvidia.com/en-us/software/nvidia-app/' 'Official NVIDIA GPU driver & control app' 'NVIDIA App|NVIDIA GeForce Experience|NVIDIACorp\.NVIDIAControlPanel' @("${env:ProgramFiles}\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe")
+    }
+    if ($CpuVendor -eq 'AMD' -or $GpuDisplay -match 'AMD|Radeon') {
+        & $addApp 'AMD' 'AMD Software: Adrenalin / Auto-Detect' 'web' '' 'web' 'https://www.amd.com/en/support/download/drivers.html' 'Official AMD Radeon GPU & Ryzen chipset auto-detector (web download)' 'AMD Software|Radeon Software|AMD Chipset Software' @("${env:ProgramFiles}\AMD\CNext\CNext\RadeonSoftware.exe")
+    }
+    if ($DiskDisplay -match 'Samsung') {
+        & $addApp 'Samsung' 'Samsung Magician' 'winget' 'XPDDT99J9GKB5C' 'msstore' 'https://semiconductor.samsung.com/consumer-storage/magician/' 'Official Samsung NVMe/SSD firmware & health tool' 'Samsung Magician|SamsungElectronics\.SamsungMagician' @("${env:ProgramFiles(x86)}\Samsung\Samsung Magician\SamsungMagician.exe")
+    }
+
+    return @($list)
+}
+
+function Install-RecommendedVendorSoftware {
+    param(
+        [psobject[]]$VendorSoftware = @(),
+        [bool]$OpenWebInstallers = $false,
+        [switch]$ForceOffline,
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    if (-not $VendorSoftware -or $VendorSoftware.Count -eq 0) { return @() }
+
+    $hasWinget = [bool](Get-Command winget.exe -ErrorAction SilentlyContinue)
+    $results = [System.Collections.Generic.List[psobject]]::new()
+
+    foreach ($app in $VendorSoftware) {
+        if ($app.Installed) {
+            & $log "Vendor app already installed: $($app.Name) ($($app.Vendor))" 'OK'
+            $results.Add([PSCustomObject]@{ Name = $app.Name; Status = 'AlreadyInstalled' })
+            continue
+        }
+        if ($ForceOffline) {
+            & $log "Offline mode: skipping vendor app install for $($app.Name)." 'WARN'
+            $results.Add([PSCustomObject]@{ Name = $app.Name; Status = 'SkippedOffline' })
+            continue
+        }
+        if ($app.Method -eq 'winget' -and $app.Id) {
+            if (-not $hasWinget) {
+                & $log "winget not available to install $($app.Name) ($($app.Id)). Official page: $($app.Url)" 'WARN'
+                $results.Add([PSCustomObject]@{ Name = $app.Name; Status = 'NoWinget' })
+                continue
+            }
+            & $log "Installing manufacturer software: $($app.Name) [$($app.Id) / $($app.Source)]..." 'INFO'
+            try {
+                & winget.exe install --id $app.Id -e --source $app.Source --silent --accept-package-agreements --accept-source-agreements 2>&1 | ForEach-Object {
+                    $t = "$_".Trim()
+                    if ($t -and $t -notmatch '^[\-\|\\/\s]+$') { & $log "  $t" 'INFO' }
+                }
+                $ok = ($LASTEXITCODE -in @(0, -1978335189)) # 0 or already installed
+                & $log $(if ($ok) { "$($app.Name) installed." } else { "$($app.Name) winget exited with code $LASTEXITCODE." }) $(if ($ok) { 'OK' } else { 'WARN' })
+                $results.Add([PSCustomObject]@{ Name = $app.Name; Status = $(if ($ok) { 'Installed' } else { "ExitCode:$LASTEXITCODE" }) })
+            }
+            catch {
+                & $log "Failed to install $($app.Name): $($_.Exception.Message)" 'WARN'
+                $results.Add([PSCustomObject]@{ Name = $app.Name; Status = 'Failed' })
+            }
+        }
+        elseif ($app.Method -eq 'web' -and $app.Url) {
+            & $log "Manufacturer software available via official installer ($($app.Name)): $($app.Url)" 'INFO'
+            if ($OpenWebInstallers) {
+                try { Start-Process $app.Url } catch { }
+            }
+            $results.Add([PSCustomObject]@{ Name = $app.Name; Status = 'WebLink' })
+        }
+    }
+    return @($results)
+}
+
 function Get-MotherboardAndSystemProfile {
     $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue
     $board = Get-CimInstance -ClassName Win32_BaseBoard -ErrorAction SilentlyContinue
@@ -404,9 +579,15 @@ function Get-MotherboardAndSystemProfile {
 
     $oemTool = Get-InstalledOemUpdateTool -OemVendor $oemVendor
     $supportUrl = Get-MotherboardSupportUrl -Vendor $oemVendor -BoardProduct $boardProd -SystemModel $sysModel -SerialNumber $bios.SerialNumber
+    $isLaptop = Test-IsLaptopChassis
+    $diskNames = @()
+    try { $diskNames = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FriendlyName) } catch { }
+    $diskDisplay = $diskNames -join '; '
+    $vendorApps = @(Get-RecommendedVendorSoftware -OemVendor $oemVendor -CpuVendor $cpuVendor -GpuDisplay $gpuDisplay -NetDisplay $netDisplay -DiskDisplay $diskDisplay -IsLaptop $isLaptop)
 
     return [PSCustomObject]@{
         OemVendor          = $oemVendor
+        IsLaptop           = $isLaptop
         SystemManufacturer = "$($cs.Manufacturer)".Trim()
         SystemModel        = $sysModel
         SystemFamily       = "$($cs.SystemFamily)".Trim()
@@ -424,7 +605,9 @@ function Get-MotherboardAndSystemProfile {
         ChipsetDevices     = $chipsetHits
         GpuDisplay         = $gpuDisplay
         NetDisplay         = $netDisplay
+        DiskDisplay        = $diskDisplay
         OemTool            = $oemTool
+        VendorSoftware     = $vendorApps
         SupportUrl         = $supportUrl
     }
 }
@@ -685,6 +868,15 @@ function Invoke-DriverHardwareScan {
             AvailableUpdate = "NVIDIA Official WHQL $($nvidiaOnline.LatestVersion) ($($nvidiaOnline.ReleaseDate))"
         })
     }
+    foreach ($va in @($profile.VendorSoftware)) {
+        $rows.Add([PSCustomObject]@{
+            Status          = if ($va.Installed) { 'VENDOR-OK' } else { 'VENDOR-APP' }
+            Category        = "Vendor ($($va.Vendor))"
+            Device          = $va.Name
+            CurrentDriver   = if ($va.Installed) { 'Installed' } else { 'Not installed' }
+            AvailableUpdate = if ($va.Installed) { $va.Reason } elseif ($va.Method -eq 'winget') { "Auto-install via $($va.Source): $($va.Id) ($($va.Reason))" } else { "Official web installer: $($va.Url)" }
+        })
+    }
     foreach ($d in $audit) {
         $rows.Add([PSCustomObject]@{
             Status          = $d.Status.ToUpperInvariant()
@@ -732,6 +924,8 @@ function Invoke-AutoInstallDrivers {
         [bool]$UseWindowsUpdate = $true,
         [bool]$UseOemTool = $true,
         [bool]$InstallOemToolIfMissing = $true,
+        [bool]$InstallVendorSoftware = $true,
+        [bool]$OpenVendorPages = $false,
         [bool]$UseSdioFallback = $true,
         [switch]$ForceOffline,
         [string]$AppRoot = '',
@@ -739,7 +933,7 @@ function Invoke-AutoInstallDrivers {
         [scriptblock]$LogCallback
     )
     $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
-    $totalSteps = 6
+    $totalSteps = 7
     $rebootRequired = $false
     $installedCount = 0
 
@@ -913,9 +1107,17 @@ function Invoke-AutoInstallDrivers {
         }
     }
 
-    # Step 6: Post-install re-scan
+    # Step 6: Install matching manufacturer / vendor software (Intel DSA, NVIDIA App, ASUS/MSI/Dell/Lenovo/HP/Samsung, etc.)
     if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
-        Write-TaskStage -Step 6 -Total $totalSteps -En 'Re-scanning devices and verifying drivers' -He 'סורק מחדש ומוודא את מצב הדרייברים'
+        Write-TaskStage -Step 6 -Total $totalSteps -En 'Installing matching manufacturer software' -He 'מתקין תוכנות יצרן מתאימות (Intel/NVIDIA/OEM)'
+    }
+    if ($InstallVendorSoftware -and $profile.VendorSoftware) {
+        Install-RecommendedVendorSoftware -VendorSoftware $profile.VendorSoftware -OpenWebInstallers:$OpenVendorPages -ForceOffline:$ForceOffline -LogCallback $LogCallback | Out-Null
+    }
+
+    # Step 7: Post-install re-scan
+    if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
+        Write-TaskStage -Step 7 -Total $totalSteps -En 'Re-scanning devices and verifying drivers' -He 'סורק מחדש ומוודא את מצב הדרייברים'
     }
     try { & pnputil.exe /scan-devices 2>&1 | Out-Null } catch { }
     $postScan = Invoke-DriverHardwareScan -ForceOffline:$ForceOffline -AppRoot $AppRoot -SkipOnlineCatalog:$true -LogCallback $LogCallback

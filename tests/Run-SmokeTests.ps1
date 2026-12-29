@@ -360,9 +360,14 @@ $drvGen = Get-DriverHealthClassification -DeviceName 'Microsoft Basic Display Ad
 $drvOld = Get-DriverHealthClassification -DeviceName 'NVIDIA GeForce GTX 1060' -DeviceClass 'Display' -DriverProviderName 'NVIDIA' -DriverVersion '27.21.14.5671' -DriverDate ([datetime]'2020-09-01')
 $drvOk = Get-DriverHealthClassification -DeviceName 'Realtek Gaming GbE' -DeviceClass 'Net' -DriverProviderName 'Realtek' -DriverVersion '10.68.815.2023' -DriverDate (Get-Date).AddMonths(-6)
 Assert-True ($drvMiss.Status -eq 'Missing' -and $drvGen.Status -eq 'Generic' -and $drvOld.Status -eq 'Outdated' -and $drvOk.Status -eq 'OK') 'Drivers: health classification flags missing, generic, outdated and OK drivers'
-foreach ($fn in 'Get-MotherboardAndSystemProfile', 'Get-InstalledDriverAudit', 'Get-DriverUpdateCandidates', 'Invoke-DriverHardwareScan', 'Invoke-AutoInstallDrivers') {
+foreach ($fn in 'Get-MotherboardAndSystemProfile', 'Get-InstalledDriverAudit', 'Get-DriverUpdateCandidates', 'Get-RecommendedVendorSoftware', 'Install-RecommendedVendorSoftware', 'Invoke-DriverHardwareScan', 'Invoke-AutoInstallDrivers') {
     Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Drivers: function exists: $fn"
 }
+$vGig = @(Get-RecommendedVendorSoftware -OemVendor 'Gigabyte' -CpuVendor 'Intel' -GpuDisplay 'NVIDIA GeForce RTX 4070' -NetDisplay 'Realtek Gaming 2.5GbE' -DiskDisplay 'Samsung SSD 990 PRO' -SkipInstalledCheck)
+Assert-True (($vGig.Name -contains 'GIGABYTE Control Center (GCC)') -and ($vGig.Id -contains 'Intel.IntelDriverAndSupportAssistant') -and ($vGig.Id -contains 'XP8CLZL93F5Z4P') -and ($vGig.Id -contains 'XPDDT99J9GKB5C')) 'Drivers: Gigabyte + Intel + NVIDIA + Samsung maps matching vendor software'
+$vAsusLap = @(Get-RecommendedVendorSoftware -OemVendor 'ASUS' -CpuVendor 'AMD' -GpuDisplay 'AMD Radeon' -IsLaptop $true -SkipInstalledCheck)
+$vAsusDesk = @(Get-RecommendedVendorSoftware -OemVendor 'ASUS' -CpuVendor 'AMD' -GpuDisplay 'AMD Radeon' -IsLaptop $false -SkipInstalledCheck)
+Assert-True (($vAsusLap.Id -contains '9N7R5S6B0ZZH') -and ($vAsusDesk.Id -contains 'Asus.ArmouryCrate') -and ($vAsusDesk.Name -contains 'AMD Software: Adrenalin / Auto-Detect')) 'Drivers: ASUS laptop picks MyASUS while desktop picks Armoury Crate + AMD'
 Assert-True (@($proAll | Where-Object { $_.Id -in @('hw-driver-scan', 'hw-driver-autoinstall') }).Count -eq 2) 'Pro: hw-driver-scan and hw-driver-autoinstall registered'
 Assert-True (@($tbAll | Where-Object { $_.En -in @('Scan Motherboard & Drivers', 'Auto-Download & Install Drivers') }).Count -eq 2) 'Toolbox: driver scan and auto-install items wired'
 

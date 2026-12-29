@@ -2212,6 +2212,7 @@ $script:MainWindowXaml = @'
                             <WrapPanel Orientation="Horizontal">
                                 <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvVendorApps" Content="Install manufacturer software (Intel/NVIDIA/ASUS/MSI/HP/Samsung)" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvSdioFallback" Content="Scan &amp; install full motherboard/chipset drivers online via SDIO" IsChecked="True" FontSize="12" VerticalAlignment="Center"/>
                             </WrapPanel>
                         </Border>
@@ -3004,7 +3005,7 @@ function Start-TechFlexGui {
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
-        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvSdioFallback', 'GridDriversHw',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvVendorApps', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
         'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi',
@@ -3700,6 +3701,7 @@ function Start-TechFlexGui {
         $controls.BtnDrvDevMgr.Content = $s.DrvBtnDevMgr
         $controls.ChkDrvRestorePt.Content = $s.DrvChkRestorePt
         $controls.ChkDrvOemAuto.Content = $s.DrvChkOemAuto
+        $controls.ChkDrvVendorApps.Content = $s.DrvChkVendorApps
         $controls.ChkDrvSdioFallback.Content = $s.DrvChkSdioFallback
         if ($state.LastDriverScan) { & $renderDriverScan $state.LastDriverScan }
         else {
@@ -4730,10 +4732,11 @@ function Start-TechFlexGui {
         $s = $state.Strings
         if ([System.Windows.MessageBox]::Show($s.DrvAutoConfirm, $s.DrvHeader, 'YesNo', 'Question') -ne 'Yes') { return }
         $opts = @{
-            CreateRestorePoint = ($controls.ChkDrvRestorePt.IsChecked -eq $true)
-            UseOemTool         = ($controls.ChkDrvOemAuto.IsChecked -eq $true)
-            UseSdioFallback    = ($controls.ChkDrvSdioFallback.IsChecked -eq $true)
-            ExistingScan       = $state.LastDriverScan
+            CreateRestorePoint    = ($controls.ChkDrvRestorePt.IsChecked -eq $true)
+            UseOemTool            = ($controls.ChkDrvOemAuto.IsChecked -eq $true)
+            InstallVendorSoftware = ($controls.ChkDrvVendorApps.IsChecked -eq $true)
+            UseSdioFallback       = ($controls.ChkDrvSdioFallback.IsChecked -eq $true)
+            ExistingScan          = $state.LastDriverScan
         }
         & $startAsyncTask {
             $res = Invoke-AutoInstallDrivers -ScanReport $TaskParams.ExistingScan `
@@ -4741,6 +4744,8 @@ function Start-TechFlexGui {
                 -UseWindowsUpdate:$true `
                 -UseOemTool:$TaskParams.UseOemTool `
                 -InstallOemToolIfMissing:$TaskParams.UseOemTool `
+                -InstallVendorSoftware:$TaskParams.InstallVendorSoftware `
+                -OpenVendorPages:$TaskParams.InstallVendorSoftware `
                 -UseSdioFallback:$TaskParams.UseSdioFallback `
                 -ForceOffline:$SyncState.ForceOffline `
                 -AppRoot $AppRoot -OfflineAppsDir $OfflineAppsDir -LogCallback $logCb
