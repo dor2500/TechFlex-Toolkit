@@ -318,7 +318,7 @@ function Get-InstalledOemUpdateTool {
     $candidates = @(
         @{ Vendor = 'Dell'; Name = 'Dell Command Update'; WingetId = 'Dell.CommandUpdate.Universal'; Paths = @("${env:ProgramFiles}\Dell\CommandUpdate\dcu-cli.exe", "${env:ProgramFiles(x86)}\Dell\CommandUpdate\dcu-cli.exe") },
         @{ Vendor = 'Lenovo'; Name = 'Lenovo System Update'; WingetId = 'Lenovo.SystemUpdate'; Paths = @("${env:ProgramFiles(x86)}\Lenovo\System Update\tvsu.exe", "${env:ProgramFiles}\Lenovo\System Update\tvsu.exe") },
-        @{ Vendor = 'HP'; Name = 'HP Image Assistant'; WingetId = 'HP.ImageAssistant'; Paths = @("${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe", "${env:ProgramFiles}\HP\HPIA\HPImageAssistant.exe") }
+        @{ Vendor = 'HP'; Name = 'HP Image Assistant'; WingetId = 'HP.ImageAssistant'; Paths = @("${env:SystemDrive}\SWSetup\HPImageAssistant\HPImageAssistant.exe", "${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe", "${env:ProgramFiles}\HP\HPIA\HPImageAssistant.exe") }
     )
     foreach ($c in $candidates) {
         $found = @($c.Paths | Where-Object { $_ -and (Test-Path -LiteralPath $_) }) | Select-Object -First 1
@@ -333,6 +333,301 @@ function Get-InstalledOemUpdateTool {
         }
     }
     return $null
+}
+
+function ConvertFrom-WingetInstallerYaml {
+    param([Parameter(Mandatory)][string]$YamlText)
+    $unquote = {
+        param([string]$V)
+        $t = "$V".Trim()
+        if (($t.StartsWith('"') -and $t.EndsWith('"')) -or ($t.StartsWith("'") -and $t.EndsWith("'"))) {
+            return $t.Substring(1, $t.Length - 2)
+        }
+        return $t
+    }
+
+    $pkgId = ''
+    $pkgVer = ''
+    $topType = ''
+    $topNestedType = ''
+    $topSilent = ''
+    $topRelFile = ''
+    $section = ''
+    $subSection = ''
+    $installers = [System.Collections.Generic.List[hashtable]]::new()
+    $cur = $null
+
+    foreach ($rawLine in ($YamlText -split '\r?\n')) {
+        if ($rawLine -match '^\s*#' -or [string]::IsNullOrWhiteSpace($rawLine)) { continue }
+
+        if ($rawLine -match '^([A-Za-z0-9_]+):\s*(.*)$') {
+            $k = $Matches[1]; $v = & $unquote $Matches[2]
+            $section = $k; $subSection = ''
+            switch ($k) {
+                'PackageIdentifier'   { $pkgId = $v }
+                'PackageVersion'      { $pkgVer = $v }
+                'InstallerType'       { $topType = $v }
+                'NestedInstallerType' { $topNestedType = $v }
+            }
+            continue
+        }
+
+        if ($section -eq 'InstallerSwitches' -and $rawLine -match '^\s{2}Silent:\s*(.+)$') {
+            $topSilent = & $unquote $Matches[1]
+            continue
+        }
+        if ($section -eq 'NestedInstallerFiles' -and $rawLine -match '^\s*-\s*RelativeFilePath:\s*(.+)$') {
+            if (-not $topRelFile) { $topRelFile = & $unquote $Matches[1] }
+            continue
+        }
+
+        if ($section -eq 'Installers') {
+            if ($rawLine -match '^-\s*([A-Za-z0-9_]+):\s*(.*)$') {
+                if ($cur) { $installers.Add($cur) }
+                $cur = @{ Architecture = ''; InstallerUrl = ''; InstallerSha256 = ''; InstallerType = ''; NestedInstallerType = ''; Silent = ''; RelativeFilePath = '' }
+                $subSection = ''
+                $k = $Matches[1]; $v = & $unquote $Matches[2]
+                if ($cur.ContainsKey($k)) { $cur[$k] = $v }
+                continue
+            }
+            if ($cur) {
+                if ($rawLine -match '^\s{2}([A-Za-z0-9_]+):\s*(.*)$') {
+                    $k = $Matches[1]; $v = & $unquote $Matches[2]
+                    $subSection = $k
+                    if ($cur.ContainsKey($k)) { $cur[$k] = $v }
+                    continue
+                }
+                if ($subSection -eq 'InstallerSwitches' -and $rawLine -match '^\s{4}Silent:\s*(.+)$') {
+                    $cur['Silent'] = & $unquote $Matches[1]
+                }
+                elseif ($subSection -eq 'NestedInstallerFiles' -and $rawLine -match '^\s*-\s*RelativeFilePath:\s*(.+)$') {
+                    if (-not $cur['RelativeFilePath']) { $cur['RelativeFilePath'] = & $unquote $Matches[1] }
+                }
+            }
+        }
+    }
+    if ($cur) { $installers.Add($cur) }
+
+    $valid = @($installers | Where-Object { $_['InstallerUrl'] })
+    $prefOrder = if ([Environment]::Is64BitOperatingSystem) { @('x64', 'neutral', 'x86') } else { @('x86', 'neutral') }
+    $picked = $null
+    foreach ($arch in $prefOrder) {
+        $picked = $valid | Where-Object { $_['Architecture'] -eq $arch } | Select-Object -First 1
+        if ($picked) { break }
+    }
+    if (-not $picked) { $picked = $valid | Select-Object -First 1 }
+    if (-not $picked) { return $null }
+
+    return [PSCustomObject]@{
+        PackageIdentifier   = $pkgId
+        PackageVersion      = $pkgVer
+        Architecture        = $picked['Architecture']
+        InstallerUrl        = $picked['InstallerUrl']
+        InstallerSha256     = $picked['InstallerSha256']
+        InstallerType       = if ($picked['InstallerType']) { $picked['InstallerType'] } else { $topType }
+        NestedInstallerType = if ($picked['NestedInstallerType']) { $picked['NestedInstallerType'] } else { $topNestedType }
+        SilentSwitch        = if ($picked['Silent']) { $picked['Silent'] } else { $topSilent }
+        RelativeFilePath    = if ($picked['RelativeFilePath']) { $picked['RelativeFilePath'] } else { $topRelFile }
+    }
+}
+
+function Resolve-WingetManifestInstaller {
+    param([Parameter(Mandatory)][string]$PackageId)
+    if ($PackageId -notmatch '^[A-Za-z0-9][A-Za-z0-9\-\+_]*(\.[A-Za-z0-9][A-Za-z0-9\-\+_]*)+$') { return $null }
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $parts = $PackageId -split '\.'
+        $letter = $parts[0].Substring(0, 1).ToLowerInvariant()
+        $manifestPath = "$letter/$($parts -join '/')"
+        $headers = @{ 'User-Agent' = 'TechFlex-Toolkit' }
+        $dirs = Invoke-RestMethod -Uri "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/$manifestPath" -Headers $headers -TimeoutSec 12 -ErrorAction Stop
+        $verDir = ($dirs | Where-Object { $_.type -eq 'dir' } | Sort-Object {
+            try { [version](($_.name -replace '[^0-9.]', '') -replace '^\.|\.$', '') } catch { [version]'0.0' }
+        } -Descending | Select-Object -First 1).name
+        if (-not $verDir) { return $null }
+
+        $files = Invoke-RestMethod -Uri "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/$manifestPath/$verDir" -Headers $headers -TimeoutSec 12 -ErrorAction Stop
+        $instFile = $files | Where-Object { $_.name -like '*.installer.yaml' } | Select-Object -First 1
+        if (-not $instFile -or -not $instFile.download_url) { return $null }
+
+        $yaml = (Invoke-WebRequest -Uri $instFile.download_url -UseBasicParsing -TimeoutSec 12 -ErrorAction Stop).Content
+        return (ConvertFrom-WingetInstallerYaml -YamlText $yaml)
+    }
+    catch {
+        return $null
+    }
+}
+
+function Install-FromWingetManifest {
+    param(
+        [Parameter(Mandatory)][string]$PackageId,
+        [string]$PortableTargetDir = '',
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    & $log "Bypassing winget: resolving official manifest for $PackageId from microsoft/winget-pkgs..." 'INFO'
+    $m = Resolve-WingetManifestInstaller -PackageId $PackageId
+    if (-not $m -or -not $m.InstallerUrl) {
+        & $log "Could not resolve direct installer manifest for $PackageId." 'WARN'
+        return $false
+    }
+
+    $workDir = Join-Path $env:TEMP ("TechFlex-Pkg\" + ($PackageId -replace '[^A-Za-z0-9._-]', '_'))
+    if (-not (Test-Path -LiteralPath $workDir)) { New-Item -ItemType Directory -Path $workDir -Force | Out-Null }
+    $uriPath = ([System.Uri]$m.InstallerUrl).AbsolutePath
+    $fileName = [System.IO.Path]::GetFileName($uriPath)
+    if (-not $fileName) { $fileName = "$PackageId.bin" }
+    $dlFile = Join-Path $workDir $fileName
+
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        & $log "Downloading $($m.PackageIdentifier) v$($m.PackageVersion) from $($m.InstallerUrl)..." 'INFO'
+        $prevProg = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+        try { Invoke-WebRequest -Uri $m.InstallerUrl -OutFile $dlFile -UseBasicParsing -TimeoutSec 180 -ErrorAction Stop }
+        finally { $ProgressPreference = $prevProg }
+
+        if ($m.InstallerSha256) {
+            $actualHash = (Get-FileHash -LiteralPath $dlFile -Algorithm SHA256).Hash.ToUpperInvariant()
+            $expectedHash = $m.InstallerSha256.ToUpperInvariant()
+            if ($actualHash -ne $expectedHash) {
+                & $log "SHA-256 verification failed for $PackageId (expected $expectedHash, got $actualHash). Aborting install." 'WARN'
+                return $false
+            }
+            & $log "SHA-256 verified ($($expectedHash.Substring(0, 12))...)." 'OK'
+        }
+
+        $instType = "$($m.InstallerType)".ToLowerInvariant()
+        $exeToRun = $dlFile
+        $effectiveType = $instType
+
+        if ($instType -eq 'zip' -or $dlFile -match '\.zip$') {
+            $dest = if ($m.NestedInstallerType -eq 'portable' -and $PortableTargetDir) { $PortableTargetDir } else { Join-Path $workDir 'extracted' }
+            if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force -ErrorAction SilentlyContinue }
+            New-Item -ItemType Directory -Path $dest -Force | Out-Null
+            Expand-Archive -LiteralPath $dlFile -DestinationPath $dest -Force
+            if ($m.NestedInstallerType -eq 'portable') {
+                & $log "$PackageId portable archive extracted to $dest." 'OK'
+                return $true
+            }
+            $effectiveType = "$($m.NestedInstallerType)".ToLowerInvariant()
+            $exeToRun = if ($m.RelativeFilePath) {
+                $cand = Join-Path $dest ($m.RelativeFilePath -replace '/', '\')
+                if (Test-Path -LiteralPath $cand) { $cand } else { $null }
+            } else { $null }
+            if (-not $exeToRun) {
+                $exeToRun = (Get-ChildItem -LiteralPath $dest -Include *.exe, *.msi -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+            }
+            if (-not $exeToRun) {
+                & $log "No executable found inside extracted archive for $PackageId." 'WARN'
+                return $false
+            }
+        }
+
+        if ($effectiveType -eq 'msi' -or $exeToRun -match '\.msi$') {
+            $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList "/i `"$exeToRun`" /qn /norestart" -Wait -PassThru
+            $ok = ($p.ExitCode -in @(0, 1641, 3010))
+            & $log "$PackageId MSI install finished (ExitCode: $($p.ExitCode))." $(if ($ok) { 'OK' } else { 'WARN' })
+            return $ok
+        }
+
+        $sw = "$($m.SilentSwitch)".Trim()
+        if ($sw) {
+            $installLoc = Join-Path $env:SystemDrive ("SWSetup\" + ($PackageId -replace '[^A-Za-z0-9._-]', '_'))
+            $sw = $sw -replace '<INSTALLPATH>', $installLoc
+        } else {
+            $sw = switch ($effectiveType) {
+                'inno'     { '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' }
+                'nullsoft' { '/S' }
+                default    { '/silent' }
+            }
+        }
+        & $log "Running silent installer: $(Split-Path -Leaf $exeToRun) $sw" 'INFO'
+        $proc = Start-Process -FilePath $exeToRun -ArgumentList $sw -WorkingDirectory (Split-Path -Parent $exeToRun) -Wait -PassThru
+        $ok = ($proc.ExitCode -in @(0, 2, 6, 1168, 1641, 3010))
+        & $log "$PackageId install finished (ExitCode: $($proc.ExitCode))." $(if ($ok) { 'OK' } else { 'WARN' })
+        return $ok
+    }
+    catch {
+        & $log "Direct manifest install failed for ${PackageId}: $($_.Exception.Message)" 'WARN'
+        return $false
+    }
+}
+
+function Install-TechFlexPackageWithBypass {
+    param(
+        [Parameter(Mandatory)][string]$PackageId,
+        [string]$Source = 'winget',
+        [string]$DisplayName = '',
+        [string]$PortableTargetDir = '',
+        [string]$FallbackWebUrl = '',
+        [bool]$OpenWebFallback = $false,
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
+    $label = if ($DisplayName) { $DisplayName } else { $PackageId }
+    $hasWinget = [bool](Get-Command winget.exe -ErrorAction SilentlyContinue)
+
+    if ($hasWinget) {
+        & $log "Installing $label via winget ($PackageId / $Source)..." 'INFO'
+        try {
+            & winget.exe install --id $PackageId -e --source $Source --silent --accept-package-agreements --accept-source-agreements 2>&1 | ForEach-Object {
+                $t = "$_".Trim()
+                if ($t -and $t -notmatch '^[\-\|\\/\s]+$') { & $log "  $t" 'INFO' }
+            }
+            if ($LASTEXITCODE -in @(0, -1978335189)) {
+                & $log "$label installed." 'OK'
+                return $true
+            }
+            & $log "winget exited with code $LASTEXITCODE for $label; trying bypass..." 'WARN'
+        }
+        catch {
+            & $log "winget error for ${label}: $($_.Exception.Message); trying bypass..." 'WARN'
+        }
+    } else {
+        & $log "winget.exe is not available on this PC; bypassing winget for $label..." 'INFO'
+    }
+
+    if ($Source -eq 'winget') {
+        if ($PackageId -eq 'Dell.CommandUpdate.Universal') {
+            # Dell Command Update Universal requires .NET Desktop Runtime 8 when installed outside winget.
+            Install-FromWingetManifest -PackageId 'Microsoft.DotNet.DesktopRuntime.8' -LogCallback $LogCallback | Out-Null
+        }
+        if (Install-FromWingetManifest -PackageId $PackageId -PortableTargetDir $PortableTargetDir -LogCallback $LogCallback) {
+            return $true
+        }
+    }
+
+    # Special direct-vendor bypass for NVIDIA App when msstore is unavailable
+    if ($PackageId -eq 'XP8CLZL93F5Z4P') {
+        $nv = Get-NvidiaOnlineDriverInfo -GpuName 'NVIDIA' -InstalledVersion ''
+        if ($nv -and $nv.DownloadUrl) {
+            try {
+                $nvDir = Join-Path $env:TEMP 'TechFlex-Pkg\NVIDIA'
+                if (-not (Test-Path -LiteralPath $nvDir)) { New-Item -ItemType Directory -Path $nvDir -Force | Out-Null }
+                $nvExe = Join-Path $nvDir 'NVIDIA-Official-Setup.exe'
+                & $log "msstore unavailable; downloading official NVIDIA package ($($nv.LatestVersion)) directly..." 'INFO'
+                $prevProg = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+                try { Invoke-WebRequest -Uri $nv.DownloadUrl -OutFile $nvExe -UseBasicParsing -TimeoutSec 240 -ErrorAction Stop }
+                finally { $ProgressPreference = $prevProg }
+                $nvProc = Start-Process -FilePath $nvExe -ArgumentList '-s -noreboot' -Wait -PassThru
+                if ($nvProc.ExitCode -in @(0, 1, 3010)) {
+                    & $log "NVIDIA package installed (ExitCode: $($nvProc.ExitCode))." 'OK'
+                    return $true
+                }
+            }
+            catch {
+                & $log "Direct NVIDIA download failed: $($_.Exception.Message)" 'WARN'
+            }
+        }
+    }
+
+    if ($FallbackWebUrl) {
+        & $log "Manual/web installer link for ${label}: $FallbackWebUrl" 'INFO'
+        if ($OpenWebFallback) {
+            try { Start-Process $FallbackWebUrl } catch { }
+        }
+    }
+    return $false
 }
 
 function Get-SdioExecutablePath {
@@ -488,7 +783,6 @@ function Install-RecommendedVendorSoftware {
     $log = { param([string]$Msg, [string]$Lvl = 'INFO'); if ($LogCallback) { & $LogCallback $Msg $Lvl } }
     if (-not $VendorSoftware -or $VendorSoftware.Count -eq 0) { return @() }
 
-    $hasWinget = [bool](Get-Command winget.exe -ErrorAction SilentlyContinue)
     $results = [System.Collections.Generic.List[psobject]]::new()
 
     foreach ($app in $VendorSoftware) {
@@ -503,25 +797,8 @@ function Install-RecommendedVendorSoftware {
             continue
         }
         if ($app.Method -eq 'winget' -and $app.Id) {
-            if (-not $hasWinget) {
-                & $log "winget not available to install $($app.Name) ($($app.Id)). Official page: $($app.Url)" 'WARN'
-                $results.Add([PSCustomObject]@{ Name = $app.Name; Status = 'NoWinget' })
-                continue
-            }
-            & $log "Installing manufacturer software: $($app.Name) [$($app.Id) / $($app.Source)]..." 'INFO'
-            try {
-                & winget.exe install --id $app.Id -e --source $app.Source --silent --accept-package-agreements --accept-source-agreements 2>&1 | ForEach-Object {
-                    $t = "$_".Trim()
-                    if ($t -and $t -notmatch '^[\-\|\\/\s]+$') { & $log "  $t" 'INFO' }
-                }
-                $ok = ($LASTEXITCODE -in @(0, -1978335189)) # 0 or already installed
-                & $log $(if ($ok) { "$($app.Name) installed." } else { "$($app.Name) winget exited with code $LASTEXITCODE." }) $(if ($ok) { 'OK' } else { 'WARN' })
-                $results.Add([PSCustomObject]@{ Name = $app.Name; Status = $(if ($ok) { 'Installed' } else { "ExitCode:$LASTEXITCODE" }) })
-            }
-            catch {
-                & $log "Failed to install $($app.Name): $($_.Exception.Message)" 'WARN'
-                $results.Add([PSCustomObject]@{ Name = $app.Name; Status = 'Failed' })
-            }
+            $ok = Install-TechFlexPackageWithBypass -PackageId $app.Id -Source $app.Source -DisplayName $app.Name -FallbackWebUrl $app.Url -OpenWebFallback:$OpenWebInstallers -LogCallback $LogCallback
+            $results.Add([PSCustomObject]@{ Name = $app.Name; Status = $(if ($ok) { 'Installed' } else { 'Fallback' }) })
         }
         elseif ($app.Method -eq 'web' -and $app.Url) {
             & $log "Manufacturer software available via official installer ($($app.Name)): $($app.Url)" 'INFO'
@@ -1052,11 +1329,9 @@ function Invoke-AutoInstallDrivers {
     }
     if ($UseOemTool -and -not $ForceOffline -and $profile.OemTool) {
         $oemTool = $profile.OemTool
-        if (-not $oemTool.Installed -and $InstallOemToolIfMissing -and (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
-            & $log "Detected $($oemTool.Vendor) system. Installing $($oemTool.ToolName) via winget ($($oemTool.WingetId))..." 'INFO'
-            & winget.exe install --id $oemTool.WingetId -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | ForEach-Object {
-                $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' }
-            }
+        if (-not $oemTool.Installed -and $InstallOemToolIfMissing) {
+            & $log "Detected $($oemTool.Vendor) system. Installing $($oemTool.ToolName)..." 'INFO'
+            Install-TechFlexPackageWithBypass -PackageId $oemTool.WingetId -Source 'winget' -DisplayName $oemTool.ToolName -FallbackWebUrl $profile.SupportUrl -LogCallback $LogCallback | Out-Null
             $oemTool = Get-InstalledOemUpdateTool -OemVendor $profile.OemVendor
         }
         if ($oemTool -and $oemTool.Installed -and $oemTool.ExePath) {
@@ -1090,12 +1365,15 @@ function Invoke-AutoInstallDrivers {
     $isCustomBoard = -not $profile.OemTool
     if ($UseSdioFallback -and ($remainingIssues.Count -gt 0 -or $isCustomBoard -or $installedCount -eq 0)) {
         $sdioExe = Get-SdioExecutablePath -AppRoot $AppRoot
-        if (-not $sdioExe -and -not $ForceOffline -and (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
-            & $log 'Installing Snappy Driver Installer Origin (SDIO) via winget to scan & install motherboard/chipset/device drivers online...' 'INFO'
-            & winget.exe install --id GlennDelahoy.SnappyDriverInstallerOrigin -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | ForEach-Object {
-                $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' }
-            }
+        if (-not $sdioExe -and -not $ForceOffline) {
+            $sdioTarget = if ($OfflineAppsDir) { Join-Path $OfflineAppsDir 'SDIO' } elseif ($AppRoot) { Join-Path $AppRoot 'OfflineApps\SDIO' } else { Join-Path $env:TEMP 'TechFlex-Pkg\SDIO' }
+            & $log 'Installing Snappy Driver Installer Origin (SDIO) to scan & install motherboard/chipset/device drivers online...' 'INFO'
+            Install-TechFlexPackageWithBypass -PackageId 'GlennDelahoy.SnappyDriverInstallerOrigin' -Source 'winget' -DisplayName 'Snappy Driver Installer Origin (SDIO)' -PortableTargetDir $sdioTarget -LogCallback $LogCallback | Out-Null
             $sdioExe = Get-SdioExecutablePath -AppRoot $AppRoot
+            if (-not $sdioExe -and (Test-Path -LiteralPath $sdioTarget)) {
+                $sdioExe = (Get-ChildItem -LiteralPath $sdioTarget -Filter 'SDIO*64*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+                if (-not $sdioExe) { $sdioExe = (Get-ChildItem -LiteralPath $sdioTarget -Filter 'SDIO*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName }
+            }
         }
         if ($sdioExe) {
             & $log "Launching Snappy Driver Installer Origin ($sdioExe) to scan online indexes, download and install needed drivers..." 'INFO'
