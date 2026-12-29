@@ -697,6 +697,21 @@ function Test-VendorAppInstalled {
     return $false
 }
 
+function Test-IsSupportedSamsungRetailSsd {
+    param([string]$DiskDisplay = '')
+    if (-not $DiskDisplay) { return $false }
+    foreach ($disk in ($DiskDisplay -split '\s*;\s*')) {
+        $d = "$disk".Trim()
+        if ($d -notmatch 'Samsung') { continue }
+        # OEM / enterprise Samsung drives (PM9xx, SM9xx, MZVL/MZAL/MZ7L...) are not supported by Samsung Magician.
+        if ($d -match '\b(PM\d{3,4}|SM\d{3,4}|CM\d{3,4}|MZ[A-Z0-9]{3,})\b') { continue }
+        if ($d -match '\b(840|850|860|870|950|960|970|980|990|9100|EVO|PRO|QVO|T5|T7|T9)\b') {
+            return $true
+        }
+    }
+    return $false
+}
+
 function Get-RecommendedVendorSoftware {
     param(
         [string]$OemVendor,
@@ -704,9 +719,11 @@ function Get-RecommendedVendorSoftware {
         [string]$GpuDisplay,
         [string]$NetDisplay,
         [string]$DiskDisplay = '',
+        [string]$BoardProduct = '',
         [bool]$IsLaptop = $false,
         [switch]$SkipInstalledCheck
     )
+    if ($OemVendor -eq 'VirtualMachine') { return @() }
     $list = [System.Collections.Generic.List[psobject]]::new()
     $addedIds = [System.Collections.Generic.HashSet[string]]::new()
 
@@ -737,12 +754,12 @@ function Get-RecommendedVendorSoftware {
         }
         'HP' {
             & $addApp 'HP' 'HP Support Assistant' 'winget' 'HP.SupportAssistant' 'winget' 'https://support.hp.com/us-en/drivers' 'Official HP driver & diagnostics suite' 'HP Support Assistant' @("${env:ProgramFiles(x86)}\Hewlett-Packard\HP Support Framework\HPSF.exe")
-            & $addApp 'HP' 'HP Image Assistant' 'winget' 'HP.ImageAssistant' 'winget' 'https://ftp.ext.hp.com/pub/caps-softpaq/cmit/HPIA.html' 'HP automated driver/BIOS CLI' 'HP Image Assistant' @("${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe")
+            & $addApp 'HP' 'HP Image Assistant' 'winget' 'HP.ImageAssistant' 'winget' 'https://ftp.ext.hp.com/pub/caps-softpaq/cmit/HPIA.html' 'HP automated driver/BIOS CLI' 'HP Image Assistant' @("${env:SystemDrive}\SWSetup\HPImageAssistant\HPImageAssistant.exe", "${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe")
         }
         'ASUS' {
             if ($IsLaptop) {
                 & $addApp 'ASUS' 'MyASUS' 'winget' '9N7R5S6B0ZZH' 'msstore' 'https://www.asus.com/support/' 'Official ASUS laptop driver & BIOS companion' 'MyASUS|ASUS.*SystemControlInterface' @()
-            } else {
+            } elseif ($BoardProduct -notmatch '\b(WS|Server|KGPE|KCMA|Z10|P10S|P11C|P12R)\b') {
                 & $addApp 'ASUS' 'ASUS Armoury Crate' 'winget' 'Asus.ArmouryCrate' 'winget' 'https://www.asus.com/support/' 'Official ASUS motherboard drivers & utility' 'Armoury Crate' @("${env:ProgramFiles}\ASUS\ARMOURY CRATE\ArmouryCrate.exe")
             }
         }
@@ -757,16 +774,17 @@ function Get-RecommendedVendorSoftware {
         }
     }
 
-    if ($CpuVendor -eq 'Intel' -or $GpuDisplay -match 'Intel' -or $NetDisplay -match 'Intel') {
+    # On Dell/Lenovo/HP OEM systems, the OEM updater manages customized Intel drivers; offer Intel DSA on custom/other boards.
+    if ($OemVendor -notin @('Dell', 'Lenovo', 'HP') -and ($CpuVendor -eq 'Intel' -or $GpuDisplay -match 'Intel' -or $NetDisplay -match 'Intel')) {
         & $addApp 'Intel' 'Intel Driver & Support Assistant' 'winget' 'Intel.IntelDriverAndSupportAssistant' 'winget' 'https://www.intel.com/content/www/us/en/support/detect.html' 'Official Intel chipset, Wi-Fi, Bluetooth & iGPU updater' 'Intel.*Driver.*Support Assistant' @("${env:ProgramFiles(x86)}\Intel\Driver and Support Assistant\DSAService.exe", "${env:ProgramFiles}\Intel\Driver and Support Assistant\DSAService.exe")
     }
-    if ($GpuDisplay -match 'NVIDIA|GeForce|RTX|GTX|Quadro') {
+    if ($GpuDisplay -match 'NVIDIA' -and $GpuDisplay -match 'GeForce|RTX|GTX|Quadro|TITAN') {
         & $addApp 'NVIDIA' 'NVIDIA App' 'winget' 'XP8CLZL93F5Z4P' 'msstore' 'https://www.nvidia.com/en-us/software/nvidia-app/' 'Official NVIDIA GPU driver & control app' 'NVIDIA App|NVIDIA GeForce Experience|NVIDIACorp\.NVIDIAControlPanel' @("${env:ProgramFiles}\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe")
     }
-    if ($CpuVendor -eq 'AMD' -or $GpuDisplay -match 'AMD|Radeon') {
+    if ($GpuDisplay -match 'AMD|Radeon') {
         & $addApp 'AMD' 'AMD Software: Adrenalin / Auto-Detect' 'web' '' 'web' 'https://www.amd.com/en/support/download/drivers.html' 'Official AMD Radeon GPU & Ryzen chipset auto-detector (web download)' 'AMD Software|Radeon Software|AMD Chipset Software' @("${env:ProgramFiles}\AMD\CNext\CNext\RadeonSoftware.exe")
     }
-    if ($DiskDisplay -match 'Samsung') {
+    if (Test-IsSupportedSamsungRetailSsd -DiskDisplay $DiskDisplay) {
         & $addApp 'Samsung' 'Samsung Magician' 'winget' 'XPDDT99J9GKB5C' 'msstore' 'https://semiconductor.samsung.com/consumer-storage/magician/' 'Official Samsung NVMe/SSD firmware & health tool' 'Samsung Magician|SamsungElectronics\.SamsungMagician' @("${env:ProgramFiles(x86)}\Samsung\Samsung Magician\SamsungMagician.exe")
     }
 
@@ -860,7 +878,7 @@ function Get-MotherboardAndSystemProfile {
     $diskNames = @()
     try { $diskNames = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FriendlyName) } catch { }
     $diskDisplay = $diskNames -join '; '
-    $vendorApps = @(Get-RecommendedVendorSoftware -OemVendor $oemVendor -CpuVendor $cpuVendor -GpuDisplay $gpuDisplay -NetDisplay $netDisplay -DiskDisplay $diskDisplay -IsLaptop $isLaptop)
+    $vendorApps = @(Get-RecommendedVendorSoftware -OemVendor $oemVendor -CpuVendor $cpuVendor -GpuDisplay $gpuDisplay -NetDisplay $netDisplay -DiskDisplay $diskDisplay -BoardProduct $boardProd -IsLaptop $isLaptop)
 
     return [PSCustomObject]@{
         OemVendor          = $oemVendor

@@ -366,8 +366,12 @@ foreach ($fn in 'Get-MotherboardAndSystemProfile', 'Get-InstalledDriverAudit', '
 $vGig = @(Get-RecommendedVendorSoftware -OemVendor 'Gigabyte' -CpuVendor 'Intel' -GpuDisplay 'NVIDIA GeForce RTX 4070' -NetDisplay 'Realtek Gaming 2.5GbE' -DiskDisplay 'Samsung SSD 990 PRO' -SkipInstalledCheck)
 Assert-True (($vGig.Name -contains 'GIGABYTE Control Center (GCC)') -and ($vGig.Id -contains 'Intel.IntelDriverAndSupportAssistant') -and ($vGig.Id -contains 'XP8CLZL93F5Z4P') -and ($vGig.Id -contains 'XPDDT99J9GKB5C')) 'Drivers: Gigabyte + Intel + NVIDIA + Samsung maps matching vendor software'
 $vAsusLap = @(Get-RecommendedVendorSoftware -OemVendor 'ASUS' -CpuVendor 'AMD' -GpuDisplay 'AMD Radeon' -IsLaptop $true -SkipInstalledCheck)
-$vAsusDesk = @(Get-RecommendedVendorSoftware -OemVendor 'ASUS' -CpuVendor 'AMD' -GpuDisplay 'AMD Radeon' -IsLaptop $false -SkipInstalledCheck)
+$vAsusDesk = @(Get-RecommendedVendorSoftware -OemVendor 'ASUS' -CpuVendor 'AMD' -GpuDisplay 'AMD Radeon' -BoardProduct 'ROG STRIX B650E-F' -IsLaptop $false -SkipInstalledCheck)
+$vDellOem = @(Get-RecommendedVendorSoftware -OemVendor 'Dell' -CpuVendor 'Intel' -GpuDisplay 'Intel(R) UHD Graphics' -DiskDisplay 'NVMe SAMSUNG MZVLQ512HBLU-00BD1' -IsLaptop $true -SkipInstalledCheck)
+$vVm = @(Get-RecommendedVendorSoftware -OemVendor 'VirtualMachine' -CpuVendor 'Intel' -GpuDisplay 'Microsoft Basic Display Adapter' -DiskDisplay 'Samsung SSD 980 PRO' -SkipInstalledCheck)
 Assert-True (($vAsusLap.Id -contains '9N7R5S6B0ZZH') -and ($vAsusDesk.Id -contains 'Asus.ArmouryCrate') -and ($vAsusDesk.Name -contains 'AMD Software: Adrenalin / Auto-Detect')) 'Drivers: ASUS laptop picks MyASUS while desktop picks Armoury Crate + AMD'
+Assert-True ((Test-IsSupportedSamsungRetailSsd 'Samsung SSD 990 PRO 2TB') -and -not (Test-IsSupportedSamsungRetailSsd 'NVMe SAMSUNG MZVLQ512HBLU-00BD1') -and -not (Test-IsSupportedSamsungRetailSsd 'SAMSUNG PM9A1 NVMe 512GB')) 'Drivers: Samsung Magician only matches retail SSDs (skips OEM MZ/PM drives)'
+Assert-True (($vDellOem.Id -contains 'Dell.CommandUpdate.Universal') -and ($vDellOem.Id -notcontains 'XPDDT99J9GKB5C') -and ($vDellOem.Id -notcontains 'Intel.IntelDriverAndSupportAssistant') -and $vVm.Count -eq 0) 'Drivers: Dell skips OEM Samsung SSD & Intel DSA bloat; VMs skip vendor apps'
 $sdioYaml = @"
 PackageIdentifier: GlennDelahoy.SnappyDriverInstallerOrigin
 PackageVersion: 2.0.10.898
