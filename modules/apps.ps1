@@ -10,6 +10,10 @@ $script:TfxAppIcons = @{
     'Adobe.Acrobat.Reader.64-bit' = 'https://www.google.com/s2/favicons?domain=adobe.com&sz=64'
     'ajeetdsouza.zoxide' = 'tfx:cli.png'
     'Alacritty.Alacritty' = 'https://www.google.com/s2/favicons?domain=alacritty.org&sz=64'
+    'DMDE.DataRecovery.GUI' = 'https://api.winstall.app/icons/DMDE.DataRecovery.GUI.png'
+    '9N26S50LN705' = 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=64'
+    'CleverFiles.DiskDrill' = 'https://api.winstall.app/icons/CleverFiles.DiskDrill.png'
+    'Piriform.Recuva' = 'https://api.winstall.app/icons/Piriform.Recuva.png'
     'AltSnap.AltSnap' = 'https://raw.githubusercontent.com/RamonUnch/AltSnap/main/media/AltSnap-128.png'
     'angryziber.AngryIPScanner' = 'https://api.winstall.app/icons/angryziber.AngryIPScanner.png'
     'AntibodySoftware.WizTree' = 'https://api.winstall.app/icons/AntibodySoftware.WizTree.png'
@@ -77,12 +81,12 @@ $script:TfxAppIcons = @{
     'HandBrake.HandBrake' = 'https://api.winstall.app/icons/HandBrake.HandBrake.png'
     'HeidiSQL.HeidiSQL' = 'https://api.winstall.app/icons/HeidiSQL.HeidiSQL.png'
     'Helix.Helix' = 'https://api.winstall.app/icons/Helix.Helix.png'
-    'hellzerg.optimizer' = 'https://raw.githubusercontent.com/hellzerg/optimizer/master/Optimizer/Resources/Assets/logo.png'
+    'Universal-Debloater-Alliance.uad-ng' = 'https://github.com/Universal-Debloater-Alliance.png?size=64'
     'Henry++.MemReduct' = 'https://raw.githubusercontent.com/henrypp/memreduct/master/src/res/100.ico'
     'Henry++.simplewall' = 'https://raw.githubusercontent.com/henrypp/simplewall/master/src/res/100.ico'
     'hluk.CopyQ' = 'https://raw.githubusercontent.com/hluk/CopyQ/master/src/images/icon_256x256.png'
     'IDRIX.VeraCrypt' = 'https://raw.githubusercontent.com/veracrypt/VeraCrypt/master/src/Resources/Icons/VeraCrypt-128x128.png'
-    'ImageGlass.ImageGlass' = 'https://www.google.com/s2/favicons?domain=imageglass.org&sz=64'
+    'DuongDieuPhap.ImageGlass' = 'https://www.google.com/s2/favicons?domain=imageglass.org&sz=64'
     'ImageMagick.ImageMagick' = 'https://api.winstall.app/icons/ImageMagick.ImageMagick.png'
     'Inkscape.Inkscape' = 'https://api.winstall.app/icons/Inkscape.Inkscape.png'
     'Insecure.Nmap' = 'https://api.winstall.app/icons/Insecure.Nmap.png'
@@ -139,7 +143,7 @@ $script:TfxAppIcons = @{
     'Nikse.SubtitleEdit' = 'https://api.winstall.app/icons/Nikse.SubtitleEdit.png'
     'Nilesoft.Shell' = 'https://api.winstall.app/icons/Nilesoft.Shell.png'
     'NirSoft.BlueScreenView' = 'https://api.winstall.app/icons/NirSoft.BlueScreenView.png'
-    'NirSoft.CurrPorts' = 'https://www.google.com/s2/favicons?domain=nirsoft.net&sz=64'
+    'NirSoft.TcpLogView' = 'https://www.google.com/s2/favicons?domain=nirsoft.net&sz=64'
     'NirSoft.USBDeview' = 'https://api.winstall.app/icons/NirSoft.USBDeview.png'
     'NirSoft.WifiInfoView' = 'https://api.winstall.app/icons/NirSoft.WifiInfoView.png'
     'nomic.gpt4all' = 'https://www.google.com/s2/favicons?domain=nomic.ai&sz=64'
@@ -150,7 +154,7 @@ $script:TfxAppIcons = @{
     'OnionShare.OnionShare' = 'https://api.winstall.app/icons/OnionShare.OnionShare.png'
     'ONLYOFFICE.DesktopEditors' = 'https://api.winstall.app/icons/ONLYOFFICE.DesktopEditors.png'
     'Open-Shell.Open-Shell-Menu' = 'https://github.com/Open-Shell.png?size=96'
-    'OpenHashTab.OpenHashTab' = 'https://raw.githubusercontent.com/namazso/OpenHashTab/master/OpenHashTab/OpenHashTab/icons/icon.png'
+    'namazso.OpenHashTab' = 'https://raw.githubusercontent.com/namazso/OpenHashTab/master/OpenHashTab/OpenHashTab/icons/icon.png'
     'OpenJS.NodeJS.LTS' = 'https://api.winstall.app/icons/OpenJS.NodeJS.LTS.png'
     'OpenRGB.OpenRGB' = 'https://api.winstall.app/icons/OpenRGB.OpenRGB.png'
     'OpenVPNTechnologies.OpenVPN' = 'https://api.winstall.app/icons/OpenVPNTechnologies.OpenVPN.png'
@@ -168,7 +172,7 @@ $script:TfxAppIcons = @{
     'QL-Win.QuickLook' = 'https://raw.githubusercontent.com/QL-Win/QuickLook/master/QuickLook.Appx/Images/Square44x44Logo.targetsize-256.png'
     'Rainmeter.Rainmeter' = 'https://api.winstall.app/icons/Rainmeter.Rainmeter.png'
     'RamenSoftware.Windhawk' = 'https://api.winstall.app/icons/RamenSoftware.Windhawk.png'
-    'Raphire.Win11Debloat' = 'tfx:tweak.png'
+    'Teraskull.PyDebloatX' = 'tfx:tweak.png'
     'RARLab.WinRAR' = 'https://api.winstall.app/icons/RARLab.WinRAR.png'
     'RawTherapee.RawTherapee' = 'https://api.winstall.app/icons/RawTherapee.RawTherapee.png'
     'Rclone.Rclone' = 'https://api.winstall.app/icons/Rclone.Rclone.png'
@@ -341,7 +345,7 @@ $script:TfxAppDesc = @{
     'Microsoft.Sysinternals.Sysmon' = @('רישום אירועי אבטחה מפורט ליומן Windows', 'Detailed security event logging')
     'NirSoft.BlueScreenView' = @('מציג קריסות מסך כחול ואיזה דרייבר אשם', 'Shows blue-screen crashes and the driver behind them')
     'NirSoft.WifiInfoView' = @('סורק רשתות Wi-Fi: עוצמה, ערוץ והצפנה', 'Wi-Fi scanner: signal, channel, security')
-    'NirSoft.CurrPorts' = @('פורטים פתוחים וחיבורים לפי תוכנה', 'Open ports and connections per program')
+    'NirSoft.TcpLogView' = @('יומן חיבורי רשת שנפתחו ונסגרו, לפי תוכנה', 'Log of network connections opened and closed, per program')
     'NirSoft.USBDeview' = @('כל התקני ה-USB שחוברו אי פעם', 'Every USB device ever connected')
     'lostindark.DriverStoreExplorer' = @('ניקוי דרייברים ישנים ממאגר הדרייברים', 'Clean old drivers out of the driver store')
     'Wagnardsoft.DisplayDriverUninstaller' = @('הסרה נקייה של דרייבר כרטיס מסך', 'Clean removal of graphics drivers')
@@ -378,7 +382,7 @@ $script:TfxAppDesc = @{
     'sxyazi.yazi' = @('מנהל קבצים בטרמינל עם תצוגה מקדימה', 'Terminal file manager with previews')
     'JesseDuffield.Lazydocker' = @('ממשק טרמינל ל-Docker', 'Terminal UI for Docker')
     'dandavison.delta' = @('הבדלי Git עם הדגשת תחביר', 'Git diffs with syntax highlighting')
-    'Nushell.Nushell' = @('של נתונים מובנים בטבלאות', 'Structured-data shell with tables')
+    'Nushell.Nushell' = @('מסוף שמציג פלט כטבלאות מסודרות', 'Structured-data shell with tables')
     'JohnMacFarlane.Pandoc' = @('המרת מסמכים בין פורמטים', 'Convert documents between formats')
     'twpayne.chezmoi' = @('ניהול dotfiles בין מחשבים', 'Manage dotfiles across PCs')
     'memstechtips.Winhance' = @('דיבלוט, הגדרות ו-ISO מותאם - זהירות בהסרת Edge/OneDrive', 'Debloat, settings and custom ISO - careful removing Edge/OneDrive')
@@ -421,8 +425,8 @@ $script:TfxAppDesc = @{
     'Microsoft.WindowsTerminal' = @('המסוף המודרני של Windows עם לשוניות', 'Modern tabbed Windows terminal')
     'Microsoft.PowerShell' = @('הגרסה החדשה של PowerShell', 'The newest PowerShell')
     'Devolutions.UniGetUI' = @('ממשק גרפי ל-winget ולשאר מנהלי החבילות', 'A GUI for winget and other package managers')
-    'hellzerg.optimizer' = @('שיפורי Windows ופרטיות בלחיצה', 'One-click Windows and privacy tweaks')
-    'Raphire.Win11Debloat' = @('הסרת תוכנות מיותרות ופרסומות מ-Windows', 'Remove bloat and ads from Windows')
+    'Universal-Debloater-Alliance.uad-ng' = @('הסרת אפליקציות מיותרות מטלפון אנדרואיד דרך USB', 'Remove unwanted apps from an Android phone over USB')
+    'Teraskull.PyDebloatX' = @('הסרת אפליקציות מובנות של Windows בממשק גרפי', 'Remove built-in Windows apps from a simple window')
     'Rem0o.FanControl' = @('שליטה במהירות המאווררים לפי טמפרטורה', 'Control fan speed by temperature')
     'LibreHardwareMonitor.LibreHardwareMonitor' = @('טמפרטורות, מתחים ומאווררים', 'Temperatures, voltages and fans')
     'Klocman.BulkCrapUninstaller' = @('הסרת הרבה תוכנות בבת אחת, כולל שאריות', 'Remove many programs at once, leftovers too')
@@ -432,11 +436,11 @@ $script:TfxAppDesc = @{
     'IDRIX.VeraCrypt' = @('הצפנת דיסקים ותיקיות', 'Encrypt disks and folders')
     'KeePassXCTeam.KeePassXC' = @('מנהל סיסמאות מקומי ומאובטח', 'Local, secure password manager')
     'Bitwarden.Bitwarden' = @('מנהל סיסמאות עם סנכרון', 'Password manager with sync')
-    'OpenHashTab.OpenHashTab' = @('בדיקת SHA-256 ו-MD5 מתוך מאפייני הקובץ', 'Check SHA-256 and MD5 from file Properties')
+    'namazso.OpenHashTab' = @('בדיקת SHA-256 ו-MD5 מתוך מאפייני הקובץ', 'Check SHA-256 and MD5 from file Properties')
     'Git.Git' = @('ניהול גרסאות לקוד', 'Version control for code')
     'Microsoft.VisualStudioCode' = @('עורך קוד חינמי של Microsoft', 'Microsoft''s free code editor')
     'SumatraPDF.SumatraPDF' = @('קורא PDF וספרים קל ומהיר', 'Light, fast PDF and eBook reader')
-    'ImageGlass.ImageGlass' = @('מציג תמונות מהיר', 'Fast image viewer')
+    'DuongDieuPhap.ImageGlass' = @('מציג תמונות מהיר', 'Fast image viewer')
     'File-New-Project.EarTrumpet' = @('עוצמת שמע נפרדת לכל תוכנה', 'Volume control per app')
     'xanderfrangos.twinkletray' = @('בהירות לכל מסך משורת המשימות', 'Brightness for every monitor from the tray')
     'Google.Chrome' = @('הדפדפן של Google', 'Google''s web browser')
@@ -468,6 +472,10 @@ $script:TfxAppDesc = @{
     'Nilesoft.Shell' = @('תפריט לחצן ימני מסודר וניתן לעריכה', 'Tidy, editable right-click menu')
     'RamenSoftware.Windhawk' = @('חנות שינויים קטנים ל-Windows', 'A store of small Windows mods')
     'CharlesMilette.TranslucentTB' = @('שורת משימות שקופה', 'Transparent taskbar')
+    'DMDE.DataRecovery.GUI' = @('שחזור קבצים ומחיצות, כולל גרסה חינמית','File and partition recovery, free edition included')
+    '9N26S50LN705' = @('שחזור קבצים שנמחקו של Microsoft (winfr)','Microsoft deleted-file recovery (winfr)')
+    'CleverFiles.DiskDrill' = @('שחזור קבצים מכל דיסק, גרסה חינמית מוגבלת','Recover files from any drive, limited free plan')
+    'Piriform.Recuva' = @('שחזור קבצים שנמחקו מהסל','Undelete files removed from the Recycle Bin')
     'AltSnap.AltSnap' = @('גרירת חלונות עם Alt מכל מקום', 'Drag windows with Alt from anywhere')
     'glzr-io.glazewm' = @('סידור חלונות אוטומטי כמו פסיפס', 'Automatic tiling of windows')
     'Ditto.Ditto' = @('היסטוריית לוח (העתק/הדבק)', 'Clipboard history')
@@ -671,6 +679,18 @@ function Get-TfxAppDesc {
     if ($Lang -eq 'he') { $d[0] } else { $d[1] }
 }
 
+# Free tools in the Oss* groups whose source code is closed. The cards say so instead of calling them open source.
+$script:TfxClosedSourceApps = @(
+    'TechPowerUp.NVCleanstall', 'BitSum.ParkControl', 'HiBitSoftware.HiBitUninstaller', 'Veeam.VeeamAgent',
+    'Resplendence.LatencyMon', 'SoftPerfect.NetworkScanner', 'NetSetMan.NetSetMan', 'MHNexus.HxD',
+    'Famatech.AdvancedIPScanner', 'UweSieber.UsbTreeView', 'kingToolbox.WindTerm', 'Microsoft.WinDbg'
+)
+
+function Test-TfxOpenSource {
+    param([string]$Id)
+    return ($Id -notlike 'NirSoft.*' -and $script:TfxClosedSourceApps -notcontains $Id)
+}
+
 # Recommended open-source picks: marked with a star and selected by the "Recommended" button.
 $script:TfxRecommendedApps = @(
     'WinsiderSS.SystemInformer',
@@ -702,7 +722,7 @@ $script:TfxRecommendedApps = @(
     'ShareX.ShareX',
     'KeePassXCTeam.KeePassXC',
     'LibreHardwareMonitor.LibreHardwareMonitor',
-    'OpenHashTab.OpenHashTab',
+    'namazso.OpenHashTab',
     'LocalSend.LocalSend',
     'Rufus.Rufus',
     'Ventoy.Ventoy',
@@ -729,7 +749,7 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'Sysmon'; Name = 'Sysinternals Sysmon'; Category = 'Sysinternals'; WingetId = 'Microsoft.Sysinternals.Sysmon'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*sysmon*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'BlueScreenView'; Name = 'NirSoft BlueScreenView'; Category = 'Sysinternals'; WingetId = 'NirSoft.BlueScreenView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*bluescreenview*'; TechPack = $true },
         [PSCustomObject]@{ Id = 'WifiInfoView'; Name = 'NirSoft WifiInfoView'; Category = 'Sysinternals'; WingetId = 'NirSoft.WifiInfoView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*wifiinfoview*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'CurrPorts'; Name = 'NirSoft CurrPorts'; Category = 'Sysinternals'; WingetId = 'NirSoft.CurrPorts'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*cports*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'TcpLogView'; Name = 'NirSoft TcpLogView'; Category = 'Sysinternals'; WingetId = 'NirSoft.TcpLogView'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*tcplogview*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'USBDeview'; Name = 'NirSoft USBDeview'; Category = 'Sysinternals'; WingetId = 'NirSoft.USBDeview'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*usbdeview*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'DriverStoreExplorer'; Name = 'DriverStore Explorer (RAPR)'; Category = 'Sysinternals'; WingetId = 'lostindark.DriverStoreExplorer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*DriverStoreExplorer*|*Rapr*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'DDU'; Name = 'Display Driver Uninstaller (DDU)'; Category = 'Sysinternals'; WingetId = 'Wagnardsoft.DisplayDriverUninstaller'; Source = 'winget'; SilentArgs = '/S'; FilePattern = 'DDU*.zip|DDU*.exe'; TechPack = $true },
@@ -764,8 +784,8 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'WindowsTerminal'; Name = 'Windows Terminal'; Category = 'GitHub'; WingetId = 'Microsoft.WindowsTerminal'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*WindowsTerminal*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'PowerShell7'; Name = 'PowerShell 7'; Category = 'GitHub'; WingetId = 'Microsoft.PowerShell'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*PowerShell*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'UniGetUI'; Name = 'UniGetUI (Winget GUI)'; Category = 'GitHub'; WingetId = 'Devolutions.UniGetUI'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*UniGetUI*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Optimizer'; Name = 'Optimizer (Win Tweaks)'; Category = 'GitHub'; WingetId = 'hellzerg.optimizer'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Optimizer*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Win11Debloat'; Name = 'Win11Debloat'; Category = 'GitHub'; WingetId = 'Raphire.Win11Debloat'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Win11Debloat*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'UadNg'; Name = 'Universal Android Debloater'; Category = 'GitHub'; WingetId = 'Universal-Debloater-Alliance.uad-ng'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*uad-ng*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'PyDebloatX'; Name = 'PyDebloatX'; Category = 'GitHub'; WingetId = 'Teraskull.PyDebloatX'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*PyDebloatX*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'FanControl'; Name = 'FanControl (Thermal)'; Category = 'GitHub'; WingetId = 'Rem0o.FanControl'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FanControl*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'LibreHardwareMonitor'; Name = 'LibreHardwareMonitor'; Category = 'GitHub'; WingetId = 'LibreHardwareMonitor.LibreHardwareMonitor'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*LibreHardwareMonitor*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'BCUninstaller'; Name = 'Bulk Crap Uninstaller'; Category = 'GitHub'; WingetId = 'Klocman.BulkCrapUninstaller'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*BCUninstaller*'; TechPack = $true },
@@ -775,11 +795,11 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'VeraCrypt'; Name = 'VeraCrypt Encryption'; Category = 'GitHub'; WingetId = 'IDRIX.VeraCrypt'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*VeraCrypt*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'KeePassXC'; Name = 'KeePassXC'; Category = 'GitHub'; WingetId = 'KeePassXCTeam.KeePassXC'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*KeePassXC*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Bitwarden'; Name = 'Bitwarden'; Category = 'GitHub'; WingetId = 'Bitwarden.Bitwarden'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Bitwarden*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'OpenHashTab'; Name = 'OpenHashTab (Checksums)'; Category = 'GitHub'; WingetId = 'OpenHashTab.OpenHashTab'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*OpenHashTab*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'OpenHashTab'; Name = 'OpenHashTab (Checksums)'; Category = 'GitHub'; WingetId = 'namazso.OpenHashTab'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*OpenHashTab*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Git'; Name = 'Git for Windows'; Category = 'GitHub'; WingetId = 'Git.Git'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*Git-*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'VSCode'; Name = 'Visual Studio Code'; Category = 'GitHub'; WingetId = 'Microsoft.VisualStudioCode'; Source = 'winget'; SilentArgs = '/VERYSILENT /NORESTART'; FilePattern = '*VSCode*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'SumatraPDF'; Name = 'SumatraPDF Viewer'; Category = 'GitHub'; WingetId = 'SumatraPDF.SumatraPDF'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*SumatraPDF*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'ImageGlass'; Name = 'ImageGlass Viewer'; Category = 'GitHub'; WingetId = 'ImageGlass.ImageGlass'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*ImageGlass*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'ImageGlass'; Name = 'ImageGlass Viewer'; Category = 'GitHub'; WingetId = 'DuongDieuPhap.ImageGlass'; Source = 'winget'; SilentArgs = '/qn /norestart'; FilePattern = '*ImageGlass*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'EarTrumpet'; Name = 'EarTrumpet Audio Mixer'; Category = 'GitHub'; WingetId = 'File-New-Project.EarTrumpet'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*EarTrumpet*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'TwinkleTray'; Name = 'Twinkle Tray Brightness'; Category = 'GitHub'; WingetId = 'xanderfrangos.twinkletray'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Twinkle*'; TechPack = $false },
 
@@ -826,7 +846,12 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'OssHenryMemReduct'; Name = 'Mem Reduct'; Category = 'OssSystem'; WingetId = 'Henry++.MemReduct'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*MemReduct*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssOpenRGBOpenRGB'; Name = 'OpenRGB (RGB Control)'; Category = 'OssSystem'; WingetId = 'OpenRGB.OpenRGB'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*OpenRGB*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssKDEFilelight'; Name = 'Filelight (Disk Usage)'; Category = 'OssSystem'; WingetId = 'KDE.Filelight'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Filelight*'; TechPack = $false },
-        # === Open source: desktop & Windows tweaks (from GitHub, checked in winget) ===
+            # === Data recovery (FXP request 2026-12-26, winget/msstore verified) ===
+    [PSCustomObject]@{ Id = 'DMDE'; Name = 'DMDE (Data Recovery)'; Category = 'OssSystem'; WingetId = 'DMDE.DataRecovery.GUI'; Source = 'winget'; SilentArgs = ''; FilePattern = '*DMDE*'; TechPack = $false },
+    [PSCustomObject]@{ Id = 'WindowsFileRecovery'; Name = 'Windows File Recovery (winfr)'; Category = 'OssSystem'; WingetId = '9N26S50LN705'; Source = 'msstore'; SilentArgs = ''; FilePattern = '*winfr*'; TechPack = $false },
+    [PSCustomObject]@{ Id = 'DiskDrill'; Name = 'Disk Drill (Data Recovery)'; Category = 'OssSystem'; WingetId = 'CleverFiles.DiskDrill'; Source = 'winget'; SilentArgs = ''; FilePattern = '*DiskDrill*'; TechPack = $false },
+    [PSCustomObject]@{ Id = 'Recuva'; Name = 'Recuva (Undelete)'; Category = 'OssSystem'; WingetId = 'Piriform.Recuva'; Source = 'winget'; SilentArgs = ''; FilePattern = '*Recuva*'; TechPack = $false },
+# === Open source: desktop & Windows tweaks (from GitHub, checked in winget) ===
         [PSCustomObject]@{ Id = 'OssFlowLauncherFlowLauncher'; Name = 'Flow Launcher'; Category = 'OssDesktop'; WingetId = 'Flow-Launcher.Flow-Launcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*FlowLauncher*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssFilesCommunityFiles'; Name = 'Files (Modern Explorer)'; Category = 'OssDesktop'; WingetId = 'FilesCommunity.Files'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Files*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'OssvalinetExplorerPatcher'; Name = 'ExplorerPatcher (Classic Taskbar)'; Category = 'OssDesktop'; WingetId = 'valinet.ExplorerPatcher'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ExplorerPatc*'; TechPack = $false },
@@ -1015,8 +1040,8 @@ function Get-TechFlexAppCatalog {
         [PSCustomObject]@{ Id = 'Syft'; Name = 'Syft (SBOM)'; Category = 'OssSecurity'; WingetId = 'Anchore.Syft'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Syft*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Cosign'; Name = 'Cosign (Signing)'; Category = 'OssSecurity'; WingetId = 'Sigstore.Cosign'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Cosign*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Gitleaks'; Name = 'Gitleaks (Secret Scan)'; Category = 'OssSecurity'; WingetId = 'Gitleaks.Gitleaks'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Gitleaks*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'HxD'; Name = 'HxD Hex Editor'; Category = 'OssDev'; WingetId = 'MHNexus.HxD'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*HxD*'; TechPack = $false },
-        [PSCustomObject]@{ Id = 'Duf'; Name = 'duf (Disk Usage)'; Category = 'OssCli'; WingetId = 'muesli.duf'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Duf*'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'HxD'; Name = 'HxD Hex Editor'; Category = 'OssDev'; WingetId = 'MHNexus.HxD'; Source = 'winget'; SilentArgs = '/S'; FilePattern = 'HxD*.exe|HxD*.zip'; TechPack = $false },
+        [PSCustomObject]@{ Id = 'Duf'; Name = 'duf (Disk Usage)'; Category = 'OssCli'; WingetId = 'muesli.duf'; Source = 'winget'; SilentArgs = '/S'; FilePattern = 'duf_*.zip|duf.exe'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Micro'; Name = 'micro (Terminal Editor)'; Category = 'OssCli'; WingetId = 'zyedidia.micro'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Micro*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'ExifTool'; Name = 'ExifTool'; Category = 'OssMedia'; WingetId = 'OliverBetz.ExifTool'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*ExifTool*'; TechPack = $false },
         [PSCustomObject]@{ Id = 'Aria2'; Name = 'aria2 (Downloader)'; Category = 'OssCli'; WingetId = 'aria2.aria2'; Source = 'winget'; SilentArgs = '/S'; FilePattern = '*Aria2*'; TechPack = $false },

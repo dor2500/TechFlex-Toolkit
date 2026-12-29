@@ -864,7 +864,7 @@ Processes & Services	CMD	tasklist /apps	Store apps processes
 Processes & Services	CMD	taskkill /?	taskkill help
 Processes & Services	CMD	sc query type= service state= all	All services state (sc)
 Processes & Services	CMD	sc queryex type= service state= all	All services with PID (sc)
-Processes & Services	CMD	sc qc Spooler	Print Spooler service config
+Processes & Services	CMD	sc enumdepend Spooler	Services that depend on the Print Spooler
 Processes & Services	CMD	sc qfailure Spooler	Spooler recovery actions
 Processes & Services	CMD	sc sdshow Spooler	Spooler security descriptor
 Processes & Services	CMD	net stop /?	net stop help
@@ -915,7 +915,7 @@ Security & Firewall	CMD	auditpol /get /subcategory:"Logon"	Logon auditing state
 Security & Firewall	CMD	secedit /export /cfg %TEMP%\secpol.cfg	Export local security policy
 Security & Firewall	CMD	whoami /upn	User principal name
 Security & Firewall	CMD	vaultcmd /list	Credential vaults
-Security & Firewall	CMD	certutil -store My	Personal certificate store
+Security & Firewall	CMD	certutil -user -store My	Personal certificate store of the signed-in user
 Security & Firewall	CMD	certutil -store Root	Trusted root certificates
 Security & Firewall	CMD	certutil -hashfile C:\Windows\System32\notepad.exe SHA256	SHA256 hash of a file (example)
 Security & Firewall	CMD	certutil -hashfile C:\Windows\System32\notepad.exe MD5	MD5 hash of a file (example)
@@ -1108,7 +1108,7 @@ Display & Audio	CMD	narrator	Narrator screen reader
 Display & Audio	CMD	sndvol	Volume mixer
 Display & Audio	PowerShell	Get-PnpDevice -Class Monitor | Format-Table FriendlyName,Status -AutoSize	Monitor devices
 Display & Audio	PowerShell	Get-PnpDevice -Class MEDIA | Format-Table FriendlyName,Status -AutoSize	Audio devices
-Registry	CMD	reg query HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run	Startup Run key (user)
+Registry	CMD	reg query HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce	Programs that start once at the next sign-in (user)
 Registry	CMD	reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v DisplayVersion	Windows display version
 Registry	CMD	reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v CurrentBuild	Windows current build
 Registry	CMD	reg export HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run %TEMP%\run.reg /y	Export Run key
@@ -1136,7 +1136,7 @@ Windows Settings	CMD	hdwwiz.cpl	Device Manager (legacy)
 Windows Settings	CMD	eventvwr.msc	Event Viewer
 Windows Settings	CMD	azman.msc	Authorization Manager
 Windows Settings	CMD	cleanmgr	Disk Cleanup
-Windows Settings	CMD	recoverydrive	Create Recovery Drive
+Windows Settings	CMD	start ms-settings:energyrecommendations	Energy recommendations settings (Windows 11)
 Windows Settings	CMD	msra	Windows Remote Assistance
 Windows Settings	CMD	snippingtool	Snipping Tool
 Windows Settings	CMD	calc	Calculator

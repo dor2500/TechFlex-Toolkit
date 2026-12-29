@@ -21,3 +21,29 @@ You can expect an acknowledgement within a few days. Please give us reasonable t
 In scope: privilege escalation, unintended system changes by read-only tools, exposure of secrets (passwords, keys), and unsafe download/execution paths.
 
 Out of scope: issues that require the user to deliberately run untrusted code outside TechFlex, and social-engineering scenarios.
+
+
+## Unsigned builds, hashes and scanner detections
+
+TechFlex Toolkit is open source (AGPL-3.0). Release EXE files are currently
+**unsigned** (no code-signing certificate yet), so SmartScreen and some
+antivirus/anti-malware scanners may warn about or heuristically flag them.
+Inspect the source before running if in doubt, and verify downloads:
+
+- Every release from v1.19.2 includes a `SHA256SUMS.txt` asset. Compare
+  `Get-FileHash .\TechFlex-Toolkit.exe -Algorithm SHA256` with the matching
+  line in that file; they must match exactly.
+- The launcher one-liners use `-ExecutionPolicy Bypass` for that single
+  PowerShell process only. It does not change machine/user policy and ends
+  when the window closes. Never permanently lower the system-wide execution
+  policy to run TechFlex.
+- AnyDesk/RustDesk are never downloaded or installed silently or on launch.
+  A missing remote-support tool is fetched from its official source only
+  after an explicit Install/connect click. TeamViewer is not bundled or
+  installed by TechFlex.
+
+### Reporting a false positive
+
+Open an issue including: the exact detection name, TechFlex version, flagged
+file, scanner name/version, and a screenshot or log. With the exact detection
+name a false-positive report can be submitted to the vendor.

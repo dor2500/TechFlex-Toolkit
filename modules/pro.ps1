@@ -6,6 +6,9 @@
 #   Mode 'launch' : opens a Windows tool or a file/folder.
 
 $script:TfxPro = [System.Collections.Generic.List[object]]::new()
+# O(1) duplicate-id lookup; scanning the whole list on every Add-TfxPro made 582 tools an
+# O(n^2) load that cost ~2 s before the window appeared.
+$script:TfxProIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $script:TfxProCats = [ordered]@{
     network  = @{ En = 'Network';            He = 'רשת' }
     security = @{ En = 'Security';           He = 'אבטחה' }
@@ -35,7 +38,7 @@ function Add-TfxPro {
         [switch]$Sensitive
     )
     if ($Mode -eq 'change' -and -not $Plan) { throw "Change tool needs a Plan: $Id" }
-    if ($script:TfxPro | Where-Object { $_.Id -eq $Id }) { throw "Duplicate Pro id: $Id" }
+    if (-not $script:TfxProIds.Add($Id)) { throw "Duplicate Pro id: $Id" }
     if (-not $script:TfxProCats.Contains($Cat)) { throw "Unknown Pro category: $Cat ($Id)" }
     $script:TfxPro.Add([PSCustomObject]@{ Id = $Id; Cat = $Cat; Mode = $Mode; Refs = $Refs; En = $En; He = $He; Plan = $Plan; Run = $Run; Params = $Params; Sensitive = [bool]$Sensitive })
 }

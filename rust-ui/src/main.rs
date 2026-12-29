@@ -774,8 +774,17 @@ impl eframe::App for TechFlexRustApp {
                         });
                     }
                     Tab::Drivers => {
-                        ui.heading(if he { "דרייברים, BIOS וזיהוי חומרה" } else { "Drivers, BIOS & Hardware Inventory" });
+                        ui.heading(if he { "דרייברים, לוח אם וזיהוי חומרה" } else { "Drivers, Motherboard & Hardware Inventory" });
                         ui.horizontal_wrapped(|ui| {
+                            if ui.button(if he { "סרוק לוח אם ודרייברים" } else { "Scan Motherboard & Drivers" }).clicked() {
+                                let root = ps_quote(&self.app_root.display().to_string());
+                                self.run_ps("Driver Scan", format!("$s = Invoke-DriverHardwareScan -AppRoot '{}' -LogCallback $logCb; $s.Rows | ForEach-Object {{ Write-Host \"[$($_.Status)] $($_.Category) | $($_.Device) | $($_.CurrentDriver) -> $($_.AvailableUpdate)\" }}", root));
+                            }
+                            if ui.button(if he { "הורד והתקן חסרים אוטומטית" } else { "Auto-Download & Install Drivers" }).clicked() {
+                                let root = ps_quote(&self.app_root.display().to_string());
+                                let off = ps_quote(&self.app_root.join("OfflineApps").display().to_string());
+                                self.run_ps("Auto-Install Drivers", format!("Invoke-AutoInstallDrivers -AppRoot '{}' -OfflineAppsDir '{}' -LogCallback $logCb | Out-Null", root, off));
+                            }
                             if ui.button("Show Full Hardware & License Inventory").clicked() {
                                 self.run_ps("Hardware Inventory", "Get-FullHardwareInventory | ForEach-Object { Write-Host \"[$($_.Category)] $($_.Component): $($_.Value)\" }".into());
                             }

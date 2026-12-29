@@ -1,10 +1,10 @@
-# build.ps1
+﻿# build.ps1
 # Builds dist/TechFlex-Toolkit.exe (a small C# launcher that runs TechFlex-Toolkit.ps1 from its own folder)
 # and dist/TechFlex-Online.exe with the C# compiler that ships with Windows, then packages a portable offline template.
 # -PackageOnly: only rebuilds the ZIP from the EXE files already in dist (used after the EXEs come back signed).
 
 param(
-    [string]$Version = '1.18.0',
+    [string]$Version = '1.20.0',
     [switch]$PackageOnly
 )
 

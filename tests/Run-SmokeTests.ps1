@@ -324,6 +324,48 @@ foreach ($probe in 'start ms-settings:privacy-webcam','Get-MpComputerStatus | Se
 Assert-True ($tbText -match 'Recovery keys are never read or shown') 'v1.18.0: Encryption Posture never shows recovery keys'
 
 
+# v1.19.2 security & trust (issue #9)
+$readmeText = Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw
+$securityText = Get-Content -LiteralPath (Join-Path $root 'SECURITY.md') -Raw
+$workflowText = Get-Content -LiteralPath (Join-Path $root '.github\workflows\build-and-sign.yml') -Raw
+Assert-True ($readmeText -match 'Security & trust' -and $readmeText -match 'SHA256SUMS\.txt' -and $readmeText -match 'never installed silently') 'v1.19.2: README security & trust section with hashes and remote-tool wording'
+Assert-True ($securityText -match 'exact detection name' -and $securityText -match 'process only') 'v1.19.2: SECURITY.md false-positive guide and process-scoped policy'
+Assert-True ($workflowText -match 'SHA256SUMS\.txt' -and $workflowText -match 'Get-FileHash') 'v1.19.2: release workflow publishes SHA256SUMS.txt'
+
+# Open Source Guide and catalog fixes (v1.20.0)
+. (Join-Path $root 'modules\ossguide.ps1')
+$oss = @(Get-TfxOssGuide)
+$ossCats = @(Get-TfxOssGuideCategories | ForEach-Object { $_.Id })
+Assert-True ($oss.Count -ge 54) "Open Source Guide: $($oss.Count) programs"
+Assert-True (@($oss.Id | Sort-Object -Unique).Count -eq $oss.Count) 'Open Source Guide: every program is listed once'
+Assert-True (@($oss | Where-Object { $ossCats -notcontains $_.Cat -or -not $_.License -or -not (Test-WinstallPackageId $_.Id) }).Count -eq 0) 'Open Source Guide: known category, license and valid package ID'
+Assert-True (@($oss | Where-Object { $_.He -notmatch '[\u05D0-\u05EA]' -or -not $_.En -or @($_.StepsHe).Count -ne 3 -or @($_.StepsEn).Count -ne 3 }).Count -eq 0) 'Open Source Guide: Hebrew and English text with three steps each'
+Assert-True (@($oss | Where-Object { $_.Site -notmatch '^https://' -or $_.Guide -notmatch '^https://' -or ($_.GuideHe -and $_.GuideHe -notmatch '^https://') -or ($_.Download -and $_.Download -notmatch '^https://') }).Count -eq 0) 'Open Source Guide: every link is https'
+Assert-True (@($ossCats | Where-Object { @(Find-TfxOssGuide -Category $_).Count -eq 0 }).Count -eq 0) 'Open Source Guide: no empty category'
+Assert-True (@(Find-TfxOssGuide -Query 'גיבוי').Count -gt 0 -and @(Find-TfxOssGuide -Query '7 zip')[0].Id -eq '7zip.7zip' -and @(Find-TfxOssGuide -Query 'zzzz').Count -eq 0) 'Open Source Guide: search in Hebrew and English'
+$ossDoc = [System.IO.File]::ReadAllText((Join-Path $root 'docs\OPEN_SOURCE.md'))
+Assert-True (@($oss | Where-Object { -not $ossDoc.Contains($_.Name) -or -not $ossDoc.Contains($_.He) }).Count -eq 0) 'Open Source Guide: docs\OPEN_SOURCE.md is up to date'
+$deadIds = 'NirSoft.CurrPorts', 'hellzerg.optimizer', 'Raphire.Win11Debloat', 'OpenHashTab.OpenHashTab', 'ImageGlass.ImageGlass'
+Assert-True (@($appCat | Where-Object { $deadIds -contains $_.WingetId }).Count -eq 0) 'Apps: no package IDs that are missing from winget'
+Assert-True (@($script:TfxClosedSourceApps | Where-Object { $appCat.WingetId -notcontains $_ }).Count -eq 0 -and -not (Test-TfxOpenSource 'NirSoft.WhatIsHang') -and (Test-TfxOpenSource 'Git.Git')) 'Apps: closed-source tools are marked'
+Assert-True (@($script:TfxRecommendedApps | Where-Object { -not (Test-TfxOpenSource $_) }).Count -eq 0) 'Apps: every recommended pick is open source'
+
+# Motherboard & Driver Auto-Scan / Install
+. (Join-Path $root 'modules\drivers.ps1')
+Assert-True ((Resolve-BoardVendorName 'ASUSTeK COMPUTER INC.') -eq 'ASUS' -and (Resolve-BoardVendorName 'Micro-Star International Co., Ltd.') -eq 'MSI' -and (Resolve-BoardVendorName 'Gigabyte Technology Co., Ltd.') -eq 'Gigabyte' -and (Resolve-BoardVendorName 'Dell Inc.') -eq 'Dell' -and (Resolve-BoardVendorName 'Default string') -eq '') 'Drivers: motherboard vendor normalization handles OEM strings'
+Assert-True ((Get-MotherboardSupportUrl -Vendor 'ASUS' -BoardProduct 'ROG STRIX B550-F') -match '^https://www\.asus\.com/' -and (Get-MotherboardSupportUrl -Vendor 'Dell' -SerialNumber 'ABC1234') -match 'servicetag/ABC1234' -and (Get-MotherboardSupportUrl -Vendor 'Other') -eq 'https://www.catalog.update.microsoft.com/') 'Drivers: motherboard support URLs resolve safely'
+Assert-True ((Get-DriverDeviceCategory -DeviceClass 'Display' -DeviceName 'NVIDIA GeForce RTX 3070') -eq 'Display / GPU' -and (Get-DriverDeviceCategory -DeviceClass 'Net' -DeviceName 'Intel(R) Wi-Fi 6 AX200') -eq 'Network / Wi-Fi' -and (Get-DriverDeviceCategory -DeviceClass 'System' -DeviceName 'Intel(R) Management Engine Interface') -eq 'Chipset / System') 'Drivers: PnP device categories map cleanly'
+$drvMiss = Get-DriverHealthClassification -DeviceName 'PCI Device' -DeviceClass 'Unknown' -ConfigManagerErrorCode 28
+$drvGen = Get-DriverHealthClassification -DeviceName 'Microsoft Basic Display Adapter' -DeviceClass 'Display' -DriverProviderName 'Microsoft' -HardwareId 'PCI\VEN_10DE'
+$drvOld = Get-DriverHealthClassification -DeviceName 'NVIDIA GeForce GTX 1060' -DeviceClass 'Display' -DriverProviderName 'NVIDIA' -DriverVersion '27.21.14.5671' -DriverDate ([datetime]'2020-09-01')
+$drvOk = Get-DriverHealthClassification -DeviceName 'Realtek Gaming GbE' -DeviceClass 'Net' -DriverProviderName 'Realtek' -DriverVersion '10.68.815.2023' -DriverDate (Get-Date).AddMonths(-6)
+Assert-True ($drvMiss.Status -eq 'Missing' -and $drvGen.Status -eq 'Generic' -and $drvOld.Status -eq 'Outdated' -and $drvOk.Status -eq 'OK') 'Drivers: health classification flags missing, generic, outdated and OK drivers'
+foreach ($fn in 'Get-MotherboardAndSystemProfile', 'Get-InstalledDriverAudit', 'Get-DriverUpdateCandidates', 'Invoke-DriverHardwareScan', 'Invoke-AutoInstallDrivers') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Drivers: function exists: $fn"
+}
+Assert-True (@($proAll | Where-Object { $_.Id -in @('hw-driver-scan', 'hw-driver-autoinstall') }).Count -eq 2) 'Pro: hw-driver-scan and hw-driver-autoinstall registered'
+Assert-True (@($tbAll | Where-Object { $_.En -in @('Scan Motherboard & Drivers', 'Auto-Download & Install Drivers') }).Count -eq 2) 'Toolbox: driver scan and auto-install items wired'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }
