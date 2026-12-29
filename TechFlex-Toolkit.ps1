@@ -2212,6 +2212,7 @@ $script:MainWindowXaml = @'
                             <WrapPanel Orientation="Horizontal">
                                 <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvBiosUpdate" Content="Update BIOS &amp; Firmware if newer found" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvVendorApps" Content="Install vendor apps (Intel/NVIDIA/OEM/Samsung)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvSdioFallback" Content="Online motherboard/chipset drivers via SDIO" IsChecked="True" FontSize="12" Margin="0,2,0,2" VerticalAlignment="Center"/>
                             </WrapPanel>
@@ -3005,7 +3006,7 @@ function Start-TechFlexGui {
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
-        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvVendorApps', 'ChkDrvSdioFallback', 'GridDriversHw',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
         'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi',
@@ -3701,6 +3702,7 @@ function Start-TechFlexGui {
         $controls.BtnDrvDevMgr.Content = $s.DrvBtnDevMgr
         $controls.ChkDrvRestorePt.Content = $s.DrvChkRestorePt
         $controls.ChkDrvOemAuto.Content = $s.DrvChkOemAuto
+        $controls.ChkDrvBiosUpdate.Content = $s.DrvChkBiosUpdate
         $controls.ChkDrvVendorApps.Content = $s.DrvChkVendorApps
         $controls.ChkDrvSdioFallback.Content = $s.DrvChkSdioFallback
         if ($state.LastDriverScan) { & $renderDriverScan $state.LastDriverScan }
@@ -4734,6 +4736,7 @@ function Start-TechFlexGui {
         $opts = @{
             CreateRestorePoint    = ($controls.ChkDrvRestorePt.IsChecked -eq $true)
             UseOemTool            = ($controls.ChkDrvOemAuto.IsChecked -eq $true)
+            IncludeBiosUpdates    = ($controls.ChkDrvBiosUpdate.IsChecked -eq $true)
             InstallVendorSoftware = ($controls.ChkDrvVendorApps.IsChecked -eq $true)
             UseSdioFallback       = ($controls.ChkDrvSdioFallback.IsChecked -eq $true)
             ExistingScan          = $state.LastDriverScan
@@ -4744,6 +4747,7 @@ function Start-TechFlexGui {
                 -UseWindowsUpdate:$true `
                 -UseOemTool:$TaskParams.UseOemTool `
                 -InstallOemToolIfMissing:$TaskParams.UseOemTool `
+                -IncludeBiosUpdates:$TaskParams.IncludeBiosUpdates `
                 -InstallVendorSoftware:$TaskParams.InstallVendorSoftware `
                 -OpenVendorPages:$TaskParams.InstallVendorSoftware `
                 -UseSdioFallback:$TaskParams.UseSdioFallback `

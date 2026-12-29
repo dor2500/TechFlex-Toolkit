@@ -399,9 +399,11 @@ Installers:
 "@
 $parsedDell = ConvertFrom-WingetInstallerYaml -YamlText $dellYaml
 Assert-True ($parsedSdio.InstallerType -eq 'zip' -and $parsedSdio.NestedInstallerType -eq 'portable' -and $parsedSdio.RelativeFilePath -eq 'SDIO_x64_R898.exe' -and $parsedDell.SilentSwitch -eq '/passthrough /S /V/quiet /V/norestart' -and $parsedDell.InstallerUrl -eq 'https://dl.dell.com/test.exe') 'Drivers: winget-pkgs YAML parser extracts direct URL, SHA256, silent switch and x64 file'
-foreach ($fn in 'Resolve-WingetManifestInstaller', 'Install-FromWingetManifest', 'Install-TechFlexPackageWithBypass') {
-    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Drivers: bypass helper exists: $fn"
+foreach ($fn in 'Resolve-WingetManifestInstaller', 'Install-FromWingetManifest', 'Install-TechFlexPackageWithBypass', 'Test-BiosUpdatePreFlight') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Drivers: helper exists: $fn"
 }
+$preDesk = Test-BiosUpdatePreFlight -IsLaptop:$false
+Assert-True ($null -ne $preDesk -and ($preDesk.PSObject.Properties.Name -contains 'OnAC') -and ($preDesk.PSObject.Properties.Name -contains 'SafeForBiosFlash')) 'Drivers: Test-BiosUpdatePreFlight reports AC and BitLocker safety state'
 Assert-True (@($proAll | Where-Object { $_.Id -in @('hw-driver-scan', 'hw-driver-autoinstall') }).Count -eq 2) 'Pro: hw-driver-scan and hw-driver-autoinstall registered'
 Assert-True (@($tbAll | Where-Object { $_.En -in @('Scan Motherboard & Drivers', 'Auto-Download & Install Drivers') }).Count -eq 2) 'Toolbox: driver scan and auto-install items wired'
 

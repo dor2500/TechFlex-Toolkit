@@ -1058,6 +1058,38 @@ function Get-NvidiaOnlineDriverInfo {
     }
 }
 
+function Test-BiosUpdatePreFlight {
+    param([bool]$IsLaptop = $false)
+    $onAc = $true
+    $hasBattery = $false
+    try {
+        $bats = @(Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue)
+        if ($bats.Count -gt 0) {
+            $hasBattery = $true
+            $onAc = @($bats | Where-Object { [int]$_.BatteryStatus -in @(2, 6, 7, 8, 9) }).Count -gt 0
+        }
+        if ($hasBattery -and -not $onAc) {
+            $wmiBat = Get-CimInstance -Namespace 'root\wmi' -ClassName BatteryStatus -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($wmiBat -and $wmiBat.PowerOnline) { $onAc = $true }
+        }
+    }
+    catch { }
+
+    $bitLockerActive = $false
+    try {
+        $bl = Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction SilentlyContinue
+        if ($bl -and "$($bl.ProtectionStatus)" -eq 'On') { $bitLockerActive = $true }
+    }
+    catch { }
+
+    return [PSCustomObject]@{
+        IsLaptop         = ($IsLaptop -or $hasBattery)
+        OnAC             = $onAc
+        BitLockerActive  = $bitLockerActive
+        SafeForBiosFlash = ($onAc -or (-not $hasBattery -and -not $IsLaptop))
+    }
+}
+
 function Invoke-DriverHardwareScan {
     param(
         [switch]$ForceOffline,
@@ -1115,12 +1147,20 @@ function Invoke-DriverHardwareScan {
 
     # Build unified DataGrid rows: available WU updates + problem/generic/outdated + installed hardware drivers
     $rows = [System.Collections.Generic.List[psobject]]::new()
+    $biosNote = "OEM: $($profile.OemVendor)$(if ($profile.OemTool) { " ($($profile.OemTool.ToolName))" })"
+    if ($profile.BiosDate) {
+        try {
+            $biosAgeMonths = [math]::Round(((Get-Date) - [datetime]$profile.BiosDate).TotalDays / 30.4)
+            if ($biosAgeMonths -ge 18) { $biosNote += " | BIOS is $biosAgeMonths months old" }
+        }
+        catch { }
+    }
     $rows.Add([PSCustomObject]@{
         Status          = 'INFO'
         Category        = 'Motherboard'
         Device          = $profile.BoardDisplay
         CurrentDriver   = "BIOS $($profile.BiosDisplay)"
-        AvailableUpdate = "OEM: $($profile.OemVendor)$(if ($profile.OemTool) { " ($($profile.OemTool.ToolName))" })"
+        AvailableUpdate = $biosNote
     })
     foreach ($u in @($wuRes.Updates)) {
         $metaParts = @()
@@ -1201,6 +1241,7 @@ function Invoke-AutoInstallDrivers {
         [bool]$UseWindowsUpdate = $true,
         [bool]$UseOemTool = $true,
         [bool]$InstallOemToolIfMissing = $true,
+        [bool]$IncludeBiosUpdates = $true,
         [bool]$InstallVendorSoftware = $true,
         [bool]$OpenVendorPages = $false,
         [bool]$UseSdioFallback = $true,
@@ -1335,23 +1376,44 @@ function Invoke-AutoInstallDrivers {
             $oemTool = Get-InstalledOemUpdateTool -OemVendor $profile.OemVendor
         }
         if ($oemTool -and $oemTool.Installed -and $oemTool.ExePath) {
-            & $log "Running $($oemTool.ToolName) silent scan & install..." 'INFO'
+            $biosPre = Test-BiosUpdatePreFlight -IsLaptop:$profile.IsLaptop
+            $allowBiosHere = ($IncludeBiosUpdates -and $biosPre.SafeForBiosFlash)
+            if ($IncludeBiosUpdates -and -not $biosPre.SafeForBiosFlash) {
+                & $log 'Laptop is running on battery (no AC adapter detected). Skipping BIOS/Firmware flash for safety; driver updates will still run.' 'WARN'
+            }
+            elseif ($allowBiosHere -and $biosPre.BitLockerActive) {
+                & $log 'BitLocker is active on system drive; suspending BitLocker for 1 reboot before BIOS/Firmware check...' 'INFO'
+                try { Suspend-BitLocker -MountPoint $env:SystemDrive -RebootCount 1 -ErrorAction SilentlyContinue | Out-Null } catch { }
+            }
+
+            & $log "Running $($oemTool.ToolName) silent scan & install (BIOS/Firmware: $allowBiosHere)..." 'INFO'
             try {
                 switch ($oemTool.Vendor) {
                     'Dell' {
-                        & $oemTool.ExePath /applyUpdates -reboot=disable 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                        $dcuTypes = if ($allowBiosHere) { 'bios,firmware,driver,application,utility' } else { 'driver,application,utility' }
+                        & $oemTool.ExePath /applyUpdates "-updateType=$dcuTypes" -autoSuspendBitLocker=enable -reboot=disable 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                        $okCodes = @(0, 1, 5, 500, 3010)
+                        $rebCodes = @(1, 5, 3010)
                     }
                     'Lenovo' {
-                        & $oemTool.ExePath /CM -search A -action INSTALL -noreboot -noicons -nolicense 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                        $lenScope = if ($allowBiosHere) { 'A' } else { 'R' }
+                        & $oemTool.ExePath /CM -search $lenScope -action INSTALL -noreboot -noicons -nolicense 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                        $okCodes = @(0, 3010)
+                        $rebCodes = @(3010)
                     }
                     'HP' {
                         $hpRep = Join-Path $env:TEMP 'TechFlex-HPIA'
                         if (-not (Test-Path -LiteralPath $hpRep)) { New-Item -ItemType Directory -Path $hpRep -Force | Out-Null }
-                        & $oemTool.ExePath /Operation:Analyze /Action:Install /Selection:All /Silent /Noninteractive /ReportFolder:"$hpRep" 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                        $hpCat = if ($allowBiosHere) { 'All' } else { 'Drivers' }
+                        & $oemTool.ExePath /Operation:Analyze "/Category:$hpCat" /Action:Install /Selection:All /Silent /Noninteractive /ReportFolder:"$hpRep" 2>&1 | ForEach-Object { $t = "$_".Trim(); if ($t) { & $log "  $t" 'INFO' } }
+                        $okCodes = @(0, 256, 3010)
+                        $rebCodes = @(3010)
                     }
                 }
-                & $log "$($oemTool.ToolName) finished (ExitCode: $LASTEXITCODE)." $(if ($LASTEXITCODE -in @(0, 3010)) { 'OK' } else { 'WARN' })
-                if ($LASTEXITCODE -eq 3010) { $rebootRequired = $true }
+                $exitCode = $LASTEXITCODE
+                $lvl = if ($exitCode -in $okCodes) { 'OK' } else { 'WARN' }
+                & $log "$($oemTool.ToolName) finished (ExitCode: $exitCode)." $lvl
+                if ($exitCode -in $rebCodes) { $rebootRequired = $true }
             }
             catch {
                 & $log "$($oemTool.ToolName) failed: $($_.Exception.Message)" 'WARN'

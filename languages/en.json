@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.20.3",
+  "VersionBadge": "v1.20.4",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -235,6 +235,7 @@
   "DrvCardUpdates": "Driver Updates",
   "DrvChkRestorePt": "Create Restore Point first",
   "DrvChkOemAuto": "Auto-run/install OEM tool (Dell/Lenovo/HP)",
+  "DrvChkBiosUpdate": "Update BIOS & Firmware if newer found",
   "DrvChkVendorApps": "Install vendor apps (Intel/NVIDIA/OEM/Samsung)",
   "DrvChkSdioFallback": "Online motherboard/chipset drivers via SDIO",
   "DrvStatusNotScanned": "Click Scan to detect",
