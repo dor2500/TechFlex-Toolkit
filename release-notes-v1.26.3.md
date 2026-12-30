@@ -1,0 +1,8 @@
+## What's New in v1.26.3
+
+- **Laptop & DPI-Responsive `winstall` View**: Automatically adapts the sidebar (`LstWsNav`), `My pack` column, card sizing, search toolbar, and console height on 1280×720 / 1366×768 / 150%-DPI laptop screens so apps always render in 2+ clean logo-filled columns with full-width search and non-truncated pack action buttons. Also triggers immediate container-generated icon painting on initial load.
+- **Redesigned Rich Sub-Menus & Complete Sub-Menu Icons**:
+  - **Microsoft Office Deployment**: Live installed-Office status pill, 1-click preset pills (M365, Office 2024 LTSC, 2021 Home & Student), interactive visual tiles for Office suite apps (`Word`, `Excel`, `PowerPoint`, `Outlook`, `OneNote`, `Access`, `Publisher`, `Teams`), live configuration summary card, and icon-badged selectors.
+  - **Backup & Migration / Offline Repository / Windows ISO & USB / Security & Drivers**: Added live KPI icon cards, clean card sections, informative empty-state workflows with quick navigation, wrapping action toolbars on narrow screens, and 42px header icon badges + breadcrumb page icons across all sub-pages.
+  - **Crisper Sidebar Icons**: Replaced look-alike box glyphs on Open Source Guide, Office, and Offline Repository with distinct open book, ruled document, and open folder icons.
+- **Website Changelog (`docs/index.html`)**: Added a bilingual Hebrew/English **Changelog (`#changelog`)** section covering all updates shipped from v1.20.0 through v1.26.3 and updated the site badge to `v1.26.3`.

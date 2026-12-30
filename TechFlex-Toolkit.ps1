@@ -930,13 +930,13 @@ $script:MainWindowXaml = @'
                     </Button>
                     <Button x:Name="NavBtnOss" Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE82D;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock Text="&#xE736;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavOss" Text="Open Source Guide" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="NavBtnOffice" Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8A5;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock Text="&#xF000;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavOffice" Text="Microsoft Office" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
@@ -948,7 +948,7 @@ $script:MainWindowXaml = @'
                     </Button>
                     <Button x:Name="NavBtnOffline" Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8B7;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock Text="&#xE838;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavOffline" Text="Offline Repository" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
@@ -1018,11 +1018,18 @@ $script:MainWindowXaml = @'
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
-                    <TextBlock x:Name="TxtPageGroup" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="TxtPageSep" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="{DynamicResource TextMuted}" Margin="8,1,8,0" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="TxtPageTitle" Text="" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                </StackPanel>
+                <Grid VerticalAlignment="Center" Margin="4,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtPageGroup" Grid.Column="0" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtPageSep" Grid.Column="1" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="{DynamicResource TextMuted}" Margin="7,1,7,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="IconPageTitle" Grid.Column="2" Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtPageTitle" Grid.Column="3" Text="" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </Grid>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border x:Name="BadgeAdmin" Background="Transparent" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="13" Padding="10,4" Margin="0,0,6,0">
@@ -1168,10 +1175,19 @@ $script:MainWindowXaml = @'
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                                <TextBlock x:Name="TxtNetHeader" Text="Network Repair &amp; Diagnostics" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtNetSubheader" Text="Quickly reset network stack..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
-                            </StackPanel>
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtNetHeader" Text="Network Repair &amp; Diagnostics" FontSize="22" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="TxtNetSubheader" Text="Quickly reset network stack..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
 
                             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
                                 <Button x:Name="BtnNetTabRepair" Style="{StaticResource AccentButton}" Content="Network Repair &amp; Adapters" Padding="14,7" Margin="0,0,8,0"/>
@@ -1223,7 +1239,10 @@ $script:MainWindowXaml = @'
                                     </Button>
                                 </UniformGrid>
 
-                                <TextBlock x:Name="TxtNetAdaptersTitle" Grid.Row="1" Text="Active Network Adapters" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,6"/>
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,4,0,6">
+                                    <TextBlock Text="&#xE839;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="TxtNetAdaptersTitle" Text="Active Network Adapters" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
                                 <DataGrid x:Name="GridAdapters" Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
                                           BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
@@ -1287,16 +1306,22 @@ $script:MainWindowXaml = @'
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock x:Name="TxtAppsHeader" Text="Software &amp; Microsoft Store" FontSize="23" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="TxtAppsSubheader" Text="Hybrid engine..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="TxtAppsIntegrityHint" Text="Offline downloads include SHA-256 hashes and verification instructions." FontSize="11.5" Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtAppsHeader" Text="Software &amp; Microsoft Store" FontSize="21.5" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="TxtAppsSubheader" Text="Hybrid engine..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
+                                <Border x:Name="BadgeAppsIntegrity" Grid.Column="2" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,5" VerticalAlignment="Center" Margin="10,0,0,0" MaxWidth="360">
+                                    <TextBlock x:Name="TxtAppsIntegrityHint" Text="Offline downloads include SHA-256 hashes and verification instructions." FontSize="11" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
+                                </Border>
                             </Grid>
 
                                 <!-- winstall.app inside TechFlex: the site's catalog with icons, categories, app pages and community packs -->
@@ -1334,7 +1359,7 @@ $script:MainWindowXaml = @'
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
-                                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="9,5" Margin="0,0,0,2">
+                                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="8,4" Margin="0,0,0,2">
                                                         <ContentPresenter/>
                                                     </Border>
                                                     <ControlTemplate.Triggers>
@@ -1417,36 +1442,41 @@ $script:MainWindowXaml = @'
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="228"/>
+                                    <ColumnDefinition x:Name="WsColNav" Width="216"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="244"/>
+                                    <ColumnDefinition x:Name="WsColPack" Width="232"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Search row -->
-                                <Grid Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,10">
+                                <!-- Search row (wraps Store / Update buttons onto a compact sub-row on narrow laptops) -->
+                                <Grid Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,8">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Grid>
-                                        <TextBox x:Name="TxtWsSearch" Height="36" Padding="38,0,14,0" VerticalContentAlignment="Center" FontSize="13"/>
-                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
-                                        <TextBlock x:Name="TxtWsSearchHint" Text="Search 17,000+ apps..." Foreground="{DynamicResource TextMuted}" FontSize="12.5" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="38,0,14,0" IsHitTestVisible="False"/>
+                                    <Grid Grid.Row="0" Grid.Column="0">
+                                        <TextBox x:Name="TxtWsSearch" Height="35" Padding="36,0,12,0" VerticalContentAlignment="Center" FontSize="13"/>
+                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="11,0,0,0" IsHitTestVisible="False"/>
+                                        <TextBlock x:Name="TxtWsSearchHint" Text="Search 17,000+ apps..." Foreground="{DynamicResource TextMuted}" FontSize="12.5" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="36,0,12,0" IsHitTestVisible="False"/>
                                     </Grid>
-                                    <Button x:Name="BtnWsSearch" Grid.Column="1" Style="{StaticResource AccentButton}" Padding="14,7" Margin="8,0,0,0">
+                                    <Button x:Name="BtnWsSearch" Grid.Row="0" Grid.Column="1" Style="{StaticResource AccentButton}" Padding="14,7" Margin="8,0,0,0">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                             <TextBlock x:Name="TxtWsSearchBtn" Text="Search" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="BtnWsStore" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Search Microsoft Store too" Padding="12,7" Margin="8,0,0,0"/>
-                                    <Button x:Name="BtnWsUpgradeAll" Grid.Column="3" Style="{StaticResource FluentButton}" Content="Update all installed apps" Padding="12,7" Margin="8,0,0,0"/>
+                                    <StackPanel x:Name="WsSearchExtras" Grid.Row="0" Grid.Column="2" Orientation="Horizontal">
+                                        <Button x:Name="BtnWsStore" Style="{StaticResource FluentButton}" Content="Search Microsoft Store too" Padding="11,7" Margin="8,0,0,0"/>
+                                        <Button x:Name="BtnWsUpgradeAll" Style="{StaticResource FluentButton}" Content="Update all installed apps" Padding="11,7" Margin="8,0,0,0"/>
+                                    </StackPanel>
                                 </Grid>
 
                                 <!-- Left: sections and categories, like the winstall.app menu -->
-                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardBorder}" Padding="6,8" Margin="0,0,12,0">
+                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardBorder}" Padding="5,6" Margin="0,0,10,0">
                                     <ListBox x:Name="LstWsNav" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource WsNavItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
@@ -1644,16 +1674,16 @@ $script:MainWindowXaml = @'
                                 </Grid>
 
                                 <!-- Right: my pack -->
-                                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardBorder}" Padding="14">
+                                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardBorder}" Padding="10">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="*"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
-                                        <StackPanel Margin="0,0,0,10">
+                                        <StackPanel Margin="0,0,0,8">
                                             <TextBlock x:Name="TxtWsPackTitle" Text="My pack (0)" FontSize="15" FontWeight="SemiBold"/>
-                                            <TextBlock x:Name="TxtWsPackHint" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock x:Name="TxtWsPackHint" Text="" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                         <ListBox x:Name="LstWsPack" Grid.Row="1" Background="Transparent" BorderThickness="0" SelectionMode="Extended" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                             <ListBox.ItemTemplate>
@@ -1677,21 +1707,21 @@ $script:MainWindowXaml = @'
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
-                                        <StackPanel Grid.Row="2" Margin="0,10,0,0">
-                                            <UniformGrid Columns="3" Margin="0,0,0,8">
-                                                <Button x:Name="BtnWsRemove" Style="{StaticResource FluentButton}" Content="Remove" Padding="8,6" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnWsClear" Style="{StaticResource FluentButton}" Content="Clear" Padding="8,6" Margin="2,0,2,0"/>
-                                                <Button x:Name="BtnWsImport" Style="{StaticResource FluentButton}" Content="Import" Padding="8,6" Margin="4,0,0,0"/>
+                                        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                                            <UniformGrid Columns="3" Margin="0,0,0,6">
+                                                <Button x:Name="BtnWsRemove" Style="{StaticResource FluentButton}" Content="Remove" FontSize="11.5" Padding="4,5" Margin="0,0,3,0"/>
+                                                <Button x:Name="BtnWsClear" Style="{StaticResource FluentButton}" Content="Clear" FontSize="11.5" Padding="4,5" Margin="1.5,0,1.5,0"/>
+                                                <Button x:Name="BtnWsImport" Style="{StaticResource FluentButton}" Content="Import" FontSize="11.5" Padding="4,5" Margin="3,0,0,0"/>
                                             </UniformGrid>
-                                            <Button x:Name="BtnWsInstallPack" Style="{StaticResource AccentButton}" Padding="12,9" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,8">
+                                            <Button x:Name="BtnWsInstallPack" Style="{StaticResource AccentButton}" Padding="10,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,6">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,7,0" VerticalAlignment="Center"/>
                                                     <TextBlock x:Name="TxtWsInstallPack" Text="Install the whole pack" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
                                             <UniformGrid Columns="2">
-                                                <Button x:Name="BtnWsExport" Style="{StaticResource FluentButton}" Content="Save as script" Padding="8,6" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnWsCopyCmd" Style="{StaticResource FluentButton}" Content="Copy command" Padding="8,6" Margin="4,0,0,0"/>
+                                                <Button x:Name="BtnWsExport" Style="{StaticResource FluentButton}" Content="Save as script" FontSize="11.5" Padding="4,5" Margin="0,0,3,0"/>
+                                                <Button x:Name="BtnWsCopyCmd" Style="{StaticResource FluentButton}" Content="Copy command" FontSize="11.5" Padding="4,5" Margin="3,0,0,0"/>
                                             </UniformGrid>
                                         </StackPanel>
                                     </Grid>
@@ -1744,46 +1774,227 @@ $script:MainWindowXaml = @'
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                                <TextBlock x:Name="TxtOfficeHeader" Text="Microsoft Office Deployment" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtOfficeSubheader" Text="Powered by ODT..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
-                            </StackPanel>
-
-                            <Grid Grid.Row="1">
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                                    <TextBlock x:Name="LblOfficeVersion" Text="Office Version" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbOfficeVersion" Margin="0,0,0,12"/>
-
-                                    <TextBlock x:Name="LblOfficeEdition" Text="Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbOfficeEdition" Margin="0,0,0,12"/>
-
-                                    <TextBlock x:Name="LblOfficeLanguage" Text="Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbOfficeLanguage" IsTextSearchEnabled="True" MaxDropDownHeight="360" Margin="0,0,0,12"/>
+                                <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="&#xF000;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtOfficeHeader" Text="Microsoft Office Deployment" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="TxtOfficeSubheader" Text="Powered by ODT..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-
-                                <StackPanel Grid.Column="1" Margin="14,0,0,0">
-                                    <TextBlock x:Name="LblOfficeArch" Text="Architecture" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbOfficeArch" Margin="0,0,0,12"/>
-
-                                    <TextBlock x:Name="LblOfficeMode" Text="Deployment Mode" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbOfficeMode" Margin="0,0,0,12"/>
-
-                                    <TextBlock x:Name="LblOfficeProductKey" Text="Product Key (Optional)" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <TextBox x:Name="TxtOfficeProductKey" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="13" FontFamily="Consolas" CharacterCasing="Upper" FlowDirection="LeftToRight" ToolTip="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"/>
-                                </StackPanel>
+                                <Border x:Name="BadgeOfficeStatus" Grid.Column="2" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="12,6" VerticalAlignment="Center" Margin="10,0,0,0" MaxWidth="360">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse x:Name="DotOfficeStatus" Width="8" Height="8" Fill="#8B7CF6" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtOfficeStatusBadge" Text="Checking installed Office..." FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
                             </Grid>
 
-                            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
-                                <Button x:Name="BtnOfficeDeploy" Style="{StaticResource AccentButton}" Content="Start Office Deployment" Margin="0,0,10,0"/>
-                                <Button x:Name="BtnOfficeSwitch" Style="{StaticResource FluentButton}" Content="Switch Installed Version (e.g. 365 to 2021)" Margin="0,0,10,0"/>
-                                <Button x:Name="BtnOfficePreviewXml" Style="{StaticResource FluentButton}" Content="Preview XML" Margin="0,0,10,0"/>
-                                <Button x:Name="BtnOfficeScrub" Style="{StaticResource DangerButton}" Content="Remove / Scrub Existing Office"/>
-                            </StackPanel>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.15*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Left: Configuration & Presets Card -->
+                                    <Border Grid.Column="0" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                                <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock x:Name="TxtOfficeConfigTitle" Text="Deployment &amp; Licensing Settings" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <WrapPanel Margin="0,0,0,12">
+                                                <Button x:Name="BtnOfficePreset365" Style="{StaticResource PillButton}" Margin="0,0,6,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#3B82F6" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficePreset365" Text="Preset: M365 Business" FontSize="11.5" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnOfficePreset2024" Style="{StaticResource PillButton}" Margin="0,0,6,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#10B981" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficePreset2024" Text="Preset: LTSC 2024 ProPlus" FontSize="11.5" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnOfficePresetHome" Style="{StaticResource PillButton}" Margin="0,0,0,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#F59E0B" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficePresetHome" Text="Preset: 2021 Home &amp; Student" FontSize="11.5" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </WrapPanel>
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                        <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeVersion" Text="Office Version" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    </StackPanel>
+                                                    <ComboBox x:Name="CmbOfficeVersion" Margin="0,0,0,12"/>
+
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                        <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#10B981" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeEdition" Text="Edition" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    </StackPanel>
+                                                    <ComboBox x:Name="CmbOfficeEdition" Margin="0,0,0,12"/>
+
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                        <TextBlock Text="&#xE775;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#3B82F6" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeLanguage" Text="Language" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    </StackPanel>
+                                                    <ComboBox x:Name="CmbOfficeLanguage" IsTextSearchEnabled="True" MaxDropDownHeight="360"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                        <TextBlock Text="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeArch" Text="Architecture" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    </StackPanel>
+                                                    <ComboBox x:Name="CmbOfficeArch" Margin="0,0,0,12"/>
+
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                        <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#A855F7" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeMode" Text="Deployment Mode" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    </StackPanel>
+                                                    <ComboBox x:Name="CmbOfficeMode" Margin="0,0,0,12"/>
+
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                        <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#FBBF24" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeProductKey" Text="Product Key (Optional)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    </StackPanel>
+                                                    <TextBox x:Name="TxtOfficeProductKey" Height="34" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12.5" FontFamily="Consolas" CharacterCasing="Upper" FlowDirection="LeftToRight" ToolTip="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Right: Visual App Suite & Live Summary Card -->
+                                    <Border Grid.Column="1" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="8,0,0,0">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                                <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock x:Name="TxtOfficePreviewTitle" Text="Included Suite Apps &amp; Live Summary" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <UniformGrid Columns="4" Margin="0,0,0,12" FlowDirection="LeftToRight">
+                                                <Border x:Name="TileOfficeWord" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="0,0,5,6">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#185ABD" Margin="0,0,0,4">
+                                                            <TextBlock Text="W" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="TxtOfficeAppWord" Text="Word" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeExcel" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="2.5,0,2.5,6">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#107C41" Margin="0,0,0,4">
+                                                            <TextBlock Text="X" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="TxtOfficeAppExcel" Text="Excel" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficePpt" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="2,8" Margin="2.5,0,2.5,6">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#C43E1C" Margin="0,0,0,4">
+                                                            <TextBlock Text="P" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="TxtOfficeAppPowerPoint" Text="PowerPoint" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeOutlook" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="5,0,0,6">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#0078D4" Margin="0,0,0,4">
+                                                            <TextBlock Text="O" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="TxtOfficeAppOutlook" Text="Outlook" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeOneNote" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="0,0,5,0">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#7719AA" Margin="0,0,0,4">
+                                                            <TextBlock Text="N" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="TxtOfficeAppOneNote" Text="OneNote" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeAccess" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="2.5,0,2.5,0">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#A4373A" Margin="0,0,0,4">
+                                                            <TextBlock Text="A" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="TxtOfficeAppAccess" Text="Access" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficePublisher" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="2.5,0,2.5,0">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#077568" Margin="0,0,0,4">
+                                                            <TextBlock Text="Pub" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="TxtOfficeAppPublisher" Text="Publisher" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeTeams" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="5,0,0,0">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#6264A7" Margin="0,0,0,4">
+                                                            <TextBlock Text="T" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="TxtOfficeAppTeams" Text="Teams" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </UniformGrid>
+
+                                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="LblOfficeSumProduct" Text="Product ID / Channel:" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
+                                                        <TextBlock x:Name="ValOfficeSumProduct" Grid.Column="1" Text="--" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" FlowDirection="LeftToRight" TextTrimming="CharacterEllipsis"/>
+                                                    </Grid>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="LblOfficeSumTarget" Text="Target Language &amp; Arch:" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
+                                                        <TextBlock x:Name="ValOfficeSumTarget" Grid.Column="1" Text="--" FontSize="12" FontWeight="SemiBold" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                                                    </Grid>
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="LblOfficeSumMode" Text="Execution Mode:" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
+                                                        <TextBlock x:Name="ValOfficeSumMode" Grid.Column="1" Text="--" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    </Grid>
+                                                    <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,6">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                            <TextBlock Text="&#xEA99;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,1,7,0" VerticalAlignment="Top"/>
+                                                            <TextBlock x:Name="TxtOfficeCleanupHint" Grid.Column="1" Text="Temporary ODT setup files are automatically cleaned after deployment finishes." FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </ScrollViewer>
+
+                            <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button x:Name="BtnOfficeDeploy" Style="{StaticResource AccentButton}" Content="Start Office Deployment" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnOfficeSwitch" Style="{StaticResource FluentButton}" Content="Switch Installed Version (e.g. 365 to 2021)" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnOfficePreviewXml" Style="{StaticResource FluentButton}" Content="Preview XML" Margin="0,0,8,6"/>
+                                <Button x:Name="BtnOfficeScrub" Style="{StaticResource DangerButton}" Content="Remove / Scrub Existing Office" Margin="0,0,0,6"/>
+                            </WrapPanel>
                         </Grid>
                 </Border>
 
@@ -1797,45 +2008,97 @@ $script:MainWindowXaml = @'
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                                <TextBlock x:Name="TxtOfflineHeader" Text="Offline Repository &amp; USB Mode" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtOfflineSubheader" Text="Manage local installers..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
-                            </StackPanel>
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtOfflineHeader" Text="Offline Repository &amp; USB Mode" FontSize="22" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="TxtOfflineSubheader" Text="Manage local installers..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
 
                             <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,12">
-                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,8,0">
-                                    <StackPanel>
-                                        <TextBlock x:Name="LblOfflinePath" Text="Local Repository Path" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                        <TextBlock x:Name="ValOfflinePath" Text=".\OfflineApps" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                                    </StackPanel>
+                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="0,0,6,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock x:Name="LblOfflinePath" Text="Local Repository Path" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBlock x:Name="ValOfflinePath" Text=".\OfflineApps" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
-                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="4,0,4,0">
-                                    <StackPanel>
-                                        <TextBlock x:Name="LblOfflineCount" Text="Cached App Packages" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                        <TextBlock x:Name="ValOfflineCount" Text="0" FontSize="15" FontWeight="Bold" Foreground="#22C55E" Margin="0,2,0,0"/>
-                                    </StackPanel>
+                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="3,0,3,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock x:Name="LblOfflineCount" Text="Cached App Packages" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBlock x:Name="ValOfflineCount" Text="0" FontSize="16" FontWeight="Bold" Foreground="#22C55E" Margin="0,1,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
-                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="8,0,0,0">
-                                    <StackPanel>
-                                        <TextBlock x:Name="LblOfflineOfficeCache" Text="Offline Office Cache" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                        <TextBlock x:Name="ValOfflineOfficeCache" Text="0 MB" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,3,0,0"/>
-                                    </StackPanel>
+                                <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="6,0,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="&#xF000;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock x:Name="LblOfflineOfficeCache" Text="Offline Office Cache" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBlock x:Name="ValOfflineOfficeCache" Text="0 MB" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
                             </UniformGrid>
 
-                            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                            <StackPanel Grid.Row="2" Margin="0,0,0,10">
                                 <CheckBox x:Name="ChkForceOffline" Content="Force Offline Mode" Margin="0,0,0,10"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <Button x:Name="BtnOfflineOpenFolder" Style="{StaticResource AccentButton}" Content="Open OfflineApps Folder" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnOfflineOpenOffice" Style="{StaticResource FluentButton}" Content="Open OfflineOffice Folder" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnOfflineRescan" Style="{StaticResource FluentButton}" Content="Rescan Local Cache"/>
-                                </StackPanel>
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnOfflineOpenFolder" Style="{StaticResource AccentButton}" Content="Open OfflineApps Folder" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnOfflineOpenOffice" Style="{StaticResource FluentButton}" Content="Open OfflineOffice Folder" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnOfflineRescan" Style="{StaticResource FluentButton}" Content="Rescan Local Cache" Margin="0,0,0,6"/>
+                                </WrapPanel>
                             </StackPanel>
 
-                            <DataGrid x:Name="GridOfflineFiles" Grid.Row="3" AutoGenerateColumns="True" IsReadOnly="True"
-                                      Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                      BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
-                                      HeadersVisibility="Column" ColumnHeaderHeight="32" RowHeight="28"/>
+                            <Grid Grid.Row="3">
+                                <DataGrid x:Name="GridOfflineFiles" AutoGenerateColumns="True" IsReadOnly="True"
+                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                          BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
+                                          HeadersVisibility="Column" ColumnHeaderHeight="32" RowHeight="28"/>
+                                <Border x:Name="OfflineEmptyCard" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Border Width="48" Height="48" CornerRadius="14" Background="{DynamicResource AccentSoft}" Margin="0,0,0,12" HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="TxtOfflineEmptyTitle" Text="No offline app installers cached yet" FontSize="15.5" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center"/>
+                                        <TextBlock x:Name="TxtOfflineEmptyDesc" Text="Place .exe/.msi installers in OfflineApps, or open Software &amp; Store / Office to stage packages for air-gapped USB installs." FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,14"/>
+                                        <WrapPanel HorizontalAlignment="Center">
+                                            <Button x:Name="BtnOfflineGoWinstall" Style="{StaticResource FluentButton}" Margin="0,0,8,4">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtOfflineQuickWinstall" Text="Open Software &amp; Store" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="BtnOfflineGoOffice" Style="{StaticResource FluentButton}" Margin="0,0,0,4">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xF000;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#3B82F6" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtOfflineQuickOffice" Text="Open Office Deployment" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
                         </Grid>
                 </Border>
 
@@ -1843,10 +2106,24 @@ $script:MainWindowXaml = @'
                 <Border x:Name="PageSysTools" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel>
-                                <TextBlock x:Name="TxtSysHeader" Text="Quick System Tools &amp; Repair" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtSysSubheader" Text="System integrity repair..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,14"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtSysHeader" Text="Quick System Tools &amp; Repair" FontSize="22" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="TxtSysSubheader" Text="System integrity repair..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
 
-                                <TextBlock x:Name="TxtSysRepairGroup" Text="Windows Integrity &amp; Repair" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtSysRepairGroup" Text="Windows Integrity &amp; Repair" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
                                 <UniformGrid Columns="3" Margin="0,0,0,14">
                                     <Button x:Name="BtnSysSfc" Style="{StaticResource AccentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
@@ -1949,7 +2226,10 @@ $script:MainWindowXaml = @'
                                     </Button>
                                 </UniformGrid>
 
-                                <TextBlock x:Name="TxtSysConsolesGroup" Text="Administrative Consoles" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="&#xE912;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtSysConsolesGroup" Text="Administrative Consoles" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
                                 <WrapPanel Margin="0,0,0,14">
                                     <Button x:Name="BtnSysTaskMgr" Style="{StaticResource FluentButton}" Content="Task Manager" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysDevMgmt" Style="{StaticResource FluentButton}" Content="Device Manager" Margin="0,0,8,8"/>
@@ -1967,7 +2247,10 @@ $script:MainWindowXaml = @'
                                     <Button x:Name="BtnSysAppWiz" Style="{StaticResource FluentButton}" Content="Programs &amp; Features" Margin="0,0,8,8"/>
                                 </WrapPanel>
 
-                                <TextBlock x:Name="TxtSysUpdatesGroup" Text="Windows &amp; App Update Control" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,12,0,6"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,6">
+                                    <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtSysUpdatesGroup" Text="Windows &amp; App Update Control" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
                                 <TextBlock x:Name="TxtWuStatusBadge" Text="Active" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
                                 <WrapPanel Margin="0,0,0,14">
                                     <Button x:Name="BtnSysWuPause" Style="{StaticResource FluentButton}" Content="Pause WU (35 Days)" Margin="0,0,8,8"/>
@@ -1978,13 +2261,16 @@ $script:MainWindowXaml = @'
                                     <Button x:Name="BtnSysWingetUpgrade" Style="{StaticResource AccentButton}" Content="Update All Apps (winget)" Margin="0,0,8,8"/>
                                 </WrapPanel>
 
-                                <TextBlock x:Name="TxtSysPowerGroup" Text="Power &amp; Firmware" FontSize="13.5" FontWeight="Bold" Foreground="#F87171" Margin="0,0,0,8"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <Button x:Name="BtnSysRestart" Style="{StaticResource FluentButton}" Content="Restart PC" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnSysShutdown" Style="{StaticResource DangerButton}" Content="Shut Down PC" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnSysUefi" Style="{StaticResource FluentButton}" Content="Restart to UEFI / BIOS" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnSysAdvStartup" Style="{StaticResource FluentButton}" Content="Advanced Startup / Safe Mode"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="&#xE7E8;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="#F87171" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtSysPowerGroup" Text="Power &amp; Firmware" FontSize="13.5" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
                                 </StackPanel>
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnSysRestart" Style="{StaticResource FluentButton}" Content="Restart PC" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnSysShutdown" Style="{StaticResource DangerButton}" Content="Shut Down PC" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnSysUefi" Style="{StaticResource FluentButton}" Content="Restart to UEFI / BIOS" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnSysAdvStartup" Style="{StaticResource FluentButton}" Content="Advanced Startup / Safe Mode" Margin="0,0,0,6"/>
+                                </WrapPanel>
                             </StackPanel>
                         </ScrollViewer>
                 </Border>
@@ -2008,16 +2294,25 @@ $script:MainWindowXaml = @'
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <StackPanel Grid.ColumnSpan="2">
-                                <TextBlock x:Name="TxtDiagHeader" Text="Deep System &amp; BSOD Diagnostics" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtDiagSubheader" Text="Single-screen health analysis..." FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
-                            </StackPanel>
-                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
-                                <Button x:Name="BtnDiagScan" Style="{StaticResource AccentButton}" Content="Run Full Deep Scan" Margin="0,0,8,0"/>
-                                <Button x:Name="BtnDiagAutoFix" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Scan &amp; Auto-Fix" Margin="0,0,8,0"/>
-                                <Button x:Name="BtnDiagExport" Style="{StaticResource FluentButton}" Content="Export Report (.txt)" Margin="0,0,8,0"/>
-                                <Button x:Name="BtnDiagMinidump" Style="{StaticResource FluentButton}" Content="Open Minidump Folder"/>
-                            </StackPanel>
+                            <Grid Grid.ColumnSpan="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtDiagHeader" Text="Deep System &amp; BSOD Diagnostics" FontSize="22" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="TxtDiagSubheader" Text="Single-screen health analysis..." FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+                            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button x:Name="BtnDiagScan" Style="{StaticResource AccentButton}" Content="Run Full Deep Scan" Margin="0,0,8,4"/>
+                                <Button x:Name="BtnDiagAutoFix" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Scan &amp; Auto-Fix" Margin="0,0,8,4"/>
+                                <Button x:Name="BtnDiagExport" Style="{StaticResource FluentButton}" Content="Export Report (.txt)" Margin="0,0,8,4"/>
+                                <Button x:Name="BtnDiagMinidump" Style="{StaticResource FluentButton}" Content="Open Minidump Folder" Margin="0,0,0,4"/>
+                            </WrapPanel>
                         </Grid>
 
                         <!-- 5 KPI CARDS -->
@@ -2171,95 +2466,146 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                            <TextBlock x:Name="TxtIsoHeader" Text="Windows &amp; Server ISO Downloader + USB Creator" FontSize="23" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="TxtIsoSubheader" Text="Download official Windows 8.1, 10, 11 &amp; Windows Server ISOs..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
-                        </StackPanel>
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE958;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtIsoHeader" Text="Windows &amp; Server ISO Downloader + USB Creator" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtIsoSubheader" Text="Download official Windows 8.1, 10, 11 &amp; Windows Server ISOs..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="8,4" Margin="0,0,6,0">
+                                    <TextBlock x:Name="TxtIsoBadgeUefi" Text="UEFI / GPT Ready" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
+                                <Border Background="#064E3B" CornerRadius="8" Padding="8,4">
+                                    <TextBlock x:Name="TxtIsoBadgeOfficial" Text="Official Microsoft Links" FontSize="11" FontWeight="SemiBold" Foreground="#6EE7B7"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
 
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                                    <TextBlock x:Name="LblIsoOs" Text="Windows / Server Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoOs" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
-
-                                    <TextBlock x:Name="LblIsoRelease" Text="Release / Build" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="CmbIsoRelease" FlowDirection="LeftToRight" Grid.Column="0" Margin="0,0,8,0"/>
-                                        <Button x:Name="BtnIsoFetchBuilds" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Fetch Live" Padding="10,7"/>
-                                    </Grid>
-
-                                    <TextBlock x:Name="LblIsoEdition" Text="Edition" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoEdition" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="1" Margin="14,0,0,0">
-                                    <TextBlock x:Name="LblIsoLang" Text="ISO Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoLang" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
-
-                                    <TextBlock x:Name="LblIsoArch" Text="Architecture" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbIsoArch" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
-
-                                    <TextBlock x:Name="LblIsoUsb" Text="Target USB Drive" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="CmbIsoUsb" FlowDirection="LeftToRight" Grid.Column="0" Margin="0,0,8,0"/>
-                                        <Button x:Name="BtnIsoRefreshUsb" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Refresh USBs" Padding="10,7"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Grid>
-
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,2,0,0">
+                            <Border Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock x:Name="TxtIsoCustomGroup" Text="Custom Unattended ISO / USB Options (autounattend.xml)" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock Text="&#xE770;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="TxtIsoSourceTitle" Text="Windows / Server Image Source &amp; Target Drive" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock Text="&#xE770;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="LblIsoOs" Text="Windows / Server Edition" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                            </StackPanel>
+                                            <ComboBox x:Name="CmbIsoOs" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
+
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#3B82F6" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="LblIsoRelease" Text="Release / Build" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                            </StackPanel>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox x:Name="CmbIsoRelease" FlowDirection="LeftToRight" Grid.Column="0" Margin="0,0,8,0"/>
+                                                <Button x:Name="BtnIsoFetchBuilds" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Fetch Live" Padding="10,7"/>
+                                            </Grid>
+
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#10B981" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="LblIsoEdition" Text="Edition" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                            </StackPanel>
+                                            <ComboBox x:Name="CmbIsoEdition" FlowDirection="LeftToRight"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock Text="&#xE775;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#8B5CF6" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="LblIsoLang" Text="ISO Language" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                            </StackPanel>
+                                            <ComboBox x:Name="CmbIsoLang" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
+
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock Text="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="LblIsoArch" Text="Architecture" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                            </StackPanel>
+                                            <ComboBox x:Name="CmbIsoArch" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
+
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <TextBlock Text="&#xE88E;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#22C55E" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="LblIsoUsb" Text="Target USB Drive" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                            </StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox x:Name="CmbIsoUsb" FlowDirection="LeftToRight" Grid.Column="0" Margin="0,0,8,0"/>
+                                                <Button x:Name="BtnIsoRefreshUsb" Grid.Column="1" Style="{StaticResource FluentButton}" Content="Refresh USBs" Padding="10,7"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="12">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <Border Width="24" Height="24" CornerRadius="6" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="TxtIsoCustomGroup" Text="Custom Unattended ISO / USB Options (autounattend.xml)" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                     <UniformGrid Columns="2" Margin="0,0,0,6">
                                         <CheckBox x:Name="ChkIsoBypassWin11" Content="Bypass Win11 TPM / SecureBoot / RAM / CPU" IsChecked="True" Margin="0,0,8,4" FontSize="12"/>
                                         <CheckBox x:Name="ChkIsoSkipOobe" Content="Skip OOBE &amp; Microsoft Account (BypassNRO)" IsChecked="True" Margin="0,0,0,4" FontSize="12"/>
                                         <CheckBox x:Name="ChkIsoAutoDebloat" Content="Auto-Debloat &amp; Privacy Hardening on First Boot" IsChecked="True" Margin="0,0,8,4" FontSize="12"/>
                                         <CheckBox x:Name="ChkIsoPostApps" Content="Auto-Install Apps After Setup" IsChecked="True" Margin="0,0,0,4" FontSize="12"/>
                                     </UniformGrid>
-                                    <UniformGrid Columns="3" Margin="0,0,0,6">
+                                    <UniformGrid Columns="3" Margin="0,0,0,8">
                                         <StackPanel Margin="0,0,8,0">
                                             <TextBlock x:Name="LblIsoLocalUser" Text="Local Admin User (Optional)" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBox x:Name="TxtIsoLocalUser" Text="Admin" Height="26" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
+                                            <TextBox x:Name="TxtIsoLocalUser" Text="Admin" Height="28" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
                                         </StackPanel>
                                         <StackPanel Margin="4,0,4,0">
                                             <TextBlock x:Name="LblIsoLocalPass" Text="Password (Optional)" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBox x:Name="TxtIsoLocalPass" Text="" Height="26" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
+                                            <TextBox x:Name="TxtIsoLocalPass" Text="" Height="28" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
                                         </StackPanel>
                                         <StackPanel Margin="8,0,0,0">
                                             <TextBlock x:Name="LblIsoCompName" Text="Computer Name (Optional)" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBox x:Name="TxtIsoCompName" Text="" Height="26" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
+                                            <TextBox x:Name="TxtIsoCompName" Text="" Height="28" Background="{DynamicResource BgSurface}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </UniformGrid>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <CheckBox x:Name="ChkIsoAutoLogon" Content="Auto-Login on First Boot" IsChecked="True" FontSize="12" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                                        <Button x:Name="BtnIsoPickApps" Style="{StaticResource FluentButton}" Content="Choose Post-Install Apps..." Padding="10,4" FontSize="12" Margin="0,0,10,0"/>
-                                        <TextBlock x:Name="TxtIsoAppsSummary" Text="Post-Install Apps: Tech Pack" FontSize="11.5" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center"/>
-                                    </StackPanel>
+                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <CheckBox x:Name="ChkIsoAutoLogon" Content="Auto-Login on First Boot" IsChecked="True" FontSize="12" Margin="0,0,14,4" VerticalAlignment="Center"/>
+                                        <Button x:Name="BtnIsoPickApps" Style="{StaticResource FluentButton}" Content="Choose Post-Install Apps..." Padding="10,4" FontSize="12" Margin="0,0,10,4"/>
+                                        <TextBlock x:Name="TxtIsoAppsSummary" Text="Post-Install Apps: Tech Pack" FontSize="11.5" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center" Margin="0,0,0,4"/>
+                                    </WrapPanel>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
                         </ScrollViewer>
 
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
-                            <Button x:Name="BtnIsoDownload" Style="{StaticResource FluentButton}" Content="Download ISO Only" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnIsoDownloadBurn" Style="{StaticResource AccentButton}" Content="Download &amp; Burn to USB" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnIsoBurnLocal" Style="{StaticResource FluentButton}" Content="Burn Local ISO to USB" Margin="0,0,8,0"/>
-                            <Button x:Name="BtnIsoBuildCustom" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Build Custom .ISO"/>
-                        </StackPanel>
+                        <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button x:Name="BtnIsoDownload" Style="{StaticResource FluentButton}" Content="Download ISO Only" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnIsoDownloadBurn" Style="{StaticResource AccentButton}" Content="Download &amp; Burn to USB" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnIsoBurnLocal" Style="{StaticResource FluentButton}" Content="Burn Local ISO to USB" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnIsoBuildCustom" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Build Custom .ISO" Margin="0,0,0,6"/>
+                        </WrapPanel>
                     </Grid>
                 </Border>
 
@@ -2273,34 +2619,67 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, Motherboard &amp; Hardware" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                            <TextBlock x:Name="TxtDrvSubheader" Text="Scan motherboard &amp; installed drivers, auto-download and install missing/outdated drivers, or back up &amp; restore drivers." FontSize="13" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                        </StackPanel>
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtDrvHeader" Text="Drivers, Motherboard &amp; Hardware" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtDrvSubheader" Text="Scan motherboard &amp; installed drivers, auto-download and install missing/outdated drivers, or back up &amp; restore drivers." FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
                         <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,10">
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
-                                <StackPanel>
-                                    <TextBlock x:Name="LblDrvCardBoard" Text="Motherboard &amp; BIOS" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBlock x:Name="ValDrvBoard" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                </StackPanel>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,6,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblDrvCardBoard" Text="Motherboard &amp; BIOS" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValDrvBoard" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
-                                <StackPanel>
-                                    <TextBlock x:Name="LblDrvCardChipGpu" Text="CPU &amp; Graphics" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBlock x:Name="ValDrvChipGpu" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                </StackPanel>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="3,0,3,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblDrvCardChipGpu" Text="CPU &amp; Graphics" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValDrvChipGpu" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
-                                <StackPanel>
-                                    <TextBlock x:Name="LblDrvCardHealth" Text="Driver Health" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBlock x:Name="ValDrvHealth" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                </StackPanel>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="3,0,3,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xEA18;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblDrvCardHealth" Text="Driver Health" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValDrvHealth" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="6,0,0,0">
-                                <StackPanel>
-                                    <TextBlock x:Name="LblDrvCardUpdates" Text="Driver Updates" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBlock x:Name="ValDrvUpdates" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                </StackPanel>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="6,0,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblDrvCardUpdates" Text="Driver Updates" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValDrvUpdates" Text="--" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
                         </UniformGrid>
                         <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
@@ -2339,37 +2718,64 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtSecHeader" Text="Security, Startup &amp; Local Users" FontSize="23" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="TxtSecSubheader" Text="Manage Defender, Firewall..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
-                        </StackPanel>
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtSecHeader" Text="Security, Startup &amp; Local Users" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtSecSubheader" Text="Manage Defender, Firewall..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
                         <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
-                                <StackPanel>
-                                    <TextBlock Text="Windows Defender" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBlock x:Name="ValSecDefender" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#4ADE80" Margin="0,2,0,0"/>
-                                </StackPanel>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,6,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xEA18;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#4ADE80" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblSecDefender" Text="Windows Defender" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValSecDefender" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="#4ADE80" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3,0,3,0">
-                                <StackPanel>
-                                    <TextBlock Text="Windows Firewall" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBlock x:Name="ValSecFirewall" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
-                                </StackPanel>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="3,0,3,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblSecFirewall" Text="Windows Firewall" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValSecFirewall" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
-                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="6,0,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="BitLocker" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                    <TextBlock x:Name="ValSecBitLocker" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,2,0,0"/>
-                                </StackPanel>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="6,0,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblSecBitLocker" Text="BitLocker" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValSecBitLocker" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
                         </UniformGrid>
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
-                            <Button x:Name="BtnSecScan" Style="{StaticResource AccentButton}" Content="Defender Quick Scan" Margin="0,0,6,0" Padding="10,6"/>
-                            <Button x:Name="BtnSecFirewall" Style="{StaticResource FluentButton}" Content="Enable All Firewalls" Margin="0,0,6,0" Padding="10,6"/>
-                            <Button x:Name="BtnSecDisableStartup" Style="{StaticResource DangerButton}" Content="Remove Selected Startup" Margin="0,0,6,0" Padding="10,6"/>
-                            <Button x:Name="BtnSecCreateAdmin" Style="{StaticResource FluentButton}" Content="Create Local Admin" Margin="0,0,6,0" Padding="10,6"/>
-                            <Button x:Name="BtnSecRefresh" Style="{StaticResource FluentButton}" Content="Refresh Security" Padding="10,6"/>
-                        </StackPanel>
+                        <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,6">
+                            <Button x:Name="BtnSecScan" Style="{StaticResource AccentButton}" Content="Defender Quick Scan" Margin="0,0,6,6" Padding="10,6"/>
+                            <Button x:Name="BtnSecFirewall" Style="{StaticResource FluentButton}" Content="Enable All Firewalls" Margin="0,0,6,6" Padding="10,6"/>
+                            <Button x:Name="BtnSecDisableStartup" Style="{StaticResource DangerButton}" Content="Remove Selected Startup" Margin="0,0,6,6" Padding="10,6"/>
+                            <Button x:Name="BtnSecCreateAdmin" Style="{StaticResource FluentButton}" Content="Create Local Admin" Margin="0,0,6,6" Padding="10,6"/>
+                            <Button x:Name="BtnSecRefresh" Style="{StaticResource FluentButton}" Content="Refresh Security" Margin="0,0,0,6" Padding="10,6"/>
+                        </WrapPanel>
                         <Grid Grid.Row="3">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -2377,14 +2783,20 @@ $script:MainWindowXaml = @'
                             </Grid.ColumnDefinitions>
                             <Grid Grid.Column="0" Margin="0,0,6,0">
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                <TextBlock x:Name="TxtSecGrpStartup" Text="Startup Programs" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                    <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtSecGrpStartup" Text="Startup Programs" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
                                 <DataGrid x:Name="GridSecStartup" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True" SelectionMode="Single"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
                                           BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}" HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
                             </Grid>
                             <Grid Grid.Column="1" Margin="6,0,0,0">
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                <TextBlock x:Name="TxtSecGrpUsers" Text="Local Users" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                    <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtSecGrpUsers" Text="Local Users" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
                                 <DataGrid x:Name="GridSecUsers" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
                                           Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
                                           BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}" HeadersVisibility="Column" ColumnHeaderHeight="28" RowHeight="24"/>
@@ -2395,26 +2807,121 @@ $script:MainWindowXaml = @'
 
                 <!-- PAGE 9: BACKUP & MIGRATION -->
                 <Border x:Name="PageBackup" Style="{StaticResource PageSurface}" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock x:Name="TxtBkpHeader" Text="Backup, Restore Point &amp; Migration" FontSize="23" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="TxtBkpSubheader" Text="Back up Desktop/Documents..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,16"/>
-                        <UniformGrid Columns="2">
-                            <Button x:Name="BtnBkpProfile" Style="{StaticResource AccentButton}" Content="Backup User Profile" Margin="0,0,8,10" Padding="14,12"/>
-                            <Button x:Name="BtnBkpRestorePt" Style="{StaticResource FluentButton}" Content="Create Restore Point" Margin="8,0,0,10" Padding="14,12"/>
-                            <Button x:Name="BtnBkpAppsCsv" Style="{StaticResource FluentButton}" Content="Export Installed Apps (.csv)" Margin="0,0,8,0" Padding="14,12"/>
-                            <Button x:Name="BtnBkpWifi" Style="{StaticResource FluentButton}" Content="Export Wi-Fi Profiles (.txt)" Margin="8,0,0,0" Padding="14,12"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtBkpHeader" Text="Backup, Restore Point &amp; Migration" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtBkpSubheader" Text="Back up Desktop/Documents..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <UniformGrid Columns="3" Margin="0,0,0,12">
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,0,6,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE777;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblBkpRestore" Text="System Restore" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValBkpRestore" Text="--" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="3,0,3,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblBkpProfile" Text="User Folders Scope" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValBkpProfile" Text="Desktop · Docs · Chrome · Pics" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="6,0,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE701;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblBkpWifi" Text="Saved Wi-Fi Profiles" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        <TextBlock x:Name="ValBkpWifi" Text="--" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
                         </UniformGrid>
-                        <Border Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,16,0,0">
+
+                        <Border Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock x:Name="TxtBkpSnapTitle" Text="PC Environment Snapshot XML (Clone &amp; Pour Settings)" FontSize="15.5" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtBkpSnapWarn" Text="Warning: Scans enabled features, changed registry/settings, wallpaper, languages &amp; apps into XML. Unsafe hardware/security/driver keys are blocked automatically and logged." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock x:Name="TxtBkpQuickTitle" Text="Profile Backup, Apps &amp; Wi-Fi Export" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
                                 <UniformGrid Columns="2">
-                                    <Button x:Name="BtnBkpSnapshotExport" Style="{StaticResource AccentButton}" Content="Scan PC &amp; Export Snapshot (.xml)" Margin="0,0,8,0" Padding="14,11"/>
-                                    <Button x:Name="BtnBkpSnapshotImport" Style="{StaticResource FluentButton}" Content="Import &amp; Pour Snapshot (.xml)" Margin="8,0,0,0" Padding="14,11"/>
+                                    <Button x:Name="BtnBkpProfile" Style="{StaticResource AccentButton}" Content="Backup User Profile" Margin="0,0,6,8" Padding="14,11"/>
+                                    <Button x:Name="BtnBkpRestorePt" Style="{StaticResource FluentButton}" Content="Create Restore Point" Margin="6,0,0,8" Padding="14,11"/>
+                                    <Button x:Name="BtnBkpAppsCsv" Style="{StaticResource FluentButton}" Content="Export Installed Apps (.csv)" Margin="0,0,6,0" Padding="14,11"/>
+                                    <Button x:Name="BtnBkpWifi" Style="{StaticResource FluentButton}" Content="Export Wi-Fi Profiles (.txt)" Margin="6,0,0,0" Padding="14,11"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="14,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE943;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock x:Name="TxtBkpSnapTitle" Text="PC Environment Snapshot XML (Clone &amp; Pour Settings)" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtBkpSnapWarn" Text="Warning: Scans enabled features, changed registry/settings, wallpaper, languages &amp; apps into XML. Unsafe hardware/security/driver keys are blocked automatically and logged." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                                <UniformGrid Columns="4" Margin="0,0,0,10">
+                                    <Border Background="{DynamicResource BgInput}" CornerRadius="8" Padding="8,6" Margin="0,0,4,0">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#3B82F6" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtBkpBadgeDocs" Text="User Folders + Bookmarks" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource BgInput}" CornerRadius="8" Padding="8,6" Margin="2,0,2,0">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#10B981" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtBkpBadgeApps" Text="Installed Apps Inventory" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource BgInput}" CornerRadius="8" Padding="8,6" Margin="2,0,2,0">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE701;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#A855F7" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtBkpBadgeWifi" Text="Wi-Fi Keys Backup" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource BgInput}" CornerRadius="8" Padding="8,6" Margin="4,0,0,0">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xEA18;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#F59E0B" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtBkpBadgeGuard" Text="Safe Registry Guard Filter" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                                <UniformGrid Columns="2">
+                                    <Button x:Name="BtnBkpSnapshotExport" Style="{StaticResource AccentButton}" Content="Scan PC &amp; Export Snapshot (.xml)" Margin="0,0,6,0" Padding="14,11"/>
+                                    <Button x:Name="BtnBkpSnapshotImport" Style="{StaticResource FluentButton}" Content="Import &amp; Pour Snapshot (.xml)" Margin="6,0,0,0" Padding="14,11"/>
                                 </UniformGrid>
                             </StackPanel>
                         </Border>
                     </StackPanel>
+                    </ScrollViewer>
                 </Border>
 
                 <!-- PAGE 10: CMD & POWERSHELL HUB -->
@@ -2428,14 +2935,18 @@ $script:MainWindowXaml = @'
                         </Grid.RowDefinitions>
                         <Grid Grid.Row="0" Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock x:Name="TxtCmdHeader" Text="CMD &amp; PowerShell Technician Hub" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtCmdSubheader" Text="Browse categorized Windows CMD &amp; PowerShell commands..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                            <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE756;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtCmdHeader" Text="CMD &amp; PowerShell Technician Hub" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtCmdSubheader" Text="Browse categorized Windows CMD &amp; PowerShell commands..." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                 <TextBox x:Name="TxtCmdSearch" Width="230" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
                                 <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,5" VerticalAlignment="Center">
@@ -2476,14 +2987,18 @@ $script:MainWindowXaml = @'
                         </Grid.RowDefinitions>
                         <Grid Grid.Row="0" Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock x:Name="TxtToolboxHeader" Text="Pro Toolbox" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtToolboxSubheader" Text="One-click fixes, tweaks and tests." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtToolboxHeader" Text="Pro Toolbox" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtToolboxSubheader" Text="One-click fixes, tweaks and tests." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                 <TextBox x:Name="TxtToolboxSearch" Width="220" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
                                 <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,5" VerticalAlignment="Center">
@@ -2508,14 +3023,18 @@ $script:MainWindowXaml = @'
                         </Grid.RowDefinitions>
                         <Grid Grid.Row="0" Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock x:Name="TxtOssHeader" Text="Open Source Guide" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtOssSubheader" Text="Common open-source programs, explained." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE736;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtOssHeader" Text="Open Source Guide" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtOssSubheader" Text="Common open-source programs, explained." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                 <TextBox x:Name="TxtOssSearch" Width="220" Height="32" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
                                 <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,5" VerticalAlignment="Center">
@@ -2542,10 +3061,19 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtPiHeader" Text="Pi Agent" FontSize="23" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="TxtPiSubheader" Text="Chat with an AI model." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                        </StackPanel>
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE99A;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtPiHeader" Text="Pi Agent" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtPiSubheader" Text="Chat with an AI model." FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
                         <Border Grid.Row="1" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,10">
                             <StackPanel>
                                 <Grid>
@@ -2619,10 +3147,19 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,8">
-                            <TextBlock x:Name="TxtProHeader" Text="Pro Tools" FontSize="23" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="TxtProSubheader" Text="" FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                        </StackPanel>
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtProHeader" Text="Pro Tools" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtProSubheader" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
                         <Grid Grid.Row="1" Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -2766,7 +3303,7 @@ function Start-TechFlexGui {
 
     $controls = @{}
     foreach ($name in @(
-        'OuterHost', 'RootGrid', 'RemoteScanPane', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
+        'OuterHost', 'RootGrid', 'RemoteScanPane', 'LblScanRange', 'TxtScanRange', 'BtnScanStart', 'TxtScanStart', 'ChkScanPorts', 'TxtScanSummary', 'GridScan', 'BtnScanRdp', 'BtnScanShare', 'BtnScanWeb', 'BtnScanCopy', 'BtnScanExport', 'TxtPageGroup', 'TxtPageSep', 'IconPageTitle', 'TxtPageTitle', 'BtnWinMin', 'BtnWinMax', 'BtnWinClose', 'ImgHeaderLogo', 'ImgSidebarAccent', 'TxtAppTitle', 'TxtAppSubtitle', 'TxtVersionBadge', 'TxtAdminBadge', 'BadgeNetwork', 'DotNetwork', 'TxtNetworkBadge',
         'BtnThemeToggle', 'IconThemeToggle', 'TxtThemeToggle', 'BtnLangToggle', 'TxtLangToggle', 'BtnModeToggle', 'TxtModeToggle',
         'NavBtnPro', 'TxtNavPro', 'PagePro', 'TxtProHeader', 'TxtProSubheader', 'TxtProSearch', 'CmbProCat', 'CmbProProfile', 'ChkProDryRun', 'PanelProSuggest', 'PanelProFav', 'TxtProCount', 'LstPro',
         'TxtProTitle', 'TxtProMeta', 'TxtProPlan', 'PanelProParams', 'BtnProRun', 'BtnProPreview', 'BtnProCancel', 'BtnProFav', 'BtnProCopy', 'BtnProCopyRedacted', 'BtnProSave', 'TxtProOut',
@@ -2783,10 +3320,10 @@ function Start-TechFlexGui {
         'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageDisks', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
         'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
-        'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
+        'TxtSecHeader', 'TxtSecSubheader', 'LblSecDefender', 'ValSecDefender', 'LblSecFirewall', 'ValSecFirewall', 'LblSecBitLocker', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
-        'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi', 'TxtBkpSnapTitle', 'TxtBkpSnapWarn', 'BtnBkpSnapshotExport', 'BtnBkpSnapshotImport',
-        'TxtIsoHeader', 'TxtIsoSubheader', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
+        'TxtBkpHeader', 'TxtBkpSubheader', 'LblBkpRestore', 'ValBkpRestore', 'LblBkpProfile', 'ValBkpProfile', 'LblBkpWifi', 'ValBkpWifi', 'TxtBkpQuickTitle', 'TxtBkpBadgeDocs', 'TxtBkpBadgeApps', 'TxtBkpBadgeWifi', 'TxtBkpBadgeGuard', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi', 'TxtBkpSnapTitle', 'TxtBkpSnapWarn', 'BtnBkpSnapshotExport', 'BtnBkpSnapshotImport',
+        'TxtIsoHeader', 'TxtIsoSubheader', 'TxtIsoBadgeUefi', 'TxtIsoBadgeOfficial', 'TxtIsoSourceTitle', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
         'TxtIsoCustomGroup', 'ChkIsoBypassWin11', 'ChkIsoSkipOobe', 'ChkIsoAutoDebloat', 'ChkIsoPostApps',
         'LblIsoLocalUser', 'TxtIsoLocalUser', 'LblIsoLocalPass', 'TxtIsoLocalPass', 'LblIsoCompName', 'TxtIsoCompName', 'ChkIsoAutoLogon', 'BtnIsoPickApps', 'TxtIsoAppsSummary',
         'TxtDiagHeader', 'TxtDiagSubheader', 'BtnDiagScan', 'BtnDiagAutoFix', 'BtnDiagExport', 'BtnDiagMinidump',
@@ -2799,15 +3336,19 @@ function Start-TechFlexGui {
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
-        'TxtAppsHeader', 'TxtAppsSubheader', 'TxtAppsIntegrityHint', 'AppsWinstallPane', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsBulkUninstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
+        'TxtAppsHeader', 'TxtAppsSubheader', 'TxtAppsIntegrityHint', 'BadgeAppsIntegrity', 'AppsWinstallPane', 'WsColNav', 'WsColPack', 'WsSearchExtras', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsBulkUninstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
-        'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
+        'TxtOfficeHeader', 'TxtOfficeSubheader', 'BadgeOfficeStatus', 'DotOfficeStatus', 'TxtOfficeStatusBadge', 'TxtOfficeConfigTitle', 'BtnOfficePreset365', 'TxtOfficePreset365', 'BtnOfficePreset2024', 'TxtOfficePreset2024', 'BtnOfficePresetHome', 'TxtOfficePresetHome', 'TxtOfficePreviewTitle',
+        'TileOfficeWord', 'TileOfficeExcel', 'TileOfficePpt', 'TileOfficeOutlook', 'TileOfficeOneNote', 'TileOfficeAccess', 'TileOfficePublisher', 'TileOfficeTeams',
+        'TxtOfficeAppWord', 'TxtOfficeAppExcel', 'TxtOfficeAppPowerPoint', 'TxtOfficeAppOutlook', 'TxtOfficeAppOneNote', 'TxtOfficeAppAccess', 'TxtOfficeAppPublisher', 'TxtOfficeAppTeams',
+        'LblOfficeSumProduct', 'ValOfficeSumProduct', 'LblOfficeSumTarget', 'ValOfficeSumTarget', 'LblOfficeSumMode', 'ValOfficeSumMode', 'TxtOfficeCleanupHint',
+        'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
         'LblOfficeLanguage', 'CmbOfficeLanguage', 'LblOfficeArch', 'CmbOfficeArch', 'LblOfficeMode', 'CmbOfficeMode', 'LblOfficeProductKey', 'TxtOfficeProductKey',
         'BtnOfficeDeploy', 'BtnOfficeSwitch', 'BtnOfficePreviewXml', 'BtnOfficeScrub',
         'TxtOfflineHeader', 'TxtOfflineSubheader', 'LblOfflinePath', 'ValOfflinePath', 'LblOfflineCount', 'ValOfflineCount',
         'LblOfflineOfficeCache', 'ValOfflineOfficeCache', 'ChkForceOffline', 'BtnOfflineOpenFolder', 'BtnOfflineOpenOffice',
-        'BtnOfflineRescan', 'GridOfflineFiles',
+        'BtnOfflineRescan', 'GridOfflineFiles', 'OfflineEmptyCard', 'TxtOfflineEmptyTitle', 'TxtOfflineEmptyDesc', 'BtnOfflineGoWinstall', 'TxtOfflineQuickWinstall', 'BtnOfflineGoOffice', 'TxtOfflineQuickOffice',
         'TxtSysHeader', 'TxtSysSubheader', 'TxtSysRepairGroup', 'BtnSysSfc', 'TxtSysSfc', 'TxtSysSfcDesc',
         'BtnSysDism', 'TxtSysDism', 'TxtSysDismDesc', 'BtnSysDismClean', 'TxtSysDismClean', 'TxtSysDismCleanDesc',
         'BtnSysWinUpdateReset', 'TxtSysWinUpdateReset', 'TxtSysWinUpdateResetDesc', 'BtnSysChkdsk', 'TxtSysChkdsk', 'TxtSysChkdskDesc',
@@ -2884,13 +3425,52 @@ function Start-TechFlexGui {
         })
     }
 
+    $updateResponsiveLayout = {
+        $winW = if ($window.ActualWidth -gt 100) { [double]$window.ActualWidth } else { 1280.0 }
+        $winH = if ($window.ActualHeight -gt 100) { [double]$window.ActualHeight } else { 760.0 }
+        $compactW = ($winW -le 1390)
+        $ultraCompactW = ($winW -le 1140)
+        $compactH = ($winH -le 820)
+
+        if ($controls.WsColNav -and $controls.WsColPack) {
+            $navW = if ($ultraCompactW) { 154 } elseif ($compactW) { 170 } else { 216 }
+            $packW = if ($ultraCompactW) { 220 } elseif ($compactW) { 238 } else { 248 }
+            $controls.WsColNav.Width = [System.Windows.GridLength]::new($navW)
+            $controls.WsColPack.Width = [System.Windows.GridLength]::new($packW)
+        }
+        if ($controls.WsSearchExtras) {
+            if ($ultraCompactW) {
+                [System.Windows.Controls.Grid]::SetRow($controls.WsSearchExtras, 1)
+                [System.Windows.Controls.Grid]::SetColumn($controls.WsSearchExtras, 0)
+                [System.Windows.Controls.Grid]::SetColumnSpan($controls.WsSearchExtras, 3)
+                $controls.WsSearchExtras.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
+            } else {
+                [System.Windows.Controls.Grid]::SetRow($controls.WsSearchExtras, 0)
+                [System.Windows.Controls.Grid]::SetColumn($controls.WsSearchExtras, 2)
+                [System.Windows.Controls.Grid]::SetColumnSpan($controls.WsSearchExtras, 1)
+                $controls.WsSearchExtras.Margin = [System.Windows.Thickness]::new(0)
+            }
+        }
+        if ($controls.BadgeAppsIntegrity) {
+            $controls.BadgeAppsIntegrity.Visibility = if ($ultraCompactW -or $compactH) { 'Collapsed' } else { 'Visible' }
+        }
+        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) {
+            $idx = $state.ActivePage
+            $baseH = if ($idx -in 2, 3, 4, 11, 16 -and -not $state.IsRunning) {
+                if ($compactH) { 112 } else { 155 }
+            } else {
+                if ($compactH) { 172 } else { 250 }
+            }
+            $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($baseH)
+        }
+    }
+
     $setNavHighlight = {
         param([int]$Index)
         $state.ActivePage = $Index
         # The "this PC" cards (name, IPv4, MAC, Windows) belong to the main screen only.
         if ($controls.InfoCardsRow) { $controls.InfoCardsRow.Visibility = if ($Index -eq 0) { 'Visible' } else { 'Collapsed' } }
-        # Large browsing/management pages: give extra vertical room while keeping console visible below.
-        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -in 2, 11, 16 -and -not $state.IsRunning) { 155 } else { 250 })) }
+        & $updateResponsiveLayout
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
         $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss, $controls.NavBtnDisks)
@@ -2898,6 +3478,10 @@ function Start-TechFlexGui {
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
             $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
+        }
+        $pageGlyphs = @(0xE774, 0xE9D9, 0xE71D, 0xF000, 0xE958, 0xE7F4, 0xE72E, 0xE74E, 0xE756, 0xE838, 0xE713, 0xE899, 0xE90F, 0xE99A, 0xE721, 0xE736, 0xEDA2)
+        if ($controls.IconPageTitle -and $Index -ge 0 -and $Index -lt $pageGlyphs.Count) {
+            $controls.IconPageTitle.Text = [string][char]$pageGlyphs[$Index]
         }
         # Breadcrumb: "<group> > <page>" in the title bar
         $grp = if ($Index -in 0, 1, 11, 12, 13, 14) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9, 15) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
@@ -2979,6 +3563,9 @@ function Start-TechFlexGui {
         $files = @(Get-OfflineRepositorySummary -OfflineDir $script:OfflineAppsDir)
         $controls.ValOfflineCount.Text = "$($files.Count)"
         $controls.GridOfflineFiles.ItemsSource = $files
+        if ($controls.OfflineEmptyCard) {
+            $controls.OfflineEmptyCard.Visibility = if ($files.Count -eq 0) { 'Visible' } else { 'Collapsed' }
+        }
 
         $officeSizeMb = 0
         if (Test-Path -LiteralPath $script:OfflineOfficeDir) {
@@ -3135,6 +3722,90 @@ function Start-TechFlexGui {
         $controls.CmbOfficeMode.SelectedIndex = 0
     }
 
+    $updateOfficePreview = {
+        if (-not $controls.ValOfficeSumProduct -or -not $state.OfficeCatalog) { return }
+        $vIdx = [math]::Max(0, $controls.CmbOfficeVersion.SelectedIndex)
+        if ($vIdx -ge $state.OfficeCatalog.Count) { $vIdx = 0 }
+        $ver = $state.OfficeCatalog[$vIdx]
+        $eIdx = [math]::Max(0, $controls.CmbOfficeEdition.SelectedIndex)
+        $ed = if ($ver.Editions -and $eIdx -lt $ver.Editions.Count) { $ver.Editions[$eIdx] } else { $ver.Editions[0] }
+        $lIdx = [math]::Max(0, $controls.CmbOfficeLanguage.SelectedIndex)
+        $langCode = if ($state.OfficeLanguageOptions -and $lIdx -lt $state.OfficeLanguageOptions.Count) { ($state.OfficeLanguageOptions[$lIdx].Codes -join ' + ') } else { 'he-il' }
+        $archText = if ($controls.CmbOfficeArch.SelectedIndex -eq 1) { 'x86 (32-bit)' } else { 'x64 (64-bit)' }
+        $modeText = if ($controls.CmbOfficeMode.SelectedItem) { "$($controls.CmbOfficeMode.SelectedItem)" } else { 'Online' }
+
+        $controls.ValOfficeSumProduct.Text = "$($ed.ProductId)  ($($ed.Channel))"
+        $controls.ValOfficeSumTarget.Text = "$langCode  ·  $archText"
+        $controls.ValOfficeSumMode.Text = $modeText
+
+        $pidStr = [string]$ed.ProductId
+        $isHome = $pidStr -match 'HomeStudent'
+        $isBiz = $pidStr -match 'HomeBusiness|BusinessRetail'
+        $controls.TileOfficeOutlook.Opacity = if ($isHome) { 0.35 } else { 1.0 }
+        $controls.TileOfficeAccess.Opacity = if ($isHome -or $isBiz) { 0.35 } else { 1.0 }
+        $controls.TileOfficePublisher.Opacity = if ($isHome -or $isBiz) { 0.35 } else { 1.0 }
+        $controls.TileOfficeTeams.Opacity = if ($isHome) { 0.45 } else { 1.0 }
+    }
+
+    $refreshOfficeBanner = {
+        $s = $state.Strings
+        if (-not $s -or -not $controls.TxtOfficeStatusBadge) { return }
+        try {
+            $cur = Test-OfficeInstalled
+            if ($cur -and $cur.Installed) {
+                $controls.TxtOfficeStatusBadge.Text = ($s.OfficeStatusFound -f $cur.Summary)
+                $controls.DotOfficeStatus.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#22C55E')
+            } else {
+                $controls.TxtOfficeStatusBadge.Text = $s.OfficeStatusNone
+                $controls.DotOfficeStatus.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#8B7CF6')
+            }
+        } catch { }
+    }
+
+    $refreshBackupKpis = {
+        if ($state.BkpKpiBusy -or -not $controls.ValBkpWifi) { return }
+        $state.BkpKpiBusy = $true
+        $controls.ValBkpRestore.Text = '...'
+        $controls.ValBkpWifi.Text = '...'
+        $rs = [runspacefactory]::CreateRunspace(); $rs.Open()
+        $ps = [powershell]::Create(); $ps.Runspace = $rs
+        $ps.AddScript({
+            param($IsHe)
+            $rpTxt = if ($IsHe) { '0 נקודות (מוכן)' } else { '0 points (Ready)' }
+            try {
+                $rps = @(Get-ComputerRestorePoint -ErrorAction SilentlyContinue)
+                if ($rps.Count -gt 0) {
+                    $rpTxt = if ($IsHe) { "$($rps.Count) נקודות (מוכן)" } else { "$($rps.Count) points (Ready)" }
+                }
+            } catch { }
+            $wifiCnt = 0
+            try {
+                $out = netsh wlan show profiles 2>$null
+                $wifiCnt = @($out | Where-Object { $_ -match 'All User Profile\s*:' -or $_ -match ':\s+\S+' } | Select-Object -Skip 1).Count
+            } catch { }
+            @{ Restore = $rpTxt; Wifi = $wifiCnt }
+        }).AddArgument($state.Lang -eq 'he') | Out-Null
+        $h = $ps.BeginInvoke()
+        $tm = [System.Windows.Threading.DispatcherTimer]::new()
+        $tm.Interval = [TimeSpan]::FromMilliseconds(180)
+        $tm.Tag = @{ PS = $ps; H = $h; RS = $rs }
+        $tm.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag
+            if (-not $tg.H.IsCompleted) { return }
+            $sender.Stop()
+            try {
+                $r = @($tg.PS.EndInvoke($tg.H))[0]
+                if ($r) {
+                    $controls.ValBkpRestore.Text = [string]$r.Restore
+                    $controls.ValBkpWifi.Text = if ($state.Lang -eq 'he') { "$($r.Wifi) רשתות שמורות" } else { "$($r.Wifi) saved profiles" }
+                }
+            } catch { }
+            finally { try { $tg.PS.Dispose() } catch { }; try { $tg.RS.Dispose() } catch { }; $state.BkpKpiBusy = $false }
+        })
+        $tm.Start()
+    }
+
     $controls.CmbOfficeVersion.Add_SelectionChanged({
         $idx = $controls.CmbOfficeVersion.SelectedIndex
         if ($idx -lt 0 -or $idx -ge $state.OfficeCatalog.Count) { return }
@@ -3146,6 +3817,31 @@ function Start-TechFlexGui {
         if ($controls.CmbOfficeEdition.Items.Count -gt 0) {
             $controls.CmbOfficeEdition.SelectedIndex = 0
         }
+        & $updateOfficePreview
+    })
+    foreach ($cmb in $controls.CmbOfficeEdition, $controls.CmbOfficeLanguage, $controls.CmbOfficeArch, $controls.CmbOfficeMode) {
+        $cmb.Add_SelectionChanged($updateOfficePreview)
+    }
+    $controls.BtnOfficePreset365.Add_Click({
+        $controls.CmbOfficeVersion.SelectedIndex = 0
+        if ($controls.CmbOfficeEdition.Items.Count -gt 0) { $controls.CmbOfficeEdition.SelectedIndex = 0 }
+        & $updateOfficePreview
+    })
+    $controls.BtnOfficePreset2024.Add_Click({
+        for ($i = 0; $i -lt $state.OfficeCatalog.Count; $i++) { if ($state.OfficeCatalog[$i].Id -eq '2024') { $controls.CmbOfficeVersion.SelectedIndex = $i; break } }
+        & $updateOfficePreview
+    })
+    $controls.BtnOfficePresetHome.Add_Click({
+        for ($i = 0; $i -lt $state.OfficeCatalog.Count; $i++) {
+            if ($state.OfficeCatalog[$i].Id -eq '2021') {
+                $controls.CmbOfficeVersion.SelectedIndex = $i
+                for ($j = 0; $j -lt $state.OfficeCatalog[$i].Editions.Count; $j++) {
+                    if ($state.OfficeCatalog[$i].Editions[$j].ProductId -match 'HomeStudent') { $controls.CmbOfficeEdition.SelectedIndex = $j; break }
+                }
+                break
+            }
+        }
+        & $updateOfficePreview
     })
 
     $applyTheme = {
@@ -3340,6 +4036,23 @@ function Start-TechFlexGui {
 
         $controls.TxtOfficeHeader.Text = $s.OfficeHeader
         $controls.TxtOfficeSubheader.Text = $s.OfficeSubheader
+        $controls.TxtOfficeConfigTitle.Text = $s.OfficeConfigTitle
+        $controls.TxtOfficePreviewTitle.Text = $s.OfficePreviewTitle
+        $controls.TxtOfficePreset365.Text = $s.OfficePreset365
+        $controls.TxtOfficePreset2024.Text = $s.OfficePreset2024
+        $controls.TxtOfficePresetHome.Text = $s.OfficePresetHome
+        $controls.LblOfficeSumProduct.Text = $s.OfficeSummaryProduct
+        $controls.LblOfficeSumTarget.Text = $s.OfficeSummaryTarget
+        $controls.LblOfficeSumMode.Text = $s.OfficeSummaryMode
+        $controls.TxtOfficeCleanupHint.Text = $s.OfficeCleanupHint
+        $controls.TxtOfficeAppWord.Text = $s.OfficeAppWord
+        $controls.TxtOfficeAppExcel.Text = $s.OfficeAppExcel
+        $controls.TxtOfficeAppPowerPoint.Text = $s.OfficeAppPowerPoint
+        $controls.TxtOfficeAppOutlook.Text = $s.OfficeAppOutlook
+        $controls.TxtOfficeAppOneNote.Text = $s.OfficeAppOneNote
+        $controls.TxtOfficeAppAccess.Text = $s.OfficeAppAccess
+        $controls.TxtOfficeAppPublisher.Text = $s.OfficeAppPublisher
+        $controls.TxtOfficeAppTeams.Text = $s.OfficeAppTeams
         $controls.LblOfficeVersion.Text = $s.OfficeVersionLabel
         $controls.LblOfficeEdition.Text = $s.OfficeEditionLabel
         $controls.LblOfficeLanguage.Text = $s.OfficeLanguageLabel
@@ -3360,6 +4073,10 @@ function Start-TechFlexGui {
         $controls.BtnOfflineOpenFolder.Content = $s.OfflineBtnOpenFolder
         $controls.BtnOfflineOpenOffice.Content = $s.OfflineBtnOpenOfficeCache
         $controls.BtnOfflineRescan.Content = $s.OfflineBtnRescan
+        $controls.TxtOfflineEmptyTitle.Text = $s.OfflineEmptyTitle
+        $controls.TxtOfflineEmptyDesc.Text = $s.OfflineEmptyDesc
+        $controls.TxtOfflineQuickWinstall.Text = $s.OfflineQuickWinstall
+        $controls.TxtOfflineQuickOffice.Text = $s.OfflineQuickOffice
 
         $controls.TxtSysHeader.Text = $s.SysHeader
         $controls.TxtSysSubheader.Text = $s.SysSubheader
@@ -3416,6 +4133,9 @@ function Start-TechFlexGui {
 
         $controls.TxtIsoHeader.Text = $s.IsoHeader
         $controls.TxtIsoSubheader.Text = $s.IsoSubheader
+        $controls.TxtIsoBadgeUefi.Text = $s.IsoBadgeUefi
+        $controls.TxtIsoBadgeOfficial.Text = $s.IsoBadgeOfficial
+        $controls.TxtIsoSourceTitle.Text = $s.IsoSourceTitle
         $controls.LblIsoOs.Text = $s.IsoOsLabel
         $controls.LblIsoRelease.Text = $s.IsoReleaseLabel
         $controls.LblIsoEdition.Text = $s.IsoEditionLabel
@@ -3477,6 +4197,9 @@ function Start-TechFlexGui {
 
         $controls.TxtSecHeader.Text = $s.SecHeader
         $controls.TxtSecSubheader.Text = $s.SecSubheader
+        $controls.LblSecDefender.Text = $s.SecKpiDefender
+        $controls.LblSecFirewall.Text = $s.SecKpiFirewall
+        $controls.LblSecBitLocker.Text = $s.SecKpiBitLocker
         $controls.BtnSecScan.Content = $s.SecBtnScan
         $controls.BtnSecFirewall.Content = $s.SecBtnFirewall
         $controls.BtnSecDisableStartup.Content = $s.SecBtnDisableStartup
@@ -3487,6 +4210,15 @@ function Start-TechFlexGui {
 
         $controls.TxtBkpHeader.Text = $s.BkpHeader
         $controls.TxtBkpSubheader.Text = $s.BkpSubheader
+        $controls.LblBkpRestore.Text = $s.BkpKpiRestore
+        $controls.LblBkpProfile.Text = $s.BkpKpiProfile
+        $controls.ValBkpProfile.Text = $s.BkpKpiProfileVal
+        $controls.LblBkpWifi.Text = $s.BkpKpiWifi
+        $controls.TxtBkpQuickTitle.Text = $s.BkpQuickTitle
+        $controls.TxtBkpBadgeDocs.Text = $s.BkpBadgeDocs
+        $controls.TxtBkpBadgeApps.Text = $s.BkpBadgeApps
+        $controls.TxtBkpBadgeWifi.Text = $s.BkpBadgeWifi
+        $controls.TxtBkpBadgeGuard.Text = $s.BkpBadgeGuard
         $controls.BtnBkpProfile.Content = $s.BkpBtnProfile
         $controls.BtnBkpRestorePt.Content = $s.BkpBtnRestorePt
         $controls.BtnBkpAppsCsv.Content = $s.BkpBtnAppsCsv
@@ -3534,6 +4266,8 @@ function Start-TechFlexGui {
         $controls.TxtAppsSearch.ToolTip = $s.AppsSearchPlaceholder
         $thm = (Get-TfxThemes)[$state.Theme]; if ($thm) { $controls.TxtThemeToggle.Text = if ($state.Lang -eq 'he') { $thm.He } else { $thm.En } }
         & $populateOfficeCombos
+        & $updateOfficePreview
+        & $refreshOfficeBanner
         & $buildAppCards
         & $refreshSysInfo
         & $refreshOfflineRepo
@@ -4088,7 +4822,7 @@ function Start-TechFlexGui {
     $controls.BtnNetTabMgmt.Add_Click({ & $setNetTab 'mgmt' })
     $controls.NavBtnDiagnostics.Add_Click({ & $setNavHighlight 1 })
     $controls.NavBtnSoftware.Add_Click({ & $setNavHighlight 2; & $setAppsTab })
-    $controls.NavBtnOffice.Add_Click({ & $setNavHighlight 3 })
+    $controls.NavBtnOffice.Add_Click({ & $setNavHighlight 3; & $refreshOfficeBanner; & $updateOfficePreview })
     $controls.NavBtnIso.Add_Click({ & $setNavHighlight 4; & $refreshUsbList })
     $controls.NavBtnDrivers.Add_Click({ & $setNavHighlight 5; if (-not $state.DriversLoaded) { $state.DriversLoaded = $true; & $refreshDriversHw } })
     $controls.NavBtnSecurity.Add_Click({ & $setNavHighlight 6; if (-not $state.SecurityLoaded) { $state.SecurityLoaded = $true; & $refreshSecurityTab } })
@@ -4569,9 +5303,11 @@ function Start-TechFlexGui {
         & $showCommandOutputWindow -ShellType 'CMD' -CommandText $txt
     })
 
-    $controls.NavBtnBackup.Add_Click({ & $setNavHighlight 7 })
+    $controls.NavBtnBackup.Add_Click({ & $setNavHighlight 7; & $refreshBackupKpis })
     $controls.NavBtnCmdHub.Add_Click({ & $setNavHighlight 8; & $refreshCmdGrid })
     $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 9; & $refreshOfflineRepo })
+    $controls.BtnOfflineGoWinstall.Add_Click({ & $setNavHighlight 2; & $setAppsTab })
+    $controls.BtnOfflineGoOffice.Add_Click({ & $setNavHighlight 3; & $refreshOfficeBanner; & $updateOfficePreview })
     $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 10; & $refreshWuStatus })
     $controls.NavBtnDisks.Add_Click({ & $setNavHighlight 16; if (-not $state.DisksLoaded) { $state.DisksLoaded = $true; & $diskView.Refresh } })
 
@@ -5316,13 +6052,17 @@ function Start-TechFlexGui {
     $controls.LstWsPack.ItemsSource = $state.WsPack
     $state.WsView = @{ Kind = ''; Query = ''; Total = 0; Offset = 0 }
     $state.WsSeq = 0
-    # Cards share the row evenly (at least 240 px each), so the grid fills the page at any window size.
-    $controls.WsMiddle.Add_SizeChanged({
-        $w = $controls.WsMiddle.ActualWidth - 28
+    # Cards share the row evenly (~210+ px on laptop widths so 2+ columns always fit side-by-side, ~250+ px on wide screens).
+    $updateWsCardsWidth = {
+        $w = $controls.WsMiddle.ActualWidth - 24
         if ($w -lt 100) { return }
-        $cols = [Math]::Max(1, [Math]::Floor(($w + 10) / 252))
-        $controls.AppsWinstallPane.Resources['WsCardW'] = [double]([Math]::Floor(($w + 10) / $cols) - 10)
-    })
+        $div = if ($w -lt 680) { 205 } else { 248 }
+        $cols = [Math]::Max(1, [Math]::Floor(($w + 10) / $div))
+        $cardW = [Math]::Max(175, [Math]::Floor(($w + 10) / $cols) - 10)
+        $controls.AppsWinstallPane.Resources['WsCardW'] = [double]$cardW
+    }
+    $controls.WsMiddle.Add_SizeChanged($updateWsCardsWidth)
+    $window.Add_SizeChanged({ & $updateResponsiveLayout; & $updateWsCardsWidth })
 
     # Runs one API call in a background runspace (the window never waits on the network),
     # then hands the result to OnDone on the UI thread. Work gets one hashtable argument.
@@ -5397,6 +6137,11 @@ function Start-TechFlexGui {
         }
     }
     $controls.LstWsApps.AddHandler([System.Windows.Controls.ScrollViewer]::ScrollChangedEvent, [System.Windows.RoutedEventHandler]{ & $wsPaintVisibleIcons })
+    $controls.LstWsApps.ItemContainerGenerator.Add_StatusChanged({
+        if ($controls.LstWsApps.ItemContainerGenerator.Status -eq [System.Windows.Controls.Primitives.GeneratorStatus]::ContainersGenerated) {
+            $window.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Loaded, [action]$wsPaintVisibleIcons) | Out-Null
+        }
+    })
     $wsCacheIconsAsync = {
         $cacheDir = Join-Path $env:TEMP 'tfx-icon-cache'
         if (-not (Test-Path -LiteralPath $cacheDir)) { New-Item -ItemType Directory -Path $cacheDir -Force -ErrorAction SilentlyContinue | Out-Null }

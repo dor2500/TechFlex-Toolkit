@@ -133,6 +133,18 @@ details[open] summary:after{content:"–"}
 details p{margin:0 0 16px;color:var(--mut)}
 details code{background:#07090D;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:13.5px}
 
+/* changelog */
+.cl-list{display:grid;gap:14px}
+.cl-item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;transition:.15s}
+.cl-item:hover{border-color:#353B4C;background:var(--card2)}
+.cl-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.cl-ver{font-size:13px;font-weight:700;color:var(--acc2);background:var(--accSoft);padding:3px 11px;border-radius:99px;font-family:"Cascadia Code",Consolas,monospace}
+.cl-ver.latest{color:#DCFCE7;background:#064E3B;border:1px solid #22C55E}
+.cl-date{font-size:12.5px;color:var(--mut)}
+.cl-title{font-size:17px;font-weight:700;margin:0;color:var(--txt)}
+.cl-bullets{margin:0;padding-inline-start:20px;color:var(--mut);font-size:14.5px}
+.cl-bullets li{margin:4px 0}
+
 .cta{margin:80px 0 0;padding:44px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(109,91,245,.22),rgba(56,189,248,.08));text-align:center}
 .cta h2{margin-bottom:10px}
 .cta .run{margin:22px auto 0}
@@ -156,9 +168,10 @@ footer a:hover{color:var(--txt)}
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.20.7</span></a>
+    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.26.3</span></a>
     <nav class="links">
       <a href="#features" data-en="Features">יכולות</a>
+      <a href="#changelog" data-en="Changelog">לוג שינויים</a>
       <a href="#video" data-en="Video">וידאו</a>
       <a href="#screens" data-en="Screenshots">צילומי מסך</a>
       <a href="#winpe" data-en="Windows PE">Windows PE</a>
@@ -198,7 +211,7 @@ footer a:hover{color:var(--txt)}
     <div class="stats">
       <div class="stat"><b>582</b><span data-en="Pro tools (Ctrl+K)">כלי Pro (Ctrl+K)</span></div>
       <div class="stat"><b>3,800+</b><span data-en="CMD and PowerShell commands">פקודות CMD ו-PowerShell</span></div>
-      <div class="stat"><b>15</b><span data-en="screens, one for each job">מסכים, אחד לכל עבודה</span></div>
+      <div class="stat"><b>17</b><span data-en="screens, one for each job">מסכים, אחד לכל עבודה</span></div>
       <div class="stat"><b>2</b><span data-en="languages: Hebrew (RTL) and English">שפות: עברית ואנגלית</span></div>
     </div>
   </div>
@@ -288,6 +301,14 @@ footer a:hover{color:var(--txt)}
   </div>
 </section>
 
+<section id="changelog">
+  <div class="wrap">
+    <h2 data-en="Changelog">לוג שינויים ועדכונים</h2>
+    <p class="sub" data-en="Latest improvements shipped from v1.20.0 through v1.26.3 — from automated motherboard &amp; driver installation to Disk Manager Pro, XML environment cloning, and full sub-menu icons.">כל החידושים והשיפורים שנוספו מגרסה v1.20.0 ועד v1.26.3 — סריקת דרייברים וביוס אוטומטית, מנהל כוננים מתקדם, שיבוט הגדרות XML, אשף הגדרה ראשונית וממשק עשיר באייקונים.</p>
+    <div class="cl-list" id="cllist"></div>
+  </div>
+</section>
+
 <div class="wrap">
   <div class="cta">
     <h2 data-en="Try it on your next service call">נסו בקריאת השירות הבאה</h2>
@@ -304,7 +325,7 @@ footer a:hover{color:var(--txt)}
 <footer>
   <div class="wrap">
     <span>TechFlex Toolkit · <span data-en="AGPL-3.0 license">רישיון AGPL-3.0</span></span>
-    <span><a href="https://github.com/dor2500/TechFlex-Toolkit">GitHub</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/releases" data-en="Releases">גרסאות</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/blob/main/CODE_SIGNING_POLICY.md" data-en="Code signing policy">מדיניות חתימת קוד (Code signing policy)</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/blob/main/docs/MENU.md" data-en="Full menu guide">מדריך התפריטים</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/blob/main/docs/PRO_TOOLS.md" data-en="Pro tools list">רשימת כלי Pro</a></span>
+    <span><a href="https://github.com/dor2500/TechFlex-Toolkit">GitHub</a> · <a href="#changelog" data-en="Changelog">לוג שינויים</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/releases" data-en="Releases">גרסאות</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/blob/main/CODE_SIGNING_POLICY.md" data-en="Code signing policy">מדיניות חתימת קוד (Code signing policy)</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/blob/main/docs/MENU.md" data-en="Full menu guide">מדריך התפריטים</a> · <a href="https://github.com/dor2500/TechFlex-Toolkit/blob/main/docs/PRO_TOOLS.md" data-en="Pro tools list">רשימת כלי Pro</a></span>
   </div>
 </footer>
 
@@ -360,6 +381,111 @@ const SHOTS = [
   ['light','מצב בהיר','Light mode']
 ];
 
+const CHANGELOG = [
+  { ver:'v1.26.3', date:'2026-12-30', latest:true,
+    heTitle:'תאימות winstall למחשבים ניידים, עיצוב תתי-תפריטים ואייקונים מלאים',
+    enTitle:'Responsive winstall on laptops, richer sub-menus & complete icons',
+    he:[
+      'תיקון תצוגת winstall במחשבים ניידים וברזולוציות DPI (1280×720 / 1024×680): עמודות הצד מתכווצות חכם, תיבת החיפוש שומרת על רוחב נוח, ותמיד מוצגות 2+ עמודות אריחים במקום טור בודד.',
+      'עיצוב מחדש של דף Microsoft Office: סטטוס זיהוי Office חי, תבניות מהירות בלחיצה, כרטיסיית יישומים ויזואלית (Word / Excel / PowerPoint / Outlook / OneNote / Access / Publisher / Teams) ותצוגת סיכום חיה.',
+      'שדרוג דפי גיבוי והגירה, מאגר אופליין, ISO ואבטחה: מדדי KPI חיים עם אייקונים, תצוגת הדרכה כשמאגר אופליין ריק, וגלישת כפתורים נקייה בלי חיתוך בצדדים.',
+      'החלפת אייקוני תפריט צד שנראו כמלבן ריק לאייקונים חדים וברורים והוספת סמל תג לכל כותרת דף.'
+    ],
+    en:[
+      'Fixed winstall layout on laptop screens and 125%–150% DPI scaling: side panes scale down smoothly so 2+ card columns and a full search bar stay comfortable.',
+      'Redesigned Microsoft Office Deployment: live installed-Office status badge, quick preset pills, visual Office app tiles preview, and live deployment summary panel.',
+      'Upgraded Backup & Migration, Offline Repository, Windows ISO & Security pages with KPI icon cards, helpful empty states, and wrapping action bars.',
+      'Replaced boxy sidebar glyphs with crisp icons and added rounded icon badges + matching breadcrumb icons on every sub-menu.'
+    ]
+  },
+  { ver:'v1.26.2', date:'2026-12-30',
+    heTitle:'שדרוג אייקונים רוחבי ומהפך בדף winstall',
+    enTitle:'Workspace-wide icon refresh & winstall UX overhaul',
+    he:[
+      'הוספת אייקוני Segoe MDL2 לכל הכפתורים, טאבי המשנה, קונסולות הניהול, Pro Toolbox, מדריך הקוד הפתוח, מנהל הכוננים ואשף ההגדרה הראשונית.',
+      'שדרוג winstall: טעינה מיידית של תוכנות פופולריות בלי להמתין לרשת, כרטיסים רחבים ב-4 עמודות ומטמון מקבילי (6 תהליכונים) להצגת לוגואים רשמיים.'
+    ],
+    en:[
+      'Added crisp Segoe MDL2 Assets icons across sub-tabs, admin consoles, Toolbox/OSS category pills, Disk Manager, and First Setup Wizard.',
+      'Upgraded winstall with instant curated popular app loading, wider 4-column desktop cards, and parallel high-res PNG icon caching.'
+    ]
+  },
+  { ver:'v1.26.0 – v1.26.1', date:'2026-12-30',
+    heTitle:'20 כלים ופקודות Windows מובנים לכוננים + הסברים בשפה פשוטה',
+    enTitle:'20 built-in zero-software Windows disk tools & plain-language console guides',
+    he:[
+      'נוסף טאב כלים ופקודות מובנים במנהל הכוננים (ללא שום תוכנת צד ג׳) עם 20 פעולות מקוריות: CHKDSK, TRIM/Optimize, Storage Spaces, Shadow Copies, SMART ועוד.',
+      'לפני ואחרי כל הרצה מופיע הסבר מפורט ומובן למשתמש מה הכלי עושה ואיך לקרוא את התוצאה, לצד תיקון כיווניות RTL בלוג.'
+    ],
+    en:[
+      'Added a zero-software built-in Windows disk tools tab featuring 20 native commands and consoles.',
+      'Prints plain-language pre/post-run explanations and result interpretation alongside fixed mixed Hebrew/English RTL console lines.'
+    ]
+  },
+  { ver:'v1.25.0', date:'2026-12-30',
+    heTitle:'מנהל כוננים ומחיצות מתקדם (Disk & Partition Pro Manager)',
+    enTitle:'Disk & Partition Pro Manager (visual map, SMART, MBR→GPT & USB Write-Protect)',
+    he:[
+      'מפת מחיצות פרופורציונלית ויזואלית, מדדי בריאות SMART/טמפרטורה/בלאי, הרחבה וכיווץ בטוחים, יצירת מחיצות, והמרת MBR ל-GPT ללא אובדן נתונים.',
+      'הגנות מובנות המונעות מחיקה או פורמט בטעות של מחיצת המערכת/Boot, כולל כלי ייעודי להסרת חסימת כתיבה מכונני USB (כגון UEFI_NTFS מ-Rufus).'
+    ],
+    en:[
+      'Proportional visual partition map, SMART wear/temperature telemetry, safe resize, partition tools, and lossless MBR-to-GPT conversion.',
+      'Guardrails blocking OS/Boot partition accidents plus a dedicated USB / Rufus UEFI_NTFS Write-Protect unlock utility.'
+    ]
+  },
+  { ver:'v1.24.0', date:'2026-12-30',
+    heTitle:'צילום ושיבוט הגדרות מערכת לקובץ XML (ייצוא ושפיכה למחשב חדש)',
+    enTitle:'PC Environment Snapshot XML export & safe restore engine',
+    he:[
+      'סריקת פיצ׳רי Windows, שינויי רג׳יסטרי והגדרות מערכת, טפט, שפות ותוכנות מותקנות לתוך קובץ XML נייד.',
+      'ייבוא ושחזור במחשב חדש עם אזהרות ברורות, חסימה אוטומטית של מפתחות חומרה/דרייברים/אבטחה מסוכנים ותיעוד מלא בלוג.'
+    ],
+    en:[
+      'Captures enabled Windows features, customized registry/UI tweaks, wallpaper, languages, and installed apps into a portable XML snapshot.',
+      'Safe pour/restore workflow with clear warnings, automatic blocking of risky driver/security keys, and structured logging.'
+    ]
+  },
+  { ver:'v1.21.0 – v1.23.3', date:'2026-12-30',
+    heTitle:'אשף הגדרה ראשונית משולב, החלפת גרסת Office, אייקוני winstall והסרת שליטה מרחוק',
+    enTitle:'Embedded First Setup Wizard, Office version switcher, winstall logos & cleanup',
+    he:[
+      'מסך אשף ההגדרה הראשונית הוטמע ישירות בחלון הראשי עם פרופילים (ביתי / עסקי / טכנאי), אינטגרציית winstall מלאה עם לוגואים רשמיים, ייצוא/ייבוא XML, כל שפות Office וניקוי אוטומטי בסגירה.',
+      'אפשרות החלפה ישירה של גרסת Microsoft Office מותקנת (למשל 365 ← 2021 / 2024), תיקון מלא לערכות נושא בהירה/כהה והעברת סורק הרשת למסך ייעודי תחת כלי הרשת.',
+      'הסרת שילוב AnyDesk/RustDesk לבקשת המשתמשים ושיפור ספירת נבחרים והתאמת DPI באשף.'
+    ],
+    en:[
+      'Embedded the First Setup Wizard right inside the main window with profiles, full winstall app/pack integration, XML config export/import, all Office languages, Light/Dark theme support, and automatic temp cleanup on exit.',
+      'Added one-click Office version switching (e.g. Microsoft 365 -> 2021/2024) and unified Network Tools (IP Scanner) inside Network Repair.',
+      'Completely removed AnyDesk/RustDesk remote-tool integration for cleaner field security.'
+    ]
+  },
+  { ver:'v1.20.0 – v1.20.7', date:'2026-12-29 – 30',
+    heTitle:'סורק דרייברים, לוח אם וביוס אוטומטי + מדריך קוד פתוח + מפעיל C# חדש',
+    enTitle:'Automated motherboard/driver/BIOS updater, Open Source Guide & C# launcher',
+    he:[
+      'סריקה והתקנה אוטומטית מהרשת של לוח אם, דרייברים חסרים/גנריים, עדכוני BIOS/קושחה (עם בדיקת חשמל ו-BitLocker) ותוכנות יצרנים תואמות בחלון OEM ייעודי עם אייקונים רשמיים.',
+      'מעקף ישיר לחבילות שחסרות ב-winget (הורדות NVIDIA / winget-pkgs עם אימות SHA-256) וסינון חכם המונע התקנת תוכנות Samsung SSD לכוננים שאינם נתמכים.',
+      'מדריך תוכנות קוד פתוח (54 תוכנות עם צעדים ראשונים והתקנה בלחיצה) והחלפת המפעיל מ-ps2exe לקובץ C# נקי ומהיר.'
+    ],
+    en:[
+      'Added online motherboard, driver, OEM software picker (with official icons) and safe BIOS/firmware updater with AC power & BitLocker pre-flight checks.',
+      'Added direct vendor/winget-pkgs SHA-256 fallback installers and smart filtering excluding unsupported Samsung OEM SSD models.',
+      'Added the 54-app Open Source Guide and replaced the ps2exe executable wrapper with a lightweight native C# launcher.'
+    ]
+  }
+];
+function buildChangelog(){
+  const box = document.getElementById('cllist'); if(!box) return;
+  box.innerHTML = '';
+  for (const c of CHANGELOG) {
+    const el = document.createElement('article'); el.className = 'cl-item';
+    const items = (lang==='en'?c.en:c.he).map(t=>`<li>${t}</li>`).join('');
+    el.innerHTML = `<div class="cl-head"><span class="cl-ver${c.latest?' latest':''}">${c.ver}</span><span class="cl-date">${c.date}</span><h3 class="cl-title">${lang==='en'?c.enTitle:c.heTitle}</h3></div><ul class="cl-bullets">${items}</ul>`;
+    box.appendChild(el);
+  }
+}
+
 let lang = (localStorage.getItem('tf-lang') || (navigator.language || 'he').slice(0,2)) === 'en' ? 'en' : 'he';
 let shot = 0;
 
@@ -404,7 +530,7 @@ function applyLang(){
   if (!h.dataset.heSrc) h.dataset.heSrc = h.getAttribute('src');
   h.src = lang==='en' ? h.dataset.enSrc : h.dataset.heSrc;
   document.getElementById('lang').textContent = lang==='en' ? 'עברית' : 'English';
-  buildFeatures(); buildTabs(); showShot();
+  buildFeatures(); buildTabs(); showShot(); buildChangelog();
 }
 document.getElementById('lang').onclick = ()=>{ lang = lang==='en'?'he':'en'; localStorage.setItem('tf-lang', lang); applyLang(); };
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
