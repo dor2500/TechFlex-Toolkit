@@ -168,7 +168,7 @@ footer a:hover{color:var(--txt)}
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.27.2</span></a>
+    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.27.3</span></a>
     <nav class="links">
       <a href="#features" data-en="Features">יכולות</a>
       <a href="#changelog" data-en="Changelog">לוג שינויים</a>
@@ -382,7 +382,18 @@ const SHOTS = [
 ];
 
 const CHANGELOG = [
-  { ver:'v1.27.2', date:'2026-12-30', latest:true,
+  { ver:'v1.27.3', date:'2026-12-30', latest:true,
+    heTitle:'תרגום ברור בלוג לקודי יציאה של winget (כמו קוד -1978335090 ב-Edge)',
+    enTitle:'Plain-language EN/HE explanations for winget exit codes (such as 0x8A15008E)',
+    he:[
+      'נוסף פיענוח מובנה (Resolve-WinGetExitCode) לקודי השגיאה הנפוצים של winget בעברית ובאנגלית — כולל אי-התאמת סוג מתקין בתוכנות מובנות כמו Microsoft Edge (-1978335090 / 0x8A15008E), תוכנה שכבר מעודכנת (-1978335189), תוכנה פתוחה ברקע ועוד.',
+      'מונע הודעות מספרים לא מובנות בלוג ההתקנות, בדרייברים ובעדכון התוכנות.'
+    ],
+    en:[
+      'Added Resolve-WinGetExitCode across Software, Drivers, and Winget Updates to translate common winget HRESULT codes (-1978335090 installer-type mismatch on Edge, -1978335189 already up to date, -1978335187 app in use, etc.) into clear bilingual log explanations.'
+    ]
+  },
+  { ver:'v1.27.2', date:'2026-12-30', latest:false,
     heTitle:'הרצה נקייה בלי שאריות ב-%LOCALAPPDATA% וניקוי אוטומטי ביציאה',
     enTitle:'Zero AppData leftovers: ephemeral Temp runtime + reliable exit cleanup',
     he:[

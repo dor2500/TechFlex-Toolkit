@@ -146,7 +146,14 @@ function Invoke-WingetUpgradeAll {
             $et = $e.Trim()
             if ($et) { & $log "  $et" 'WARN' }
         }
-        & $log "winget upgrade --all finished (ExitCode: $($proc.ExitCode))." $(if ($proc.ExitCode -eq 0) { 'OK' } else { 'WARN' })
+        $wgCode = [int]$proc.ExitCode
+        $wgInfo = if (Get-Command Resolve-WinGetExitCode -ErrorAction SilentlyContinue) { Resolve-WinGetExitCode -ExitCode $wgCode } else { $null }
+        if ($wgInfo) {
+            & $log "winget upgrade --all finished ($($wgInfo.MessageEn) [$wgCode / $($wgInfo.Hex)])." $wgInfo.Level
+            if (-not $wgInfo.TreatAsOk) { & $log "  $($wgInfo.MessageHe)" 'WARN' }
+        } else {
+            & $log "winget upgrade --all finished (ExitCode: $wgCode)." $(if ($wgCode -eq 0) { 'OK' } else { 'WARN' })
+        }
     }
     catch {
         & $log "winget upgrade failed: $($_.Exception.Message)" 'ERR'

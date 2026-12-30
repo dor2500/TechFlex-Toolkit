@@ -4,7 +4,7 @@
 # -PackageOnly: only rebuilds the ZIP from the EXE files already in dist (used after the EXEs come back signed).
 
 param(
-    [string]$Version = '1.27.2',
+    [string]$Version = '1.27.3',
     [switch]$PackageOnly
 )
 

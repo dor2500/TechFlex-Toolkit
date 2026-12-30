@@ -528,6 +528,9 @@ Assert-True ($parsedRg.Count -eq 3 -and $parsedRg[2].IsRecommended -and $parsedR
 Assert-True ($mainRawForCtrls -match 'x:Name="ImgRgRecIcon"' -and $mainRawForCtrls -match 'x:Name="ImgRgQuickWA"' -and $mainRawForCtrls -match 'x:Name="LstRgCatalog"' -and $mainRawForCtrls -match 'Binding RowIconId') 'RgStore: official app icons, Store catalog browser & row glyphs wired in WsRgStoreView'
 Assert-True ([bool](Get-Command Get-MsStoreAppMetadata -ErrorAction SilentlyContinue) -and [bool](Get-Command Search-MsStoreCatalog -ErrorAction SilentlyContinue)) 'RgStore: Get-MsStoreAppMetadata & Search-MsStoreCatalog functions exist'
 Assert-True ($mainRawForCtrls -match 'x:Name="TileOfficeOneDrive"' -and $mainRawForCtrls -match 'x:Name="TileOfficeLync"') 'Office: OneDrive & Skype for Business (Lync) tiles wired in PageOffice'
+$wgMismatch = Resolve-WinGetExitCode -ExitCode (-1978335090)
+$wgUpToDate = Resolve-WinGetExitCode -ExitCode (-1978335189)
+Assert-True ($wgMismatch.Hex -eq '0x8A15008E' -and -not $wgMismatch.TreatAsOk -and $wgMismatch.MessageHe -match 'מתקין' -and $wgUpToDate.TreatAsOk) 'WinGet: Resolve-WinGetExitCode translates -1978335090 (tech mismatch) and -1978335189 (up to date)'
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."

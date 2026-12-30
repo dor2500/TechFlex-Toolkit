@@ -1248,18 +1248,91 @@ function Install-ToolkitApp {
             $t = "$_".Trim()
             if ($t -and $t -notmatch '^[\-\|\\\/\s]+$') { & $log "  $t" 'INFO' }
         }
-        if ($LASTEXITCODE -eq 0) {
-            & $log "Successfully installed $($App.Name) via winget." 'OK'
+        $wgInfo = Resolve-WinGetExitCode -ExitCode ([int]$LASTEXITCODE)
+        if ($wgInfo.TreatAsOk) {
+            & $log "$($App.Name): $($wgInfo.MessageEn) | $($wgInfo.MessageHe)" 'OK'
             return $true
         }
         else {
-            & $log "winget returned exit code $LASTEXITCODE for $($App.Name)." 'WARN'
+            & $log "$($App.Name): $($wgInfo.MessageEn) ($($wgInfo.Code) / $($wgInfo.Hex))" 'WARN'
+            & $log "  $($wgInfo.MessageHe)" 'WARN'
             return $false
         }
     }
     catch {
         & $log "winget failed for $($App.Name): $($_.Exception.Message)" 'ERR'
         return $false
+    }
+}
+
+function Resolve-WinGetExitCode {
+    param([Parameter(Mandatory)][int]$ExitCode)
+
+    $hex = '0x' + ([int32]$ExitCode).ToString('X8')
+    switch ($ExitCode) {
+        0 {
+            return [PSCustomObject]@{
+                Code = 0; Hex = $hex; TreatAsOk = $true; Level = 'OK'
+                MessageEn = 'Installed successfully'
+                MessageHe = 'הותקן בהצלחה'
+            }
+        }
+        3010 {
+            return [PSCustomObject]@{
+                Code = $ExitCode; Hex = $hex; TreatAsOk = $true; Level = 'OK'
+                MessageEn = 'Installed successfully (restart required to complete)'
+                MessageHe = 'הותקן בהצלחה (נדרשת הפעלה מחדש להשלמה)'
+            }
+        }
+        -1978335189 {
+            return [PSCustomObject]@{
+                Code = $ExitCode; Hex = $hex; TreatAsOk = $true; Level = 'OK'
+                MessageEn = 'Already installed and up to date (no newer update available)'
+                MessageHe = 'התוכנה כבר מותקנת ומעודכנת לגרסה האחרונה'
+            }
+        }
+        -1978335090 {
+            return [PSCustomObject]@{
+                Code = $ExitCode; Hex = $hex; TreatAsOk = $false; Level = 'WARN'
+                MessageEn = 'Already installed via a different installer type (e.g. built-in Windows EXE vs MSI); winget skipped in-place upgrade to avoid conflicts'
+                MessageHe = 'התוכנה כבר מותקנת מראש עם סוג מתקין שונה (כמו Edge המובנה ב-Windows מול MSI), ולכן winget דילג כדי לא ליצור התנגשות'
+            }
+        }
+        -1978335212 {
+            return [PSCustomObject]@{
+                Code = $ExitCode; Hex = $hex; TreatAsOk = $false; Level = 'WARN'
+                MessageEn = 'No compatible installer found for this Windows version or CPU architecture'
+                MessageHe = 'לא נמצא מתקין תואם לגרסת ה-Windows או לארכיטקטורה של המחשב'
+            }
+        }
+        -1978335187 {
+            return [PSCustomObject]@{
+                Code = $ExitCode; Hex = $hex; TreatAsOk = $false; Level = 'WARN'
+                MessageEn = 'Application is currently running; close it and retry'
+                MessageHe = 'התוכנה פתוחה כרגע ברקע — סגור אותה ונסה שוב'
+            }
+        }
+        -1978335216 {
+            return [PSCustomObject]@{
+                Code = $ExitCode; Hex = $hex; TreatAsOk = $false; Level = 'WARN'
+                MessageEn = 'Installer security hash mismatch in upstream manifest'
+                MessageHe = 'אימות האבטחה (Hash) של מתקין היצרן נכשל'
+            }
+        }
+        -1978335195 {
+            return [PSCustomObject]@{
+                Code = $ExitCode; Hex = $hex; TreatAsOk = $false; Level = 'WARN'
+                MessageEn = 'Microsoft Store installation is blocked by system policy'
+                MessageHe = 'התקנה מ-Microsoft Store חסומה במדיניות המערכת'
+            }
+        }
+        default {
+            return [PSCustomObject]@{
+                Code = $ExitCode; Hex = $hex; TreatAsOk = $false; Level = 'WARN'
+                MessageEn = "winget returned exit code $ExitCode ($hex)"
+                MessageHe = "winget החזיר קוד יציאה $ExitCode ($hex)"
+            }
+        }
     }
 }
 

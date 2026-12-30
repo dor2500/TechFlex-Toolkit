@@ -574,11 +574,14 @@ function Install-TechFlexPackageWithBypass {
                 $t = "$_".Trim()
                 if ($t -and $t -notmatch '^[\-\|\\/\s]+$') { & $log "  $t" 'INFO' }
             }
-            if ($LASTEXITCODE -in @(0, -1978335189)) {
-                & $log "$label installed." 'OK'
+            $wgCode = [int]$LASTEXITCODE
+            $wgInfo = if (Get-Command Resolve-WinGetExitCode -ErrorAction SilentlyContinue) { Resolve-WinGetExitCode -ExitCode $wgCode } else { $null }
+            if ($wgCode -in @(0, -1978335189) -or ($wgInfo -and $wgInfo.TreatAsOk)) {
+                & $log "$label installed ($($wgInfo.MessageEn))." 'OK'
                 return $true
             }
-            & $log "winget exited with code $LASTEXITCODE for $label; trying bypass..." 'WARN'
+            $reason = if ($wgInfo) { "$($wgInfo.MessageEn) ($wgCode / $($wgInfo.Hex))" } else { "code $wgCode" }
+            & $log "winget: $reason for $label; trying bypass..." 'WARN'
         }
         catch {
             & $log "winget error for ${label}: $($_.Exception.Message); trying bypass..." 'WARN'
