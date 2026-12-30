@@ -1,10 +1,10 @@
 ﻿# firstsetup.ps1
 # First Setup Wizard: interactive preparation of a new/customer PC.
-# Provides a rich selection dialog for:
+# Provides a unified UI view (embedded inside PageFirstSetup OR standalone Show-FirstSetupWizard) for:
 # - Profile presets (Home / Office / Gaming) + granular debloat & settings checkboxes
-# - Live software picker powered by winstall (popular catalog, live search, winstall.app import)
-# - Automatic Microsoft Office detection + full Office install configurator (all 105+ languages)
-# - Automatic temporary file cleanup on wizard close and optional ephemeral online install cleanup on app exit
+# - Live software picker powered by winstall (popular catalog with official icons, category filters, live search, winstall.app import)
+# - Automatic Microsoft Office detection + version switcher (365 -> 2021/2024) + all 106 C2R languages
+# - XML preset export & import + automatic cleanup on close/exit
 
 function Get-FirstSetupProfiles {
     return @(
@@ -612,6 +612,1157 @@ function Invoke-FirstSetupWizard {
     return [PSCustomObject]@{ ReportPath = $path; Report = $report }
 }
 
+function Get-FirstSetupBodyXaml {
+    param(
+        [bool]$Hebrew = $false,
+        [bool]$EmbeddedDynamicResources = $false,
+        $Palette = $null
+    )
+
+    $t = {
+        param([string]$En, [string]$He)
+        if ($Hebrew) { return $He } else { return $En }
+    }
+
+    $rCardBg = if ($EmbeddedDynamicResources) { '{DynamicResource CardBg}' } elseif ($Palette -and $Palette.CardBg) { $Palette.CardBg } else { '#0E1628' }
+    $rInputBg = if ($EmbeddedDynamicResources) { '{DynamicResource BgInput}' } elseif ($Palette -and $Palette.BgInput) { $Palette.BgInput } else { '#080E1C' }
+    $rFgMain = if ($EmbeddedDynamicResources) { '{DynamicResource TextPrimary}' } elseif ($Palette -and $Palette.TextPrimary) { $Palette.TextPrimary } else { '#E6EDF8' }
+    $rFgMuted = if ($EmbeddedDynamicResources) { '{DynamicResource TextMuted}' } elseif ($Palette -and $Palette.TextMuted) { $Palette.TextMuted } else { '#8796B0' }
+    $rBorder = if ($EmbeddedDynamicResources) { '{DynamicResource BorderBrushSubtle}' } elseif ($Palette -and $Palette.BorderBrushSubtle) { $Palette.BorderBrushSubtle } else { '#1E2A44' }
+    $rAccent = if ($EmbeddedDynamicResources) { '{DynamicResource AccentStrong}' } elseif ($Palette -and $Palette.AccentStrong) { $Palette.AccentStrong } else { '#2563EB' }
+    $rAccentFg = if ($EmbeddedDynamicResources) { '{DynamicResource AccentOnText}' } elseif ($Palette -and $Palette.AccentOnText) { $Palette.AccentOnText } else { '#FFFFFF' }
+    $btnStyleRef = if ($EmbeddedDynamicResources) { '{DynamicResource FluentButton}' } else { '{StaticResource WizBtn}' }
+    $accentBtnRef = if ($EmbeddedDynamicResources) { '{DynamicResource AccentButton}' } else { '{StaticResource WizAccentBtn}' }
+    $flowDir = if ($Hebrew) { 'RightToLeft' } else { 'LeftToRight' }
+
+    $localStyles = if ($EmbeddedDynamicResources) {
+        ''
+    } else {
+        @"
+    <Grid.Resources>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="$rFgMain"/>
+            <Setter Property="Margin" Value="0,4,0,4"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="$rFgMain"/>
+        </Style>
+        <Style TargetType="Button" x:Key="WizBtn">
+            <Setter Property="Background" Value="$rInputBg"/>
+            <Setter Property="Foreground" Value="$rFgMain"/>
+            <Setter Property="BorderBrush" Value="$rBorder"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style TargetType="Button" x:Key="WizAccentBtn">
+            <Setter Property="Background" Value="$rAccent"/>
+            <Setter Property="Foreground" Value="$rAccentFg"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Grid.Resources>
+"@
+    }
+
+    return @"
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      x:Name="FsRootGrid" FlowDirection="$flowDir">
+$localStyles
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" Background="$rCardBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="#2563EB28" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="8" Width="34" Height="34" Margin="0,0,10,0">
+                    <TextBlock Text="&#xE899;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtFsTitle" Text="$([System.Security.SecurityElement]::Escape((& $t 'First Setup Configuration & Package Picker' 'הגדרת התקנה ראשונית ובחירת תוכנות ואופיס')))" FontSize="17" FontWeight="Bold" Foreground="$rFgMain"/>
+                    <TextBlock x:Name="TxtFsSub" Text="$([System.Security.SecurityElement]::Escape((& $t 'Choose debloat, Windows settings, winstall apps, Office (all languages / version switch), and cleanup.' 'בחר דיבלוט, הגדרות ווינדוס, תוכנות דרך winstall, אופיס (כל השפות / החלפת גרסה) וניקוי שאריות.')))" FontSize="12" Foreground="$rFgMuted" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="LblFsProfile" Text="$([System.Security.SecurityElement]::Escape((& $t 'Profile:' 'פרופיל:')))" VerticalAlignment="Center" Foreground="$rFgMuted" Margin="0,0,8,0"/>
+                <ComboBox x:Name="CmbFsProfile" Width="155" Padding="8,5" Margin="0,0,8,0"/>
+                <Button x:Name="BtnFsImportXml" Style="$btnStyleRef" Margin="0,0,6,0" ToolTip="$([System.Security.SecurityElement]::Escape((& $t 'Import saved setup XML file' 'ייבא הגדרות מקובץ XML')))">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#0284C7" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock x:Name="TxtFsImportXml" Text="$([System.Security.SecurityElement]::Escape((& $t 'Import XML' 'ייבוא XML')))" FontSize="12" Foreground="$rFgMain" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BtnFsExportXml" Style="$btnStyleRef" ToolTip="$([System.Security.SecurityElement]::Escape((& $t 'Export current setup selections to XML' 'ייצא את כל הבחירות לקובץ XML')))">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEDE1;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#10B981" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock x:Name="TxtFsExportXml" Text="$([System.Security.SecurityElement]::Escape((& $t 'Export XML' 'ייצוא XML')))" FontSize="12" Foreground="$rFgMain" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+
+    <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0.92*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="1.28*"/>
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <Border Background="$rCardBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <Border Background="#2563EB24" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
+                                <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock x:Name="TxtFsGrpSys" Text="$([System.Security.SecurityElement]::Escape((& $t '1. System & Drivers' '1. מערכת ודרייברים')))" FontSize="13.5" FontWeight="SemiBold" Foreground="$rFgMain" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <CheckBox x:Name="ChkFsRestore" IsChecked="True" Margin="0,3,0,3">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#3B82F6" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="TxtFsRestore" Text="$([System.Security.SecurityElement]::Escape((& $t 'Create System Restore Point before changes' 'יצירת נקודת שחזור מערכת לפני שינויים')))" Foreground="$rFgMain" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="ChkFsDrivers" IsChecked="True" Margin="0,3,0,3">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE964;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#0284C7" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="TxtFsDrivers" Text="$([System.Security.SecurityElement]::Escape((& $t 'Windows Update + OEM Drivers Scan & Install' 'Windows Update + סריקה והתקנת דרייברי יצרן')))" Foreground="$rFgMain" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="ChkFsHealth" IsChecked="True" Margin="0,3,0,3">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#10B981" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="TxtFsHealth" Text="$([System.Security.SecurityElement]::Escape((& $t 'Hardware & Security Health Check + Customer Report' 'בדיקת בריאות (דיסק, סוללה, אבטחה) + דוח ללקוח')))" Foreground="$rFgMain" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="$rCardBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Border Background="#D9770624" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
+                                <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#D97706" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <CheckBox x:Name="ChkFsDebloat" IsChecked="True" FontWeight="SemiBold" FontSize="13.5" Foreground="$rFgMain" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '2. Windows Debloat (choose what to clean)' '2. דיבלוט וניקוי מערכת (בחר מה לנקות)')))"/>
+                        </StackPanel>
+                        <StackPanel x:Name="PnlFsDebloatSub" Margin="18,4,0,0">
+                            <CheckBox x:Name="ChkFsDebloatApps" IsChecked="True" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Remove bloatware Appx (Clipchamp, Bing, Solitaire, Xbox)' 'הסרת אפליקציות מיותרות (Clipchamp, Bing, Solitaire, Xbox)')))"/>
+                            <CheckBox x:Name="ChkFsDebloatBing" IsChecked="True" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Disable Bing search & consumer suggestions' 'ביטול חיפוש Bing בהתחל והמלצות פרסומיות')))"/>
+                            <CheckBox x:Name="ChkFsDebloatTelemetry" IsChecked="False" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Disable Telemetry & Advertising ID' 'ביטול טלמטריה ומזהה פרסום')))"/>
+                            <CheckBox x:Name="ChkFsDebloatCopilot" IsChecked="False" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Disable Windows Copilot & AI Recall policies' 'ביטול Copilot ומדיניות AI Recall')))"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="$rCardBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Border Background="#7C3AED24" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#7C3AED" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <CheckBox x:Name="ChkFsSettings" IsChecked="True" FontWeight="SemiBold" FontSize="13.5" Foreground="$rFgMain" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '3. Windows Settings & Tweaks' '3. שינוי הגדרות וטוויקים בווינדוס')))"/>
+                        </StackPanel>
+                        <StackPanel x:Name="PnlFsSettingsSub" Margin="18,4,0,0">
+                            <CheckBox x:Name="ChkFsSetFileExt" IsChecked="True" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Show file extensions & hidden files' 'הצג סיומות קבצים וקבצים מוסתרים')))"/>
+                            <CheckBox x:Name="ChkFsSetNumLock" IsChecked="True" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Enable NumLock automatically at sign-in' 'הפעל NumLock אוטומטית בהדלקה')))"/>
+                            <CheckBox x:Name="ChkFsSetStartAds" IsChecked="True" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Disable Start menu recommended ads' 'בטל המלצות ופרסומות בתפריט התחל')))"/>
+                            <CheckBox x:Name="ChkFsSetClassicMenu" IsChecked="False" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Restore Classic Windows 11 right-click menu' 'תפריט קליק ימני קלאסי (Windows 11)')))"/>
+                            <CheckBox x:Name="ChkFsSetHighPerf" IsChecked="True" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Activate High Performance power plan' 'מצב צריכת חשמל ביצועים גבוהים')))"/>
+                            <CheckBox x:Name="ChkFsSetGaming" IsChecked="False" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Gaming tweaks (Game Mode ON, Game DVR off)' 'הגדרות גיימינג (Game Mode מופעל, כיבוי Game DVR)')))"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="$rCardBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="8" Padding="12">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <Border Background="#0D948824" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
+                                <TextBlock Text="&#xED62;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#0D9488" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock x:Name="TxtFsGrpCleanup" Text="$([System.Security.SecurityElement]::Escape((& $t '4. Cleanup Leftover Files' '4. ניקוי שאריות לאחר סגירה')))" FontSize="13.5" FontWeight="SemiBold" Foreground="$rFgMain" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <CheckBox x:Name="ChkFsCleanupTemp" IsChecked="True" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Clean temporary installers & cache when finished or closed' 'נקה קבצים זמניים ושאריות התקנה בסיום או בסגירת התפריט')))"/>
+                        <CheckBox x:Name="ChkFsCleanupOnlineRoot" Foreground="$rFgMain" Margin="0,3,0,3" Content="$([System.Security.SecurityElement]::Escape((& $t 'Also delete online TechFlex-Toolkit folder on exit (no leftovers)' 'מחק בסגירת התוכנה גם את תיקיית TechFlex-Toolkit הזמנית (בלי שאריות)')))"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <Border Background="$rCardBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="#0284C724" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
+                                    <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#0284C7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <CheckBox x:Name="ChkFsApps" IsChecked="True" FontWeight="SemiBold" FontSize="13.5" Foreground="$rFgMain" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '5. Software via winstall / winget' '5. בחירת תוכנות להתקנה דרך winstall')))"/>
+                                <Border Background="#0284C722" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="5" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="winstall" FontSize="10.5" FontWeight="Bold" Foreground="#0284C7"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtFsSelectedAppsBadge" Grid.Column="1" VerticalAlignment="Center" Foreground="#0284C7" FontWeight="Bold" FontSize="12.5"/>
+                        </Grid>
+                        <StackPanel x:Name="PnlFsAppsSub">
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtFsWinstallSearch" Grid.Column="0" Background="$rInputBg" Foreground="$rFgMain" BorderBrush="$rBorder" BorderThickness="1" Padding="8,5"/>
+                                <Button x:Name="BtnFsWinstallSearch" Grid.Column="1" Style="$btnStyleRef" Content="$([System.Security.SecurityElement]::Escape((& $t 'Search winstall' 'חפש ב-winstall')))" Margin="6,0,0,0"/>
+                                <Button x:Name="BtnFsWinstallReset" Grid.Column="2" Style="$btnStyleRef" Content="$([System.Security.SecurityElement]::Escape((& $t 'Reset' 'אפס לפרופיל')))" Margin="6,0,0,0"/>
+                            </Grid>
+
+                            <WrapPanel x:Name="PnlFsWinstallCats" Margin="0,0,0,4"/>
+                            <Border Background="$rInputBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="6" MaxHeight="145" Margin="0,0,0,6">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <WrapPanel x:Name="PnlFsPopularApps" Margin="6"/>
+                                </ScrollViewer>
+                            </Border>
+
+                            <StackPanel x:Name="PnlFsSearchResultsWrap" Visibility="Collapsed" Margin="0,0,0,6">
+                                <TextBlock x:Name="LblFsSearchResults" Text="$([System.Security.SecurityElement]::Escape((& $t 'winstall Search Results (click to add/remove):' 'תוצאות חיפוש winstall (לחץ להוספה/הסרה):')))" FontSize="11.5" Foreground="#0284C7" Margin="0,0,0,4"/>
+                                <Border Background="$rInputBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="6" MaxHeight="110">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <WrapPanel x:Name="PnlFsSearchResults" Margin="6"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </StackPanel>
+
+                            <TextBlock x:Name="LblFsPasteWinstall" Text="$([System.Security.SecurityElement]::Escape((& $t 'Or paste winstall.app script / package IDs (one per line):' 'או הדבק סקריפט / קישור winstall.app / מזהי חבילות:')))" FontSize="11.5" Foreground="$rFgMuted" Margin="0,0,0,4"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtFsSelectedPackageIds" Grid.Column="0" FlowDirection="LeftToRight" Background="$rInputBg" Foreground="$rFgMain" BorderBrush="$rBorder" BorderThickness="1" Padding="8,5" Height="48" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11.5"/>
+                                <Button x:Name="BtnFsParseWinstall" Grid.Column="1" Style="$btnStyleRef" Content="$([System.Security.SecurityElement]::Escape((& $t 'Parse / Sync' 'פענח רשימה')))" Margin="6,0,0,0" VerticalAlignment="Top"/>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="$rCardBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="8" Padding="12">
+                    <StackPanel>
+                        <Border x:Name="BrdFsOfficeStatus" HorizontalAlignment="Stretch" CornerRadius="6" Padding="12,8" Margin="0,0,0,8" BorderThickness="1">
+                            <TextBlock x:Name="TxtFsOfficeStatus" HorizontalAlignment="Stretch" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12.5"/>
+                        </Border>
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <Border Background="#EA580C24" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
+                                    <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#EA580C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <CheckBox x:Name="ChkFsOffice" FontWeight="SemiBold" FontSize="13.5" Foreground="$rFgMain" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '6. Install Microsoft Office' '6. התקן את Microsoft Office')))"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnFsOfficePreset2021" Style="$btnStyleRef" Padding="8,3" FontSize="11.5" Margin="0,0,5,0" Content="365 → 2021"/>
+                                <Button x:Name="BtnFsOfficePreset2024" Style="$btnStyleRef" Padding="8,3" FontSize="11.5" Margin="0" Content="365 → 2024"/>
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox x:Name="ChkFsOfficeSwitch" Margin="28,2,0,4" Foreground="$rAccent" FontWeight="SemiBold" FontSize="12" Content="$([System.Security.SecurityElement]::Escape((& $t 'Switch / Replace existing Office (remove current first, e.g. 365 -> 2021)' 'החלף גרסת אופיס קיימת (הסר קיימת והתקן חדשה, לדוגמה 365 ← 2021)')))"/>
+
+                        <StackPanel x:Name="PnlFsOfficeOptions" Margin="0,6,0,0">
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.95*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="1.25*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="0.65*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="0.95*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="LblFsOfficeVer" Text="$([System.Security.SecurityElement]::Escape((& $t 'Version' 'גרסה')))" FontSize="11.5" Foreground="$rFgMuted" Margin="0,0,0,3"/>
+                                    <ComboBox x:Name="CmbFsOfficeVer" FlowDirection="LeftToRight" Padding="6,4"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock x:Name="LblFsOfficeEd" Text="$([System.Security.SecurityElement]::Escape((& $t 'Edition' 'מהדורה')))" FontSize="11.5" Foreground="$rFgMuted" Margin="0,0,0,3"/>
+                                    <ComboBox x:Name="CmbFsOfficeEd" FlowDirection="LeftToRight" Padding="6,4"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock x:Name="LblFsOfficeArch" Text="$([System.Security.SecurityElement]::Escape((& $t 'Arch' 'ארכיטקטורה')))" FontSize="11.5" Foreground="$rFgMuted" Margin="0,0,0,3"/>
+                                    <ComboBox x:Name="CmbFsOfficeArch" FlowDirection="LeftToRight" Padding="6,4"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock x:Name="LblFsOfficeLangQuick" Text="$([System.Security.SecurityElement]::Escape((& $t 'Language' 'שפה')))" FontSize="11.5" Foreground="$rFgMuted" Margin="0,0,0,3"/>
+                                    <ComboBox x:Name="CmbFsOfficeLangQuick" IsTextSearchEnabled="True" MaxDropDownHeight="340" Padding="6,4"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock x:Name="LblFsOfficeApps" Text="$([System.Security.SecurityElement]::Escape((& $t 'Office Apps Included:' 'אפליקציות אופיס להתקנה:')))" FontSize="11.5" Foreground="$rFgMuted" Margin="0,0,0,4"/>
+                            <WrapPanel x:Name="PnlFsOfficeApps" Margin="0,0,0,8"/>
+
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="LblFsOfficeLangs" Grid.Column="0" Text="$([System.Security.SecurityElement]::Escape((& $t 'Languages (all 100+ Office C2R languages available):' 'שפות התקנה (כל 100+ שפות האופיס הרשמיות):')))" FontSize="11.5" Foreground="$rFgMuted" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button x:Name="BtnFsLangHeEn" Style="$btnStyleRef" Padding="7,3" FontSize="11" Content="עברית + EN" Margin="0,0,4,0"/>
+                                    <Button x:Name="BtnFsLangHe" Style="$btnStyleRef" Padding="7,3" FontSize="11" Content="עברית" Margin="0,0,4,0"/>
+                                    <Button x:Name="BtnFsLangEn" Style="$btnStyleRef" Padding="7,3" FontSize="11" Content="EN-US" Margin="0,0,4,0"/>
+                                    <Button x:Name="BtnFsLangClear" Style="$btnStyleRef" Padding="7,3" FontSize="11" Content="$([System.Security.SecurityElement]::Escape((& $t 'Clear' 'נקה')))"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBox x:Name="TxtFsOfficeLangFilter" Background="$rInputBg" Foreground="$rFgMain" BorderBrush="$rBorder" BorderThickness="1" Padding="7,4" Margin="0,0,0,4"/>
+                            <Border Background="$rInputBg" BorderBrush="$rBorder" BorderThickness="1" CornerRadius="6" Height="115" Margin="0,0,0,6">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel x:Name="PnlFsOfficeLangList" Margin="6"/>
+                                </ScrollViewer>
+                            </Border>
+                            <TextBlock x:Name="TxtFsSelectedLangsSummary" FontSize="11.5" Foreground="#0284C7" Margin="0,0,0,8" TextWrapping="Wrap"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="LblFsOfficeKey" Grid.Column="0" Text="$([System.Security.SecurityElement]::Escape((& $t 'Product Key (optional):' 'מפתח מוצר (אופציונלי):')))" VerticalAlignment="Center" Foreground="$rFgMuted" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtFsOfficeKey" Grid.Column="1" FlowDirection="LeftToRight" Background="$rInputBg" Foreground="$rFgMain" BorderBrush="$rBorder" BorderThickness="1" Padding="7,4" FontFamily="Consolas"/>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+
+    <Grid Grid.Row="2" Margin="0,10,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="TxtFsFooterHint" Grid.Column="0" VerticalAlignment="Center" Foreground="$rFgMuted" FontSize="12" TextWrapping="Wrap" Text="$([System.Security.SecurityElement]::Escape((& $t 'When this menu or app closes, temporary files are cleaned automatically.' 'בסיום או בסגירת התפריט, קבצי ההתקנה הזמניים מנוקים אוטומטית.')))"/>
+        <Button x:Name="BtnFsCancel" Grid.Column="1" Style="$btnStyleRef" Padding="14,8" Content="$([System.Security.SecurityElement]::Escape((& $t 'Reset & Clean Temp' 'איפוס וניקוי זמניים')))" Margin="0,0,8,0"/>
+        <Button x:Name="BtnFsStart" Grid.Column="2" Style="$accentBtnRef" Padding="18,8" Content="$([System.Security.SecurityElement]::Escape((& $t 'Start First Setup' 'התחל התקנה ראשונית')))"/>
+    </Grid>
+</Grid>
+"@
+}
+
+function New-FirstSetupView {
+    param(
+        [bool]$Hebrew = $false,
+        [bool]$EmbeddedDynamicResources = $false,
+        $Palette = $null,
+        $OwnerWindow = $null,
+        [string]$AppRoot = '',
+        [scriptblock]$OnStartAction = $null,
+        [scriptblock]$OnCancelAction = $null
+    )
+
+    Add-Type -AssemblyName PresentationFramework
+    Add-Type -AssemblyName PresentationCore
+    Add-Type -AssemblyName WindowsBase
+
+    $xaml = Get-FirstSetupBodyXaml -Hebrew:$Hebrew -EmbeddedDynamicResources:$EmbeddedDynamicResources -Palette:$Palette
+    $rootEl = [System.Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$xaml)))
+
+    $c = @{}
+    foreach ($name in @(
+        'FsRootGrid', 'TxtFsTitle', 'TxtFsSub', 'LblFsProfile', 'CmbFsProfile', 'BtnFsImportXml', 'TxtFsImportXml', 'BtnFsExportXml', 'TxtFsExportXml',
+        'TxtFsGrpSys', 'ChkFsRestore', 'TxtFsRestore', 'ChkFsDrivers', 'TxtFsDrivers', 'ChkFsHealth', 'TxtFsHealth',
+        'ChkFsDebloat', 'PnlFsDebloatSub', 'ChkFsDebloatApps', 'ChkFsDebloatBing', 'ChkFsDebloatTelemetry', 'ChkFsDebloatCopilot',
+        'ChkFsSettings', 'PnlFsSettingsSub', 'ChkFsSetFileExt', 'ChkFsSetNumLock', 'ChkFsSetStartAds', 'ChkFsSetClassicMenu', 'ChkFsSetHighPerf', 'ChkFsSetGaming',
+        'TxtFsGrpCleanup', 'ChkFsCleanupTemp', 'ChkFsCleanupOnlineRoot',
+        'ChkFsApps', 'PnlFsAppsSub', 'TxtFsSelectedAppsBadge', 'TxtFsWinstallSearch', 'BtnFsWinstallSearch', 'BtnFsWinstallReset', 'PnlFsWinstallCats',
+        'PnlFsPopularApps', 'PnlFsSearchResultsWrap', 'LblFsSearchResults', 'PnlFsSearchResults', 'LblFsPasteWinstall', 'TxtFsSelectedPackageIds', 'BtnFsParseWinstall',
+        'BrdFsOfficeStatus', 'TxtFsOfficeStatus', 'ChkFsOffice', 'ChkFsOfficeSwitch', 'BtnFsOfficePreset2021', 'BtnFsOfficePreset2024', 'PnlFsOfficeOptions',
+        'LblFsOfficeVer', 'CmbFsOfficeVer', 'LblFsOfficeEd', 'CmbFsOfficeEd', 'LblFsOfficeArch', 'CmbFsOfficeArch', 'LblFsOfficeLangQuick', 'CmbFsOfficeLangQuick',
+        'LblFsOfficeApps', 'PnlFsOfficeApps', 'LblFsOfficeLangs', 'BtnFsLangHeEn', 'BtnFsLangHe', 'BtnFsLangEn', 'BtnFsLangClear',
+        'TxtFsOfficeLangFilter', 'PnlFsOfficeLangList', 'TxtFsSelectedLangsSummary', 'LblFsOfficeKey', 'TxtFsOfficeKey',
+        'TxtFsFooterHint', 'BtnFsCancel', 'BtnFsStart'
+    )) {
+        $c[$name] = $rootEl.FindName($name)
+    }
+    if (-not $c['FsRootGrid']) { $c['FsRootGrid'] = $rootEl }
+
+    # Single shared state container so every .GetNewClosure() event handler sees live state
+    $st = @{
+        RootEl             = $rootEl
+        C                  = $c
+        LangHe             = [bool]$Hebrew
+        Embedded           = [bool]$EmbeddedDynamicResources
+        OwnerWindow        = $OwnerWindow
+        AppRoot            = $AppRoot
+        OnStartAction      = $OnStartAction
+        OnCancelAction     = $OnCancelAction
+        BgInput            = $(if ($Palette -and $Palette.BgInput) { $Palette.BgInput } else { '#080E1C' })
+        FgMain             = $(if ($Palette -and $Palette.TextPrimary) { $Palette.TextPrimary } else { '#E6EDF8' })
+        FgMuted            = $(if ($Palette -and $Palette.TextMuted) { $Palette.TextMuted } else { '#8796B0' })
+        BorderCol          = $(if ($Palette -and $Palette.BorderBrushSubtle) { $Palette.BorderBrushSubtle } else { '#1E2A44' })
+        OkBg               = $(if ($Palette -and $Palette.AlertOkBg) { $Palette.AlertOkBg } else { '#052E16' })
+        OkFg               = $(if ($Palette -and $Palette.AlertOkFg) { $Palette.AlertOkFg } else { '#86EFAC' })
+        WarnBg             = $(if ($Palette -and $Palette.AlertWarnBg) { $Palette.AlertWarnBg } else { '#451A03' })
+        WarnFg             = $(if ($Palette -and $Palette.AlertWarnFg) { $Palette.AlertWarnFg } else { '#FDE68A' })
+        Profiles           = @(Get-FirstSetupProfiles)
+        OfficeStatus       = $(if (Get-Command Test-OfficeInstalled -ErrorAction SilentlyContinue) { Test-OfficeInstalled } else { [PSCustomObject]@{ Installed = $false; Products = @(); Summary = '' } })
+        OfficeVersions     = $(if (Get-Command Get-TechFlexOfficeVersions -ErrorAction SilentlyContinue) { @(Get-TechFlexOfficeVersions) } else { @() })
+        OfficeAppsCatalog  = $(if (Get-Command Get-OfficeAppsCatalog -ErrorAction SilentlyContinue) { @(Get-OfficeAppsCatalog) } else { @() })
+        OfficeLangCatalog  = $(if (Get-Command Get-OfficeLanguagesCatalog -ErrorAction SilentlyContinue) { @(Get-OfficeLanguagesCatalog) } else { @([PSCustomObject]@{ Code = 'he-il'; Name = 'Hebrew'; NativeName = 'עברית'; DefaultSelected = $true }, [PSCustomObject]@{ Code = 'en-us'; Name = 'English (US)'; NativeName = 'English (US)'; DefaultSelected = $false }) })
+        PopularApps        = $(if (Get-Command Get-WinstallPopularApps -ErrorAction SilentlyContinue) { @(Get-WinstallPopularApps) } else { @() })
+        SelectedIds        = [System.Collections.Generic.List[string]]::new()
+        PopularCheckMap    = @{}
+        SearchCheckMap     = @{}
+        OfficeAppCheckBoxes = @{}
+        SelectedOfficeLangs = [System.Collections.Generic.List[string]]::new()
+        QuickLangOptions   = @()
+        CatButtons         = @{}
+        CatTextMap         = @{}
+        ActiveCat          = 'all'
+        UpdatingApps       = $false
+        UpdatingProfiles   = $false
+        SyncingOfficeLang  = $false
+        CatMeta            = @{
+            'all'       = @{ Glyph = [char]0xE71D; En = 'All';      He = 'הכל';       Color = '#0284C7' }
+            'browser'   = @{ Glyph = [char]0xE774; En = 'Browsers'; He = 'דפדפנים';   Color = '#2563EB' }
+            'utilities' = @{ Glyph = [char]0xE90F; En = 'Tools';    He = 'כלים';      Color = '#7C3AED' }
+            'docs'      = @{ Glyph = [char]0xE8A5; En = 'Docs';     He = 'מסמכים';    Color = '#D97706' }
+            'comms'     = @{ Glyph = [char]0xE8BD; En = 'Chat';     He = 'תקשורת';    Color = '#059669' }
+            'media'     = @{ Glyph = [char]0xE8B2; En = 'Media';    He = 'מדיה';      Color = '#DB2777' }
+            'network'   = @{ Glyph = [char]0xE968; En = 'Network';  He = 'רשת';       Color = '#0D9488' }
+            'security'  = @{ Glyph = [char]0xE72E; En = 'Security'; He = 'אבטחה';     Color = '#E11D48' }
+            'dev'       = @{ Glyph = [char]0xE943; En = 'Dev';      He = 'פיתוח';     Color = '#4F46E5' }
+        }
+    }
+
+    $st.T = { param([string]$En, [string]$He) if ($st.LangHe) { return $He } else { return $En } }.GetNewClosure()
+    $st.ApplyThemeColor = {
+        param($ctrl, $prop, [string]$resKey, $fallbackBrush)
+        if ($st.Embedded) { $ctrl.SetResourceReference($prop, $resKey) }
+        else { try { $ctrl.SetValue($prop, ([System.Windows.Media.BrushConverter]::new().ConvertFromString($fallbackBrush))) } catch { } }
+    }.GetNewClosure()
+
+    $st.UpdateSelectedBadge = {
+        if (-not $st.C.ChkFsApps.IsChecked) {
+            $st.C.TxtFsSelectedAppsBadge.Text = & $st.T '0 selected (disabled)' '0 נבחרו (כבוי)'
+        } else {
+            $st.C.TxtFsSelectedAppsBadge.Text = & $st.T "$($st.SelectedIds.Count) selected" "נבחרו $($st.SelectedIds.Count)"
+        }
+    }.GetNewClosure()
+
+    $st.SyncCheckboxesOnly = {
+        $st.UpdatingApps = $true
+        try {
+            foreach ($k in $st.PopularCheckMap.Keys) { $st.PopularCheckMap[$k].IsChecked = ($st.SelectedIds -contains $k) }
+            foreach ($k in $st.SearchCheckMap.Keys) { $st.SearchCheckMap[$k].IsChecked = ($st.SelectedIds -contains $k) }
+            & $st.UpdateSelectedBadge
+        } finally { $st.UpdatingApps = $false }
+    }.GetNewClosure()
+
+    $st.SyncTextAndPopular = {
+        $st.UpdatingApps = $true
+        try {
+            $st.C.TxtFsSelectedPackageIds.Text = ($st.SelectedIds -join "`r`n")
+            & $st.SyncCheckboxesOnly
+        } finally { $st.UpdatingApps = $false }
+    }.GetNewClosure()
+
+    $st.NewIconElement = {
+        param([string]$IconUrl, [string]$Letter, [string]$BgHex = '#2563EB')
+        $grid = New-Object System.Windows.Controls.Grid
+        $grid.Width = 18; $grid.Height = 18; $grid.Margin = '0,0,5,0'
+        $grid.FlowDirection = [System.Windows.FlowDirection]::LeftToRight
+        $badge = New-Object System.Windows.Controls.Border
+        $badge.CornerRadius = [System.Windows.CornerRadius]::new(4)
+        $badge.Background = $BgHex
+        $txt = New-Object System.Windows.Controls.TextBlock
+        $txt.Text = if ($Letter) { $Letter } else { '?' }
+        $txt.FontSize = 10; $txt.FontWeight = [System.Windows.FontWeights]::Bold
+        $txt.Foreground = [System.Windows.Media.Brushes]::White
+        $txt.HorizontalAlignment = 'Center'; $txt.VerticalAlignment = 'Center'
+        $badge.Child = $txt
+        [void]$grid.Children.Add($badge)
+        if (-not [string]::IsNullOrWhiteSpace($IconUrl)) {
+            try {
+                $bmp = New-Object System.Windows.Media.Imaging.BitmapImage
+                $bmp.BeginInit()
+                $bmp.UriSource = [Uri]$IconUrl
+                $bmp.DecodePixelWidth = 32
+                $bmp.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                $bmp.EndInit()
+                $img = New-Object System.Windows.Controls.Image
+                $img.Source = $bmp; $img.Width = 18; $img.Height = 18
+                $img.Stretch = [System.Windows.Media.Stretch]::Uniform
+                [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($img, [System.Windows.Media.BitmapScalingMode]::HighQuality)
+                $img.Add_ImageFailed({ param($s, $e) try { $s.Visibility = 'Collapsed' } catch { } })
+                [void]$grid.Children.Add($img)
+            } catch { }
+        }
+        return $grid
+    }.GetNewClosure()
+
+    $st.NewAppCheckCard = {
+        param([string]$AppId, [string]$AppName, [string]$IconUrl, [string]$CatKey, [bool]$IsSearchItem = $false)
+        if (-not $IconUrl -and (Get-Command Get-TfxAppIcon -ErrorAction SilentlyContinue)) { $IconUrl = Get-TfxAppIcon $AppId }
+        $catColor = if ($st.CatMeta.ContainsKey($CatKey)) { $st.CatMeta[$CatKey].Color } else { '#2563EB' }
+        $letter = if ($AppName.Trim()) { $AppName.Trim().Substring(0, 1).ToUpper() } else { '?' }
+
+        $chip = New-Object System.Windows.Controls.Border
+        & $st.ApplyThemeColor $chip ([System.Windows.Controls.Border]::BackgroundProperty) 'BgSurface' $st.BgInput
+        & $st.ApplyThemeColor $chip ([System.Windows.Controls.Border]::BorderBrushProperty) 'BorderBrushSubtle' $st.BorderCol
+        $chip.BorderThickness = '1'; $chip.CornerRadius = '6'; $chip.Padding = '6,3'; $chip.Margin = '2,2,5,4'; $chip.ToolTip = $AppId
+
+        $cb = New-Object System.Windows.Controls.CheckBox
+        $cb.Margin = '0'; $cb.Tag = $AppId; $cb.IsChecked = ($st.SelectedIds -contains $AppId)
+        & $st.ApplyThemeColor $cb ([System.Windows.Controls.Control]::ForegroundProperty) 'TextPrimary' $st.FgMain
+
+        $sp = New-Object System.Windows.Controls.StackPanel
+        $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'
+        [void]$sp.Children.Add((& $st.NewIconElement $IconUrl $letter $catColor))
+        $lbl = New-Object System.Windows.Controls.TextBlock
+        $lbl.Text = if ($IsSearchItem) { "$AppName [$AppId]" } else { $AppName }
+        $lbl.FontSize = 11.5; $lbl.VerticalAlignment = 'Center'
+        & $st.ApplyThemeColor $lbl ([System.Windows.Controls.TextBlock]::ForegroundProperty) 'TextPrimary' $st.FgMain
+        [void]$sp.Children.Add($lbl)
+        $cb.Content = $sp
+
+        $cb.Add_Click({
+            param($sender, $e)
+            if ($st.UpdatingApps) { return }
+            $id = [string]$sender.Tag
+            if ($sender.IsChecked) { if (-not $st.SelectedIds.Contains($id)) { [void]$st.SelectedIds.Add($id) } }
+            else { [void]$st.SelectedIds.Remove($id) }
+            & $st.SyncTextAndPopular
+        }.GetNewClosure())
+        $chip.Child = $cb
+        return [PSCustomObject]@{ Chip = $chip; CheckBox = $cb }
+    }.GetNewClosure()
+
+    $st.RenderPopular = {
+        param([switch]$SortCheckedFirst)
+        $st.C.PnlFsPopularApps.Children.Clear()
+        $st.PopularCheckMap.Clear()
+        $listToShow = @($st.PopularApps | Where-Object {
+            $appCat = if ($_.PSObject.Properties['Category'] -and $_.Category) { [string]$_.Category } else { 'utilities' }
+            ($st.ActiveCat -eq 'all' -or $appCat -eq $st.ActiveCat)
+        })
+        if ($SortCheckedFirst) {
+            $checkedPart = @($listToShow | Where-Object { $st.SelectedIds -contains $_.Id })
+            $uncheckedPart = @($listToShow | Where-Object { $st.SelectedIds -notcontains $_.Id })
+            $listToShow = @($checkedPart + $uncheckedPart)
+        }
+        foreach ($app in $listToShow) {
+            $appCat = if ($app.PSObject.Properties['Category'] -and $app.Category) { [string]$app.Category } else { 'utilities' }
+            $iconU = if ($app.PSObject.Properties['IconUrl']) { [string]$app.IconUrl } else { '' }
+            $card = & $st.NewAppCheckCard $app.Id $app.Name $iconU $appCat $false
+            $st.PopularCheckMap[$app.Id] = $card.CheckBox
+            [void]$st.C.PnlFsPopularApps.Children.Add($card.Chip)
+        }
+    }.GetNewClosure()
+
+    $st.SetProfileDefaults = {
+        $idx = [math]::Max(0, $st.C.CmbFsProfile.SelectedIndex)
+        $p = $st.Profiles[$idx]
+        $st.SelectedIds.Clear()
+        foreach ($aid in $p.Apps) { if (-not $st.SelectedIds.Contains($aid)) { [void]$st.SelectedIds.Add($aid) } }
+        $st.C.ChkFsDebloat.IsChecked = [bool]$p.Debloat
+        $st.C.ChkFsSetGaming.IsChecked = [bool]$p.GamingTweaks
+        & $st.RenderPopular -SortCheckedFirst:$true
+        & $st.SyncTextAndPopular
+    }.GetNewClosure()
+
+    $st.StyleCatButtons = {
+        foreach ($k in $st.CatButtons.Keys) {
+            $b = $st.CatButtons[$k]
+            if ($k -eq $st.ActiveCat) {
+                & $st.ApplyThemeColor $b ([System.Windows.Controls.Control]::BackgroundProperty) 'AccentSoft' '#1E3A5F'
+                & $st.ApplyThemeColor $b ([System.Windows.Controls.Control]::BorderBrushProperty) 'AccentBrush' '#38BDF8'
+            } else {
+                & $st.ApplyThemeColor $b ([System.Windows.Controls.Control]::BackgroundProperty) 'BgInput' $st.BgInput
+                & $st.ApplyThemeColor $b ([System.Windows.Controls.Control]::BorderBrushProperty) 'BorderBrushSubtle' $st.BorderCol
+            }
+        }
+    }.GetNewClosure()
+
+    foreach ($p in $st.Profiles) {
+        [void]$c.CmbFsProfile.Items.Add($(if ($st.LangHe) { $p.He } else { $p.En }))
+    }
+    foreach ($ck in @('all', 'browser', 'docs', 'comms', 'media', 'utilities', 'network', 'security', 'dev')) {
+        $m = $st.CatMeta[$ck]
+        $btn = New-Object System.Windows.Controls.Button
+        $btn.Tag = $ck; $btn.Padding = '7,3'; $btn.Margin = '0,0,5,4'; $btn.Cursor = 'Hand'; $btn.BorderThickness = '1'
+        & $st.ApplyThemeColor $btn ([System.Windows.Controls.Control]::ForegroundProperty) 'TextPrimary' $st.FgMain
+        $sp = New-Object System.Windows.Controls.StackPanel
+        $sp.Orientation = 'Horizontal'
+        $ic = New-Object System.Windows.Controls.TextBlock
+        $ic.Text = [string]$m.Glyph; $ic.FontFamily = New-Object System.Windows.Media.FontFamily('Segoe MDL2 Assets')
+        $ic.FontSize = 11; $ic.Foreground = $m.Color; $ic.VerticalAlignment = 'Center'; $ic.Margin = '0,0,4,0'
+        $tx = New-Object System.Windows.Controls.TextBlock
+        $tx.Text = if ($st.LangHe) { $m.He } else { $m.En }
+        $tx.FontSize = 11; $tx.VerticalAlignment = 'Center'
+        & $st.ApplyThemeColor $tx ([System.Windows.Controls.TextBlock]::ForegroundProperty) 'TextPrimary' $st.FgMain
+        [void]$sp.Children.Add($ic); [void]$sp.Children.Add($tx)
+        $btn.Content = $sp
+        $btn.Add_Click({
+            param($sender, $e)
+            $st.ActiveCat = [string]$sender.Tag
+            & $st.StyleCatButtons
+            & $st.RenderPopular
+        }.GetNewClosure())
+        $st.CatButtons[$ck] = $btn
+        $st.CatTextMap[$ck] = $tx
+        [void]$c.PnlFsWinstallCats.Children.Add($btn)
+    }
+    & $st.StyleCatButtons
+
+    $c.CmbFsProfile.Add_SelectionChanged({ param($s, $e) if (-not $st.UpdatingProfiles) { & $st.SetProfileDefaults } }.GetNewClosure())
+    $c.BtnFsWinstallReset.Add_Click({ param($s, $e) & $st.SetProfileDefaults }.GetNewClosure())
+    $c.CmbFsProfile.SelectedIndex = 0
+    $c.ChkFsCleanupOnlineRoot.IsChecked = ($env:TECHFLEX_ONLINE_EPHEMERAL -eq '1')
+    $c.TxtFsWinstallSearch.ToolTip = & $st.T 'Search package name on winstall / winget (e.g. VLC, Firefox, Discord)' 'חפש תוכנה ב-winstall / winget'
+    $c.TxtFsOfficeLangFilter.ToolTip = & $st.T 'Type to filter languages (e.g. French, Arabic, Russian, he-il)' 'הקלד לחיפוש שפה (למשל Arabic, French, Russian)'
+
+    $c.BtnFsParseWinstall.Add_Click({
+        param($s, $e)
+        $raw = $st.C.TxtFsSelectedPackageIds.Text
+        $resolved = if (Get-Command Resolve-WinstallPackageIds -ErrorAction SilentlyContinue) { @(Resolve-WinstallPackageIds -InputText $raw) }
+                    else { @($raw -split '[\r\n,\s]+' | Where-Object { $_ -match '^[A-Za-z0-9._-]+$' } | Select-Object -Unique) }
+        $st.SelectedIds.Clear()
+        foreach ($r in $resolved) { if (-not $st.SelectedIds.Contains($r)) { [void]$st.SelectedIds.Add($r) } }
+        & $st.SyncTextAndPopular
+    }.GetNewClosure())
+
+    $c.TxtFsSelectedPackageIds.Add_TextChanged({
+        param($s, $e)
+        if ($st.UpdatingApps) { return }
+        $rawLines = @($st.C.TxtFsSelectedPackageIds.Text -split '[\r\n,]+' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^#' } | Select-Object -Unique)
+        $parsedIds = @()
+        foreach ($ln in $rawLines) {
+            if ($ln -match '--id\s+([A-Za-z0-9._-]+)') { $parsedIds += $Matches[1] }
+            elseif ($ln -match '^[A-Za-z0-9][A-Za-z0-9._+-]{1,}$') { $parsedIds += $ln }
+        }
+        $st.SelectedIds.Clear()
+        foreach ($pidItem in ($parsedIds | Select-Object -Unique)) { [void]$st.SelectedIds.Add($pidItem) }
+        & $st.SyncCheckboxesOnly
+    }.GetNewClosure())
+
+    $st.RunSearch = {
+        $q = $st.C.TxtFsWinstallSearch.Text.Trim()
+        if ([string]::IsNullOrWhiteSpace($q)) { $st.C.PnlFsSearchResultsWrap.Visibility = 'Collapsed'; return }
+        $st.C.BtnFsWinstallSearch.IsEnabled = $false
+        $st.C.PnlFsSearchResults.Children.Clear()
+        $st.SearchCheckMap.Clear()
+        $st.C.PnlFsSearchResultsWrap.Visibility = 'Visible'
+        $lblWait = New-Object System.Windows.Controls.TextBlock
+        $lblWait.Text = & $st.T 'Searching winstall...' 'מחפש ב-winstall...'
+        & $st.ApplyThemeColor $lblWait ([System.Windows.Controls.TextBlock]::ForegroundProperty) 'TextMuted' $st.FgMuted
+        [void]$st.C.PnlFsSearchResults.Children.Add($lblWait)
+        try {
+            $res = if (Get-Command Get-WinstallApps -ErrorAction SilentlyContinue) { Get-WinstallApps -Kind 'search' -Query $q -Limit 18 } else { $null }
+            $st.C.PnlFsSearchResults.Children.Clear()
+            $items = if ($res -and $res.Items) { @($res.Items) } else { @() }
+            if ($items.Count -eq 0) {
+                $none = New-Object System.Windows.Controls.TextBlock
+                $none.Text = & $st.T 'No packages found.' 'לא נמצאו תוכנות מתאימות.'
+                & $st.ApplyThemeColor $none ([System.Windows.Controls.TextBlock]::ForegroundProperty) 'TextMuted' $st.FgMuted
+                [void]$st.C.PnlFsSearchResults.Children.Add($none)
+            } else {
+                foreach ($it in $items) {
+                    $sIcon = if ($it.PSObject.Properties['IconUrl']) { [string]$it.IconUrl } else { '' }
+                    $sCard = & $st.NewAppCheckCard $it.Id $it.Name $sIcon 'utilities' $true
+                    $st.SearchCheckMap[$it.Id] = $sCard.CheckBox
+                    [void]$st.C.PnlFsSearchResults.Children.Add($sCard.Chip)
+                }
+            }
+        } catch {
+            $st.C.PnlFsSearchResults.Children.Clear()
+            $err = New-Object System.Windows.Controls.TextBlock
+            $err.Text = $_.Exception.Message
+            [void]$st.C.PnlFsSearchResults.Children.Add($err)
+        } finally { $st.C.BtnFsWinstallSearch.IsEnabled = $true }
+    }.GetNewClosure()
+
+    $c.BtnFsWinstallSearch.Add_Click({ param($s, $e) & $st.RunSearch }.GetNewClosure())
+    $c.TxtFsWinstallSearch.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { & $st.RunSearch } }.GetNewClosure())
+
+    $c.ChkFsDebloat.Add_Click({ param($s, $e) $st.C.PnlFsDebloatSub.IsEnabled = [bool]$st.C.ChkFsDebloat.IsChecked }.GetNewClosure())
+    $c.ChkFsSettings.Add_Click({ param($s, $e) $st.C.PnlFsSettingsSub.IsEnabled = [bool]$st.C.ChkFsSettings.IsChecked }.GetNewClosure())
+    $c.ChkFsApps.Add_Click({ param($s, $e) $st.C.PnlFsAppsSub.IsEnabled = [bool]$st.C.ChkFsApps.IsChecked; & $st.UpdateSelectedBadge }.GetNewClosure())
+
+    $st.UpdateOfficeStatusBanner = {
+        $st.C.TxtFsOfficeStatus.Inlines.Clear()
+        if ($st.OfficeStatus.Installed) {
+            & $st.ApplyThemeColor $st.C.BrdFsOfficeStatus ([System.Windows.Controls.Border]::BackgroundProperty) 'AlertOkBg' $st.OkBg
+            & $st.ApplyThemeColor $st.C.BrdFsOfficeStatus ([System.Windows.Controls.Border]::BorderBrushProperty) 'BorderStrong' '#10B981'
+            & $st.ApplyThemeColor $st.C.TxtFsOfficeStatus ([System.Windows.Controls.TextBlock]::ForegroundProperty) 'AlertOkFg' $st.OkFg
+            if ($st.LangHe) {
+                $st.C.TxtFsOfficeStatus.Inlines.Add((New-Object System.Windows.Documents.Run("זוהה Microsoft Office מותקן: ")))
+                $st.C.TxtFsOfficeStatus.Inlines.Add((New-Object System.Windows.Documents.Run(([string][char]0x200E + $st.OfficeStatus.Summary))))
+            } else {
+                $st.C.TxtFsOfficeStatus.Inlines.Add((New-Object System.Windows.Documents.Run("Microsoft Office is installed: $($st.OfficeStatus.Summary)")))
+            }
+        } else {
+            & $st.ApplyThemeColor $st.C.BrdFsOfficeStatus ([System.Windows.Controls.Border]::BackgroundProperty) 'AlertWarnBg' $st.WarnBg
+            & $st.ApplyThemeColor $st.C.BrdFsOfficeStatus ([System.Windows.Controls.Border]::BorderBrushProperty) 'BorderStrong' '#F59E0B'
+            & $st.ApplyThemeColor $st.C.TxtFsOfficeStatus ([System.Windows.Controls.TextBlock]::ForegroundProperty) 'AlertWarnFg' $st.WarnFg
+            $st.C.TxtFsOfficeStatus.Text = (& $st.T 'Microsoft Office is NOT installed on this PC. Would you like to install Office?' 'Microsoft Office אינו מותקן במחשב זה — האם ברצונך להתקין אופיס?')
+        }
+    }.GetNewClosure()
+    & $st.UpdateOfficeStatusBanner
+
+    $c.ChkFsOffice.IsChecked = (-not $st.OfficeStatus.Installed)
+    $c.ChkFsOfficeSwitch.IsChecked = $false
+    $c.PnlFsOfficeOptions.IsEnabled = [bool]$c.ChkFsOffice.IsChecked
+
+    $c.ChkFsOffice.Add_Click({
+        param($s, $e)
+        $st.C.PnlFsOfficeOptions.IsEnabled = [bool]$st.C.ChkFsOffice.IsChecked
+        if (-not $st.C.ChkFsOffice.IsChecked) { $st.C.ChkFsOfficeSwitch.IsChecked = $false }
+    }.GetNewClosure())
+    $c.ChkFsOfficeSwitch.Add_Click({
+        param($s, $e)
+        if ($st.C.ChkFsOfficeSwitch.IsChecked) {
+            $st.C.ChkFsOffice.IsChecked = $true
+            $st.C.PnlFsOfficeOptions.IsEnabled = $true
+        }
+    }.GetNewClosure())
+
+    $st.SelectOfficeSwitchPreset = {
+        param([string]$TargetVerId, [string]$TargetProdId)
+        $st.C.ChkFsOffice.IsChecked = $true
+        $st.C.ChkFsOfficeSwitch.IsChecked = $true
+        $st.C.PnlFsOfficeOptions.IsEnabled = $true
+        for ($vi = 0; $vi -lt $st.OfficeVersions.Count; $vi++) {
+            if ($st.OfficeVersions[$vi].Id -eq $TargetVerId) {
+                $st.C.CmbFsOfficeVer.SelectedIndex = $vi
+                for ($ei = 0; $ei -lt $st.OfficeVersions[$vi].Editions.Count; $ei++) {
+                    if ($st.OfficeVersions[$vi].Editions[$ei].ProductId -eq $TargetProdId) {
+                        $st.C.CmbFsOfficeEd.SelectedIndex = $ei; break
+                    }
+                }
+                break
+            }
+        }
+    }.GetNewClosure()
+    $c.BtnFsOfficePreset2021.Add_Click({ param($s, $e) & $st.SelectOfficeSwitchPreset '2021' 'ProPlus2021Volume' }.GetNewClosure())
+    $c.BtnFsOfficePreset2024.Add_Click({ param($s, $e) & $st.SelectOfficeSwitchPreset '2024' 'ProPlus2024Volume' }.GetNewClosure())
+
+    $st.PopulateOfficeApps = {
+        $st.C.PnlFsOfficeApps.Children.Clear()
+        $st.OfficeAppCheckBoxes.Clear()
+        $vObj = if ($st.C.CmbFsOfficeVer.SelectedIndex -ge 0) { $st.OfficeVersions[$st.C.CmbFsOfficeVer.SelectedIndex] } else { $null }
+        $edObj = if ($vObj -and $st.C.CmbFsOfficeEd.SelectedIndex -ge 0) { $vObj.Editions[$st.C.CmbFsOfficeEd.SelectedIndex] } else { $null }
+        $availIds = if ($vObj -and $edObj -and (Get-Command Get-OfficeAvailableAppIds -ErrorAction SilentlyContinue)) {
+            @(Get-OfficeAvailableAppIds -VersionId $vObj.Id -ProductId $edObj.ProductId)
+        } else { @('Word', 'Excel', 'PowerPoint', 'Outlook', 'OneNote', 'Access', 'Publisher') }
+
+        foreach ($appObj in $st.OfficeAppsCatalog) {
+            if ($availIds -notcontains $appObj.Id) { continue }
+            $acb = New-Object System.Windows.Controls.CheckBox
+            $acb.IsChecked = [bool]$appObj.DefaultSelected; $acb.Tag = $appObj.OdtExcludeId; $acb.Margin = '0,2,12,2'
+            & $st.ApplyThemeColor $acb ([System.Windows.Controls.Control]::ForegroundProperty) 'TextPrimary' $st.FgMain
+            $appSp = New-Object System.Windows.Controls.StackPanel
+            $appSp.Orientation = 'Horizontal'; $appSp.VerticalAlignment = 'Center'
+            $abg = New-Object System.Windows.Controls.Border
+            $abg.Width = 17; $abg.Height = 17; $abg.CornerRadius = '4'
+            $abg.Background = if ($appObj.Color) { $appObj.Color } else { '#2563EB' }
+            $abg.Margin = '0,0,5,0'
+            $altr = New-Object System.Windows.Controls.TextBlock
+            $altr.Text = if ($appObj.Letter) { $appObj.Letter } else { $appObj.Short.Substring(0, 1) }
+            $altr.FontSize = 10; $altr.FontWeight = [System.Windows.FontWeights]::Bold; $altr.Foreground = [System.Windows.Media.Brushes]::White
+            $altr.HorizontalAlignment = 'Center'; $altr.VerticalAlignment = 'Center'
+            $abg.Child = $altr
+            $albl = New-Object System.Windows.Controls.TextBlock
+            $albl.Text = $appObj.Short; $albl.FontSize = 12; $albl.VerticalAlignment = 'Center'
+            & $st.ApplyThemeColor $albl ([System.Windows.Controls.TextBlock]::ForegroundProperty) 'TextPrimary' $st.FgMain
+            [void]$appSp.Children.Add($abg); [void]$appSp.Children.Add($albl)
+            $acb.Content = $appSp
+            $st.OfficeAppCheckBoxes[$appObj.Id] = $acb
+            [void]$st.C.PnlFsOfficeApps.Children.Add($acb)
+        }
+    }.GetNewClosure()
+
+    $c.CmbFsOfficeVer.Add_SelectionChanged({
+        param($s, $e)
+        $st.C.CmbFsOfficeEd.Items.Clear()
+        if ($st.C.CmbFsOfficeVer.SelectedIndex -lt 0 -or $st.C.CmbFsOfficeVer.SelectedIndex -ge $st.OfficeVersions.Count) { return }
+        $vObj = $st.OfficeVersions[$st.C.CmbFsOfficeVer.SelectedIndex]
+        foreach ($ed in $vObj.Editions) { [void]$st.C.CmbFsOfficeEd.Items.Add($ed.Name) }
+        if ($st.C.CmbFsOfficeEd.Items.Count -gt 0) { $st.C.CmbFsOfficeEd.SelectedIndex = 0 }
+        & $st.PopulateOfficeApps
+    }.GetNewClosure())
+    $c.CmbFsOfficeEd.Add_SelectionChanged({ param($s, $e) & $st.PopulateOfficeApps }.GetNewClosure())
+
+    foreach ($v in $st.OfficeVersions) { [void]$c.CmbFsOfficeVer.Items.Add($v.DisplayName) }
+    [void]$c.CmbFsOfficeArch.Items.Add('64-bit (x64)')
+    [void]$c.CmbFsOfficeArch.Items.Add('32-bit (x86)')
+    $c.CmbFsOfficeArch.SelectedIndex = 0
+    if ($st.OfficeVersions.Count -gt 0) { $c.CmbFsOfficeVer.SelectedIndex = 0 }
+
+    if ($Hebrew) { [void]$st.SelectedOfficeLangs.Add('he-il'); [void]$st.SelectedOfficeLangs.Add('en-us') }
+    else { [void]$st.SelectedOfficeLangs.Add('en-us') }
+
+    $qOpts = @(
+        [PSCustomObject]@{ LabelEn = 'Hebrew + English (he-il + en-us)'; LabelHe = 'עברית + אנגלית (he-il + en-us)'; Codes = @('he-il', 'en-us') },
+        [PSCustomObject]@{ LabelEn = 'Hebrew (he-il)'; LabelHe = 'עברית (he-il)'; Codes = @('he-il') },
+        [PSCustomObject]@{ LabelEn = 'English (en-us)'; LabelHe = 'אנגלית (en-us)'; Codes = @('en-us') }
+    )
+    foreach ($ol in $st.OfficeLangCatalog) {
+        $lbl = "$($ol.Name) - $($ol.NativeName) [$($ol.Code)]"
+        $qOpts += [PSCustomObject]@{ LabelEn = $lbl; LabelHe = $lbl; Codes = @($ol.Code) }
+    }
+    $st.QuickLangOptions = $qOpts
+    foreach ($qo in $qOpts) { [void]$c.CmbFsOfficeLangQuick.Items.Add($(if ($st.LangHe) { $qo.LabelHe } else { $qo.LabelEn })) }
+
+    $st.UpdateLangSummary = {
+        $text = if ($st.SelectedOfficeLangs.Count -gt 0) { $st.SelectedOfficeLangs -join ', ' } else { 'en-us' }
+        $st.C.TxtFsSelectedLangsSummary.Text = (& $st.T "Selected Office languages: $text" "שפות אופיס שנבחרו: $text")
+    }.GetNewClosure()
+
+    $st.RebuildLangList = {
+        $filter = $st.C.TxtFsOfficeLangFilter.Text.Trim().ToLowerInvariant()
+        $st.C.PnlFsOfficeLangList.Children.Clear()
+        foreach ($l in $st.OfficeLangCatalog) {
+            $hay = "$($l.Name) $($l.NativeName) $($l.Code)".ToLowerInvariant()
+            if ($filter -and ($hay -notlike "*$filter*")) { continue }
+            $lcb = New-Object System.Windows.Controls.CheckBox
+            $lcb.Content = "$($l.Name) - $($l.NativeName) [$($l.Code)]"; $lcb.Tag = $l.Code
+            $lcb.IsChecked = ($st.SelectedOfficeLangs -contains $l.Code); $lcb.Margin = '2,2,2,2'
+            & $st.ApplyThemeColor $lcb ([System.Windows.Controls.Control]::ForegroundProperty) 'TextPrimary' $st.FgMain
+            $lcb.Add_Click({
+                param($sender, $e)
+                $code = [string]$sender.Tag
+                if ($sender.IsChecked) { if (-not $st.SelectedOfficeLangs.Contains($code)) { [void]$st.SelectedIds; [void]$st.SelectedOfficeLangs.Add($code) } }
+                else { [void]$st.SelectedOfficeLangs.Remove($code) }
+                & $st.UpdateLangSummary
+            }.GetNewClosure())
+            [void]$st.C.PnlFsOfficeLangList.Children.Add($lcb)
+        }
+        & $st.UpdateLangSummary
+    }.GetNewClosure()
+
+    $c.CmbFsOfficeLangQuick.Add_SelectionChanged({
+        param($s, $e)
+        if ($st.SyncingOfficeLang) { return }
+        $qi = $st.C.CmbFsOfficeLangQuick.SelectedIndex
+        if ($qi -lt 0 -or $qi -ge $st.QuickLangOptions.Count) { return }
+        $st.SyncingOfficeLang = $true
+        try {
+            $st.SelectedOfficeLangs.Clear()
+            foreach ($code in $st.QuickLangOptions[$qi].Codes) {
+                if (-not $st.SelectedOfficeLangs.Contains($code)) { [void]$st.SelectedOfficeLangs.Add($code) }
+            }
+            & $st.RebuildLangList
+        } finally { $st.SyncingOfficeLang = $false }
+    }.GetNewClosure())
+    $st.SyncingOfficeLang = $true
+    $c.CmbFsOfficeLangQuick.SelectedIndex = if ($Hebrew) { 0 } else { 2 }
+    $st.SyncingOfficeLang = $false
+
+    $c.TxtFsOfficeLangFilter.Add_TextChanged({ param($s, $e) & $st.RebuildLangList }.GetNewClosure())
+    $c.BtnFsLangHeEn.Add_Click({ param($s, $e) $st.C.CmbFsOfficeLangQuick.SelectedIndex = 0 }.GetNewClosure())
+    $c.BtnFsLangHe.Add_Click({ param($s, $e) $st.C.CmbFsOfficeLangQuick.SelectedIndex = 1 }.GetNewClosure())
+    $c.BtnFsLangEn.Add_Click({ param($s, $e) $st.C.CmbFsOfficeLangQuick.SelectedIndex = 2 }.GetNewClosure())
+    $c.BtnFsLangClear.Add_Click({ param($s, $e) $st.SelectedOfficeLangs.Clear(); & $st.RebuildLangList }.GetNewClosure())
+    & $st.RebuildLangList
+
+    $st.BuildChoice = {
+        $raw = $st.C.TxtFsSelectedPackageIds.Text
+        $finalIds = if (Get-Command Resolve-WinstallPackageIds -ErrorAction SilentlyContinue) { @(Resolve-WinstallPackageIds -InputText $raw) }
+                    else { @($raw -split '[\r\n,\s]+' | Where-Object { $_ -match '^[A-Za-z0-9._-]+$' } | Select-Object -Unique) }
+
+        $chosenSteps = @()
+        if ($st.C.ChkFsRestore.IsChecked) { $chosenSteps += 'restore' }
+        if ($st.C.ChkFsDrivers.IsChecked) { $chosenSteps += 'drivers' }
+        if ($st.C.ChkFsApps.IsChecked) { $chosenSteps += 'apps' }
+        if ($st.C.ChkFsOffice.IsChecked) { $chosenSteps += 'office' }
+        if ($st.C.ChkFsDebloat.IsChecked) { $chosenSteps += 'debloat' }
+        if ($st.C.ChkFsSettings.IsChecked) { $chosenSteps += 'settings' }
+        if ($st.C.ChkFsHealth.IsChecked) { $chosenSteps += 'health' }
+
+        $offCfg = $null
+        if ($st.C.ChkFsOffice.IsChecked -and $st.OfficeVersions.Count -gt 0) {
+            $vObj = $st.OfficeVersions[[math]::Max(0, $st.C.CmbFsOfficeVer.SelectedIndex)]
+            $edObj = $vObj.Editions[[math]::Max(0, $st.C.CmbFsOfficeEd.SelectedIndex)]
+            $excludedIds = @()
+            foreach ($k in $st.OfficeAppCheckBoxes.Keys) {
+                $box = $st.OfficeAppCheckBoxes[$k]
+                if (-not $box.IsChecked -and $box.Tag) { $excludedIds += [string]$box.Tag }
+            }
+            $langsToUse = if ($st.SelectedOfficeLangs.Count -gt 0) { @($st.SelectedOfficeLangs.ToArray()) } else { @('en-us') }
+            $offCfg = @{
+                VersionId      = $vObj.Id
+                ProductId      = $edObj.ProductId
+                Channel        = $edObj.Channel
+                Architecture   = if ($st.C.CmbFsOfficeArch.SelectedIndex -eq 1) { '32' } else { '64' }
+                Languages      = $langsToUse
+                ExcludedAppIds = $excludedIds
+                ProductKey     = $st.C.TxtFsOfficeKey.Text.Trim()
+                SwitchExisting = [bool]$st.C.ChkFsOfficeSwitch.IsChecked
+                SilentInstall  = $true
+            }
+        }
+
+        return [PSCustomObject]@{
+            Profile                  = $st.Profiles[[math]::Max(0, $st.C.CmbFsProfile.SelectedIndex)].Id
+            Steps                    = $chosenSteps
+            AppIds                   = $finalIds
+            DebloatOptions           = @{
+                RemoveBloatApps     = [bool]$st.C.ChkFsDebloatApps.IsChecked
+                DisableTelemetry    = [bool]$st.C.ChkFsDebloatTelemetry.IsChecked
+                DisableBingAndAds   = [bool]$st.C.ChkFsDebloatBing.IsChecked
+                DisableCopilotAndAi = [bool]$st.C.ChkFsDebloatCopilot.IsChecked
+            }
+            SettingsOptions          = @{
+                ShowFileExt        = [bool]$st.C.ChkFsSetFileExt.IsChecked
+                NumLockOn          = [bool]$st.C.ChkFsSetNumLock.IsChecked
+                DisableStartAds    = [bool]$st.C.ChkFsSetStartAds.IsChecked
+                ClassicContextMenu = [bool]$st.C.ChkFsSetClassicMenu.IsChecked
+                HighPerfPower      = [bool]$st.C.ChkFsSetHighPerf.IsChecked
+                GamingTweaks       = [bool]$st.C.ChkFsSetGaming.IsChecked
+            }
+            OfficeConfig             = $offCfg
+            CleanupTempFiles         = [bool]$st.C.ChkFsCleanupTemp.IsChecked
+            CleanupOnlineInstallRoot = [bool]$st.C.ChkFsCleanupOnlineRoot.IsChecked
+        }
+    }.GetNewClosure()
+
+    $st.ApplyChoice = {
+        param($cfg)
+        if (-not $cfg) { return }
+        for ($pi = 0; $pi -lt $st.Profiles.Count; $pi++) {
+            if ($st.Profiles[$pi].Id -eq $cfg.Profile) {
+                $st.UpdatingProfiles = $true
+                try { $st.C.CmbFsProfile.SelectedIndex = $pi } finally { $st.UpdatingProfiles = $false }
+                break
+            }
+        }
+        $stepsSet = @($cfg.Steps)
+        $st.C.ChkFsRestore.IsChecked = ($stepsSet -contains 'restore')
+        $st.C.ChkFsDrivers.IsChecked = ($stepsSet -contains 'drivers')
+        $st.C.ChkFsApps.IsChecked = ($stepsSet -contains 'apps')
+        $st.C.PnlFsAppsSub.IsEnabled = [bool]$st.C.ChkFsApps.IsChecked
+        $st.C.ChkFsDebloat.IsChecked = ($stepsSet -contains 'debloat')
+        $st.C.PnlFsDebloatSub.IsEnabled = [bool]$st.C.ChkFsDebloat.IsChecked
+        $st.C.ChkFsSettings.IsChecked = ($stepsSet -contains 'settings')
+        $st.C.PnlFsSettingsSub.IsEnabled = [bool]$st.C.ChkFsSettings.IsChecked
+        $st.C.ChkFsHealth.IsChecked = ($stepsSet -contains 'health')
+
+        $st.SelectedIds.Clear()
+        foreach ($aid in @($cfg.AppIds | Where-Object { $_ })) {
+            if (-not $st.SelectedIds.Contains($aid)) { [void]$st.SelectedIds.Add($aid) }
+        }
+        & $st.RenderPopular -SortCheckedFirst:$true
+        & $st.SyncTextAndPopular
+
+        if ($cfg.DebloatOptions) {
+            $st.C.ChkFsDebloatApps.IsChecked = [bool]$cfg.DebloatOptions.RemoveBloatApps
+            $st.C.ChkFsDebloatBing.IsChecked = [bool]$cfg.DebloatOptions.DisableBingAndAds
+            $st.C.ChkFsDebloatTelemetry.IsChecked = [bool]$cfg.DebloatOptions.DisableTelemetry
+            $st.C.ChkFsDebloatCopilot.IsChecked = [bool]$cfg.DebloatOptions.DisableCopilotAndAi
+        }
+        if ($cfg.SettingsOptions) {
+            $st.C.ChkFsSetFileExt.IsChecked = [bool]$cfg.SettingsOptions.ShowFileExt
+            $st.C.ChkFsSetNumLock.IsChecked = [bool]$cfg.SettingsOptions.NumLockOn
+            $st.C.ChkFsSetStartAds.IsChecked = [bool]$cfg.SettingsOptions.DisableStartAds
+            $st.C.ChkFsSetClassicMenu.IsChecked = [bool]$cfg.SettingsOptions.ClassicContextMenu
+            $st.C.ChkFsSetHighPerf.IsChecked = [bool]$cfg.SettingsOptions.HighPerfPower
+            $st.C.ChkFsSetGaming.IsChecked = [bool]$cfg.SettingsOptions.GamingTweaks
+        }
+
+        $hasOffice = ($stepsSet -contains 'office') -and ($null -ne $cfg.OfficeConfig)
+        $st.C.ChkFsOffice.IsChecked = $hasOffice
+        $st.C.ChkFsOfficeSwitch.IsChecked = [bool]($hasOffice -and $cfg.OfficeConfig.SwitchExisting)
+        $st.C.PnlFsOfficeOptions.IsEnabled = $hasOffice
+        if ($cfg.OfficeConfig) {
+            $oc = $cfg.OfficeConfig
+            for ($vi = 0; $vi -lt $st.OfficeVersions.Count; $vi++) {
+                if ($st.OfficeVersions[$vi].Id -eq $oc.VersionId) {
+                    $st.C.CmbFsOfficeVer.SelectedIndex = $vi
+                    for ($ei = 0; $ei -lt $st.OfficeVersions[$vi].Editions.Count; $ei++) {
+                        if ($st.OfficeVersions[$vi].Editions[$ei].ProductId -eq $oc.ProductId) {
+                            $st.C.CmbFsOfficeEd.SelectedIndex = $ei; break
+                        }
+                    }
+                    break
+                }
+            }
+            $st.C.CmbFsOfficeArch.SelectedIndex = if ($oc.Architecture -eq '32') { 1 } else { 0 }
+            $exclList = @($oc.ExcludedAppIds)
+            foreach ($ak in $st.OfficeAppCheckBoxes.Keys) {
+                $box = $st.OfficeAppCheckBoxes[$ak]
+                if ($box.Tag) { $box.IsChecked = ($exclList -notcontains [string]$box.Tag) }
+            }
+            $st.SelectedOfficeLangs.Clear()
+            foreach ($lc in @($oc.Languages | Where-Object { $_ })) {
+                if (-not $st.SelectedOfficeLangs.Contains($lc)) { [void]$st.SelectedOfficeLangs.Add($lc) }
+            }
+            $st.SyncingOfficeLang = $true
+            try {
+                if ($oc.Languages.Count -eq 1) {
+                    for ($qi = 0; $qi -lt $st.QuickLangOptions.Count; $qi++) {
+                        if ($st.QuickLangOptions[$qi].Codes.Count -eq 1 -and $st.QuickLangOptions[$qi].Codes[0] -eq $oc.Languages[0]) {
+                            $st.C.CmbFsOfficeLangQuick.SelectedIndex = $qi; break
+                        }
+                    }
+                } elseif (($oc.Languages -contains 'he-il') -and ($oc.Languages -contains 'en-us')) {
+                    $st.C.CmbFsOfficeLangQuick.SelectedIndex = 0
+                }
+            } finally { $st.SyncingOfficeLang = $false }
+            & $st.RebuildLangList
+            $st.C.TxtFsOfficeKey.Text = [string]$oc.ProductKey
+        }
+        $st.C.ChkFsCleanupTemp.IsChecked = [bool]$cfg.CleanupTempFiles
+        $st.C.ChkFsCleanupOnlineRoot.IsChecked = [bool]$cfg.CleanupOnlineInstallRoot
+    }.GetNewClosure()
+
+    $st.GetOwnerWin = {
+        if ($st.OwnerWindow) { return $st.OwnerWindow }
+        try { return [System.Windows.Window]::GetWindow($st.RootEl) } catch { return $null }
+    }.GetNewClosure()
+
+    $c.BtnFsExportXml.Add_Click({
+        param($s, $e)
+        $cfg = & $st.BuildChoice
+        $dlg = New-Object Microsoft.Win32.SaveFileDialog
+        $dlg.Filter = 'TechFlex Setup XML (*.xml)|*.xml'
+        $dlg.DefaultExt = '.xml'
+        $dlg.FileName = "techflex-firstsetup-$($cfg.Profile).xml"
+        $repDir = Join-Path $env:USERPROFILE 'Documents\TechFlex-Reports'
+        if (-not (Test-Path -LiteralPath $repDir)) { New-Item -ItemType Directory -Path $repDir -Force | Out-Null }
+        $dlg.InitialDirectory = $repDir
+        $own = & $st.GetOwnerWin
+        $res = if ($own) { $dlg.ShowDialog($own) } else { $dlg.ShowDialog() }
+        if ($res) {
+            Export-FirstSetupProfileXml -Config $cfg -Path $dlg.FileName | Out-Null
+            [System.Windows.MessageBox]::Show((& $st.T "Saved setup XML:`n$($dlg.FileName)" "קובץ ההגדרות נשמר בהצלחה:`n$($dlg.FileName)"), (& $st.T 'Export XML' 'ייצוא XML'), 'OK', 'Information') | Out-Null
+        }
+    }.GetNewClosure())
+
+    $c.BtnFsImportXml.Add_Click({
+        param($s, $e)
+        $dlg = New-Object Microsoft.Win32.OpenFileDialog
+        $dlg.Filter = 'TechFlex Setup XML (*.xml)|*.xml|All files (*.*)|*.*'
+        $repDir = Join-Path $env:USERPROFILE 'Documents\TechFlex-Reports'
+        if (Test-Path -LiteralPath $repDir) { $dlg.InitialDirectory = $repDir }
+        $own = & $st.GetOwnerWin
+        $res = if ($own) { $dlg.ShowDialog($own) } else { $dlg.ShowDialog() }
+        if ($res) {
+            try {
+                $importedCfg = Import-FirstSetupProfileXml -Path $dlg.FileName
+                & $st.ApplyChoice $importedCfg
+                [System.Windows.MessageBox]::Show((& $st.T "Loaded setup XML:`n$($dlg.FileName)" "הגדרות ההתקנה נטענו מקובץ:`n$($dlg.FileName)"), (& $st.T 'Import XML' 'ייבוא XML'), 'OK', 'Information') | Out-Null
+            } catch {
+                [System.Windows.MessageBox]::Show($_.Exception.Message, (& $st.T 'Import Error' 'שגיאה בייבוא'), 'OK', 'Error') | Out-Null
+            }
+        }
+    }.GetNewClosure())
+
+    $c.BtnFsStart.Add_Click({
+        param($s, $e)
+        $choice = & $st.BuildChoice
+        if ($st.OnStartAction) { & $st.OnStartAction $choice }
+    }.GetNewClosure())
+
+    $c.BtnFsCancel.Add_Click({
+        param($s, $e)
+        if ($st.OnCancelAction) { & $st.OnCancelAction }
+        else { & $st.SetProfileDefaults; Invoke-FirstSetupCleanup -AppRoot $st.AppRoot -LogCallback $null | Out-Null }
+    }.GetNewClosure())
+
+    $st.SetLanguage = {
+        param([bool]$IsHe)
+        $st.LangHe = [bool]$IsHe
+        $st.C.FsRootGrid.FlowDirection = if ($IsHe) { 'RightToLeft' } else { 'LeftToRight' }
+        $st.C.TxtFsTitle.Text = & $st.T 'First Setup Configuration & Package Picker' 'הגדרת התקנה ראשונית ובחירת תוכנות ואופיס'
+        $st.C.TxtFsSub.Text = & $st.T 'Choose debloat, Windows settings, winstall apps, Office (all languages / version switch), and cleanup.' 'בחר דיבלוט, הגדרות ווינדוס, תוכנות דרך winstall, אופיס (כל השפות / החלפת גרסה) וניקוי שאריות.'
+        $st.C.LblFsProfile.Text = & $st.T 'Profile:' 'פרופיל:'
+        $st.C.TxtFsImportXml.Text = & $st.T 'Import XML' 'ייבוא XML'
+        $st.C.TxtFsExportXml.Text = & $st.T 'Export XML' 'ייצוא XML'
+        $st.C.TxtFsGrpSys.Text = & $st.T '1. System & Drivers' '1. מערכת ודרייברים'
+        $st.C.TxtFsRestore.Text = & $st.T 'Create System Restore Point before changes' 'יצירת נקודת שחזור מערכת לפני שינויים'
+        $st.C.TxtFsDrivers.Text = & $st.T 'Windows Update + OEM Drivers Scan & Install' 'Windows Update + סריקה והתקנת דרייברי יצרן'
+        $st.C.TxtFsHealth.Text = & $st.T 'Hardware & Security Health Check + Customer Report' 'בדיקת בריאות (דיסק, סוללה, אבטחה) + דוח ללקוח'
+        $st.C.ChkFsDebloat.Content = & $st.T '2. Windows Debloat (choose what to clean)' '2. דיבלוט וניקוי מערכת (בחר מה לנקות)'
+        $st.C.ChkFsDebloatApps.Content = & $st.T 'Remove bloatware Appx (Clipchamp, Bing, Solitaire, Xbox)' 'הסרת אפליקציות מיותרות (Clipchamp, Bing, Solitaire, Xbox)'
+        $st.C.ChkFsDebloatBing.Content = & $st.T 'Disable Bing search & consumer suggestions' 'ביטול חיפוש Bing בהתחל והמלצות פרסומיות'
+        $st.C.ChkFsDebloatTelemetry.Content = & $st.T 'Disable Telemetry & Advertising ID' 'ביטול טלמטריה ומזהה פרסום'
+        $st.C.ChkFsDebloatCopilot.Content = & $st.T 'Disable Windows Copilot & AI Recall policies' 'ביטול Copilot ומדיניות AI Recall'
+        $st.C.ChkFsSettings.Content = & $st.T '3. Windows Settings & Tweaks' '3. שינוי הגדרות וטוויקים בווינדוס'
+        $st.C.ChkFsSetFileExt.Content = & $st.T 'Show file extensions & hidden files' 'הצג סיומות קבצים וקבצים מוסתרים'
+        $st.C.ChkFsSetNumLock.Content = & $st.T 'Enable NumLock automatically at sign-in' 'הפעל NumLock אוטומטית בהדלקה'
+        $st.C.ChkFsSetStartAds.Content = & $st.T 'Disable Start menu recommended ads' 'בטל המלצות ופרסומות בתפריט התחל'
+        $st.C.ChkFsSetClassicMenu.Content = & $st.T 'Restore Classic Windows 11 right-click menu' 'תפריט קליק ימני קלאסי (Windows 11)'
+        $st.C.ChkFsSetHighPerf.Content = & $st.T 'Activate High Performance power plan' 'מצב צריכת חשמל ביצועים גבוהים'
+        $st.C.ChkFsSetGaming.Content = & $st.T 'Gaming tweaks (Game Mode ON, Game DVR off)' 'הגדרות גיימינג (Game Mode מופעל, כיבוי Game DVR)'
+        $st.C.TxtFsGrpCleanup.Text = & $st.T '4. Cleanup Leftover Files' '4. ניקוי שאריות לאחר סגירה'
+        $st.C.ChkFsCleanupTemp.Content = & $st.T 'Clean temporary installers & cache when finished or closed' 'נקה קבצים זמניים ושאריות התקנה בסיום או בסגירת התפריט'
+        $st.C.ChkFsCleanupOnlineRoot.Content = & $st.T 'Also delete online TechFlex-Toolkit folder on exit (no leftovers)' 'מחק בסגירת התוכנה גם את תיקיית TechFlex-Toolkit הזמנית (בלי שאריות)'
+        $st.C.ChkFsApps.Content = & $st.T '5. Software via winstall / winget' '5. בחירת תוכנות להתקנה דרך winstall'
+        $st.C.BtnFsWinstallSearch.Content = & $st.T 'Search winstall' 'חפש ב-winstall'
+        $st.C.BtnFsWinstallReset.Content = & $st.T 'Reset' 'אפס לפרופיל'
+        $st.C.LblFsSearchResults.Text = & $st.T 'winstall Search Results (click to add/remove):' 'תוצאות חיפוש winstall (לחץ להוספה/הסרה):'
+        $st.C.LblFsPasteWinstall.Text = & $st.T 'Or paste winstall.app script / package IDs (one per line):' 'או הדבק סקריפט / קישור winstall.app / מזהי חבילות:'
+        $st.C.BtnFsParseWinstall.Content = & $st.T 'Parse / Sync' 'פענח רשימה'
+        $st.C.ChkFsOffice.Content = & $st.T '6. Install Microsoft Office' '6. התקן את Microsoft Office'
+        $st.C.ChkFsOfficeSwitch.Content = & $st.T 'Switch / Replace existing Office (remove current first, e.g. 365 -> 2021)' 'החלף גרסת אופיס קיימת (הסר קיימת והתקן חדשה, לדוגמה 365 ← 2021)'
+        $st.C.LblFsOfficeVer.Text = & $st.T 'Version' 'גרסה'
+        $st.C.LblFsOfficeEd.Text = & $st.T 'Edition' 'מהדורה'
+        $st.C.LblFsOfficeArch.Text = & $st.T 'Arch' 'ארכיטקטורה'
+        $st.C.LblFsOfficeLangQuick.Text = & $st.T 'Language' 'שפה'
+        $st.C.LblFsOfficeApps.Text = & $st.T 'Office Apps Included:' 'אפליקציות אופיס להתקנה:'
+        $st.C.LblFsOfficeLangs.Text = & $st.T 'Languages (all 100+ Office C2R languages available):' 'שפות התקנה (כל 100+ שפות האופיס הרשמיות):'
+        $st.C.BtnFsLangClear.Content = & $st.T 'Clear' 'נקה'
+        $st.C.LblFsOfficeKey.Text = & $st.T 'Product Key (optional):' 'מפתח מוצר (אופציונלי):'
+        $st.C.TxtFsFooterHint.Text = & $st.T 'When this menu or app closes, temporary files are cleaned automatically.' 'בסיום או בסגירת התפריט, קבצי ההתקנה הזמניים מנוקים אוטומטית.'
+        $st.C.BtnFsCancel.Content = & $st.T 'Reset & Clean Temp' 'איפוס וניקוי זמניים'
+        $st.C.BtnFsStart.Content = & $st.T 'Start First Setup' 'התחל התקנה ראשונית'
+        foreach ($ck in $st.CatTextMap.Keys) {
+            $st.CatTextMap[$ck].Text = if ($IsHe) { $st.CatMeta[$ck].He } else { $st.CatMeta[$ck].En }
+        }
+        $oldP = [math]::Max(0, $st.C.CmbFsProfile.SelectedIndex)
+        $st.UpdatingProfiles = $true
+        try {
+            $st.C.CmbFsProfile.Items.Clear()
+            foreach ($p in $st.Profiles) { [void]$st.C.CmbFsProfile.Items.Add($(if ($IsHe) { $p.He } else { $p.En })) }
+            $st.C.CmbFsProfile.SelectedIndex = $oldP
+        } finally { $st.UpdatingProfiles = $false }
+        & $st.UpdateOfficeStatusBanner
+        & $st.UpdateSelectedBadge
+        & $st.UpdateLangSummary
+    }.GetNewClosure()
+
+    return [PSCustomObject]@{
+        RootElement    = $rootEl
+        Controls       = $c
+        BuildChoice    = $st.BuildChoice
+        ApplyChoice    = $st.ApplyChoice
+        SetLanguage    = $st.SetLanguage
+        ResetToProfile = $st.SetProfileDefaults
+    }
+}
+
 function Show-FirstSetupWizard {
     param(
         [scriptblock]$LogCallback,
@@ -627,392 +1778,19 @@ function Show-FirstSetupWizard {
     Add-Type -AssemblyName PresentationCore
     Add-Type -AssemblyName WindowsBase
 
-    $t = {
-        param([string]$En, [string]$He)
-        if ($Hebrew) { return $He } else { return $En }
-    }
+    $bgWin = if ($Palette -and $Palette.BgPrimary) { $Palette.BgPrimary } else { '#0B1222' }
+    $fgMain = if ($Palette -and $Palette.TextPrimary) { $Palette.TextPrimary } else { '#E6EDF8' }
+    $title = if ($Hebrew) { 'אשף התקנה ראשונית - מסך בחירה' } else { 'First Setup Wizard - Selection Screen' }
 
-    $bgWin = if ($Palette -and $Palette.BgWindow) { $Palette.BgWindow } else { '#0B1220' }
-    $bgCard = if ($Palette -and $Palette.BgCard) { $Palette.BgCard } else { '#111A2E' }
-    $bgInput = if ($Palette -and $Palette.BgSurface) { $Palette.BgSurface } else { '#0F172A' }
-    $fgMain = if ($Palette -and $Palette.TextPrimary) { $Palette.TextPrimary } else { '#F1F5F9' }
-    $fgMuted = if ($Palette -and $Palette.TextMuted) { $Palette.TextMuted } else { '#94A3B8' }
-    $borderCol = if ($Palette -and $Palette.Border) { $Palette.Border } else { '#263449' }
-    $accentCol = if ($Palette -and $Palette.Accent) { $Palette.Accent } else { '#2563EB' }
-
-    $profiles = Get-FirstSetupProfiles
-    $officeStatus = if (Get-Command Test-OfficeInstalled -ErrorAction SilentlyContinue) {
-        Test-OfficeInstalled
-    } else {
-        [PSCustomObject]@{ Installed = $false; Products = @(); Summary = '' }
-    }
-    $officeVersions = if (Get-Command Get-TechFlexOfficeVersions -ErrorAction SilentlyContinue) {
-        @(Get-TechFlexOfficeVersions)
-    } else { @() }
-    $officeAppsCatalog = if (Get-Command Get-OfficeAppsCatalog -ErrorAction SilentlyContinue) {
-        @(Get-OfficeAppsCatalog)
-    } else { @() }
-    $officeLangCatalog = if (Get-Command Get-OfficeLanguagesCatalog -ErrorAction SilentlyContinue) {
-        @(Get-OfficeLanguagesCatalog)
-    } else {
-        @(
-            [PSCustomObject]@{ Code = 'he-il'; Name = 'Hebrew'; NativeName = 'עברית'; DefaultSelected = $true },
-            [PSCustomObject]@{ Code = 'en-us'; Name = 'English (US)'; NativeName = 'English (US)'; DefaultSelected = $false }
-        )
-    }
-    $popularApps = if (Get-Command Get-WinstallPopularApps -ErrorAction SilentlyContinue) {
-        @(Get-WinstallPopularApps)
-    } else { @() }
-
-    $flowDir = if ($Hebrew) { 'RightToLeft' } else { 'LeftToRight' }
-    $xaml = @"
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="$([System.Security.SecurityElement]::Escape((& $t 'First Setup Wizard - Selection Screen' 'אשף התקנה ראשונית - מסך בחירה')))"
-        Width="1120" Height="850" MinWidth="860" MinHeight="640"
-        WindowStartupLocation="CenterScreen" Background="$bgWin" Foreground="$fgMain"
-        FlowDirection="LeftToRight" FontFamily="Segoe UI">
-    <Window.Resources>
-        <Style TargetType="CheckBox">
-            <Setter Property="Foreground" Value="$fgMain"/>
-            <Setter Property="Margin" Value="0,4,0,4"/>
-            <Setter Property="FontSize" Value="12.5"/>
-        </Style>
-        <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="$fgMain"/>
-        </Style>
-        <Style TargetType="ComboBox">
-            <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="Background" Value="#F8FAFC"/>
-        </Style>
-        <Style TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Padding" Value="8,5"/>
-        </Style>
-        <Style TargetType="Button" x:Key="CatPillBtn">
-            <Setter Property="Background" Value="$bgInput"/>
-            <Setter Property="Foreground" Value="$fgMuted"/>
-            <Setter Property="BorderBrush" Value="$borderCol"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="7,3"/>
-            <Setter Property="Margin" Value="0,0,5,4"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-        <Style TargetType="Button" x:Key="WizBtn">
-            <Setter Property="Background" Value="$bgInput"/>
-            <Setter Property="Foreground" Value="$fgMain"/>
-            <Setter Property="BorderBrush" Value="$borderCol"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-    </Window.Resources>
-    <Grid Margin="14" FlowDirection="$flowDir">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-
-        <Border Grid.Row="0" Background="$bgCard" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#2563EB28" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="8" Width="34" Height="34" Margin="0,0,10,0">
-                        <TextBlock Text="&#xE899;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#60A5FA" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'First Setup Configuration & Package Picker' 'הגדרת התקנה ראשונית ובחירת תוכנות ואופיס')))" FontSize="17" FontWeight="Bold"/>
-                        <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Choose debloat, Windows settings, winstall apps, Office (all languages), and cleanup after close.' 'בחר דיבלוט, הגדרות ווינדוס, תוכנות דרך winstall, אופיס עם כל השפות האפשריות, וניקוי קבצים בסגירה.')))" FontSize="12" Foreground="$fgMuted" Margin="0,2,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Profile:' 'פרופיל:')))" VerticalAlignment="Center" Foreground="$fgMuted" Margin="0,0,8,0"/>
-                    <ComboBox x:Name="CmbProfile" Width="155" Padding="8,5" Margin="0,0,8,0"/>
-                    <Button x:Name="BtnImportXml" Style="{StaticResource WizBtn}" Margin="0,0,6,0" ToolTip="$([System.Security.SecurityElement]::Escape((& $t 'Import saved setup XML file' 'ייבא הגדרות מקובץ XML')))">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                            <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Import XML' 'ייבוא XML')))" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="BtnExportXml" Style="{StaticResource WizBtn}" ToolTip="$([System.Security.SecurityElement]::Escape((& $t 'Export current setup selections to XML' 'ייצא את כל הבחירות לקובץ XML')))">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xEDE1;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#34D399" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                            <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Export XML' 'ייצוא XML')))" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.95*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="1.25*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- LEFT COLUMN: Core, Debloat, Settings, Cleanup -->
-            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel>
-                    <Border Background="$bgCard" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <Border Background="#2563EB28" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
-                                    <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#60A5FA" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t '1. System & Drivers' '1. מערכת ודרייברים')))" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <CheckBox x:Name="ChkRestore" IsChecked="True">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#60A5FA" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Create System Restore Point before changes' 'יצירת נקודת שחזור מערכת לפני שינויים')))" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </CheckBox>
-                            <CheckBox x:Name="ChkDrivers" IsChecked="True">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE964;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Windows Update + OEM Drivers Scan & Install' 'Windows Update + סריקה והתקנת דרייברי יצרן')))" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </CheckBox>
-                            <CheckBox x:Name="ChkHealth" IsChecked="True">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#34D399" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Hardware & Security Health Check + Customer Report' 'בדיקת בריאות (דיסק, סוללה, אבטחה) + דוח ללקוח')))" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </CheckBox>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Background="$bgCard" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                <Border Background="#D9770628" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
-                                    <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#FBBF24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <CheckBox x:Name="ChkDebloat" IsChecked="True" FontWeight="SemiBold" FontSize="13.5" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '2. Windows Debloat (choose what to clean)' '2. דיבלוט וניקוי מערכת (בחר מה לנקות)')))"/>
-                            </StackPanel>
-                            <StackPanel x:Name="PnlDebloatSub" Margin="18,4,0,0">
-                                <CheckBox x:Name="ChkDebloatApps" IsChecked="True" Content="$([System.Security.SecurityElement]::Escape((& $t 'Remove bloatware Appx (Clipchamp, Bing, Solitaire, Xbox)' 'הסרת אפליקציות מיותרות (Clipchamp, Bing, Solitaire, Xbox)')))"/>
-                                <CheckBox x:Name="ChkDebloatBing" IsChecked="True" Content="$([System.Security.SecurityElement]::Escape((& $t 'Disable Bing search & consumer suggestions' 'ביטול חיפוש Bing בהתחל והמלצות פרסומיות')))"/>
-                                <CheckBox x:Name="ChkDebloatTelemetry" IsChecked="False" Content="$([System.Security.SecurityElement]::Escape((& $t 'Disable Telemetry & Advertising ID' 'ביטול טלמטריה ומזהה פרסום')))"/>
-                                <CheckBox x:Name="ChkDebloatCopilot" IsChecked="False" Content="$([System.Security.SecurityElement]::Escape((& $t 'Disable Windows Copilot & AI Recall policies' 'ביטול Copilot ומדיניות AI Recall')))"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Background="$bgCard" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                <Border Background="#7C3AED28" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
-                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#A78BFA" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <CheckBox x:Name="ChkSettings" IsChecked="True" FontWeight="SemiBold" FontSize="13.5" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '3. Windows Settings & Tweaks' '3. שינוי הגדרות וטוויקים בווינדוס')))"/>
-                            </StackPanel>
-                            <StackPanel x:Name="PnlSettingsSub" Margin="18,4,0,0">
-                                <CheckBox x:Name="ChkSetFileExt" IsChecked="True" Content="$([System.Security.SecurityElement]::Escape((& $t 'Show file extensions & hidden files' 'הצג סיומות קבצים וקבצים מוסתרים')))"/>
-                                <CheckBox x:Name="ChkSetNumLock" IsChecked="True" Content="$([System.Security.SecurityElement]::Escape((& $t 'Enable NumLock automatically at sign-in' 'הפעל NumLock אוטומטית בהדלקה')))"/>
-                                <CheckBox x:Name="ChkSetStartAds" IsChecked="True" Content="$([System.Security.SecurityElement]::Escape((& $t 'Disable Start menu recommended ads' 'בטל המלצות ופרסומות בתפריט התחל')))"/>
-                                <CheckBox x:Name="ChkSetClassicMenu" IsChecked="False" Content="$([System.Security.SecurityElement]::Escape((& $t 'Restore Classic Windows 11 right-click menu' 'תפריט קליק ימני קלאסי (Windows 11)')))"/>
-                                <CheckBox x:Name="ChkSetHighPerf" IsChecked="True" Content="$([System.Security.SecurityElement]::Escape((& $t 'Activate High Performance power plan' 'מצב צריכת חשמל ביצועים גבוהים')))"/>
-                                <CheckBox x:Name="ChkSetGaming" IsChecked="False" Content="$([System.Security.SecurityElement]::Escape((& $t 'Gaming tweaks (Game Mode ON, Game DVR off)' 'הגדרות גיימינג (Game Mode מופעל, כיבוי Game DVR)')))"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Background="$bgCard" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="8" Padding="12">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <Border Background="#0D948828" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
-                                    <TextBlock Text="&#xED62;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#2DD4BF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t '4. Cleanup Leftover Files' '4. ניקוי שאריות לאחר סגירה')))" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <CheckBox x:Name="ChkCleanupTemp" IsChecked="True" Content="$([System.Security.SecurityElement]::Escape((& $t 'Clean temporary installers & cache when finished or closed' 'נקה קבצים זמניים ושאריות התקנה בסיום או בסגירת התפריט')))"/>
-                            <CheckBox x:Name="ChkCleanupOnlineRoot" Content="$([System.Security.SecurityElement]::Escape((& $t 'Also delete online TechFlex-Toolkit folder on exit (no leftovers)' 'מחק בסגירת התוכנה גם את תיקיית TechFlex-Toolkit הזמנית (בלי שאריות)')))"/>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
-
-            <!-- RIGHT COLUMN: winstall Picker + Office Detection & Full Configurator -->
-            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel>
-                    <!-- WINSTALL SOFTWARE PICKER -->
-                    <Border Background="$bgCard" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,6">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Background="#0284C728" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
-                                        <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <CheckBox x:Name="ChkApps" IsChecked="True" FontWeight="SemiBold" FontSize="13.5" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '5. Software via winstall / winget' '5. בחירת תוכנות להתקנה דרך winstall')))"/>
-                                    <Border Background="#0EA5E922" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="5" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="winstall" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                                    </Border>
-                                </StackPanel>
-                                <TextBlock x:Name="TxtSelectedAppsBadge" Grid.Column="1" VerticalAlignment="Center" Foreground="#38BDF8" FontWeight="SemiBold" FontSize="12"/>
-                            </Grid>
-                            <StackPanel x:Name="PnlAppsSub">
-                                <Grid Margin="0,0,0,6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtWinstallSearch" Grid.Column="0" Background="$bgInput" Foreground="$fgMain" BorderBrush="$borderCol" Padding="8,5"/>
-                                    <Button x:Name="BtnWinstallSearch" Grid.Column="1" Style="{StaticResource WizBtn}" Content="$([System.Security.SecurityElement]::Escape((& $t 'Search winstall' 'חפש ב-winstall')))" Margin="6,0,0,0"/>
-                                    <Button x:Name="BtnWinstallReset" Grid.Column="2" Style="{StaticResource WizBtn}" Content="$([System.Security.SecurityElement]::Escape((& $t 'Reset' 'אפס לפרופיל')))" Margin="6,0,0,0"/>
-                                </Grid>
-
-                                <WrapPanel x:Name="PnlWinstallCats" Margin="0,0,0,4"/>
-                                <Border Background="$bgInput" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="6" MaxHeight="145" Margin="0,0,0,6">
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                        <WrapPanel x:Name="PnlPopularApps" Margin="6"/>
-                                    </ScrollViewer>
-                                </Border>
-
-                                <StackPanel x:Name="PnlSearchResultsWrap" Visibility="Collapsed" Margin="0,0,0,6">
-                                    <TextBlock x:Name="LblSearchResults" Text="$([System.Security.SecurityElement]::Escape((& $t 'winstall Search Results (click to add/remove):' 'תוצאות חיפוש winstall (לחץ להוספה/הסרה):')))" FontSize="11.5" Foreground="#38BDF8" Margin="0,0,0,4"/>
-                                    <Border Background="$bgInput" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="6" MaxHeight="110">
-                                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                            <WrapPanel x:Name="PnlSearchResults" Margin="6"/>
-                                        </ScrollViewer>
-                                    </Border>
-                                </StackPanel>
-
-                                <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Or paste winstall.app script / package IDs (one per line):' 'או הדבק סקריפט / קישור winstall.app / מזהי חבילות:')))" FontSize="11.5" Foreground="$fgMuted" Margin="0,0,0,4"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtSelectedPackageIds" Grid.Column="0" FlowDirection="LeftToRight" Background="$bgInput" Foreground="$fgMain" BorderBrush="$borderCol" Padding="8,5" Height="48" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11.5"/>
-                                    <Button x:Name="BtnParseWinstall" Grid.Column="1" Style="{StaticResource WizBtn}" Content="$([System.Security.SecurityElement]::Escape((& $t 'Parse / Sync' 'פענח רשימה')))" Margin="6,0,0,0" VerticalAlignment="Top"/>
-                                </Grid>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- OFFICE DETECTION & FULL CONFIGURATION -->
-                    <Border Background="$bgCard" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="8" Padding="12">
-                        <StackPanel>
-                            <Border x:Name="BrdOfficeStatus" HorizontalAlignment="Stretch" CornerRadius="6" Padding="12,8" Margin="0,0,0,8" BorderThickness="1">
-                                <TextBlock x:Name="TxtOfficeStatus" HorizontalAlignment="Stretch" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12.5"/>
-                            </Border>
-
-                            <Grid Margin="0,0,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                    <Border Background="#EA580C28" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
-                                        <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#FB923C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <CheckBox x:Name="ChkOffice" FontWeight="SemiBold" FontSize="13.5" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '6. Install Microsoft Office' '6. התקן את Microsoft Office')))"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="BtnOfficePreset2021" Style="{StaticResource CatPillBtn}" Margin="0,0,5,0" Content="365 → 2021"/>
-                                    <Button x:Name="BtnOfficePreset2024" Style="{StaticResource CatPillBtn}" Margin="0" Content="365 → 2024"/>
-                                </StackPanel>
-                            </Grid>
-                            <CheckBox x:Name="ChkOfficeSwitch" Margin="28,2,0,4" Foreground="#FBBF24" FontSize="12" Content="$([System.Security.SecurityElement]::Escape((& $t 'Switch / Replace existing Office (remove current first, e.g. 365 -> 2021)' 'החלף גרסת אופיס קיימת (הסר קיימת והתקן חדשה, לדוגמה 365 ← 2021)')))"/>
-
-                            <StackPanel x:Name="PnlOfficeOptions" Margin="0,6,0,0">
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="0.95*"/>
-                                        <ColumnDefinition Width="6"/>
-                                        <ColumnDefinition Width="1.25*"/>
-                                        <ColumnDefinition Width="6"/>
-                                        <ColumnDefinition Width="0.65*"/>
-                                        <ColumnDefinition Width="6"/>
-                                        <ColumnDefinition Width="0.95*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Version' 'גרסה')))" FontSize="11.5" Foreground="$fgMuted" Margin="0,0,0,3"/>
-                                        <ComboBox x:Name="CmbOfficeVer" FlowDirection="LeftToRight" Padding="6,4"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Edition' 'מהדורה')))" FontSize="11.5" Foreground="$fgMuted" Margin="0,0,0,3"/>
-                                        <ComboBox x:Name="CmbOfficeEd" FlowDirection="LeftToRight" Padding="6,4"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="4">
-                                        <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Arch' 'ארכיטקטורה')))" FontSize="11.5" Foreground="$fgMuted" Margin="0,0,0,3"/>
-                                        <ComboBox x:Name="CmbOfficeArch" FlowDirection="LeftToRight" Padding="6,4"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="6">
-                                        <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Language' 'שפה')))" FontSize="11.5" Foreground="$fgMuted" Margin="0,0,0,3"/>
-                                        <ComboBox x:Name="CmbOfficeLangQuick" IsTextSearchEnabled="True" MaxDropDownHeight="340" Padding="6,4"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <TextBlock Text="$([System.Security.SecurityElement]::Escape((& $t 'Office Apps Included:' 'אפליקציות אופיס להתקנה:')))" FontSize="11.5" Foreground="$fgMuted" Margin="0,0,0,4"/>
-                                <WrapPanel x:Name="PnlOfficeApps" Margin="0,0,0,8"/>
-
-                                <Grid Margin="0,0,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="LblOfficeLangs" Grid.Column="0" Text="$([System.Security.SecurityElement]::Escape((& $t 'Languages (all 100+ Office C2R languages available):' 'שפות התקנה (כל 100+ שפות האופיס הרשמיות):')))" FontSize="11.5" Foreground="$fgMuted" VerticalAlignment="Center"/>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                        <Button x:Name="BtnLangHeEn" Style="{StaticResource WizBtn}" Padding="7,3" FontSize="11" Content="עברית + EN" Margin="0,0,4,0"/>
-                                        <Button x:Name="BtnLangHe" Style="{StaticResource WizBtn}" Padding="7,3" FontSize="11" Content="עברית" Margin="0,0,4,0"/>
-                                        <Button x:Name="BtnLangEn" Style="{StaticResource WizBtn}" Padding="7,3" FontSize="11" Content="EN-US" Margin="0,0,4,0"/>
-                                        <Button x:Name="BtnLangClear" Style="{StaticResource WizBtn}" Padding="7,3" FontSize="11" Content="$([System.Security.SecurityElement]::Escape((& $t 'Clear' 'נקה')))"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <TextBox x:Name="TxtOfficeLangFilter" Background="$bgInput" Foreground="$fgMain" BorderBrush="$borderCol" Padding="7,4" Margin="0,0,0,4"/>
-                                <Border Background="$bgInput" BorderBrush="$borderCol" BorderThickness="1" CornerRadius="6" Height="115" Margin="0,0,0,6">
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                        <StackPanel x:Name="PnlOfficeLangList" Margin="6"/>
-                                    </ScrollViewer>
-                                </Border>
-                                <TextBlock x:Name="TxtSelectedLangsSummary" FontSize="11.5" Foreground="#38BDF8" Margin="0,0,0,8" TextWrapping="Wrap"/>
-
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="$([System.Security.SecurityElement]::Escape((& $t 'Product Key (optional):' 'מפתח מוצר (אופציונלי):')))" VerticalAlignment="Center" Foreground="$fgMuted" Margin="0,0,8,0"/>
-                                    <TextBox x:Name="TxtOfficeKey" Grid.Column="1" Background="$bgInput" Foreground="$fgMain" BorderBrush="$borderCol" Padding="7,4" FontFamily="Consolas"/>
-                                </Grid>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
-        </Grid>
-
-        <Grid Grid.Row="2" Margin="0,12,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" VerticalAlignment="Center" Foreground="$fgMuted" FontSize="12" Text="$([System.Security.SecurityElement]::Escape((& $t 'When this menu or app closes, temporary files are cleaned automatically.' 'בסיום או בסגירת התפריט, קבצי ההתקנה הזמניים מנוקים אוטומטית.')))"/>
-            <Button x:Name="BtnCancel" Grid.Column="1" Style="{StaticResource WizBtn}" Padding="16,9" Content="$([System.Security.SecurityElement]::Escape((& $t 'Cancel & Clean' 'ביטול וניקוי')))" Margin="0,0,8,0"/>
-            <Button x:Name="BtnStart" Grid.Column="2" Background="$accentCol" Foreground="White" BorderThickness="0" Padding="20,9" FontWeight="Bold" Cursor="Hand" Content="$([System.Security.SecurityElement]::Escape((& $t 'Start First Setup' 'התחל התקנה ראשונית')))"/>
-        </Grid>
-    </Grid>
-</Window>
-"@
-
-    $reader = New-Object System.Xml.XmlNodeReader ([xml]$xaml)
-    $win = [System.Windows.Markup.XamlReader]::Load($reader)
+    $win = New-Object System.Windows.Window
+    $win.Title = $title
+    $win.Width = 1120
+    $win.Height = 840
+    $win.MinWidth = 860
+    $win.MinHeight = 620
+    $win.WindowStartupLocation = 'CenterScreen'
+    $win.Background = $bgWin
+    $win.Foreground = $fgMain
     try {
         $wa = [System.Windows.SystemParameters]::WorkArea
         if ($wa.Width -gt 0 -and $wa.Height -gt 0) {
@@ -1023,724 +1801,24 @@ function Show-FirstSetupWizard {
         }
     } catch { }
     if ($OwnerWindow) {
-        try {
-            $win.Owner = $OwnerWindow
-            $win.WindowStartupLocation = 'CenterOwner'
-        } catch { }
+        try { $win.Owner = $OwnerWindow; $win.WindowStartupLocation = 'CenterOwner' } catch { }
     }
 
-    $c = @{}
-    foreach ($name in @(
-        'CmbProfile', 'BtnImportXml', 'BtnExportXml', 'ChkRestore', 'ChkDrivers', 'ChkHealth',
-        'ChkDebloat', 'PnlDebloatSub', 'ChkDebloatApps', 'ChkDebloatBing', 'ChkDebloatTelemetry', 'ChkDebloatCopilot',
-        'ChkSettings', 'PnlSettingsSub', 'ChkSetFileExt', 'ChkSetNumLock', 'ChkSetStartAds', 'ChkSetClassicMenu', 'ChkSetHighPerf', 'ChkSetGaming',
-        'ChkCleanupTemp', 'ChkCleanupOnlineRoot',
-        'ChkApps', 'PnlAppsSub', 'TxtSelectedAppsBadge', 'TxtWinstallSearch', 'BtnWinstallSearch', 'BtnWinstallReset', 'PnlWinstallCats',
-        'PnlPopularApps', 'PnlSearchResultsWrap', 'PnlSearchResults', 'TxtSelectedPackageIds', 'BtnParseWinstall',
-        'BrdOfficeStatus', 'TxtOfficeStatus', 'ChkOffice', 'ChkOfficeSwitch', 'BtnOfficePreset2021', 'BtnOfficePreset2024', 'PnlOfficeOptions', 'CmbOfficeVer', 'CmbOfficeEd', 'CmbOfficeArch', 'CmbOfficeLangQuick',
-        'PnlOfficeApps', 'BtnLangHeEn', 'BtnLangHe', 'BtnLangEn', 'BtnLangClear', 'TxtOfficeLangFilter', 'PnlOfficeLangList', 'TxtSelectedLangsSummary', 'TxtOfficeKey',
-        'BtnCancel', 'BtnStart'
-    )) {
-        $c[$name] = $win.FindName($name)
-    }
-
-    $c.ChkCleanupOnlineRoot.IsChecked = ($env:TECHFLEX_ONLINE_EPHEMERAL -eq '1')
-    $c.TxtWinstallSearch.ToolTip = & $t 'Search package name on winstall / winget (e.g. VLC, Firefox, Discord)' 'חפש תוכנה ב-winstall / winget'
-    $c.TxtOfficeLangFilter.ToolTip = & $t 'Type to filter languages (e.g. French, Arabic, Russian, he-il)' 'הקלד לחיפוש שפה (למשל Arabic, French, Russian)'
-
-    $selectedIds = [System.Collections.Generic.List[string]]::new()
-    $popularCheckMap = @{}
-    $searchCheckMap = @{}
-    $updatingApps = $false
-
-    $updateSelectedBadge = {
-        if (-not $c.ChkApps.IsChecked) {
-            $c.TxtSelectedAppsBadge.Text = (& $t '0 selected (disabled)' '0 נבחרו (כבוי)')
-        } else {
-            $c.TxtSelectedAppsBadge.Text = (& $t ("$($selectedIds.Count) selected") ("נבחרו $($selectedIds.Count)"))
-        }
-    }
-
-    $syncCheckboxesOnly = {
-        $updatingApps = $true
-        try {
-            foreach ($k in $popularCheckMap.Keys) {
-                $popularCheckMap[$k].IsChecked = ($selectedIds -contains $k)
-            }
-            foreach ($k in $searchCheckMap.Keys) {
-                $searchCheckMap[$k].IsChecked = ($selectedIds -contains $k)
-            }
-            & $updateSelectedBadge
-        } finally {
-            $updatingApps = $false
-        }
-    }
-
-    $syncTextAndPopular = {
-        $updatingApps = $true
-        try {
-            $c.TxtSelectedPackageIds.Text = ($selectedIds -join "`r`n")
-            & $syncCheckboxesOnly
-        } finally {
-            $updatingApps = $false
-        }
-    }
-
-    $setProfileDefaults = {
-        $idx = [math]::Max(0, $c.CmbProfile.SelectedIndex)
-        $p = $profiles[$idx]
-        $selectedIds.Clear()
-        foreach ($aid in $p.Apps) {
-            if (-not $selectedIds.Contains($aid)) { [void]$selectedIds.Add($aid) }
-        }
-        $c.ChkDebloat.IsChecked = [bool]$p.Debloat
-        $c.ChkSetGaming.IsChecked = [bool]$p.GamingTweaks
-        if ($renderPopularApps) { & $renderPopularApps -SortCheckedFirst:$true }
-        & $syncTextAndPopular
-    }
-
-    $catMeta = @{
-        'all'       = @{ Glyph = [char]0xE71D; En = 'All';      He = 'הכל';       Color = '#38BDF8' }
-        'browser'   = @{ Glyph = [char]0xE774; En = 'Browsers'; He = 'דפדפנים';   Color = '#60A5FA' }
-        'utilities' = @{ Glyph = [char]0xE90F; En = 'Tools';    He = 'כלים';      Color = '#A78BFA' }
-        'docs'      = @{ Glyph = [char]0xE8A5; En = 'Docs';     He = 'מסמכים';    Color = '#F59E0B' }
-        'comms'     = @{ Glyph = [char]0xE8BD; En = 'Chat';     He = 'תקשורת';    Color = '#34D399' }
-        'media'     = @{ Glyph = [char]0xE8B2; En = 'Media';    He = 'מדיה';      Color = '#F472B6' }
-        'network'   = @{ Glyph = [char]0xE968; En = 'Network';  He = 'רשת';       Color = '#2DD4BF' }
-        'security'  = @{ Glyph = [char]0xE72E; En = 'Security'; He = 'אבטחה';     Color = '#FB7185' }
-        'dev'       = @{ Glyph = [char]0xE943; En = 'Dev';      He = 'פיתוח';     Color = '#818CF8' }
-    }
-    $activeAppCategory = 'all'
-
-    $newIconElement = {
-        param([string]$IconUrl, [string]$Letter, [string]$BgHex = '#2563EB')
-        $grid = New-Object System.Windows.Controls.Grid
-        $grid.Width = 18; $grid.Height = 18; $grid.Margin = '0,0,5,0'
-        $grid.FlowDirection = [System.Windows.FlowDirection]::LeftToRight
-        $badge = New-Object System.Windows.Controls.Border
-        $badge.CornerRadius = [System.Windows.CornerRadius]::new(4)
-        $badge.Background = $BgHex
-        $txt = New-Object System.Windows.Controls.TextBlock
-        $txt.Text = if ($Letter) { $Letter } else { '?' }
-        $txt.FontSize = 10; $txt.FontWeight = [System.Windows.FontWeights]::Bold
-        $txt.Foreground = [System.Windows.Media.Brushes]::White
-        $txt.HorizontalAlignment = 'Center'; $txt.VerticalAlignment = 'Center'
-        $badge.Child = $txt
-        [void]$grid.Children.Add($badge)
-
-        if (-not [string]::IsNullOrWhiteSpace($IconUrl)) {
-            try {
-                $bmp = New-Object System.Windows.Media.Imaging.BitmapImage
-                $bmp.BeginInit()
-                $bmp.UriSource = [Uri]$IconUrl
-                $bmp.DecodePixelWidth = 32
-                $bmp.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
-                $bmp.EndInit()
-                $img = New-Object System.Windows.Controls.Image
-                $img.Source = $bmp
-                $img.Width = 18; $img.Height = 18
-                $img.Stretch = [System.Windows.Media.Stretch]::Uniform
-                [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($img, [System.Windows.Media.BitmapScalingMode]::HighQuality)
-                $img.Add_ImageFailed({ try { $this.Visibility = 'Collapsed' } catch { } })
-                [void]$grid.Children.Add($img)
-            } catch { }
-        }
-        return $grid
-    }
-
-    $newAppCheckCard = {
-        param([string]$AppId, [string]$AppName, [string]$IconUrl, [string]$CatKey, [bool]$IsSearchItem = $false)
-        if (-not $IconUrl -and (Get-Command Get-TfxAppIcon -ErrorAction SilentlyContinue)) {
-            $IconUrl = Get-TfxAppIcon $AppId
-        }
-        $catColor = if ($catMeta.ContainsKey($CatKey)) { $catMeta[$CatKey].Color } else { '#2563EB' }
-        $letter = if ($AppName.Trim()) { $AppName.Trim().Substring(0, 1).ToUpper() } else { '?' }
-
-        $chip = New-Object System.Windows.Controls.Border
-        $chip.Background = '#0B122066'
-        $chip.BorderBrush = $borderCol
-        $chip.BorderThickness = '1'
-        $chip.CornerRadius = '6'
-        $chip.Padding = '6,3'
-        $chip.Margin = '2,2,5,4'
-        $chip.ToolTip = $AppId
-
-        $cb = New-Object System.Windows.Controls.CheckBox
-        $cb.Margin = '0'
-        $cb.Tag = $AppId
-        $cb.IsChecked = ($selectedIds -contains $AppId)
-
-        $sp = New-Object System.Windows.Controls.StackPanel
-        $sp.Orientation = 'Horizontal'
-        $sp.VerticalAlignment = 'Center'
-        [void]$sp.Children.Add((& $newIconElement $IconUrl $letter $catColor))
-        $lbl = New-Object System.Windows.Controls.TextBlock
-        $lbl.Text = if ($IsSearchItem) { "$AppName [$AppId]" } else { $AppName }
-        $lbl.FontSize = 11.5
-        $lbl.VerticalAlignment = 'Center'
-        [void]$sp.Children.Add($lbl)
-        $cb.Content = $sp
-
-        $cb.Add_Click({
-            if ($updatingApps) { return }
-            $id = [string]$this.Tag
-            if ($this.IsChecked) {
-                if (-not $selectedIds.Contains($id)) { [void]$selectedIds.Add($id) }
-            } else {
-                [void]$selectedIds.Remove($id)
-            }
-            & $syncTextAndPopular
-        })
-        $chip.Child = $cb
-        return [PSCustomObject]@{ Chip = $chip; CheckBox = $cb }
-    }
-
-    foreach ($p in $profiles) {
-        [void]$c.CmbProfile.Items.Add($(if ($Hebrew) { $p.He } else { $p.En }))
-    }
-
-    $catButtons = @{}
-    $renderPopularApps = {
-        param([switch]$SortCheckedFirst)
-        $c.PnlPopularApps.Children.Clear()
-        $popularCheckMap.Clear()
-        $listToShow = @($popularApps | Where-Object {
-            $appCat = if ($_.PSObject.Properties['Category'] -and $_.Category) { [string]$_.Category } else { 'utilities' }
-            ($activeAppCategory -eq 'all' -or $appCat -eq $activeAppCategory)
-        })
-        if ($SortCheckedFirst) {
-            $checkedPart = @($listToShow | Where-Object { $selectedIds -contains $_.Id })
-            $uncheckedPart = @($listToShow | Where-Object { $selectedIds -notcontains $_.Id })
-            $listToShow = @($checkedPart + $uncheckedPart)
-        }
-        foreach ($app in $listToShow) {
-            $appCat = if ($app.PSObject.Properties['Category'] -and $app.Category) { [string]$app.Category } else { 'utilities' }
-            $iconU = if ($app.PSObject.Properties['IconUrl']) { [string]$app.IconUrl } else { '' }
-            $card = & $newAppCheckCard $app.Id $app.Name $iconU $appCat $false
-            $popularCheckMap[$app.Id] = $card.CheckBox
-            [void]$c.PnlPopularApps.Children.Add($card.Chip)
-        }
-    }
-    foreach ($ck in @('all', 'browser', 'docs', 'comms', 'media', 'utilities', 'network', 'security', 'dev')) {
-        $m = $catMeta[$ck]
-        $btn = New-Object System.Windows.Controls.Button
-        $btn.Tag = $ck
-        $btn.Padding = '7,3'
-        $btn.Margin = '0,0,5,4'
-        $btn.Cursor = 'Hand'
-        $btn.BorderThickness = '1'
-        $btn.Background = $bgInput
-        $btn.BorderBrush = $borderCol
-        $btn.Foreground = $fgMain
-        $sp = New-Object System.Windows.Controls.StackPanel
-        $sp.Orientation = 'Horizontal'
-        $ic = New-Object System.Windows.Controls.TextBlock
-        $ic.Text = [string]$m.Glyph
-        $ic.FontFamily = New-Object System.Windows.Media.FontFamily('Segoe MDL2 Assets')
-        $ic.FontSize = 11
-        $ic.Foreground = $m.Color
-        $ic.VerticalAlignment = 'Center'
-        $ic.Margin = '0,0,4,0'
-        $tx = New-Object System.Windows.Controls.TextBlock
-        $tx.Text = if ($Hebrew) { $m.He } else { $m.En }
-        $tx.FontSize = 11
-        $tx.VerticalAlignment = 'Center'
-        [void]$sp.Children.Add($ic)
-        [void]$sp.Children.Add($tx)
-        $btn.Content = $sp
-        $btn.Add_Click({
-            $activeAppCategory = [string]$this.Tag
-            foreach ($k in $catButtons.Keys) {
-                $catButtons[$k].Background = if ($k -eq $activeAppCategory) { '#1E3A5F' } else { $bgInput }
-                $catButtons[$k].BorderBrush = if ($k -eq $activeAppCategory) { '#38BDF8' } else { $borderCol }
-            }
-            & $renderPopularApps
-        })
-        $catButtons[$ck] = $btn
-        [void]$c.PnlWinstallCats.Children.Add($btn)
-    }
-    $catButtons['all'].Background = '#1E3A5F'
-    $catButtons['all'].BorderBrush = '#38BDF8'
-    & $renderPopularApps
-
-    $c.CmbProfile.Add_SelectionChanged({ & $setProfileDefaults })
-    $c.BtnWinstallReset.Add_Click({ & $setProfileDefaults })
-    $c.CmbProfile.SelectedIndex = 0
-
-    $c.BtnParseWinstall.Add_Click({
-        $raw = $c.TxtSelectedPackageIds.Text
-        $resolved = if (Get-Command Resolve-WinstallPackageIds -ErrorAction SilentlyContinue) {
-            @(Resolve-WinstallPackageIds -InputText $raw)
-        } else {
-            @($raw -split '[\r\n,\s]+' | Where-Object { $_ -match '^[A-Za-z0-9._-]+$' } | Select-Object -Unique)
-        }
-        $selectedIds.Clear()
-        foreach ($r in $resolved) {
-            if (-not $selectedIds.Contains($r)) { [void]$selectedIds.Add($r) }
-        }
-        & $syncTextAndPopular
-    })
-
-    $c.TxtSelectedPackageIds.Add_TextChanged({
-        if ($updatingApps) { return }
-        $rawLines = @($c.TxtSelectedPackageIds.Text -split '[\r\n,]+' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^#' } | Select-Object -Unique)
-        $parsedIds = @()
-        foreach ($ln in $rawLines) {
-            if ($ln -match '--id\s+([A-Za-z0-9._-]+)') { $parsedIds += $Matches[1] }
-            elseif ($ln -match '^[A-Za-z0-9][A-Za-z0-9._+-]{1,}$') { $parsedIds += $ln }
-        }
-        $selectedIds.Clear()
-        foreach ($pidItem in ($parsedIds | Select-Object -Unique)) {
-            [void]$selectedIds.Add($pidItem)
-        }
-        & $syncCheckboxesOnly
-    })
-
-    $runSearch = {
-        $q = $c.TxtWinstallSearch.Text.Trim()
-        if ([string]::IsNullOrWhiteSpace($q)) {
-            $c.PnlSearchResultsWrap.Visibility = 'Collapsed'
-            return
-        }
-        $c.BtnWinstallSearch.IsEnabled = $false
-        $c.PnlSearchResults.Children.Clear()
-        $searchCheckMap.Clear()
-        $c.PnlSearchResultsWrap.Visibility = 'Visible'
-        $lblWait = New-Object System.Windows.Controls.TextBlock
-        $lblWait.Text = & $t 'Searching winstall...' 'מחפש ב-winstall...'
-        $lblWait.Foreground = $fgMuted
-        [void]$c.PnlSearchResults.Children.Add($lblWait)
-
-        try {
-            $res = if (Get-Command Get-WinstallApps -ErrorAction SilentlyContinue) {
-                Get-WinstallApps -Kind 'search' -Query $q -Limit 18
-            } else { $null }
-            $c.PnlSearchResults.Children.Clear()
-            $items = if ($res -and $res.Items) { @($res.Items) } else { @() }
-            if ($items.Count -eq 0) {
-                $none = New-Object System.Windows.Controls.TextBlock
-                $none.Text = & $t 'No packages found.' 'לא נמצאו תוכנות מתאימות.'
-                $none.Foreground = $fgMuted
-                [void]$c.PnlSearchResults.Children.Add($none)
-            } else {
-                foreach ($it in $items) {
-                    $sIcon = if ($it.PSObject.Properties['IconUrl']) { [string]$it.IconUrl } else { '' }
-                    $sCard = & $newAppCheckCard $it.Id $it.Name $sIcon 'utilities' $true
-                    $searchCheckMap[$it.Id] = $sCard.CheckBox
-                    [void]$c.PnlSearchResults.Children.Add($sCard.Chip)
-                }
-            }
-        } catch {
-            $c.PnlSearchResults.Children.Clear()
-            $err = New-Object System.Windows.Controls.TextBlock
-            $err.Text = $_.Exception.Message
-            [void]$c.PnlSearchResults.Children.Add($err)
-        } finally {
-            $c.BtnWinstallSearch.IsEnabled = $true
-        }
-    }
-    $c.BtnWinstallSearch.Add_Click($runSearch)
-    $c.TxtWinstallSearch.Add_KeyDown({
-        if ($_.Key -eq 'Return') { & $runSearch }
-    })
-
-    # Enable/disable sub-panels cleanly
-    $c.ChkDebloat.Add_Click({ $c.PnlDebloatSub.IsEnabled = [bool]$c.ChkDebloat.IsChecked })
-    $c.ChkSettings.Add_Click({ $c.PnlSettingsSub.IsEnabled = [bool]$c.ChkSettings.IsChecked })
-    $c.ChkApps.Add_Click({ $c.PnlAppsSub.IsEnabled = [bool]$c.ChkApps.IsChecked; & $updateSelectedBadge })
-
-    # Office status + configurator
-    $c.TxtOfficeStatus.Inlines.Clear()
-    if ($officeStatus.Installed) {
-        $c.BrdOfficeStatus.Background = '#10B98122'
-        $c.BrdOfficeStatus.BorderBrush = '#10B981'
-        if ($Hebrew) {
-            $c.TxtOfficeStatus.Inlines.Add((New-Object System.Windows.Documents.Run("זוהה Microsoft Office מותקן: ")))
-            $idRun = New-Object System.Windows.Documents.Run(([string][char]0x200E + $officeStatus.Summary))
-            $idRun.Foreground = '#6EE7B7'
-            $c.TxtOfficeStatus.Inlines.Add($idRun)
-        } else {
-            $c.TxtOfficeStatus.Inlines.Add((New-Object System.Windows.Documents.Run("Microsoft Office is installed: $($officeStatus.Summary)")))
-        }
-        $c.ChkOffice.IsChecked = $false
-        $c.ChkOfficeSwitch.IsEnabled = $true
-        $c.ChkOfficeSwitch.IsChecked = $false
-    } else {
-        $c.BrdOfficeStatus.Background = '#F59E0B22'
-        $c.BrdOfficeStatus.BorderBrush = '#F59E0B'
-        $c.TxtOfficeStatus.Text = (& $t 'Microsoft Office is NOT installed on this PC. Would you like to install Office?' 'Microsoft Office אינו מותקן במחשב זה — האם ברצונך להתקין אופיס?')
-        $c.ChkOffice.IsChecked = $true
-        $c.ChkOfficeSwitch.IsEnabled = $true
-        $c.ChkOfficeSwitch.IsChecked = $false
-    }
-    $c.PnlOfficeOptions.IsEnabled = [bool]$c.ChkOffice.IsChecked
-    $c.ChkOffice.Add_Click({
-        $c.PnlOfficeOptions.IsEnabled = [bool]$c.ChkOffice.IsChecked
-        if (-not $c.ChkOffice.IsChecked) { $c.ChkOfficeSwitch.IsChecked = $false }
-    })
-    $c.ChkOfficeSwitch.Add_Click({
-        if ($c.ChkOfficeSwitch.IsChecked) {
-            $c.ChkOffice.IsChecked = $true
-            $c.PnlOfficeOptions.IsEnabled = $true
-        }
-    })
-    $selectOfficeSwitchPreset = {
-        param([string]$TargetVerId, [string]$TargetProdId)
-        $c.ChkOffice.IsChecked = $true
-        $c.ChkOfficeSwitch.IsChecked = $true
-        $c.PnlOfficeOptions.IsEnabled = $true
-        for ($vi = 0; $vi -lt $officeVersions.Count; $vi++) {
-            if ($officeVersions[$vi].Id -eq $TargetVerId) {
-                $c.CmbOfficeVer.SelectedIndex = $vi
-                for ($ei = 0; $ei -lt $officeVersions[$vi].Editions.Count; $ei++) {
-                    if ($officeVersions[$vi].Editions[$ei].ProductId -eq $TargetProdId) {
-                        $c.CmbOfficeEd.SelectedIndex = $ei; break
-                    }
-                }
-                break
-            }
-        }
-    }
-    $c.BtnOfficePreset2021.Add_Click({ & $selectOfficeSwitchPreset '2021' 'ProPlus2021Volume' })
-    $c.BtnOfficePreset2024.Add_Click({ & $selectOfficeSwitchPreset '2024' 'ProPlus2024Volume' })
-
-    foreach ($v in $officeVersions) {
-        [void]$c.CmbOfficeVer.Items.Add($v.DisplayName)
-    }
-    [void]$c.CmbOfficeArch.Items.Add('64-bit (x64)')
-    [void]$c.CmbOfficeArch.Items.Add('32-bit (x86)')
-    $c.CmbOfficeArch.SelectedIndex = 0
-
-    $officeAppCheckBoxes = @{}
-    $populateOfficeApps = {
-        $c.PnlOfficeApps.Children.Clear()
-        $officeAppCheckBoxes.Clear()
-        $vObj = if ($c.CmbOfficeVer.SelectedIndex -ge 0) { $officeVersions[$c.CmbOfficeVer.SelectedIndex] } else { $null }
-        $edObj = if ($vObj -and $c.CmbOfficeEd.SelectedIndex -ge 0) { $vObj.Editions[$c.CmbOfficeEd.SelectedIndex] } else { $null }
-        $availIds = if ($vObj -and $edObj -and (Get-Command Get-OfficeAvailableAppIds -ErrorAction SilentlyContinue)) {
-            @(Get-OfficeAvailableAppIds -VersionId $vObj.Id -ProductId $edObj.ProductId)
-        } else {
-            @('Word', 'Excel', 'PowerPoint', 'Outlook', 'OneNote', 'Access', 'Publisher')
-        }
-        foreach ($appObj in $officeAppsCatalog) {
-            if ($availIds -notcontains $appObj.Id) { continue }
-            $acb = New-Object System.Windows.Controls.CheckBox
-            $acb.IsChecked = [bool]$appObj.DefaultSelected
-            $acb.Tag = $appObj.OdtExcludeId
-            $acb.Margin = '0,2,12,2'
-            $appSp = New-Object System.Windows.Controls.StackPanel
-            $appSp.Orientation = 'Horizontal'
-            $appSp.VerticalAlignment = 'Center'
-            $abg = New-Object System.Windows.Controls.Border
-            $abg.Width = 17; $abg.Height = 17; $abg.CornerRadius = '4'
-            $abg.Background = if ($appObj.Color) { $appObj.Color } else { '#2563EB' }
-            $abg.Margin = '0,0,5,0'
-            $altr = New-Object System.Windows.Controls.TextBlock
-            $altr.Text = if ($appObj.Letter) { $appObj.Letter } else { $appObj.Short.Substring(0, 1) }
-            $altr.FontSize = 10; $altr.FontWeight = [System.Windows.FontWeights]::Bold
-            $altr.Foreground = [System.Windows.Media.Brushes]::White
-            $altr.HorizontalAlignment = 'Center'; $altr.VerticalAlignment = 'Center'
-            $abg.Child = $altr
-            $albl = New-Object System.Windows.Controls.TextBlock
-            $albl.Text = $appObj.Short
-            $albl.FontSize = 12
-            $albl.VerticalAlignment = 'Center'
-            [void]$appSp.Children.Add($abg)
-            [void]$appSp.Children.Add($albl)
-            $acb.Content = $appSp
-            $officeAppCheckBoxes[$appObj.Id] = $acb
-            [void]$c.PnlOfficeApps.Children.Add($acb)
-        }
-    }
-
-    $c.CmbOfficeVer.Add_SelectionChanged({
-        $c.CmbOfficeEd.Items.Clear()
-        if ($c.CmbOfficeVer.SelectedIndex -lt 0 -or $c.CmbOfficeVer.SelectedIndex -ge $officeVersions.Count) { return }
-        $vObj = $officeVersions[$c.CmbOfficeVer.SelectedIndex]
-        foreach ($ed in $vObj.Editions) { [void]$c.CmbOfficeEd.Items.Add($ed.Name) }
-        if ($c.CmbOfficeEd.Items.Count -gt 0) { $c.CmbOfficeEd.SelectedIndex = 0 }
-        & $populateOfficeApps
-    })
-    $c.CmbOfficeEd.Add_SelectionChanged({ & $populateOfficeApps })
-    if ($c.CmbOfficeVer.Items.Count -gt 0) { $c.CmbOfficeVer.SelectedIndex = 0 }
-
-    # All 105+ Office languages: synced between top quick dropdown + multi-language checklist
-    $selectedOfficeLangs = [System.Collections.Generic.List[string]]::new()
-    if ($Hebrew) {
-        [void]$selectedOfficeLangs.Add('he-il')
-        [void]$selectedOfficeLangs.Add('en-us')
-    } else {
-        [void]$selectedOfficeLangs.Add('en-us')
-    }
-
-    $quickLangOptions = @(
-        [PSCustomObject]@{ Label = $(if ($Hebrew) { 'עברית + אנגלית (he-il + en-us)' } else { 'Hebrew + English (he-il + en-us)' }); Codes = @('he-il', 'en-us') },
-        [PSCustomObject]@{ Label = $(if ($Hebrew) { 'עברית (he-il)' } else { 'Hebrew (he-il)' }); Codes = @('he-il') },
-        [PSCustomObject]@{ Label = $(if ($Hebrew) { 'אנגלית (en-us)' } else { 'English (en-us)' }); Codes = @('en-us') }
-    )
-    foreach ($ol in $officeLangCatalog) {
-        $quickLangOptions += [PSCustomObject]@{
-            Label = "$($ol.Name) - $($ol.NativeName) [$($ol.Code)]"
-            Codes = @($ol.Code)
-        }
-    }
-    foreach ($qo in $quickLangOptions) {
-        [void]$c.CmbOfficeLangQuick.Items.Add($qo.Label)
-    }
-
-    $syncingOfficeLang = $false
-    $langCheckMap = @{}
-    $updateLangSummary = {
-        $text = if ($selectedOfficeLangs.Count -gt 0) { $selectedOfficeLangs -join ', ' } else { 'en-us' }
-        $c.TxtSelectedLangsSummary.Text = (& $t "Selected Office languages: $text" "שפות אופיס שנבחרו: $text")
-    }
-    $rebuildLangList = {
-        $filter = $c.TxtOfficeLangFilter.Text.Trim().ToLowerInvariant()
-        $c.PnlOfficeLangList.Children.Clear()
-        $langCheckMap.Clear()
-        foreach ($l in $officeLangCatalog) {
-            $hay = "$($l.Name) $($l.NativeName) $($l.Code)".ToLowerInvariant()
-            if ($filter -and ($hay -notlike "*$filter*")) { continue }
-            $lcb = New-Object System.Windows.Controls.CheckBox
-            $lcb.Content = "$($l.Name) - $($l.NativeName) [$($l.Code)]"
-            $lcb.Tag = $l.Code
-            $lcb.IsChecked = ($selectedOfficeLangs -contains $l.Code)
-            $lcb.Margin = '2,2,2,2'
-            $lcb.Add_Click({
-                $code = [string]$this.Tag
-                if ($this.IsChecked) {
-                    if (-not $selectedOfficeLangs.Contains($code)) { [void]$selectedOfficeLangs.Add($code) }
-                } else {
-                    [void]$selectedOfficeLangs.Remove($code)
-                }
-                & $updateLangSummary
-            })
-            $langCheckMap[$l.Code] = $lcb
-            [void]$c.PnlOfficeLangList.Children.Add($lcb)
-        }
-        & $updateLangSummary
-    }
-
-    $c.CmbOfficeLangQuick.Add_SelectionChanged({
-        if ($syncingOfficeLang) { return }
-        $qi = $c.CmbOfficeLangQuick.SelectedIndex
-        if ($qi -lt 0 -or $qi -ge $quickLangOptions.Count) { return }
-        $syncingOfficeLang = $true
-        try {
-            $selectedOfficeLangs.Clear()
-            foreach ($code in $quickLangOptions[$qi].Codes) {
-                if (-not $selectedOfficeLangs.Contains($code)) { [void]$selectedOfficeLangs.Add($code) }
-            }
-            & $rebuildLangList
-        } finally {
-            $syncingOfficeLang = $false
-        }
-    })
-    $syncingOfficeLang = $true
-    $c.CmbOfficeLangQuick.SelectedIndex = if ($Hebrew) { 0 } else { 2 }
-    $syncingOfficeLang = $false
-
-    $c.TxtOfficeLangFilter.Add_TextChanged({ & $rebuildLangList })
-    $c.BtnLangHeEn.Add_Click({ $c.CmbOfficeLangQuick.SelectedIndex = 0 })
-    $c.BtnLangHe.Add_Click({ $c.CmbOfficeLangQuick.SelectedIndex = 1 })
-    $c.BtnLangEn.Add_Click({ $c.CmbOfficeLangQuick.SelectedIndex = 2 })
-    $c.BtnLangClear.Add_Click({ $selectedOfficeLangs.Clear(); & $rebuildLangList })
-    & $rebuildLangList
-
-    $buildChoiceFromUi = {
-        $raw = $c.TxtSelectedPackageIds.Text
-        $finalIds = if (Get-Command Resolve-WinstallPackageIds -ErrorAction SilentlyContinue) {
-            @(Resolve-WinstallPackageIds -InputText $raw)
-        } else {
-            @($raw -split '[\r\n,\s]+' | Where-Object { $_ -match '^[A-Za-z0-9._-]+$' } | Select-Object -Unique)
-        }
-
-        $chosenSteps = @()
-        if ($c.ChkRestore.IsChecked) { $chosenSteps += 'restore' }
-        if ($c.ChkDrivers.IsChecked) { $chosenSteps += 'drivers' }
-        if ($c.ChkApps.IsChecked) { $chosenSteps += 'apps' }
-        if ($c.ChkOffice.IsChecked) { $chosenSteps += 'office' }
-        if ($c.ChkDebloat.IsChecked) { $chosenSteps += 'debloat' }
-        if ($c.ChkSettings.IsChecked) { $chosenSteps += 'settings' }
-        if ($c.ChkHealth.IsChecked) { $chosenSteps += 'health' }
-
-        $offCfg = $null
-        if ($c.ChkOffice.IsChecked -and $officeVersions.Count -gt 0) {
-            $vObj = $officeVersions[[math]::Max(0, $c.CmbOfficeVer.SelectedIndex)]
-            $edObj = $vObj.Editions[[math]::Max(0, $c.CmbOfficeEd.SelectedIndex)]
-            $excludedIds = @()
-            foreach ($k in $officeAppCheckBoxes.Keys) {
-                $box = $officeAppCheckBoxes[$k]
-                if (-not $box.IsChecked -and $box.Tag) { $excludedIds += [string]$box.Tag }
-            }
-            $langsToUse = if ($selectedOfficeLangs.Count -gt 0) { @($selectedOfficeLangs.ToArray()) } else { @('en-us') }
-            $offCfg = @{
-                VersionId      = $vObj.Id
-                ProductId      = $edObj.ProductId
-                Channel        = $edObj.Channel
-                Architecture   = if ($c.CmbOfficeArch.SelectedIndex -eq 1) { '32' } else { '64' }
-                Languages      = $langsToUse
-                ExcludedAppIds = $excludedIds
-                ProductKey     = $c.TxtOfficeKey.Text.Trim()
-                SwitchExisting = [bool]$c.ChkOfficeSwitch.IsChecked
-                SilentInstall  = $true
-            }
-        }
-
-        return [PSCustomObject]@{
-            Profile                  = $profiles[[math]::Max(0, $c.CmbProfile.SelectedIndex)].Id
-            Steps                    = $chosenSteps
-            AppIds                   = $finalIds
-            DebloatOptions           = @{
-                RemoveBloatApps     = [bool]$c.ChkDebloatApps.IsChecked
-                DisableTelemetry    = [bool]$c.ChkDebloatTelemetry.IsChecked
-                DisableBingAndAds   = [bool]$c.ChkDebloatBing.IsChecked
-                DisableCopilotAndAi = [bool]$c.ChkDebloatCopilot.IsChecked
-            }
-            SettingsOptions          = @{
-                ShowFileExt        = [bool]$c.ChkSetFileExt.IsChecked
-                NumLockOn          = [bool]$c.ChkSetNumLock.IsChecked
-                DisableStartAds    = [bool]$c.ChkSetStartAds.IsChecked
-                ClassicContextMenu = [bool]$c.ChkSetClassicMenu.IsChecked
-                HighPerfPower      = [bool]$c.ChkSetHighPerf.IsChecked
-                GamingTweaks       = [bool]$c.ChkSetGaming.IsChecked
-            }
-            OfficeConfig             = $offCfg
-            CleanupTempFiles         = [bool]$c.ChkCleanupTemp.IsChecked
-            CleanupOnlineInstallRoot = [bool]$c.ChkCleanupOnlineRoot.IsChecked
-        }
-    }
-
-    $applyChoiceToUi = {
-        param($cfg)
-        if (-not $cfg) { return }
-        # Update selected apps BEFORE profile SelectionChanged would overwrite them
-        for ($pi = 0; $pi -lt $profiles.Count; $pi++) {
-            if ($profiles[$pi].Id -eq $cfg.Profile) { $c.CmbProfile.SelectedIndex = $pi; break }
-        }
-        $stepsSet = @($cfg.Steps)
-        $c.ChkRestore.IsChecked = ($stepsSet -contains 'restore')
-        $c.ChkDrivers.IsChecked = ($stepsSet -contains 'drivers')
-        $c.ChkApps.IsChecked = ($stepsSet -contains 'apps')
-        $c.PnlAppsSub.IsEnabled = [bool]$c.ChkApps.IsChecked
-        $c.ChkDebloat.IsChecked = ($stepsSet -contains 'debloat')
-        $c.PnlDebloatSub.IsEnabled = [bool]$c.ChkDebloat.IsChecked
-        $c.ChkSettings.IsChecked = ($stepsSet -contains 'settings')
-        $c.PnlSettingsSub.IsEnabled = [bool]$c.ChkSettings.IsChecked
-        $c.ChkHealth.IsChecked = ($stepsSet -contains 'health')
-
-        $selectedIds.Clear()
-        foreach ($aid in @($cfg.AppIds | Where-Object { $_ })) {
-            if (-not $selectedIds.Contains($aid)) { [void]$selectedIds.Add($aid) }
-        }
-        & $syncTextAndPopular
-
-        if ($cfg.DebloatOptions) {
-            $c.ChkDebloatApps.IsChecked = [bool]$cfg.DebloatOptions.RemoveBloatApps
-            $c.ChkDebloatBing.IsChecked = [bool]$cfg.DebloatOptions.DisableBingAndAds
-            $c.ChkDebloatTelemetry.IsChecked = [bool]$cfg.DebloatOptions.DisableTelemetry
-            $c.ChkDebloatCopilot.IsChecked = [bool]$cfg.DebloatOptions.DisableCopilotAndAi
-        }
-        if ($cfg.SettingsOptions) {
-            $c.ChkSetFileExt.IsChecked = [bool]$cfg.SettingsOptions.ShowFileExt
-            $c.ChkSetNumLock.IsChecked = [bool]$cfg.SettingsOptions.NumLockOn
-            $c.ChkSetStartAds.IsChecked = [bool]$cfg.SettingsOptions.DisableStartAds
-            $c.ChkSetClassicMenu.IsChecked = [bool]$cfg.SettingsOptions.ClassicContextMenu
-            $c.ChkSetHighPerf.IsChecked = [bool]$cfg.SettingsOptions.HighPerfPower
-            $c.ChkSetGaming.IsChecked = [bool]$cfg.SettingsOptions.GamingTweaks
-        }
-
-        $hasOffice = ($stepsSet -contains 'office') -and ($null -ne $cfg.OfficeConfig)
-        $c.ChkOffice.IsChecked = $hasOffice
-        $c.ChkOfficeSwitch.IsChecked = [bool]($hasOffice -and $cfg.OfficeConfig.SwitchExisting)
-        $c.PnlOfficeOptions.IsEnabled = $hasOffice
-        if ($cfg.OfficeConfig) {
-            $oc = $cfg.OfficeConfig
-            for ($vi = 0; $vi -lt $officeVersions.Count; $vi++) {
-                if ($officeVersions[$vi].Id -eq $oc.VersionId) {
-                    $c.CmbOfficeVer.SelectedIndex = $vi
-                    for ($ei = 0; $ei -lt $officeVersions[$vi].Editions.Count; $ei++) {
-                        if ($officeVersions[$vi].Editions[$ei].ProductId -eq $oc.ProductId) {
-                            $c.CmbOfficeEd.SelectedIndex = $ei; break
-                        }
-                    }
-                    break
-                }
-            }
-            $c.CmbOfficeArch.SelectedIndex = if ($oc.Architecture -eq '32') { 1 } else { 0 }
-            $exclList = @($oc.ExcludedAppIds)
-            foreach ($ak in $officeAppCheckBoxes.Keys) {
-                $box = $officeAppCheckBoxes[$ak]
-                if ($box.Tag) { $box.IsChecked = ($exclList -notcontains [string]$box.Tag) }
-            }
-            $selectedOfficeLangs.Clear()
-            foreach ($lc in @($oc.Languages | Where-Object { $_ })) {
-                if (-not $selectedOfficeLangs.Contains($lc)) { [void]$selectedOfficeLangs.Add($lc) }
-            }
-            $syncingOfficeLang = $true
-            try {
-                if ($oc.Languages.Count -eq 1) {
-                    for ($qi = 0; $qi -lt $quickLangOptions.Count; $qi++) {
-                        if ($quickLangOptions[$qi].Codes.Count -eq 1 -and $quickLangOptions[$qi].Codes[0] -eq $oc.Languages[0]) {
-                            $c.CmbOfficeLangQuick.SelectedIndex = $qi; break
-                        }
-                    }
-                } elseif (($oc.Languages -contains 'he-il') -and ($oc.Languages -contains 'en-us')) {
-                    $c.CmbOfficeLangQuick.SelectedIndex = 0
-                }
-            } finally { $syncingOfficeLang = $false }
-            & $rebuildLangList
-            $c.TxtOfficeKey.Text = [string]$oc.ProductKey
-        }
-
-        $c.ChkCleanupTemp.IsChecked = [bool]$cfg.CleanupTempFiles
-        $c.ChkCleanupOnlineRoot.IsChecked = [bool]$cfg.CleanupOnlineInstallRoot
-    }
-
-    $c.BtnExportXml.Add_Click({
-        $cfg = & $buildChoiceFromUi
-        $dlg = New-Object Microsoft.Win32.SaveFileDialog
-        $dlg.Filter = 'TechFlex Setup XML (*.xml)|*.xml'
-        $dlg.DefaultExt = '.xml'
-        $dlg.FileName = "techflex-firstsetup-$($cfg.Profile).xml"
-        $repDir = Join-Path $env:USERPROFILE 'Documents\TechFlex-Reports'
-        if (-not (Test-Path -LiteralPath $repDir)) { New-Item -ItemType Directory -Path $repDir -Force | Out-Null }
-        $dlg.InitialDirectory = $repDir
-        if ($dlg.ShowDialog($win)) {
-            Export-FirstSetupProfileXml -Config $cfg -Path $dlg.FileName | Out-Null
-            [System.Windows.MessageBox]::Show($win, (& $t "Saved setup XML:`n$($dlg.FileName)" "קובץ ההגדרות נשמר בהצלחה:`n$($dlg.FileName)"), (& $t 'Export XML' 'ייצוא XML'), 'OK', 'Information') | Out-Null
-        }
-    })
-
-    $c.BtnImportXml.Add_Click({
-        $dlg = New-Object Microsoft.Win32.OpenFileDialog
-        $dlg.Filter = 'TechFlex Setup XML (*.xml)|*.xml|All files (*.*)|*.*'
-        $repDir = Join-Path $env:USERPROFILE 'Documents\TechFlex-Reports'
-        if (Test-Path -LiteralPath $repDir) { $dlg.InitialDirectory = $repDir }
-        if ($dlg.ShowDialog($win)) {
-            try {
-                $importedCfg = Import-FirstSetupProfileXml -Path $dlg.FileName
-                & $applyChoiceToUi $importedCfg
-                [System.Windows.MessageBox]::Show($win, (& $t "Loaded setup XML:`n$($dlg.FileName)" "הגדרות ההתקנה נטענו מקובץ:`n$($dlg.FileName)"), (& $t 'Import XML' 'ייבוא XML'), 'OK', 'Information') | Out-Null
-            } catch {
-                [System.Windows.MessageBox]::Show($win, $_.Exception.Message, (& $t 'Import Error' 'שגיאה בייבוא'), 'OK', 'Error') | Out-Null
-            }
-        }
-    })
-
-    $script:fsChoice = $null
-    $c.BtnCancel.Add_Click({
-        $script:fsChoice = $null
+    $script:fsModalChoice = $null
+    $view = New-FirstSetupView -Hebrew:$Hebrew -EmbeddedDynamicResources:$false -Palette:$Palette -OwnerWindow:$win -AppRoot:$AppRoot -OnStartAction {
+        param($choice)
+        $script:fsModalChoice = $choice
         $win.Close()
-    })
-    $c.BtnStart.Add_Click({
-        $script:fsChoice = & $buildChoiceFromUi
+    } -OnCancelAction {
+        $script:fsModalChoice = $null
         $win.Close()
-    })
+    }
+    $view.Controls.FsRootGrid.Margin = [System.Windows.Thickness]::new(14)
+    $view.Controls.BtnFsCancel.Content = if ($Hebrew) { 'ביטול וניקוי' } else { 'Cancel & Clean' }
+    $win.Content = $view.RootElement
 
     $win.Add_Closed({
-        # When closed/cancelled (or after choice captured if not running Office right now), clean temp remnants immediately
-        if (-not $script:fsChoice -or $c.ChkCleanupTemp.IsChecked) {
+        if (-not $script:fsModalChoice -or $view.Controls.ChkFsCleanupTemp.IsChecked) {
             try { Invoke-FirstSetupCleanup -AppRoot $AppRoot -LogCallback $null | Out-Null } catch { }
         }
     })
@@ -1748,20 +1826,20 @@ function Show-FirstSetupWizard {
     [void]$win.ShowDialog()
 
     if ($ReturnChoiceOnly) {
-        return $script:fsChoice
+        return $script:fsModalChoice
     }
-    if ($script:fsChoice) {
+    if ($script:fsModalChoice) {
         return Invoke-FirstSetupWizard `
-            -Profile $script:fsChoice.Profile `
-            -Steps $script:fsChoice.Steps `
-            -AppIds $script:fsChoice.AppIds `
-            -DebloatOptions $script:fsChoice.DebloatOptions `
-            -SettingsOptions $script:fsChoice.SettingsOptions `
-            -OfficeConfig $script:fsChoice.OfficeConfig `
+            -Profile $script:fsModalChoice.Profile `
+            -Steps $script:fsModalChoice.Steps `
+            -AppIds $script:fsModalChoice.AppIds `
+            -DebloatOptions $script:fsModalChoice.DebloatOptions `
+            -SettingsOptions $script:fsModalChoice.SettingsOptions `
+            -OfficeConfig $script:fsModalChoice.OfficeConfig `
             -OfflineAppsDir $OfflineAppsDir `
             -AppRoot $AppRoot `
-            -CleanupTempFiles $script:fsChoice.CleanupTempFiles `
-            -CleanupOnlineInstallRoot $script:fsChoice.CleanupOnlineInstallRoot `
+            -CleanupTempFiles $script:fsModalChoice.CleanupTempFiles `
+            -CleanupOnlineInstallRoot $script:fsModalChoice.CleanupOnlineInstallRoot `
             -LogCallback $LogCallback
     }
     return $null

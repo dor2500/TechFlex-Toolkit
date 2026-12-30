@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.23.1",
+  "VersionBadge": "v1.23.2",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -549,5 +549,8 @@
   "AppsBulkUninstallRun": "Uninstall selected",
   "AppsBulkUninstallFailed": "Uninstall failed for {0} (exit code {1}).",
   "OfficeBtnSwitch": "Switch Version (365 -> 2021/2024)",
-  "OfficeSwitchConfirm": "Remove existing Microsoft Office ({0}) and install {1}?\n\nOpen Office apps will be closed automatically."
+  "OfficeSwitchConfirm": "Remove existing Microsoft Office ({0}) and install {1}?\n\nOpen Office apps will be closed automatically.",
+  "NavFirstSetup": "First Setup Wizard",
+  "NetTabRepair": "Network Repair & Adapters",
+  "NetTabMgmt": "Network Tools (IP Scanner)"
 }

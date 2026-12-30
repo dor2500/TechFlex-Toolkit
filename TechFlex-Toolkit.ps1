@@ -894,10 +894,10 @@ $script:MainWindowXaml = @'
                             <TextBlock x:Name="TxtNavDiagnostics" Text="Deep Diagnostics (BSOD)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="NavBtnRemote" Style="{StaticResource NavButton}">
+                    <Button x:Name="NavBtnFirstSetup" Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8AF;" Style="{StaticResource NavIcon}"/>
-                            <TextBlock x:Name="TxtNavRemote" Text="Remote Support" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="&#xE899;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavFirstSetup" Text="First Setup Wizard" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="NavBtnToolbox" Style="{StaticResource NavButton}">
@@ -1156,59 +1156,116 @@ $script:MainWindowXaml = @'
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                            <StackPanel Grid.Row="0" Margin="0,0,0,10">
                                 <TextBlock x:Name="TxtNetHeader" Text="Network Repair &amp; Diagnostics" FontSize="23" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="TxtNetSubheader" Text="Quickly reset network stack..." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                             </StackPanel>
 
-                            <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,14">
-                                <Button x:Name="BtnNetRelease" Style="{StaticResource FluentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock x:Name="TxtNetReleaseIP" Text="Release IP" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetReleaseIPDesc" Text="ipconfig /release" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="BtnNetRenew" Style="{StaticResource FluentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock x:Name="TxtNetRenewIP" Text="Renew IP" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetRenewIPDesc" Text="ipconfig /renew" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="BtnNetFlush" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock x:Name="TxtNetFlushDNS" Text="Flush DNS" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetFlushDNSDesc" Text="ipconfig /flushdns" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="BtnNetFullReset" Style="{StaticResource AccentButton}" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock x:Name="TxtNetFullReset" Text="Full Network Reset" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetFullResetDesc" Text="Release + Renew + Flush + Winsock" FontSize="11" Foreground="{DynamicResource AccentOnText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="BtnNetPing" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock x:Name="TxtNetPingTest" Text="Quick Ping Test" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetPingTestDesc" Text="8.8.8.8, 1.1.1.1, Gateway" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="BtnNetAdapters" Style="{StaticResource FluentButton}" Margin="8,0,0,0" HorizontalContentAlignment="Stretch" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock x:Name="TxtNetOpenAdapters" Text="Network Connections" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock x:Name="TxtNetOpenAdaptersDesc" Text="ncpa.cpl" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                            </UniformGrid>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button x:Name="BtnNetTabRepair" Style="{StaticResource AccentButton}" Content="Network Repair &amp; Adapters" Padding="14,7" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnNetTabMgmt" Style="{StaticResource FluentButton}" Content="Network Tools (IP Scanner)" Padding="14,7"/>
+                            </StackPanel>
 
-                            <TextBlock x:Name="TxtNetAdaptersTitle" Grid.Row="2" Text="Active Network Adapters" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,6"/>
-                            <DataGrid x:Name="GridAdapters" Grid.Row="3" AutoGenerateColumns="True" IsReadOnly="True"
-                                      Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                      BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
-                                      HeadersVisibility="Column" ColumnHeaderHeight="32" RowHeight="28"/>
+                            <Grid x:Name="NetRepairPane" Grid.Row="2" Visibility="Visible">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <UniformGrid Grid.Row="0" Columns="3" Margin="0,0,0,14">
+                                    <Button x:Name="BtnNetRelease" Style="{StaticResource FluentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtNetReleaseIP" Text="Release IP" FontWeight="Bold" FontSize="13.5"/>
+                                            <TextBlock x:Name="TxtNetReleaseIPDesc" Text="ipconfig /release" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnNetRenew" Style="{StaticResource FluentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtNetRenewIP" Text="Renew IP" FontWeight="Bold" FontSize="13.5"/>
+                                            <TextBlock x:Name="TxtNetRenewIPDesc" Text="ipconfig /renew" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnNetFlush" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtNetFlushDNS" Text="Flush DNS" FontWeight="Bold" FontSize="13.5"/>
+                                            <TextBlock x:Name="TxtNetFlushDNSDesc" Text="ipconfig /flushdns" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnNetFullReset" Style="{StaticResource AccentButton}" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtNetFullReset" Text="Full Network Reset" FontWeight="Bold" FontSize="13.5"/>
+                                            <TextBlock x:Name="TxtNetFullResetDesc" Text="Release + Renew + Flush + Winsock" FontSize="11" Foreground="{DynamicResource AccentOnText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnNetPing" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtNetPingTest" Text="Quick Ping Test" FontWeight="Bold" FontSize="13.5"/>
+                                            <TextBlock x:Name="TxtNetPingTestDesc" Text="8.8.8.8, 1.1.1.1, Gateway" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnNetAdapters" Style="{StaticResource FluentButton}" Margin="8,0,0,0" HorizontalContentAlignment="Stretch" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtNetOpenAdapters" Text="Network Connections" FontWeight="Bold" FontSize="13.5"/>
+                                            <TextBlock x:Name="TxtNetOpenAdaptersDesc" Text="ncpa.cpl" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+
+                                <TextBlock x:Name="TxtNetAdaptersTitle" Grid.Row="1" Text="Active Network Adapters" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,6"/>
+                                <DataGrid x:Name="GridAdapters" Grid.Row="2" AutoGenerateColumns="True" IsReadOnly="True"
+                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                          BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
+                                          HeadersVisibility="Column" ColumnHeaderHeight="32" RowHeight="28"/>
+                            </Grid>
+
+                            <Grid x:Name="RemoteScanPane" Grid.Row="2" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LblScanRange" Text="Range" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtScanRange" Grid.Column="1" Width="210" Height="34" Padding="10,0" FontSize="13.5" FontFamily="Consolas" FlowDirection="LeftToRight" BorderThickness="1" Margin="0,0,8,0"/>
+                                    <Button x:Name="BtnScanStart" Grid.Column="2" Style="{StaticResource AccentButton}" Padding="16,7" Margin="0,0,12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtScanStart" Text="Scan network" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <CheckBox x:Name="ChkScanPorts" Grid.Column="3" Content="Check open ports" IsChecked="True" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <TextBlock x:Name="TxtScanSummary" Grid.Column="4" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </Grid>
+                                <DataGrid x:Name="GridScan" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False"
+                                          Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                          HeadersVisibility="Column" ColumnHeaderHeight="34" RowHeight="30">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="IP Address" Binding="{Binding IP}" Width="120"/>
+                                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="4*"/>
+                                        <DataGridTextColumn Header="Type" Binding="{Binding KindText}" Width="5*"/>
+                                        <DataGridTextColumn Header="Open ports" Binding="{Binding Ports}" Width="6*"/>
+                                        <DataGridTextColumn Header="MAC" Binding="{Binding MAC}" Width="140"/>
+                                        <DataGridTextColumn Header="Ping" Binding="{Binding Ping}" Width="64"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                                    <Button x:Name="BtnScanRdp" Style="{StaticResource FluentButton}" Content="Remote Desktop" Padding="12,7" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnScanShare" Style="{StaticResource FluentButton}" Content="Shared folders" Padding="12,7" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnScanWeb" Style="{StaticResource FluentButton}" Content="Open in browser" Padding="12,7" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnScanCopy" Style="{StaticResource FluentButton}" Content="Copy IP" Padding="12,7" Margin="0,0,8,6"/>
+                                    <Button x:Name="BtnScanExport" Style="{StaticResource FluentButton}" Content="Export CSV" Padding="12,7" Margin="0,0,0,6"/>
+                                </WrapPanel>
+                            </Grid>
                         </Grid>
                 </Border>
 
@@ -2352,73 +2409,8 @@ $script:MainWindowXaml = @'
                     </Grid>
                 </Border>
 
-                <!-- PAGE 11: REMOTE SUPPORT (Quick Assist / RDP) + IP SCANNER -->
-                <Border x:Name="PageRemote" Style="{StaticResource PageSurface}" Visibility="Collapsed">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <Grid Grid.Row="0" Margin="0,0,0,12">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtRemoteHeader" Text="Remote Support" FontSize="23" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtRemoteSubheader" Text="Quick Assist, Remote Desktop and the IP scanner." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Grid>
-                        <WrapPanel Grid.Row="1" Margin="0,0,0,12">
-                            <Button x:Name="BtnRemoteQuickAssist" Style="{StaticResource FluentButton}" Content="Quick Assist" Padding="12,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteMstsc" Style="{StaticResource FluentButton}" Content="Remote Desktop (mstsc)" Padding="12,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteRdpOn" Style="{StaticResource FluentButton}" Content="Enable RDP" Padding="12,7" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnRemoteRdpOff" Style="{StaticResource FluentButton}" Content="Disable RDP" Padding="12,7" Margin="0,0,0,6"/>
-                        </WrapPanel>
-                        <Grid x:Name="RemoteScanPane" Grid.Row="2">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="LblScanRange" Text="Range" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBox x:Name="TxtScanRange" Grid.Column="1" Width="210" Height="34" Padding="10,0" FontSize="13.5" FontFamily="Consolas" FlowDirection="LeftToRight" BorderThickness="1" Margin="0,0,8,0"/>
-                                <Button x:Name="BtnScanStart" Grid.Column="2" Style="{StaticResource AccentButton}" Padding="16,7" Margin="0,0,12,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="TxtScanStart" Text="Scan network" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                <CheckBox x:Name="ChkScanPorts" Grid.Column="3" Content="Check open ports" IsChecked="True" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                <TextBlock x:Name="TxtScanSummary" Grid.Column="4" Text="" FontSize="12.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                            </Grid>
-                            <DataGrid x:Name="GridScan" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False"
-                                      Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                      HeadersVisibility="Column" ColumnHeaderHeight="34" RowHeight="30">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="IP Address" Binding="{Binding IP}" Width="120"/>
-                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="4*"/>
-                                    <DataGridTextColumn Header="Type" Binding="{Binding KindText}" Width="5*"/>
-                                    <DataGridTextColumn Header="Open ports" Binding="{Binding Ports}" Width="6*"/>
-                                    <DataGridTextColumn Header="MAC" Binding="{Binding MAC}" Width="140"/>
-                                    <DataGridTextColumn Header="Ping" Binding="{Binding Ping}" Width="64"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                            <WrapPanel Grid.Row="2" Margin="0,10,0,0">
-                                <Button x:Name="BtnScanRdp" Style="{StaticResource FluentButton}" Content="Remote Desktop" Padding="12,7" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnScanShare" Style="{StaticResource FluentButton}" Content="Shared folders" Padding="12,7" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnScanWeb" Style="{StaticResource FluentButton}" Content="Open in browser" Padding="12,7" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnScanCopy" Style="{StaticResource FluentButton}" Content="Copy IP" Padding="12,7" Margin="0,0,8,6"/>
-                                <Button x:Name="BtnScanExport" Style="{StaticResource FluentButton}" Content="Export CSV" Padding="12,7" Margin="0,0,0,6"/>
-                            </WrapPanel>
-                        </Grid>
-                    </Grid>
-                </Border>
+                <!-- PAGE 11: FIRST SETUP WIZARD (embedded directly in main window) -->
+                <Border x:Name="PageFirstSetup" Style="{StaticResource PageSurface}" Visibility="Collapsed"/>
                 <!-- PAGE 12: PRO TOOLBOX (catalog-driven cards from modules/toolbox.ps1) -->
                 <Border x:Name="PageToolbox" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
@@ -2726,7 +2718,7 @@ function Start-TechFlexGui {
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
-        'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnRemote', 'TxtNavRemote', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
+        'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnFirstSetup', 'TxtNavFirstSetup', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
         'NavBtnPiAgent', 'TxtNavPiAgent', 'PagePiAgent', 'TxtPiHeader', 'TxtPiSubheader', 'LblPiProvider', 'CmbPiProvider', 'LblPiModel', 'TxtPiModel', 'CmbPiModels', 'BtnPiLoadModels', 'BtnPiRedetect', 'PanelPiKey', 'LblPiKey', 'TxtPiKey', 'ChkPiRemember', 'BtnPiSaveKey', 'BtnPiGetKey', 'TxtPiDetect', 'TxtPiChat', 'TxtPiPrompt', 'BtnPiSend', 'BtnPiTerminal', 'BtnPiCopy', 'BtnPiClear',
         'NavBtnOss', 'TxtNavOss', 'PageOss', 'TxtOssHeader', 'TxtOssSubheader', 'TxtOssSearch', 'TxtOssCount', 'PanelOssCats', 'PanelOssCards',
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
@@ -2767,7 +2759,7 @@ function Start-TechFlexGui {
         'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
         'TxtSysUpdatesGroup', 'TxtWuStatusBadge', 'BtnSysWuPause', 'BtnSysWuResume', 'BtnSysWuBlockDrv', 'BtnSysWuAllowDrv', 'BtnSysWuNoReboot', 'BtnSysWingetUpgrade',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
-        'PageRemote', 'TxtRemoteHeader', 'TxtRemoteSubheader', 'BtnRemoteQuickAssist', 'BtnRemoteMstsc', 'BtnRemoteRdpOn', 'BtnRemoteRdpOff',
+        'PageFirstSetup', 'NetRepairPane', 'BtnNetTabRepair', 'BtnNetTabMgmt',
         'TxtLogHeader', 'TxtTaskTimer', 'BtnCopyLog', 'BtnExpandLog', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress', 'ConsoleRow', 'TaskCard', 'TxtTaskStep', 'TxtTaskTitle', 'TxtTaskPct', 'TaskBigProgress', 'TxtTaskDetail'
     )) {
         $controls[$name] = $window.FindName($name)
@@ -2838,19 +2830,19 @@ function Start-TechFlexGui {
         $state.ActivePage = $Index
         # The "this PC" cards (name, IPv4, MAC, Windows) belong to the main screen only.
         if ($controls.InfoCardsRow) { $controls.InfoCardsRow.Visibility = if ($Index -eq 0) { 'Visible' } else { 'Collapsed' } }
-        # Remote Support page: shrink the log panel unless the user expanded it.
-        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 140 } else { 250 })) }
+        # First Setup page: give more vertical room while keeping the live console readable below.
+        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 170 } else { 250 })) }
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageRemote, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageFirstSetup, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
             $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
         }
         # Breadcrumb: "<group> > <page>" in the title bar
         $grp = if ($Index -in 0, 1, 11, 12, 13, 14) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9, 15) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
-        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavRemote, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss)
+        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavFirstSetup, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss)
         if ($controls.TxtPageTitle) {
             $g = "$($grp.Text)"
             $controls.TxtPageGroup.Text = if ($g.Length -gt 1) { $g.Substring(0, 1) + $g.Substring(1).ToLowerInvariant() } else { $g }
@@ -3158,7 +3150,9 @@ function Start-TechFlexGui {
         $controls.TxtNavCmdHub.Text = $s.NavCmdHub
         $controls.TxtNavOffline.Text = $s.NavOffline
         $controls.TxtNavSysTools.Text = $s.NavSysTools
-        $controls.TxtNavRemote.Text = $s.NavRemote
+        $controls.TxtNavFirstSetup.Text = $s.NavFirstSetup
+        $controls.BtnNetTabRepair.Content = $s.NetTabRepair
+        $controls.BtnNetTabMgmt.Content = $s.NetTabMgmt
         $controls.TxtNavToolbox.Text = $s.NavToolbox
         $controls.TxtNavOss.Text = $s.NavOss
         $controls.TxtNavPiAgent.Text = $s.NavPiAgent
@@ -3185,12 +3179,7 @@ function Start-TechFlexGui {
         if ($state.ScanRows) { & $showScanResults } else { $controls.TxtScanSummary.Text = $s.ScanIdle }
         if ($null -ne $state.ActivePage) { & $setNavHighlight $state.ActivePage }
         $controls.TxtSidebarFooter.Text = $s.SidebarFooter
-        $controls.TxtRemoteHeader.Text = $s.RemoteHeader
-        $controls.TxtRemoteSubheader.Text = $s.RemoteSubheader
-        $controls.BtnRemoteQuickAssist.Content = $s.RemoteQuickAssist
-        $controls.BtnRemoteMstsc.Content = $s.RemoteMstsc
-        $controls.BtnRemoteRdpOn.Content = $s.RemoteRdpOn
-        $controls.BtnRemoteRdpOff.Content = $s.RemoteRdpOff
+        if ($fsView) { & $fsView.SetLanguage ($Lang -eq 'he') }
         $controls.TxtToolboxHeader.Text = $s.ToolboxHeader
         $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
@@ -3726,7 +3715,7 @@ function Start-TechFlexGui {
                 if ($state.ScanNew) {
                     $state.ScanNew = $false
                     & $showScanResults
-                    if ($state.ActivePage -eq 11) { & $setNavHighlight 11 }
+                    if ($state.ActivePage -eq 0) { & $setNavHighlight 0 }
                 }
                 if ($state.DriverScanReady) {
                     $state.DriverScanReady = $false
@@ -3951,8 +3940,46 @@ function Start-TechFlexGui {
         $bgTimer.Start()
     }
 
+    # Embedded First Setup Wizard view inside the main window (native theme & live EN/HE switching)
+    $fsView = New-FirstSetupView -Hebrew:($defaultLang -eq 'he') -EmbeddedDynamicResources:$true -AppRoot $script:AppRoot -OnStartAction {
+        param($choice)
+        if ($choice.CleanupOnlineInstallRoot) { $state.CleanupInstallOnExit = $true }
+        $capturedChoice = $choice
+        $offlineDir = $script:OfflineAppsDir
+        $rootDir = $script:AppRoot
+        & $startAsyncTask 'First Setup Wizard' {
+            Invoke-FirstSetupWizard `
+                -Profile $capturedChoice.Profile `
+                -Steps $capturedChoice.Steps `
+                -AppIds $capturedChoice.AppIds `
+                -DebloatOptions $capturedChoice.DebloatOptions `
+                -SettingsOptions $capturedChoice.SettingsOptions `
+                -OfficeConfig $capturedChoice.OfficeConfig `
+                -OfflineAppsDir $offlineDir `
+                -AppRoot $rootDir `
+                -CleanupTempFiles $capturedChoice.CleanupTempFiles `
+                -LogCallback $logCb
+        } -SuccessMessage 'First setup completed. Please restart the PC if drivers/updates were installed.'
+    } -OnCancelAction {
+        $fsView.ResetToProfile.Invoke()
+        try { Invoke-FirstSetupCleanup -AppRoot $script:AppRoot -LogCallback $null | Out-Null } catch { }
+        & $writeLog 'First Setup selections reset and temporary files cleaned.' 'OK'
+    }
+    $controls.PageFirstSetup.Child = $fsView.RootElement
+
     # Navigation Events
     $controls.NavBtnNetwork.Add_Click({ & $setNavHighlight 0 })
+    $controls.NavBtnFirstSetup.Add_Click({ & $setNavHighlight 11 })
+    $setNetTab = {
+        param([string]$Tab)
+        $isMgmt = ($Tab -eq 'mgmt')
+        $controls.NetRepairPane.Visibility = if ($isMgmt) { 'Collapsed' } else { 'Visible' }
+        $controls.RemoteScanPane.Visibility = if ($isMgmt) { 'Visible' } else { 'Collapsed' }
+        $controls.BtnNetTabRepair.Style = $window.FindResource($(if ($isMgmt) { 'FluentButton' } else { 'AccentButton' }))
+        $controls.BtnNetTabMgmt.Style = $window.FindResource($(if ($isMgmt) { 'AccentButton' } else { 'FluentButton' }))
+    }
+    $controls.BtnNetTabRepair.Add_Click({ & $setNetTab 'repair' })
+    $controls.BtnNetTabMgmt.Add_Click({ & $setNetTab 'mgmt' })
     $controls.NavBtnDiagnostics.Add_Click({ & $setNavHighlight 1 })
     $controls.NavBtnSoftware.Add_Click({ & $setNavHighlight 2; & $setAppsTab })
     $controls.NavBtnOffice.Add_Click({ & $setNavHighlight 3 })
@@ -5922,10 +5949,6 @@ function Start-TechFlexGui {
         elseif ($ports -contains 80 -or $ports -contains 443) { Start-Process "$(if ($ports -contains 80) { 'http' } else { 'https' })://$($r.IP)/" }
         elseif ($ports -contains 445) { Start-Process 'explorer.exe' -ArgumentList "\\$($r.IP)" }
     })
-    $controls.BtnRemoteQuickAssist.Add_Click({ if (-not (Start-QuickAssist)) { & $writeLog 'Quick Assist is not installed (get it from Microsoft Store).' 'WARN' } })
-    $controls.BtnRemoteMstsc.Add_Click({ Start-Process 'mstsc.exe' })
-    $controls.BtnRemoteRdpOn.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $true -LogCallback $logCb } })
-    $controls.BtnRemoteRdpOff.Add_Click({ & $startAsyncTask { Set-RemoteDesktopEnabled -Enable $false -LogCallback $logCb } })
 
     # ===== Pro Toolbox =====
     $state.ToolboxCat = 'all'
@@ -6861,7 +6884,7 @@ function Start-TechFlexGui {
         elseif ($k -eq 'Escape' -and $state.Pro.Busy) { $e.Handled = $true; & $proCancel }
         elseif ($k -eq 'F5') { $e.Handled = $true; & $refreshSysInfoAsync; & $writeLog 'System info refreshed.' 'INFO' }
         elseif ($ctrl -and $k -ge [System.Windows.Input.Key]::D1 -and $k -le [System.Windows.Input.Key]::D9) {
-            $order = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnRemote, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnSysTools)
+            $order = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnSysTools)
             $b = $order[[int]$k - [int][System.Windows.Input.Key]::D1]
             if ($b) { $e.Handled = $true; $b.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)) }
         }

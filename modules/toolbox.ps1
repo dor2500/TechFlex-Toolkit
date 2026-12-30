@@ -854,37 +854,8 @@ function New-ToolboxItem {
 
 function Get-TechFlexToolboxCatalog {
     $i = @()
-    $i += New-ToolboxItem fix 'First Setup Wizard' 'אשף התקנה ראשונית' 'Prepare a new/customer PC with interactive selection: debloat, tweaks, winstall apps, Office detection & all languages, drivers, and cleanup on close' 'הכנת מחשב חדש/לקוח עם מסך בחירה מלא: דיבלוט, הגדרות, בחירת תוכנות winstall, זיהוי והתקנת אופיס עם כל השפות, דרייברים וניקוי שאריות בסגירה' {
-        $choice = Show-FirstSetupWizard `
-            -Hebrew:($state.Lang -eq 'he') `
-            -OwnerWindow $window `
-            -Palette $state.Palette `
-            -OfflineAppsDir $script:OfflineAppsDir `
-            -AppRoot $script:AppRoot `
-            -ReturnChoiceOnly
-        if (-not $choice) {
-            try { Invoke-FirstSetupCleanup -LogCallback $null | Out-Null } catch { }
-            return
-        }
-        if ($choice.CleanupOnlineInstallRoot) {
-            $state.CleanupInstallOnExit = $true
-        }
-        $capturedChoice = $choice
-        $offlineDir = $script:OfflineAppsDir
-        $rootDir = $script:AppRoot
-        & $startAsyncTask 'First Setup Wizard' {
-            Invoke-FirstSetupWizard `
-                -Profile $capturedChoice.Profile `
-                -Steps $capturedChoice.Steps `
-                -AppIds $capturedChoice.AppIds `
-                -DebloatOptions $capturedChoice.DebloatOptions `
-                -SettingsOptions $capturedChoice.SettingsOptions `
-                -OfficeConfig $capturedChoice.OfficeConfig `
-                -OfflineAppsDir $offlineDir `
-                -AppRoot $rootDir `
-                -CleanupTempFiles $capturedChoice.CleanupTempFiles `
-                -LogCallback $logCb
-        } -SuccessMessage 'First setup completed. Please restart the PC if drivers/updates were installed.'
+    $i += New-ToolboxItem fix 'First Setup Wizard' 'אשף התקנה ראשונית' 'Prepare a new/customer PC with interactive selection: debloat, tweaks, winstall apps, Office detection & all languages, drivers, and cleanup on close' 'הכנת מחשב חדש/לקוח עם מסך בחירה מלא: דיבלוט, הגדרות, בחירת תוכנות winstall, זיהוי והחלפת/התקנת אופיס עם כל השפות, דרייברים וניקוי שאריות בסגירה' {
+        if ($setNavHighlight) { & $setNavHighlight 11 }
     } -Kind Ui
     # ---------------- Quick fixes ----------------
     $i += New-ToolboxItem fix 'Restart Explorer' 'הפעלה מחדש של סייר' 'Fixes a frozen taskbar / Start / desktop' 'פותר שורת משימות, תפריט התחל או שולחן עבודה תקועים' { Restart-ExplorerShell -LogCallback $logCb }

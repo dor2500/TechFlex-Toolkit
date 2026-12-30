@@ -87,35 +87,21 @@ Start-TechFlexGui -OnLoaded {
         Shot 'piagent'
     })
 
-    # remote support, demo AnyDesk ID and history (nothing connects)
-    $q.Enqueue({ Click $global:C.NavBtnRemote }); Wait 5
-    $q.Enqueue({
-        $global:S.RemoteInfoLocked = $true
-        $global:S.RemoteInfoBy['anydesk'] = [pscustomobject]@{ Exe = 'x'; Found = $true; Installed = $true; ServiceRunning = $true; Id = '123456789'; Alias = 'tech-bench@ad'; Status = 'online'; Version = '9.7.15' }
-        $now = Get-Date
-        $global:S.RemoteRecentBy['anydesk'] = @(
-            [pscustomobject]@{ Id = '987654321'; IdText = '987 654 321'; Name = 'Office PC'; When = $now.AddHours(-2).ToString('yyyy-MM-dd  HH:mm'); Dir = 'out'; Count = 14 }
-            [pscustomobject]@{ Id = '555123777'; IdText = '555 123 777'; Name = ''; When = $now.AddDays(-1).ToString('yyyy-MM-dd  HH:mm'); Dir = 'in'; Count = 3 }
-            [pscustomobject]@{ Id = '1112223334'; IdText = '1 112 223 334'; Name = 'Reception laptop'; When = $now.AddDays(-4).ToString('yyyy-MM-dd  HH:mm'); Dir = 'out'; Count = 6 }
-            [pscustomobject]@{ Id = '246813579'; IdText = '246 813 579'; Name = ''; When = $now.AddDays(-9).ToString('yyyy-MM-dd  HH:mm'); Dir = 'in'; Count = 1 }
-        )
-        & $global:S.RemoteApplyInfo; & $global:S.RemoteShowRecent
-        $global:C.TxtRemoteConnectId.Text = ''
-        Demo
-    })
-    $q.Enqueue({ Demo; Shot 'remote' })
+    # First Setup embedded view
+    $q.Enqueue({ Click $global:C.NavBtnFirstSetup }); Wait 3
+    $q.Enqueue({ Demo; Shot 'firstsetup' })
 
-    # IP scanner, demo network
-    $q.Enqueue({ Click $global:C.BtnRemoteTabScan }); Wait 2
+    # IP scanner inside Network Management Tools tab
+    $q.Enqueue({ Click $global:C.NavBtnNetwork; Click $global:C.BtnNetTabMgmt }); Wait 2
     $q.Enqueue({
         $s = $global:S.Strings
         $global:C.TxtScanRange.Text = '192.168.10.0/24'
         $demo = @(
             @('192.168.10.1', 'router.lan', 'Router', '80 HTTP, 443 HTTPS', '00-1A-2B-00-00-01', '1 ms'),
-            @('192.168.10.12', 'FRONT-DESK-PC', 'Pc', '445 SMB, 3389 RDP, 7070 AnyDesk', '00-1A-2B-00-00-12', '1 ms'),
+            @('192.168.10.12', 'FRONT-DESK-PC', 'Pc', '445 SMB, 3389 RDP', '00-1A-2B-00-00-12', '1 ms'),
             @('192.168.10.14', 'ACCOUNTING-02', 'Pc', '445 SMB, 3389 RDP', '00-1A-2B-00-00-14', '2 ms'),
             @('192.168.10.20', 'nas.lan', 'Linux', '22 SSH, 80 HTTP, 443 HTTPS, 445 SMB', '00-1A-2B-00-00-20', '1 ms'),
-            @('192.168.10.25', 'TECH-BENCH-01', 'Self', '445 SMB, 3389 RDP, 7070 AnyDesk', '00-1A-2B-3C-4D-5E', '0 ms'),
+            @('192.168.10.25', 'TECH-BENCH-01', 'Self', '445 SMB, 3389 RDP', '00-1A-2B-3C-4D-5E', '0 ms'),
             @('192.168.10.31', 'HP-LaserJet-M404', 'Printer', '80 HTTP, 443 HTTPS, 9100 Print', '00-1A-2B-00-00-31', '3 ms'),
             @('192.168.10.40', 'reception-tablet', 'Privatemac', '', '3A-1A-2B-00-00-40', '-'),
             @('192.168.10.52', 'camera-entrance', 'Web', '80 HTTP', '00-1A-2B-00-00-52', '4 ms'),
@@ -126,7 +112,7 @@ Start-TechFlexGui -OnLoaded {
         Demo
     })
     $q.Enqueue({ Shot 'ipscanner' })
-    $q.Enqueue({ Click $global:C.BtnRemoteTabAnyDesk; $global:S.RemoteInfoLocked = $false })
+    $q.Enqueue({ Click $global:C.BtnNetTabRepair })
 
     # apps: recommended open source (TechFlex's own list), then winstall.app's popular apps
     Oss 'oss-rec'; Wait 4

@@ -402,9 +402,10 @@ $listedCtrlsSet = @([regex]::Matches($mListed.Groups[1].Value, "'([^']+)'") | Fo
 $missingCtrls = @($usedCtrlsSet | Where-Object { $listedCtrlsSet -notcontains $_ })
 $badListedCtrls = @($listedCtrlsSet | Where-Object { $xNamesSet -notcontains $_ })
 Assert-True ($missingCtrls.Count -eq 0 -and $badListedCtrls.Count -eq 0) "GUI controls map: zero missing ($($missingCtrls -join ',')) and zero stale ($($badListedCtrls -join ','))"
-foreach ($fn in 'Get-FirstSetupProfiles', 'Get-FirstSetupSteps', 'Invoke-FirstSetupSettings', 'Invoke-FirstSetupCleanup', 'Export-FirstSetupProfileXml', 'Import-FirstSetupProfileXml', 'Invoke-FirstSetupWizard', 'Show-FirstSetupWizard') {
+foreach ($fn in 'Get-FirstSetupProfiles', 'Get-FirstSetupSteps', 'Invoke-FirstSetupSettings', 'Invoke-FirstSetupCleanup', 'Export-FirstSetupProfileXml', 'Import-FirstSetupProfileXml', 'Get-FirstSetupBodyXaml', 'New-FirstSetupView', 'Invoke-FirstSetupWizard', 'Show-FirstSetupWizard') {
     Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "FirstSetup: function exists: $fn"
 }
+Assert-True ($mainRawForCtrls -match 'x:Name="PageFirstSetup"' -and $mainRawForCtrls -match 'x:Name="NavBtnFirstSetup"' -and $mainRawForCtrls -match 'x:Name="BtnNetTabMgmt"' -and ($mainRawForCtrls -notmatch 'x:Name="NavBtnRemote"')) 'Main GUI: FirstSetup embedded at NavBtnFirstSetup; IP scanner in Network Tools; NavBtnRemote removed'
 Assert-True (@(Get-WinstallPopularApps | Where-Object { $_.IconUrl -and $_.Category }).Count -ge 45) 'winstall: popular catalog exposes official IconUrl and Category'
 $xmlPresetPath = Join-Path $env:TEMP ('TechFlex-Preset-' + [guid]::NewGuid().ToString('N').Substring(0,6) + '.xml')
 $presetIn = [PSCustomObject]@{
