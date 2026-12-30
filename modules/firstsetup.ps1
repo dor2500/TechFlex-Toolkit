@@ -1043,6 +1043,12 @@ function New-FirstSetupView {
         UpdatingApps       = $false
         UpdatingProfiles   = $false
         SyncingOfficeLang  = $false
+        PendingIcons       = [System.Collections.Generic.List[hashtable]]::new()
+        IconTimer          = $null
+        IconTimerTicks     = 0
+        IconDownloadStarted = $false
+        IconAsyncHandle    = $null
+        IconRunspace       = $null
         CatMeta            = @{
             'all'       = @{ Glyph = [char]0xE71D; En = 'All';      He = 'הכל';       Color = '#0284C7' }
             'browser'   = @{ Glyph = [char]0xE774; En = 'Browsers'; He = 'דפדפנים';   Color = '#2563EB' }
@@ -1088,8 +1094,105 @@ function New-FirstSetupView {
         } finally { $st.UpdatingApps = $false }
     }.GetNewClosure()
 
+    $st.LoadCachedBitmap = {
+        param([string]$filePath, $targetImg, $targetBadge)
+        try {
+            $bytes = [System.IO.File]::ReadAllBytes($filePath)
+            if ($bytes.Length -le 100) { return $false }
+            $ms = [System.IO.MemoryStream]::new($bytes)
+            $bmp = New-Object System.Windows.Media.Imaging.BitmapImage
+            $bmp.BeginInit()
+            $bmp.DecodePixelWidth = 36
+            $bmp.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+            $bmp.StreamSource = $ms
+            $bmp.EndInit()
+            $bmp.Freeze()
+            $ms.Dispose()
+            $targetImg.Source = $bmp
+            $targetImg.Visibility = 'Visible'
+            $targetBadge.Visibility = 'Collapsed'
+            return $true
+        } catch { return $false }
+    }.GetNewClosure()
+
+    $st.StartPendingIconDownload = {
+        if ($st.PendingIcons.Count -eq 0) { return }
+        if ($st.IconDownloadStarted) { return }
+        $jobsList = [System.Collections.Generic.List[PSCustomObject]]::new()
+        $seen = @{}
+        foreach ($p in $st.PendingIcons) {
+            $cf = [string]$p.CacheFile
+            $u = [string]$p.Url
+            if ($cf -and $u -and -not $seen.ContainsKey($cf)) {
+                $seen[$cf] = $true
+                [void]$jobsList.Add([PSCustomObject]@{ Url = $u; CacheFile = $cf })
+            }
+        }
+        if ($jobsList.Count -eq 0) { return }
+        $st.IconDownloadStarted = $true
+        $jobs = @($jobsList)
+        $rs = [powershell]::Create()
+        $null = $rs.AddScript({
+            param($items)
+            try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+            foreach ($it in $items) {
+                try {
+                    if ((Test-Path -LiteralPath $it.CacheFile) -and ((Get-Item -LiteralPath $it.CacheFile).Length -gt 100)) { continue }
+                    $wc = New-Object System.Net.WebClient
+                    $wc.Headers['User-Agent'] = 'TechFlex-Toolkit'
+                    try {
+                        $b = $wc.DownloadData($it.Url)
+                        if ($b -and $b.Length -gt 100) {
+                            $tmpF = "$($it.CacheFile).tmp"
+                            [System.IO.File]::WriteAllBytes($tmpF, $b)
+                            Move-Item -LiteralPath $tmpF -Destination $it.CacheFile -Force
+                        }
+                    } finally { $wc.Dispose() }
+                } catch { }
+            }
+        }).AddArgument($jobs)
+        $asyncHandle = $rs.BeginInvoke()
+
+        $st['IconTimerTicks'] = 0
+        $timer = New-Object System.Windows.Threading.DispatcherTimer
+        $timer.Interval = [TimeSpan]::FromMilliseconds(180)
+        $timer.Tag = $st
+        $st['IconTimer'] = $timer
+        $st['IconAsyncHandle'] = $asyncHandle
+        $st['IconRunspace'] = $rs
+        $timer.Add_Tick({
+            param($sender, $e)
+            $s = $sender.Tag
+            if (-not $s) { $sender.Stop(); return }
+            $s['IconTimerTicks'] = [int]$s['IconTimerTicks'] + 1
+            $remaining = [System.Collections.Generic.List[hashtable]]::new()
+            foreach ($p in $s['PendingIcons']) {
+                if ((Test-Path -LiteralPath $p.CacheFile) -and ((Get-Item -LiteralPath $p.CacheFile).Length -gt 100)) {
+                    if (-not (& $s['LoadCachedBitmap'] $p.CacheFile $p.Img $p.Badge)) {
+                        # Invalid PNG payload: drop
+                    }
+                } else {
+                    [void]$remaining.Add($p)
+                }
+            }
+            $s['PendingIcons'] = $remaining
+            $asyncH = $s['IconAsyncHandle']
+            $doneBg = ($asyncH -and $asyncH.IsCompleted)
+            if ($remaining.Count -eq 0 -or ($doneBg -and ([int]$s['IconTimerTicks'] -gt 2)) -or ([int]$s['IconTimerTicks'] -ge 80)) {
+                $sender.Stop()
+                try { $s['IconRunspace'].EndInvoke($asyncH) } catch { }
+                try { $s['IconRunspace'].Dispose() } catch { }
+                $s['IconDownloadStarted'] = $false
+                if ($s['PendingIcons'].Count -gt 0 -and [int]$s['IconTimerTicks'] -lt 80) {
+                    & $s['StartPendingIconDownload']
+                }
+            }
+        })
+        $timer.Start()
+    }.GetNewClosure()
+
     $st.NewIconElement = {
-        param([string]$IconUrl, [string]$Letter, [string]$BgHex = '#2563EB')
+        param([string]$AppId, [string]$IconUrl, [string]$Letter, [string]$BgHex = '#2563EB')
         $grid = New-Object System.Windows.Controls.Grid
         $grid.Width = 18; $grid.Height = 18; $grid.Margin = '0,0,5,0'
         $grid.FlowDirection = [System.Windows.FlowDirection]::LeftToRight
@@ -1103,21 +1206,28 @@ function New-FirstSetupView {
         $txt.HorizontalAlignment = 'Center'; $txt.VerticalAlignment = 'Center'
         $badge.Child = $txt
         [void]$grid.Children.Add($badge)
+
+        $img = New-Object System.Windows.Controls.Image
+        $img.Width = 18; $img.Height = 18
+        $img.Stretch = [System.Windows.Media.Stretch]::Uniform
+        $img.Visibility = 'Collapsed'
+        [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($img, [System.Windows.Media.BitmapScalingMode]::HighQuality)
+        [void]$grid.Children.Add($img)
+
         if (-not [string]::IsNullOrWhiteSpace($IconUrl)) {
-            try {
-                $bmp = New-Object System.Windows.Media.Imaging.BitmapImage
-                $bmp.BeginInit()
-                $bmp.UriSource = [Uri]$IconUrl
-                $bmp.DecodePixelWidth = 32
-                $bmp.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
-                $bmp.EndInit()
-                $img = New-Object System.Windows.Controls.Image
-                $img.Source = $bmp; $img.Width = 18; $img.Height = 18
-                $img.Stretch = [System.Windows.Media.Stretch]::Uniform
-                [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($img, [System.Windows.Media.BitmapScalingMode]::HighQuality)
-                $img.Add_ImageFailed({ param($s, $e) try { $s.Visibility = 'Collapsed' } catch { } })
-                [void]$grid.Children.Add($img)
-            } catch { }
+            if (Test-Path -LiteralPath $IconUrl) {
+                [void](& $st.LoadCachedBitmap $IconUrl $img $badge)
+            } else {
+                $cacheDir = Join-Path $env:TEMP 'tfx-icon-cache'
+                if (-not (Test-Path -LiteralPath $cacheDir)) { New-Item -ItemType Directory -Path $cacheDir -Force -ErrorAction SilentlyContinue | Out-Null }
+                $safeKey = ($AppId -replace '[^A-Za-z0-9._-]', '_')
+                $cacheFile = Join-Path $cacheDir "$safeKey.png"
+                if ((Test-Path -LiteralPath $cacheFile) -and ((Get-Item -LiteralPath $cacheFile).Length -gt 100)) {
+                    [void](& $st.LoadCachedBitmap $cacheFile $img $badge)
+                } else {
+                    [void]$st.PendingIcons.Add(@{ Img = $img; Badge = $badge; Url = $IconUrl; CacheFile = $cacheFile })
+                }
+            }
         }
         return $grid
     }.GetNewClosure()
@@ -1138,8 +1248,8 @@ function New-FirstSetupView {
         & $st.ApplyThemeColor $cb ([System.Windows.Controls.Control]::ForegroundProperty) 'TextPrimary' $st.FgMain
 
         $sp = New-Object System.Windows.Controls.StackPanel
-        $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'
-        [void]$sp.Children.Add((& $st.NewIconElement $IconUrl $letter $catColor))
+        $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'; $sp.Tag = $st
+        [void]$sp.Children.Add((& $st.NewIconElement $AppId $IconUrl $letter $catColor))
         $lbl = New-Object System.Windows.Controls.TextBlock
         $lbl.Text = if ($IsSearchItem) { "$AppName [$AppId]" } else { $AppName }
         $lbl.FontSize = 11.5; $lbl.VerticalAlignment = 'Center'
@@ -1149,12 +1259,13 @@ function New-FirstSetupView {
 
         $cb.Add_Click({
             param($sender, $e)
-            if ($st.UpdatingApps) { return }
+            $s = $sender.Content.Tag
+            if (-not $s -or $s.UpdatingApps) { return }
             $id = [string]$sender.Tag
-            if ($sender.IsChecked) { if (-not $st.SelectedIds.Contains($id)) { [void]$st.SelectedIds.Add($id) } }
-            else { [void]$st.SelectedIds.Remove($id) }
-            & $st.SyncTextAndPopular
-        }.GetNewClosure())
+            if ($sender.IsChecked) { if (-not $s.SelectedIds.Contains($id)) { [void]$s.SelectedIds.Add($id) } }
+            else { [void]$s.SelectedIds.Remove($id) }
+            & $s.SyncTextAndPopular
+        })
         $chip.Child = $cb
         return [PSCustomObject]@{ Chip = $chip; CheckBox = $cb }
     }.GetNewClosure()
@@ -1179,6 +1290,7 @@ function New-FirstSetupView {
             $st.PopularCheckMap[$app.Id] = $card.CheckBox
             [void]$st.C.PnlFsPopularApps.Children.Add($card.Chip)
         }
+        & $st.StartPendingIconDownload
     }.GetNewClosure()
 
     $st.SetProfileDefaults = {
@@ -1294,6 +1406,7 @@ function New-FirstSetupView {
                     $st.SearchCheckMap[$it.Id] = $sCard.CheckBox
                     [void]$st.C.PnlFsSearchResults.Children.Add($sCard.Chip)
                 }
+                & $st.StartPendingIconDownload
             }
         } catch {
             $st.C.PnlFsSearchResults.Children.Clear()
@@ -1424,9 +1537,9 @@ function New-FirstSetupView {
     else { [void]$st.SelectedOfficeLangs.Add('en-us') }
 
     $qOpts = @(
-        [PSCustomObject]@{ LabelEn = 'Hebrew + English (he-il + en-us)'; LabelHe = 'עברית + אנגלית (he-il + en-us)'; Codes = @('he-il', 'en-us') },
-        [PSCustomObject]@{ LabelEn = 'Hebrew (he-il)'; LabelHe = 'עברית (he-il)'; Codes = @('he-il') },
-        [PSCustomObject]@{ LabelEn = 'English (en-us)'; LabelHe = 'אנגלית (en-us)'; Codes = @('en-us') }
+        [PSCustomObject]@{ LabelEn = 'Hebrew + English — he-il + en-us'; LabelHe = 'עברית + אנגלית — he-il + en-us'; Codes = @('he-il', 'en-us') },
+        [PSCustomObject]@{ LabelEn = 'Hebrew — he-il'; LabelHe = 'עברית — he-il'; Codes = @('he-il') },
+        [PSCustomObject]@{ LabelEn = 'English — en-us'; LabelHe = 'אנגלית — en-us'; Codes = @('en-us') }
     )
     foreach ($ol in $st.OfficeLangCatalog) {
         $lbl = "$($ol.Name) - $($ol.NativeName) [$($ol.Code)]"
@@ -1447,16 +1560,18 @@ function New-FirstSetupView {
             $hay = "$($l.Name) $($l.NativeName) $($l.Code)".ToLowerInvariant()
             if ($filter -and ($hay -notlike "*$filter*")) { continue }
             $lcb = New-Object System.Windows.Controls.CheckBox
-            $lcb.Content = "$($l.Name) - $($l.NativeName) [$($l.Code)]"; $lcb.Tag = $l.Code
+            $lcb.Content = "$($l.Name) - $($l.NativeName) [$($l.Code)]"; $lcb.Tag = @{ Code = $l.Code; St = $st }
             $lcb.IsChecked = ($st.SelectedOfficeLangs -contains $l.Code); $lcb.Margin = '2,2,2,2'
             & $st.ApplyThemeColor $lcb ([System.Windows.Controls.Control]::ForegroundProperty) 'TextPrimary' $st.FgMain
             $lcb.Add_Click({
                 param($sender, $e)
-                $code = [string]$sender.Tag
-                if ($sender.IsChecked) { if (-not $st.SelectedOfficeLangs.Contains($code)) { [void]$st.SelectedIds; [void]$st.SelectedOfficeLangs.Add($code) } }
-                else { [void]$st.SelectedOfficeLangs.Remove($code) }
-                & $st.UpdateLangSummary
-            }.GetNewClosure())
+                $info = $sender.Tag
+                if (-not $info -or -not $info.St) { return }
+                $code = [string]$info.Code; $s = $info.St
+                if ($sender.IsChecked) { if (-not $s.SelectedOfficeLangs.Contains($code)) { [void]$s.SelectedOfficeLangs.Add($code) } }
+                else { [void]$s.SelectedOfficeLangs.Remove($code) }
+                & $s.UpdateLangSummary
+            })
             [void]$st.C.PnlFsOfficeLangList.Children.Add($lcb)
         }
         & $st.UpdateLangSummary

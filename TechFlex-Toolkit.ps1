@@ -14,6 +14,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 
 # The portable EXE dot-sources modules\*.ps1 from disk. Allow that for this process only,
 # so a Restricted machine policy does not block sysinfo.ps1 (and the other modules) at startup.
