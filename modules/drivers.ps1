@@ -712,6 +712,93 @@ function Test-IsSupportedSamsungRetailSsd {
     return $false
 }
 
+function Get-VendorSoftwareDefinitions {
+    return @(
+        [PSCustomObject]@{ Key = 'DellDCU'; Vendor = 'Dell'; Name = 'Dell Command | Update'; Method = 'winget'; Id = 'Dell.CommandUpdate.Universal'; Source = 'winget'; Url = 'https://www.dell.com/support/home/'; IconUrl = 'https://api.winstall.app/icons/Dell.CommandUpdate.Universal.png'; Reason = 'Official Dell driver & BIOS updater'; ReasonHe = 'כלי עדכון רשמי לדרייברים ו-BIOS של Dell'; MatchPattern = 'Dell Command.*Update'; Paths = @("${env:ProgramFiles}\Dell\CommandUpdate\dcu-cli.exe", "${env:ProgramFiles(x86)}\Dell\CommandUpdate\dcu-cli.exe") },
+        [PSCustomObject]@{ Key = 'LenovoSysUpd'; Vendor = 'Lenovo'; Name = 'Lenovo System Update'; Method = 'winget'; Id = 'Lenovo.SystemUpdate'; Source = 'winget'; Url = 'https://pcsupport.lenovo.com/'; IconUrl = 'https://api.winstall.app/icons/Lenovo.SystemUpdate.png'; Reason = 'Official Lenovo driver & BIOS updater'; ReasonHe = 'כלי עדכון רשמי לדרייברים ו-BIOS של Lenovo'; MatchPattern = 'Lenovo System Update'; Paths = @("${env:ProgramFiles(x86)}\Lenovo\System Update\tvsu.exe") },
+        [PSCustomObject]@{ Key = 'LenovoVantage'; Vendor = 'Lenovo'; Name = 'Lenovo Vantage'; Method = 'winget'; Id = '9WZDNCRFJ4MV'; Source = 'msstore'; Url = 'https://pcsupport.lenovo.com/'; IconUrl = 'https://www.google.com/s2/favicons?domain=lenovo.com&sz=128'; Reason = 'Lenovo companion & firmware app'; ReasonHe = 'אפליקציית הניהול והקושחה הרשמית של Lenovo'; MatchPattern = 'LenovoVantage|Lenovo Vantage'; Paths = @() },
+        [PSCustomObject]@{ Key = 'HpSupport'; Vendor = 'HP'; Name = 'HP Support Assistant'; Method = 'winget'; Id = 'HP.SupportAssistant'; Source = 'winget'; Url = 'https://support.hp.com/us-en/drivers'; IconUrl = 'https://www.google.com/s2/favicons?domain=hp.com&sz=128'; Reason = 'Official HP driver & diagnostics suite'; ReasonHe = 'חבילת התמיכה והדרייברים הרשמית של HP'; MatchPattern = 'HP Support Assistant'; Paths = @("${env:ProgramFiles(x86)}\Hewlett-Packard\HP Support Framework\HPSF.exe") },
+        [PSCustomObject]@{ Key = 'HpHpia'; Vendor = 'HP'; Name = 'HP Image Assistant'; Method = 'winget'; Id = 'HP.ImageAssistant'; Source = 'winget'; Url = 'https://ftp.ext.hp.com/pub/caps-softpaq/cmit/HPIA.html'; IconUrl = 'https://www.google.com/s2/favicons?domain=hp.com&sz=128'; Reason = 'HP automated driver/BIOS CLI'; ReasonHe = 'כלי אוטומטי לעדכון דרייברים ו-BIOS של HP'; MatchPattern = 'HP Image Assistant'; Paths = @("${env:SystemDrive}\SWSetup\HPImageAssistant\HPImageAssistant.exe", "${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe") },
+        [PSCustomObject]@{ Key = 'MyAsus'; Vendor = 'ASUS'; Name = 'MyASUS'; Method = 'winget'; Id = '9N7R5S6B0ZZH'; Source = 'msstore'; Url = 'https://www.asus.com/support/'; IconUrl = 'https://www.google.com/s2/favicons?domain=asus.com&sz=128'; Reason = 'Official ASUS laptop driver & BIOS companion'; ReasonHe = 'אפליקציית הדרייברים וה-BIOS הרשמית למחשבים ניידים של ASUS'; MatchPattern = 'MyASUS|ASUS.*SystemControlInterface'; Paths = @() },
+        [PSCustomObject]@{ Key = 'AsusArmoury'; Vendor = 'ASUS'; Name = 'ASUS Armoury Crate'; Method = 'winget'; Id = 'Asus.ArmouryCrate'; Source = 'winget'; Url = 'https://www.asus.com/support/'; IconUrl = 'https://api.winstall.app/icons/Asus.ArmouryCrate.png'; Reason = 'Official ASUS motherboard drivers & utility'; ReasonHe = 'תוכנת הדרייברים והשליטה הרשמית ללוחות אם של ASUS'; MatchPattern = 'Armoury Crate'; Paths = @("${env:ProgramFiles}\ASUS\ARMOURY CRATE\ArmouryCrate.exe") },
+        [PSCustomObject]@{ Key = 'MsiCenter'; Vendor = 'MSI'; Name = 'MSI Center'; Method = 'winget'; Id = 'MSI.MSICenter'; Source = 'winget'; Url = 'https://www.msi.com/support'; IconUrl = 'https://www.google.com/s2/favicons?domain=msi.com&sz=128'; Reason = 'Official MSI motherboard & driver center'; ReasonHe = 'מרכז הדרייברים וה-BIOS הרשמי של MSI'; MatchPattern = 'MSI Center'; Paths = @("${env:ProgramFiles(x86)}\MSI\MSI Center\MSI Center.exe", "${env:ProgramFiles}\MSI\MSI Center\MSI Center.exe") },
+        [PSCustomObject]@{ Key = 'AcerCare'; Vendor = 'Acer'; Name = 'Acer Care Center S'; Method = 'winget'; Id = '9P8BB54NQNQ4'; Source = 'msstore'; Url = 'https://www.acer.com/us-en/support'; IconUrl = 'https://www.google.com/s2/favicons?domain=acer.com&sz=128'; Reason = 'Official Acer driver & system companion'; ReasonHe = 'אפליקציית הדרייברים והתחזוקה הרשמית של Acer'; MatchPattern = 'AcerCareCenter|Acer Care Center'; Paths = @() },
+        [PSCustomObject]@{ Key = 'GigabyteGcc'; Vendor = 'Gigabyte'; Name = 'GIGABYTE Control Center (GCC)'; Method = 'web'; Id = ''; Source = 'web'; Url = 'https://www.gigabyte.com/Consumer/Software/GIGABYTE-Control-Center'; IconUrl = 'https://icons.duckduckgo.com/ip3/www.gigabyte.com.ico'; Reason = 'Official Gigabyte motherboard driver & BIOS suite (web download)'; ReasonHe = 'מרכז הדרייברים וה-BIOS הרשמי של Gigabyte (הורדה מהאתר)'; MatchPattern = 'GIGABYTE Control Center'; Paths = @("${env:ProgramFiles}\GIGABYTE\Control Center\GCC.exe", "${env:ProgramFiles(x86)}\GIGABYTE\Control Center\GCC.exe") },
+        [PSCustomObject]@{ Key = 'IntelDsa'; Vendor = 'Intel'; Name = 'Intel Driver & Support Assistant'; Method = 'winget'; Id = 'Intel.IntelDriverAndSupportAssistant'; Source = 'winget'; Url = 'https://www.intel.com/content/www/us/en/support/detect.html'; IconUrl = 'https://www.google.com/s2/favicons?domain=intel.com&sz=128'; Reason = 'Official Intel chipset, Wi-Fi, Bluetooth & iGPU updater'; ReasonHe = 'כלי העדכון הרשמי של Intel לציפסט, Wi-Fi, Bluetooth וכרטיס מסך מובנה'; MatchPattern = 'Intel.*Driver.*Support Assistant'; Paths = @("${env:ProgramFiles(x86)}\Intel\Driver and Support Assistant\DSAService.exe", "${env:ProgramFiles}\Intel\Driver and Support Assistant\DSAService.exe") },
+        [PSCustomObject]@{ Key = 'NvidiaApp'; Vendor = 'NVIDIA'; Name = 'NVIDIA App'; Method = 'winget'; Id = 'XP8CLZL93F5Z4P'; Source = 'msstore'; Url = 'https://www.nvidia.com/en-us/software/nvidia-app/'; IconUrl = 'https://www.google.com/s2/favicons?domain=nvidia.com&sz=128'; Reason = 'Official NVIDIA GPU driver & control app'; ReasonHe = 'אפליקציית הדרייברים והבקרה הרשמית של NVIDIA'; MatchPattern = 'NVIDIA App|NVIDIA GeForce Experience|NVIDIACorp\.NVIDIAControlPanel'; Paths = @("${env:ProgramFiles}\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe") },
+        [PSCustomObject]@{ Key = 'AmdAdrenalin'; Vendor = 'AMD'; Name = 'AMD Software: Adrenalin / Auto-Detect'; Method = 'web'; Id = ''; Source = 'web'; Url = 'https://www.amd.com/en/support/download/drivers.html'; IconUrl = 'https://www.google.com/s2/favicons?domain=amd.com&sz=128'; Reason = 'Official AMD Radeon GPU & Ryzen chipset auto-detector (web download)'; ReasonHe = 'זיהוי והתקנת דרייברים רשמי של AMD Radeon וציפסט (הורדה מהאתר)'; MatchPattern = 'AMD Software|Radeon Software|AMD Chipset Software'; Paths = @("${env:ProgramFiles}\AMD\CNext\CNext\RadeonSoftware.exe") },
+        [PSCustomObject]@{ Key = 'SamsungMagician'; Vendor = 'Samsung'; Name = 'Samsung Magician'; Method = 'winget'; Id = 'XPDDT99J9GKB5C'; Source = 'msstore'; Url = 'https://semiconductor.samsung.com/consumer-storage/magician/'; IconUrl = 'https://www.google.com/s2/favicons?domain=samsung.com&sz=128'; Reason = 'Official Samsung NVMe/SSD firmware & health tool'; ReasonHe = 'כלי הניהול ועדכוני הקושחה הרשמי לכונני Samsung SSD'; MatchPattern = 'Samsung Magician|SamsungElectronics\.SamsungMagician'; Paths = @("${env:ProgramFiles(x86)}\Samsung\Samsung Magician\SamsungMagician.exe") }
+    )
+}
+
+function Get-RecommendedVendorKeys {
+    param(
+        [string]$OemVendor,
+        [string]$CpuVendor,
+        [string]$GpuDisplay,
+        [string]$NetDisplay,
+        [string]$DiskDisplay = '',
+        [string]$BoardProduct = '',
+        [bool]$IsLaptop = $false
+    )
+    if ($OemVendor -eq 'VirtualMachine') { return @() }
+    $keys = [System.Collections.Generic.List[string]]::new()
+    switch ($OemVendor) {
+        'Dell'     { $keys.Add('DellDCU') }
+        'Lenovo'   { $keys.Add('LenovoSysUpd'); $keys.Add('LenovoVantage') }
+        'HP'       { $keys.Add('HpSupport'); $keys.Add('HpHpia') }
+        'ASUS'     { if ($IsLaptop) { $keys.Add('MyAsus') } elseif ($BoardProduct -notmatch '\b(WS|Server|KGPE|KCMA|Z10|P10S|P11C|P12R)\b') { $keys.Add('AsusArmoury') } }
+        'MSI'      { $keys.Add('MsiCenter') }
+        'Acer'     { $keys.Add('AcerCare') }
+        'Gigabyte' { $keys.Add('GigabyteGcc') }
+    }
+    if ($OemVendor -notin @('Dell', 'Lenovo', 'HP') -and ($CpuVendor -eq 'Intel' -or $GpuDisplay -match 'Intel' -or $NetDisplay -match 'Intel')) {
+        $keys.Add('IntelDsa')
+    }
+    if ($GpuDisplay -match 'NVIDIA' -and $GpuDisplay -match 'GeForce|RTX|GTX|Quadro|TITAN') {
+        $keys.Add('NvidiaApp')
+    }
+    if ($GpuDisplay -match 'AMD|Radeon') {
+        $keys.Add('AmdAdrenalin')
+    }
+    if (Test-IsSupportedSamsungRetailSsd -DiskDisplay $DiskDisplay) {
+        $keys.Add('SamsungMagician')
+    }
+    return @($keys)
+}
+
+function Get-AllVendorSoftwareCatalog {
+    param(
+        [string]$OemVendor = '',
+        [string]$CpuVendor = '',
+        [string]$GpuDisplay = '',
+        [string]$NetDisplay = '',
+        [string]$DiskDisplay = '',
+        [string]$BoardProduct = '',
+        [bool]$IsLaptop = $false,
+        [switch]$SkipInstalledCheck
+    )
+    $recKeys = @(Get-RecommendedVendorKeys -OemVendor $OemVendor -CpuVendor $CpuVendor -GpuDisplay $GpuDisplay -NetDisplay $NetDisplay -DiskDisplay $DiskDisplay -BoardProduct $BoardProduct -IsLaptop $IsLaptop)
+    $out = foreach ($def in @(Get-VendorSoftwareDefinitions)) {
+        $installed = if ($SkipInstalledCheck) { $false } else { Test-VendorAppInstalled -MatchPattern $def.MatchPattern -Paths $def.Paths }
+        [PSCustomObject]@{
+            Key         = $def.Key
+            Vendor      = $def.Vendor
+            Name        = $def.Name
+            Method      = $def.Method
+            Id          = $def.Id
+            Source      = $def.Source
+            Url         = $def.Url
+            IconUrl     = $def.IconUrl
+            Reason      = $def.Reason
+            ReasonHe    = $def.ReasonHe
+            Installed   = $installed
+            Recommended = ($recKeys -contains $def.Key)
+        }
+    }
+    return @($out)
+}
+
 function Get-RecommendedVendorSoftware {
     param(
         [string]$OemVendor,
@@ -724,71 +811,7 @@ function Get-RecommendedVendorSoftware {
         [switch]$SkipInstalledCheck
     )
     if ($OemVendor -eq 'VirtualMachine') { return @() }
-    $list = [System.Collections.Generic.List[psobject]]::new()
-    $addedIds = [System.Collections.Generic.HashSet[string]]::new()
-
-    $addApp = {
-        param([string]$Vendor, [string]$Name, [string]$Method, [string]$Id, [string]$Source, [string]$Url, [string]$Reason, [string]$MatchPattern, [string[]]$Paths)
-        $key = "$Name|$Id"
-        if (-not $addedIds.Add($key)) { return }
-        $installed = if ($SkipInstalledCheck) { $false } else { Test-VendorAppInstalled -MatchPattern $MatchPattern -Paths $Paths }
-        $list.Add([PSCustomObject]@{
-            Vendor    = $Vendor
-            Name      = $Name
-            Method    = $Method   # 'winget' | 'web'
-            Id        = $Id
-            Source    = $Source   # 'winget' | 'msstore' | 'web'
-            Url       = $Url
-            Reason    = $Reason
-            Installed = $installed
-        })
-    }
-
-    switch ($OemVendor) {
-        'Dell' {
-            & $addApp 'Dell' 'Dell Command | Update' 'winget' 'Dell.CommandUpdate.Universal' 'winget' 'https://www.dell.com/support/home/' 'Official Dell driver & BIOS updater' 'Dell Command.*Update' @("${env:ProgramFiles}\Dell\CommandUpdate\dcu-cli.exe", "${env:ProgramFiles(x86)}\Dell\CommandUpdate\dcu-cli.exe")
-        }
-        'Lenovo' {
-            & $addApp 'Lenovo' 'Lenovo System Update' 'winget' 'Lenovo.SystemUpdate' 'winget' 'https://pcsupport.lenovo.com/' 'Official Lenovo driver & BIOS updater' 'Lenovo System Update' @("${env:ProgramFiles(x86)}\Lenovo\System Update\tvsu.exe")
-            & $addApp 'Lenovo' 'Lenovo Vantage' 'winget' '9WZDNCRFJ4MV' 'msstore' 'https://pcsupport.lenovo.com/' 'Lenovo companion & firmware app' 'LenovoVantage|Lenovo Vantage' @()
-        }
-        'HP' {
-            & $addApp 'HP' 'HP Support Assistant' 'winget' 'HP.SupportAssistant' 'winget' 'https://support.hp.com/us-en/drivers' 'Official HP driver & diagnostics suite' 'HP Support Assistant' @("${env:ProgramFiles(x86)}\Hewlett-Packard\HP Support Framework\HPSF.exe")
-            & $addApp 'HP' 'HP Image Assistant' 'winget' 'HP.ImageAssistant' 'winget' 'https://ftp.ext.hp.com/pub/caps-softpaq/cmit/HPIA.html' 'HP automated driver/BIOS CLI' 'HP Image Assistant' @("${env:SystemDrive}\SWSetup\HPImageAssistant\HPImageAssistant.exe", "${env:ProgramFiles(x86)}\HP\HPIA\HPImageAssistant.exe")
-        }
-        'ASUS' {
-            if ($IsLaptop) {
-                & $addApp 'ASUS' 'MyASUS' 'winget' '9N7R5S6B0ZZH' 'msstore' 'https://www.asus.com/support/' 'Official ASUS laptop driver & BIOS companion' 'MyASUS|ASUS.*SystemControlInterface' @()
-            } elseif ($BoardProduct -notmatch '\b(WS|Server|KGPE|KCMA|Z10|P10S|P11C|P12R)\b') {
-                & $addApp 'ASUS' 'ASUS Armoury Crate' 'winget' 'Asus.ArmouryCrate' 'winget' 'https://www.asus.com/support/' 'Official ASUS motherboard drivers & utility' 'Armoury Crate' @("${env:ProgramFiles}\ASUS\ARMOURY CRATE\ArmouryCrate.exe")
-            }
-        }
-        'MSI' {
-            & $addApp 'MSI' 'MSI Center' 'winget' 'MSI.MSICenter' 'winget' 'https://www.msi.com/support' 'Official MSI motherboard & driver center' 'MSI Center' @("${env:ProgramFiles(x86)}\MSI\MSI Center\MSI Center.exe", "${env:ProgramFiles}\MSI\MSI Center\MSI Center.exe")
-        }
-        'Acer' {
-            & $addApp 'Acer' 'Acer Care Center S' 'winget' '9P8BB54NQNQ4' 'msstore' 'https://www.acer.com/us-en/support' 'Official Acer driver & system companion' 'AcerCareCenter|Acer Care Center' @()
-        }
-        'Gigabyte' {
-            & $addApp 'Gigabyte' 'GIGABYTE Control Center (GCC)' 'web' '' 'web' 'https://www.gigabyte.com/Consumer/Software/GIGABYTE-Control-Center' 'Official Gigabyte motherboard driver & BIOS suite (web download)' 'GIGABYTE Control Center' @("${env:ProgramFiles}\GIGABYTE\Control Center\GCC.exe", "${env:ProgramFiles(x86)}\GIGABYTE\Control Center\GCC.exe")
-        }
-    }
-
-    # On Dell/Lenovo/HP OEM systems, the OEM updater manages customized Intel drivers; offer Intel DSA on custom/other boards.
-    if ($OemVendor -notin @('Dell', 'Lenovo', 'HP') -and ($CpuVendor -eq 'Intel' -or $GpuDisplay -match 'Intel' -or $NetDisplay -match 'Intel')) {
-        & $addApp 'Intel' 'Intel Driver & Support Assistant' 'winget' 'Intel.IntelDriverAndSupportAssistant' 'winget' 'https://www.intel.com/content/www/us/en/support/detect.html' 'Official Intel chipset, Wi-Fi, Bluetooth & iGPU updater' 'Intel.*Driver.*Support Assistant' @("${env:ProgramFiles(x86)}\Intel\Driver and Support Assistant\DSAService.exe", "${env:ProgramFiles}\Intel\Driver and Support Assistant\DSAService.exe")
-    }
-    if ($GpuDisplay -match 'NVIDIA' -and $GpuDisplay -match 'GeForce|RTX|GTX|Quadro|TITAN') {
-        & $addApp 'NVIDIA' 'NVIDIA App' 'winget' 'XP8CLZL93F5Z4P' 'msstore' 'https://www.nvidia.com/en-us/software/nvidia-app/' 'Official NVIDIA GPU driver & control app' 'NVIDIA App|NVIDIA GeForce Experience|NVIDIACorp\.NVIDIAControlPanel' @("${env:ProgramFiles}\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe")
-    }
-    if ($GpuDisplay -match 'AMD|Radeon') {
-        & $addApp 'AMD' 'AMD Software: Adrenalin / Auto-Detect' 'web' '' 'web' 'https://www.amd.com/en/support/download/drivers.html' 'Official AMD Radeon GPU & Ryzen chipset auto-detector (web download)' 'AMD Software|Radeon Software|AMD Chipset Software' @("${env:ProgramFiles}\AMD\CNext\CNext\RadeonSoftware.exe")
-    }
-    if (Test-IsSupportedSamsungRetailSsd -DiskDisplay $DiskDisplay) {
-        & $addApp 'Samsung' 'Samsung Magician' 'winget' 'XPDDT99J9GKB5C' 'msstore' 'https://semiconductor.samsung.com/consumer-storage/magician/' 'Official Samsung NVMe/SSD firmware & health tool' 'Samsung Magician|SamsungElectronics\.SamsungMagician' @("${env:ProgramFiles(x86)}\Samsung\Samsung Magician\SamsungMagician.exe")
-    }
-
-    return @($list)
+    return @(Get-AllVendorSoftwareCatalog -OemVendor $OemVendor -CpuVendor $CpuVendor -GpuDisplay $GpuDisplay -NetDisplay $NetDisplay -DiskDisplay $DiskDisplay -BoardProduct $BoardProduct -IsLaptop $IsLaptop -SkipInstalledCheck:$SkipInstalledCheck | Where-Object { $_.Recommended })
 }
 
 function Install-RecommendedVendorSoftware {

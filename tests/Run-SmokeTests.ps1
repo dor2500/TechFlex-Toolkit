@@ -372,6 +372,8 @@ $vVm = @(Get-RecommendedVendorSoftware -OemVendor 'VirtualMachine' -CpuVendor 'I
 Assert-True (($vAsusLap.Id -contains '9N7R5S6B0ZZH') -and ($vAsusDesk.Id -contains 'Asus.ArmouryCrate') -and ($vAsusDesk.Name -contains 'AMD Software: Adrenalin / Auto-Detect')) 'Drivers: ASUS laptop picks MyASUS while desktop picks Armoury Crate + AMD'
 Assert-True ((Test-IsSupportedSamsungRetailSsd 'Samsung SSD 990 PRO 2TB') -and -not (Test-IsSupportedSamsungRetailSsd 'NVMe SAMSUNG MZVLQ512HBLU-00BD1') -and -not (Test-IsSupportedSamsungRetailSsd 'SAMSUNG PM9A1 NVMe 512GB')) 'Drivers: Samsung Magician only matches retail SSDs (skips OEM MZ/PM drives)'
 Assert-True (($vDellOem.Id -contains 'Dell.CommandUpdate.Universal') -and ($vDellOem.Id -notcontains 'XPDDT99J9GKB5C') -and ($vDellOem.Id -notcontains 'Intel.IntelDriverAndSupportAssistant') -and $vVm.Count -eq 0) 'Drivers: Dell skips OEM Samsung SSD & Intel DSA bloat; VMs skip vendor apps'
+$allVendorCatalog = @(Get-AllVendorSoftwareCatalog -OemVendor 'Gigabyte' -CpuVendor 'Intel' -SkipInstalledCheck)
+Assert-True ($allVendorCatalog.Count -ge 13 -and @($allVendorCatalog | Where-Object { $_.IconUrl -notmatch '^https://' -or -not $_.ReasonHe -or -not $_.Reason }).Count -eq 0) 'Drivers: all OEM vendor apps have official https icons and EN/HE descriptions'
 $sdioYaml = @"
 PackageIdentifier: GlennDelahoy.SnappyDriverInstallerOrigin
 PackageVersion: 2.0.10.898

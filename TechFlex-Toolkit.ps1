@@ -2203,6 +2203,7 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnDrvScan" Style="{StaticResource AccentButton}" Content="Scan Motherboard &amp; Drivers Online" Margin="0,0,8,6"/>
                             <Button x:Name="BtnDrvAutoInstall" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Auto-Scan, Download &amp; Install All" Margin="0,0,8,6"/>
                             <Button x:Name="BtnDrvSupportPage" Style="{StaticResource FluentButton}" Content="Motherboard Support" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnDrvVendorPicker" Style="{StaticResource FluentButton}" Content="Choose OEM Software..." Margin="0,0,8,6"/>
                             <Button x:Name="BtnDrvBackup" Style="{StaticResource FluentButton}" Content="Backup All Drivers" Margin="0,0,8,6"/>
                             <Button x:Name="BtnDrvRestore" Style="{StaticResource FluentButton}" Content="Restore Drivers from Folder" Margin="0,0,8,6"/>
                             <Button x:Name="BtnDrvRefresh" Style="{StaticResource FluentButton}" Content="Refresh Hardware" Margin="0,0,8,6"/>
@@ -2214,6 +2215,7 @@ $script:MainWindowXaml = @'
                                 <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvBiosUpdate" Content="Update BIOS &amp; Firmware if newer found" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvVendorApps" Content="Install vendor apps (Intel/NVIDIA/OEM/Samsung)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvOpenVendorPicker" Content="Open OEM software picker after scan" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvSdioFallback" Content="Online motherboard/chipset drivers via SDIO" IsChecked="True" FontSize="12" Margin="0,2,0,2" VerticalAlignment="Center"/>
                             </WrapPanel>
                         </Border>
@@ -3006,7 +3008,7 @@ function Start-TechFlexGui {
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
-        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvSdioFallback', 'GridDriversHw',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
         'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi',
@@ -3079,6 +3081,7 @@ function Start-TechFlexGui {
         LastDriverScan = $null
         DriverScanReady = $false
         DriverAutoResult = $null
+        OpenVendorPickerAfterScan = $false
     })
 
     $writeLog = {
@@ -3696,6 +3699,7 @@ function Start-TechFlexGui {
         $controls.BtnDrvScan.Content = $s.DrvBtnScan
         $controls.BtnDrvAutoInstall.Content = $s.DrvBtnAutoInstall
         $controls.BtnDrvSupportPage.Content = $s.DrvBtnSupportPage
+        $controls.BtnDrvVendorPicker.Content = $s.DrvBtnVendorPicker
         $controls.BtnDrvBackup.Content = $s.DrvBtnBackup
         $controls.BtnDrvRestore.Content = $s.DrvBtnRestore
         $controls.BtnDrvRefresh.Content = $s.DrvBtnRefresh
@@ -3704,6 +3708,7 @@ function Start-TechFlexGui {
         $controls.ChkDrvOemAuto.Content = $s.DrvChkOemAuto
         $controls.ChkDrvBiosUpdate.Content = $s.DrvChkBiosUpdate
         $controls.ChkDrvVendorApps.Content = $s.DrvChkVendorApps
+        $controls.ChkDrvOpenVendorPicker.Content = $s.DrvChkOpenVendorPicker
         $controls.ChkDrvSdioFallback.Content = $s.DrvChkSdioFallback
         if ($state.LastDriverScan) { & $renderDriverScan $state.LastDriverScan }
         else {
@@ -4021,8 +4026,15 @@ function Start-TechFlexGui {
                     if ($state.DriverAutoResult) {
                         $drvRes = $state.DriverAutoResult
                         $state.DriverAutoResult = $null
+                        $state.OpenVendorPickerAfterScan = $false
                         if ($drvRes.RebootRequired) {
                             [System.Windows.MessageBox]::Show($state.Strings.DrvRebootNotice, $state.Strings.DrvHeader, 'OK', 'Information') | Out-Null
+                        }
+                    }
+                    elseif ($state.OpenVendorPickerAfterScan) {
+                        $state.OpenVendorPickerAfterScan = $false
+                        if ($state.LastDriverScan -and $state.LastDriverScan.Profile) {
+                            & $showVendorSoftwarePicker $state.LastDriverScan.Profile $true
                         }
                     }
                 }
@@ -4721,14 +4733,264 @@ function Start-TechFlexGui {
     $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 9; & $refreshOfflineRepo })
     $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 10; & $refreshWuStatus })
 
+    $showVendorSoftwarePicker = {
+        param($Profile, [bool]$OnlyIfHasUninstalled = $false)
+        if (-not $Profile) { $Profile = Get-MotherboardAndSystemProfile }
+        $s = $state.Strings
+        $he = ($state.Lang -eq 'he')
+        $allCatalog = @(Get-AllVendorSoftwareCatalog -OemVendor $Profile.OemVendor -CpuVendor $Profile.CpuVendor -GpuDisplay $Profile.GpuDisplay -NetDisplay $Profile.NetDisplay -DiskDisplay $Profile.DiskDisplay -BoardProduct $Profile.BoardProduct -IsLaptop ([bool]$Profile.IsLaptop))
+        if ($OnlyIfHasUninstalled) {
+            $uninstalledRec = @($allCatalog | Where-Object { $_.Recommended -and -not $_.Installed })
+            if ($uninstalledRec.Count -eq 0) { return }
+        }
+
+        $pal = $state.Palette
+        $pickXaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="$($s.DrvVendorPickerTitle)"
+        Width="700" Height="560" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        Background="$($pal.BgPrimary)" Foreground="$($pal.TextPrimary)"
+        FlowDirection="$(if ($he) { 'RightToLeft' } else { 'LeftToRight' })"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock x:Name="TxtTitle" Text="" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock x:Name="TxtSub" Text="" FontSize="12.5" Foreground="$($pal.TextMuted)" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+        <Border Grid.Row="1" Background="$($pal.BgInput)" BorderBrush="$($pal.BorderBrushSubtle)" BorderThickness="1" CornerRadius="10" Padding="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="PanelItems"/>
+            </ScrollViewer>
+        </Border>
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <CheckBox x:Name="ChkShowAll" Content="" IsChecked="False" Foreground="$($pal.TextPrimary)" FontSize="12" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                <Button x:Name="BtnSelAll" Content="" Padding="10,5" Margin="0,0,6,0" Background="$($pal.BgSurface)" Foreground="$($pal.TextPrimary)" BorderBrush="$($pal.BorderStrong)" Cursor="Hand"/>
+                <Button x:Name="BtnClear" Content="" Padding="10,5" Background="$($pal.BgSurface)" Foreground="$($pal.TextPrimary)" BorderBrush="$($pal.BorderStrong)" Cursor="Hand"/>
+            </WrapPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="BtnInstallSel" Content="" Padding="14,7" Margin="0,0,8,0" FontWeight="SemiBold" Background="$($pal.AccentStrong)" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand"/>
+                <Button x:Name="BtnInstallAll" Content="" Padding="14,7" Margin="0,0,8,0" FontWeight="SemiBold" Background="#059669" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand"/>
+                <Button x:Name="BtnClose" Content="" Padding="12,7" IsCancel="True" Background="$($pal.BgSurface)" Foreground="$($pal.TextPrimary)" BorderBrush="$($pal.BorderStrong)" Cursor="Hand"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
+"@
+        $dlg = [Windows.Markup.XamlReader]::Load([System.Xml.XmlNodeReader]::new([xml]$pickXaml))
+        $dlg.Owner = $window
+        $txtTitle = $dlg.FindName('TxtTitle'); $txtSub = $dlg.FindName('TxtSub')
+        $panelItems = $dlg.FindName('PanelItems'); $chkShowAll = $dlg.FindName('ChkShowAll')
+        $btnSelAll = $dlg.FindName('BtnSelAll'); $btnClear = $dlg.FindName('BtnClear')
+        $btnInstallSel = $dlg.FindName('BtnInstallSel'); $btnInstallAll = $dlg.FindName('BtnInstallAll'); $btnClose = $dlg.FindName('BtnClose')
+
+        $txtTitle.Text = $s.DrvVendorPickerTitle
+        $txtSub.Text = ($s.DrvVendorPickerSub -f "$($Profile.BoardDisplay) · $($Profile.CpuVendor)")
+        $chkShowAll.Content = $s.DrvVendorShowAll
+        $btnSelAll.Content = $s.DrvVendorSelectAll
+        $btnClear.Content = $s.DrvVendorClearAll
+        $btnInstallSel.Content = $s.DrvVendorInstallSel
+        $btnInstallAll.Content = $s.DrvVendorInstallAll
+        $btnClose.Content = $s.DrvVendorClose
+
+        $bc = [System.Windows.Media.BrushConverter]::new()
+        $rowChecks = [System.Collections.Generic.List[object]]::new()
+        $buildRows = {
+            $panelItems.Children.Clear()
+            $rowChecks.Clear()
+            $showAll = ($chkShowAll.IsChecked -eq $true)
+            $items = if ($showAll) { @($allCatalog) } else { @($allCatalog | Where-Object { $_.Recommended }) }
+            if ($items.Count -eq 0) {
+                $empty = [System.Windows.Controls.TextBlock]::new()
+                $empty.Text = $s.DrvVendorNoneMatched
+                $empty.TextWrapping = 'Wrap'
+                $empty.Foreground = $bc.ConvertFromString($pal.TextMuted)
+                $empty.Margin = [System.Windows.Thickness]::new(10)
+                $panelItems.Children.Add($empty) | Out-Null
+                return
+            }
+            foreach ($item in $items) {
+                $card = [System.Windows.Controls.Border]::new()
+                $card.Background = $bc.ConvertFromString($pal.BgSurface)
+                $card.BorderBrush = $bc.ConvertFromString($pal.BorderBrushSubtle)
+                $card.BorderThickness = [System.Windows.Thickness]::new(1)
+                $card.CornerRadius = [System.Windows.CornerRadius]::new(8)
+                $card.Padding = [System.Windows.Thickness]::new(10, 8, 10, 8)
+                $card.Margin = [System.Windows.Thickness]::new(2, 3, 2, 3)
+
+                $row = [System.Windows.Controls.Grid]::new()
+                foreach ($w in @('Auto', 'Auto', '*', 'Auto')) {
+                    $cd = [System.Windows.Controls.ColumnDefinition]::new()
+                    $cd.Width = if ($w -eq '*') { [System.Windows.GridLength]::new(1, 'Star') } else { [System.Windows.GridLength]::Auto }
+                    $row.ColumnDefinitions.Add($cd)
+                }
+
+                $cb = [System.Windows.Controls.CheckBox]::new()
+                $cb.IsChecked = ($item.Recommended -and -not $item.Installed)
+                $cb.Tag = $item
+                $cb.VerticalAlignment = 'Center'
+                $cb.Margin = [System.Windows.Thickness]::new(2, 0, 10, 0)
+                [System.Windows.Controls.Grid]::SetColumn($cb, 0)
+                $row.Children.Add($cb) | Out-Null
+                $rowChecks.Add($cb)
+
+                # Official icon tile with vendor-letter fallback
+                $icoHost = [System.Windows.Controls.Grid]::new()
+                $icoHost.Width = 36; $icoHost.Height = 36
+                $icoHost.Margin = [System.Windows.Thickness]::new(0, 0, 10, 0)
+                $icoHost.VerticalAlignment = 'Center'
+                $letterBd = [System.Windows.Controls.Border]::new()
+                $letterBd.Background = $bc.ConvertFromString($pal.AccentSoft)
+                $letterBd.CornerRadius = [System.Windows.CornerRadius]::new(8)
+                $letterTxt = [System.Windows.Controls.TextBlock]::new()
+                $letterTxt.Text = $item.Vendor.Substring(0, 1).ToUpperInvariant()
+                $letterTxt.FontWeight = 'Bold'; $letterTxt.FontSize = 15
+                $letterTxt.Foreground = $bc.ConvertFromString($pal.AccentBrush)
+                $letterTxt.HorizontalAlignment = 'Center'; $letterTxt.VerticalAlignment = 'Center'
+                $letterBd.Child = $letterTxt
+                $icoHost.Children.Add($letterBd) | Out-Null
+
+                if ($item.IconUrl) {
+                    try {
+                        $imgBg = [System.Windows.Controls.Border]::new()
+                        $imgBg.Background = [System.Windows.Media.Brushes]::White
+                        $imgBg.CornerRadius = [System.Windows.CornerRadius]::new(8)
+                        $imgBg.Padding = [System.Windows.Thickness]::new(3)
+                        $imgBg.Visibility = 'Collapsed'
+                        $img = [System.Windows.Controls.Image]::new()
+                        $img.Width = 30; $img.Height = 30
+                        [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($img, [System.Windows.Media.BitmapScalingMode]::HighQuality)
+                        $bi = [System.Windows.Media.Imaging.BitmapImage]::new()
+                        $bi.BeginInit()
+                        $bi.UriSource = [uri]$item.IconUrl
+                        $bi.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                        $bi.EndInit()
+                        $img.Source = $bi
+                        $imgBg.Child = $img
+                        if ($bi.IsDownloading) {
+                            $bi.Add_DownloadCompleted({ $imgBg.Visibility = 'Visible' }.GetNewClosure())
+                        } else {
+                            $imgBg.Visibility = 'Visible'
+                        }
+                        $icoHost.Children.Add($imgBg) | Out-Null
+                    }
+                    catch { }
+                }
+                [System.Windows.Controls.Grid]::SetColumn($icoHost, 1)
+                $row.Children.Add($icoHost) | Out-Null
+
+                $info = [System.Windows.Controls.StackPanel]::new()
+                $info.VerticalAlignment = 'Center'
+                $topLine = [System.Windows.Controls.StackPanel]::new()
+                $topLine.Orientation = 'Horizontal'
+                $nm = [System.Windows.Controls.TextBlock]::new()
+                $nm.Text = $item.Name; $nm.FontWeight = 'SemiBold'; $nm.FontSize = 13.5
+                $nm.Foreground = $bc.ConvertFromString($pal.TextPrimary)
+                $topLine.Children.Add($nm) | Out-Null
+                $vTag = [System.Windows.Controls.Border]::new()
+                $vTag.Background = $bc.ConvertFromString($pal.PillBg)
+                $vTag.CornerRadius = [System.Windows.CornerRadius]::new(5)
+                $vTag.Padding = [System.Windows.Thickness]::new(6, 1, 6, 1)
+                $vTag.Margin = [System.Windows.Thickness]::new(8, 0, 0, 0)
+                $vTxt = [System.Windows.Controls.TextBlock]::new()
+                $vTxt.Text = $item.Vendor; $vTxt.FontSize = 10.5; $vTxt.Foreground = $bc.ConvertFromString($pal.TextMuted)
+                $vTag.Child = $vTxt
+                $topLine.Children.Add($vTag) | Out-Null
+                $info.Children.Add($topLine) | Out-Null
+
+                $desc = [System.Windows.Controls.TextBlock]::new()
+                $desc.Text = if ($he -and $item.ReasonHe) { $item.ReasonHe } else { $item.Reason }
+                $desc.FontSize = 11.5; $desc.TextWrapping = 'Wrap'
+                $desc.Foreground = $bc.ConvertFromString($pal.TextMuted)
+                $desc.Margin = [System.Windows.Thickness]::new(0, 2, 0, 0)
+                $info.Children.Add($desc) | Out-Null
+                [System.Windows.Controls.Grid]::SetColumn($info, 2)
+                $row.Children.Add($info) | Out-Null
+
+                $badge = [System.Windows.Controls.Border]::new()
+                $badge.CornerRadius = [System.Windows.CornerRadius]::new(6)
+                $badge.Padding = [System.Windows.Thickness]::new(8, 3, 8, 3)
+                $badge.VerticalAlignment = 'Center'
+                $badge.Margin = [System.Windows.Thickness]::new(8, 0, 0, 0)
+                $bTxt = [System.Windows.Controls.TextBlock]::new()
+                $bTxt.FontSize = 11; $bTxt.FontWeight = 'SemiBold'
+                if ($item.Installed) {
+                    $badge.Background = $bc.ConvertFromString($pal.AlertOkBg)
+                    $bTxt.Foreground = $bc.ConvertFromString($pal.AlertOkFg)
+                    $bTxt.Text = $s.DrvVendorInstalled
+                } elseif ($item.Method -eq 'web') {
+                    $badge.Background = $bc.ConvertFromString($pal.AlertWarnBg)
+                    $bTxt.Foreground = $bc.ConvertFromString($pal.AlertWarnFg)
+                    $bTxt.Text = $s.DrvVendorWeb
+                } else {
+                    $badge.Background = $bc.ConvertFromString($pal.AccentSoft)
+                    $bTxt.Foreground = $bc.ConvertFromString($pal.AccentBrush)
+                    $bTxt.Text = $s.DrvVendorAvailable
+                }
+                $badge.Child = $bTxt
+                [System.Windows.Controls.Grid]::SetColumn($badge, 3)
+                $row.Children.Add($badge) | Out-Null
+
+                $card.Child = $row
+                $panelItems.Children.Add($card) | Out-Null
+            }
+        }
+
+        & $buildRows
+        $chkShowAll.Add_Checked($buildRows)
+        $chkShowAll.Add_Unchecked($buildRows)
+        $btnSelAll.Add_Click({ foreach ($c in $rowChecks) { $c.IsChecked = $true } })
+        $btnClear.Add_Click({ foreach ($c in $rowChecks) { $c.IsChecked = $false } })
+
+        $runVendorSelection = {
+            param([bool]$AllShown)
+            $picked = if ($AllShown) {
+                @($rowChecks | ForEach-Object { $_.Tag } | Where-Object { -not $_.Installed })
+            } else {
+                @($rowChecks | Where-Object { $_.IsChecked -eq $true } | ForEach-Object { $_.Tag })
+            }
+            if ($picked.Count -eq 0) {
+                if ($AllShown) { $picked = @($rowChecks | ForEach-Object { $_.Tag }) }
+                if ($picked.Count -eq 0) {
+                    [System.Windows.MessageBox]::Show($s.DrvVendorNoneSel, $s.DrvVendorPickerTitle, 'OK', 'Information') | Out-Null
+                    return
+                }
+            }
+            $dlg.Close()
+            & $startAsyncTask {
+                Install-RecommendedVendorSoftware -VendorSoftware $TaskParams.Apps -OpenWebInstallers:$true -ForceOffline:$SyncState.ForceOffline -LogCallback $logCb | Out-Null
+            } @{ Apps = $picked }
+        }
+
+        $btnInstallSel.Add_Click({ & $runVendorSelection $false }.GetNewClosure())
+        $btnInstallAll.Add_Click({ & $runVendorSelection $true }.GetNewClosure())
+        $dlg.ShowDialog() | Out-Null
+    }
+
     # Drivers & Hardware Events
     $controls.BtnDrvScan.Add_Click({
+        $state.OpenVendorPickerAfterScan = ($controls.ChkDrvOpenVendorPicker.IsChecked -eq $true)
         & $startAsyncTask {
             $scan = Invoke-DriverHardwareScan -ForceOffline:$SyncState.ForceOffline -AppRoot $AppRoot -LogCallback $logCb
             $SyncState.LastDriverScan = $scan
             $SyncState.LastBoardProfile = $scan.Profile
             $SyncState.DriverScanReady = $true
         }
+    })
+    $controls.BtnDrvVendorPicker.Add_Click({
+        $prof = if ($state.LastDriverScan -and $state.LastDriverScan.Profile) { $state.LastDriverScan.Profile } elseif ($state.LastBoardProfile) { $state.LastBoardProfile } else { Get-MotherboardAndSystemProfile }
+        & $showVendorSoftwarePicker $prof $false
     })
     $controls.BtnDrvAutoInstall.Add_Click({
         $s = $state.Strings
