@@ -749,30 +749,130 @@ function Invoke-TechFlexWriteProtectFix {
 function Get-TechFlexBuiltInDiskToolsCatalog {
     @(
         # Group: Health, SMART, Dirty-Bit & TRIM (Built-in CLI / PowerShell)
-        [PSCustomObject]@{ Id='smart-reliability'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; En='SMART Counters & SSD Wear'; He='מדדי SMART, טמפרטורה ושחיקת SSD'; CmdText='Get-PhysicalDisk | Get-StorageReliabilityCounter'; DescEn='Read temperature, wear %, power-on hours & read/write errors'; DescHe='טמפרטורה, אחוז שחיקה, שעות עבודה ושגיאות קריאה/כתיבה' },
-        [PSCustomObject]@{ Id='smart-predict'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; En='SMART Failure Prediction'; He='בדיקת התראת כשל SMART'; CmdText='Get-CimInstance -Namespace root\wmi MSStorageDriver_FailurePredictStatus'; DescEn='Hardware PredictFailure flag directly from storage controller'; DescHe='בודק אם בקר הדיסק מדווח על כשל מתקרב (PredictFailure)' },
-        [PSCustomObject]@{ Id='dirty-query'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; En='Check Dirty Bit (Scan Flag)'; He='בדיקת דגל שגיאות (Dirty Bit)'; CmdText='fsutil dirty query {D}:'; DescEn='See why Windows keeps asking to Scan & Fix this drive'; DescHe='בודק אם הכונן מסומן כפגום (הסיבה לחלון "סרוק ותקן")' },
-        [PSCustomObject]@{ Id='chkntfs-query'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; En='Check Boot Auto-Chkdsk'; He='בדיקת תזמון סריקה בעלייה'; CmdText='chkntfs {D}:'; DescEn='Checks whether this drive is scheduled for chkdsk at boot'; DescHe='בודק אם Windows תזמן סריקת chkdsk לכונן בהפעלה הבאה' },
-        [PSCustomObject]@{ Id='chkntfs-exclude'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; En='Exclude Drive from Boot Scan'; He='מנע סריקת chkdsk בהפעלת המחשב'; CmdText='chkntfs /x {D}:'; DescEn='Stops Windows from auto-scanning a nagging drive on startup'; DescHe='מונע מווינדוס לסרוק אוטומטית כונן מציק בכל הדלקה' },
-        [PSCustomObject]@{ Id='trim-status'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; En='Verify SSD TRIM Status'; He='בדוק אם TRIM פעיל ל-SSD'; CmdText='fsutil behavior query DisableDeleteNotify'; DescEn='Confirm 0 (TRIM enabled) so SSD performance stays optimal'; DescHe='מוודא ש-DisableDeleteNotify = 0 (TRIM מופעל ותקין)' },
-        [PSCustomObject]@{ Id='trim-enable'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; En='Enable SSD TRIM Globally'; He='הפעל TRIM ל-SSD במערכת'; CmdText='fsutil behavior set DisableDeleteNotify 0'; DescEn='Enables TRIM notification for NTFS & ReFS volumes'; DescHe='מפעיל פקודת TRIM עבור כל כונני NTFS ו-ReFS' },
-        [PSCustomObject]@{ Id='flush-cache'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; En='Flush Drive Write Cache'; He='ניקוי Cache לפני ניתוק בטוח'; CmdText='Write-VolumeCache -DriveLetter {D}'; DescEn='Flushes pending OS write buffers before unplugging USB'; DescHe='מרוקן קבצים ממתינים מהזיכרון לדיסק לפני שליפת USB' },
+        [PSCustomObject]@{ Id='smart-reliability'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='SMART Counters & SSD Wear'; He='מדדי SMART, טמפרטורה ושחיקת SSD'
+            CmdText='Get-PhysicalDisk | Get-StorageReliabilityCounter'
+            DescEn='Read temperature, wear %, power-on hours & read/write errors'; DescHe='טמפרטורה, אחוז שחיקה, שעות עבודה ושגיאות קריאה/כתיבה'
+            ExplainEn='Reads the disk internal health sensors (SMART) without changing anything. Tells you if the drive is overheating, worn out, or has bad read/write errors.'
+            ExplainHe='בדיקת קריאה בלבד (ללא שום שינוי בדיסק): קורא מחיישני הבריאות הפנימיים של הדיסק את הטמפרטורה, אחוז השחיקה של ה-SSD, שעות העבודה ואם היו שגיאות קריאה/כתיבה.' },
+        [PSCustomObject]@{ Id='smart-predict'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='SMART Failure Prediction'; He='בדיקת התראת כשל SMART'
+            CmdText='Get-CimInstance -Namespace root\wmi MSStorageDriver_FailurePredictStatus'
+            DescEn='Hardware PredictFailure flag directly from storage controller'; DescHe='בודק אם בקר הדיסק מדווח על כשל מתקרב (PredictFailure)'
+            ExplainEn='Asks each hard drive / SSD controller directly if it predicts an imminent hardware failure. False = healthy.'
+            ExplainHe='בדיקת קריאה בלבד: שואל ישירות את הבקר הפיזי של כל כונן אם הוא צופה תקלה מתקרבת בחומרה. ערך False אומר שהכל תקין.' },
+        [PSCustomObject]@{ Id='dirty-query'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; SafeReadOnly=$true
+            En='Check Dirty Bit (Scan Flag)'; He='בדיקת דגל שגיאות (Dirty Bit)'
+            CmdText='fsutil dirty query {D}:'
+            DescEn='See why Windows keeps asking to Scan & Fix this drive'; DescHe='בודק אם הכונן מסומן כפגום (הסיבה לחלון "סרוק ותקן")'
+            ExplainEn='Checks Windows internal "Dirty" flag on the selected drive. When Dirty is set (often after unplugging a USB without Eject), Windows keeps nagging to scan & fix the drive.'
+            ExplainHe='בדיקת קריאה בלבד: בודק אם קיים בווינדוס דגל "פגום" (Dirty Bit) על הכונן — זו הסיבה שקופצת בכל חיבור הודעת "סרוק ותקן" (לרוב בגלל שליפת USB בלי הוצאה בטוחה).' },
+        [PSCustomObject]@{ Id='chkntfs-query'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; SafeReadOnly=$true
+            En='Check Boot Auto-Chkdsk'; He='בדיקת תזמון סריקה בעלייה'
+            CmdText='chkntfs {D}:'
+            DescEn='Checks whether this drive is scheduled for chkdsk at boot'; DescHe='בודק אם Windows תזמן סריקת chkdsk לכונן בהפעלה הבאה'
+            ExplainEn='Checks whether Windows plans to automatically run a disk check on this drive at the next reboot.'
+            ExplainHe='בדיקת קריאה בלבד: בודק אם Windows תזמן בדיקת תיקון אוטומטית לכונן הזה בפעם הבאה שהמחשב יידלק.' },
+        [PSCustomObject]@{ Id='chkntfs-exclude'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; SafeReadOnly=$false
+            En='Exclude Drive from Boot Scan'; He='מנע סריקת chkdsk בהפעלת המחשב'
+            CmdText='chkntfs /x {D}:'
+            DescEn='Stops Windows from auto-scanning a nagging drive on startup'; DescHe='מונע מווינדוס לסרוק אוטומטית כונן מציק בכל הדלקה'
+            ExplainEn='Tells Windows NOT to auto-scan this drive letter during startup. Safe for data; stops repetitive boot-time scan delays.'
+            ExplainHe='שינוי בטוח (אינו מוחק קבצים): מורה לווינדוס לא לבצע סריקה אוטומטית לכונן הזה בכל הדלקת מחשב — פתרון מצוין לכונן שמציק בהפעלה.' },
+        [PSCustomObject]@{ Id='trim-status'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='Verify SSD TRIM Status'; He='בדוק אם TRIM פעיל ל-SSD'
+            CmdText='fsutil behavior query DisableDeleteNotify'
+            DescEn='Confirm 0 (TRIM enabled) so SSD performance stays optimal'; DescHe='מוודא ש-DisableDeleteNotify = 0 (TRIM מופעל ותקין)'
+            ExplainEn='Checks whether Windows TRIM cleanup is active for SSDs. Value 0 means TRIM is ON (recommended so SSD stays fast and healthy).'
+            ExplainHe='בדיקת קריאה בלבד: בודק אם מנגנון ה-TRIM מופעל בווינדוס. כשהמנגנון פועל (0), המחשב מנקה תאים מחוקים ב-SSD ושומר על המהירות ואורך החיים שלו.' },
+        [PSCustomObject]@{ Id='trim-enable'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$false
+            En='Enable SSD TRIM Globally'; He='הפעל TRIM ל-SSD במערכת'
+            CmdText='fsutil behavior set DisableDeleteNotify 0'
+            DescEn='Enables TRIM notification for NTFS & ReFS volumes'; DescHe='מפעיל פקודת TRIM עבור כל כונני NTFS ו-ReFS'
+            ExplainEn='Turns ON Windows TRIM support for all SSD drives. Completely safe and recommended for modern SSD/NVMe drives.'
+            ExplainHe='שינוי בטוח לחלוטין: מפעיל את פקודת ה-TRIM לכל כונני ה-SSD במחשב כדי שלא יואטו לאורך זמן.' },
+        [PSCustomObject]@{ Id='flush-cache'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; SafeReadOnly=$false
+            En='Flush Drive Write Cache'; He='ניקוי Cache לפני ניתוק בטוח'
+            CmdText='Write-VolumeCache -DriveLetter {D}'
+            DescEn='Flushes pending OS write buffers before unplugging USB'; DescHe='מרוקן קבצים ממתינים מהזיכרון לדיסק לפני שליפת USB'
+            ExplainEn='Forces Windows to finish writing all queued/cached data in RAM straight onto the disk — prevents file corruption & Dirty Bit when unplugging USB!'
+            ExplainHe='פעולת בטיחות: מאלץ את Windows לכתוב מיד את כל הנתונים שעדיין ממתינים בזיכרון לדיסק. מונע השחתת קבצים ודגל Dirty Bit לפני שליפת USB!' },
 
         # Group: Partitioning, Boot, VSS & BitLocker (Built-in CLI)
-        [PSCustomObject]@{ Id='diskpart-dump'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='DiskPart Full Table Dump'; He='פלט טבלאות DiskPart מלא'; CmdText='diskpart: list disk / list volume / list vdisk'; DescEn='Safe read-only diskpart summary printed cleanly to console'; DescHe='מציג רשימת דיסקים, ווליומים ודיסקים וירטואליים לקונסולה' },
-        [PSCustomObject]@{ Id='disk-rescan'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='Force Disk & USB Rescan'; He='רענון חומרת דיסקים בכוח (Rescan)'; CmdText='diskpart: rescan + Update-HostStorageCache'; DescEn='Re-detects hot-plugged SATA/USB drives and hidden partitions'; DescHe='מאלץ את Windows לסרוק מחדש כוננים ומחיצות שהתווספו' },
-        [PSCustomObject]@{ Id='vss-storage'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='Shadow Copies Space Usage'; He='שטח עותקי צל ונקודות שחזור'; CmdText='vssadmin list shadowstorage'; DescEn='Shows hidden GB consumed by System Restore & Volume Shadow Copies'; DescHe='מראה כמה GB תפוסים ע"י נקודות שחזור ועותקי צל נסתרים' },
-        [PSCustomObject]@{ Id='bitlocker-status'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='BitLocker Encryption Status'; He='מצב הצפנת BitLocker'; CmdText='manage-bde -status'; DescEn='Lists encryption state, protection & algorithm for all drives'; DescHe='מציג מצב הצפנה, הגנה ואלגוריתם לכל המחיצות' },
-        [PSCustomObject]@{ Id='mountvol-map'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='Volume GUID & EFI Mounts'; He='מיפוי ווליומים ומזהי GUID'; CmdText='mountvol'; DescEn='Shows Volume GUID paths including unmounted EFI / Recovery'; DescHe='מציג מזהי GUID של כל הווליומים כולל מחיצות EFI נסתרות' },
-        [PSCustomObject]@{ Id='boot-winre'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='Boot & WinRE Recovery Info'; He='בדיקת אתחול (BCD) ו-WinRE'; CmdText='reagentc /info & bcdedit /enum {current}'; DescEn='Checks active boot partition, UEFI/BIOS path & Recovery image'; DescHe='בודק תצורת Boot ומצב מחיצת ההתאוששות (WinRE)' },
+        [PSCustomObject]@{ Id='diskpart-dump'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='DiskPart Full Table Dump'; He='פלט טבלאות DiskPart מלא'
+            CmdText='diskpart: list disk / list volume / list vdisk'
+            DescEn='Safe read-only diskpart summary printed cleanly to console'; DescHe='מציג רשימת דיסקים, ווליומים ודיסקים וירטואליים לקונסולה'
+            ExplainEn='Runs DiskPart in read-only mode to list every physical disk, volume letter, size, and virtual disk (VHD) on this PC.'
+            ExplainHe='קריאה בלבד (אינו משנה דבר): שולף את רשימת כל הדיסקים, המחיצות והאותיות מתוך DiskPart כדי לראות הכל בצורה מסודרת.' },
+        [PSCustomObject]@{ Id='disk-rescan'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='Force Disk & USB Rescan'; He='רענון חומרת דיסקים בכוח (Rescan)'
+            CmdText='diskpart: rescan + Update-HostStorageCache'
+            DescEn='Re-detects hot-plugged SATA/USB drives and hidden partitions'; DescHe='מאלץ את Windows לסרוק מחדש כוננים ומחיצות שהתווספו'
+            ExplainEn='Tells Windows storage subsystem to re-scan all SATA/NVMe/USB ports right now — useful when a plugged-in USB or new partition did not appear yet.'
+            ExplainHe='פעולת רענון בטוחה: מבקש מווינדוס לסרוק מחדש את כל חיבורי ה-USB והכוננים אם חיברתם דיסק או שיניתם מחיצה והיא עדיין לא הופיעה.' },
+        [PSCustomObject]@{ Id='vss-storage'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='Shadow Copies Space Usage'; He='שטח עותקי צל ונקודות שחזור'
+            CmdText='vssadmin list shadowstorage'
+            DescEn='Shows hidden GB consumed by System Restore & Volume Shadow Copies'; DescHe='מראה כמה GB תפוסים ע"י נקודות שחזור ועותקי צל נסתרים'
+            ExplainEn='Checks how much disk space is reserved by hidden Windows System Restore points & Shadow Copies — explains missing free GB on C:.'
+            ExplainHe='בדיקת קריאה בלבד: מראה כמה גיגה-בייט מוסתרים תופסים קבצי הגיבוי ונקודות השחזור (Shadow Copies) — עוזר להבין לאן נעלם מקום בכונן C.' },
+        [PSCustomObject]@{ Id='bitlocker-status'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='BitLocker Encryption Status'; He='מצב הצפנת BitLocker'
+            CmdText='manage-bde -status'
+            DescEn='Lists encryption state, protection & algorithm for all drives'; DescHe='מציג מצב הצפנה, הגנה ואלגוריתם לכל המחיצות'
+            ExplainEn='Reads BitLocker encryption status on every partition (Locked, Unlocked, On, Off) without decrypting or modifying anything.'
+            ExplainHe='בדיקת קריאה בלבד: מציג עבור כל כונן אם הוא מוצפן ב-BitLocker, איזו שיטת הצפנה פועלת והאם ההגנה מופעלת או כבויה.' },
+        [PSCustomObject]@{ Id='mountvol-map'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='Volume GUID & EFI Mounts'; He='מיפוי ווליומים ומזהי GUID'
+            CmdText='mountvol'
+            DescEn='Shows Volume GUID paths including unmounted EFI / Recovery'; DescHe='מציג מזהי GUID של כל הווליומים כולל מחיצות EFI נסתרות'
+            ExplainEn='Lists internal Windows Volume GUIDs and mount paths, including hidden EFI/Recovery partitions that do not have drive letters.'
+            ExplainHe='בדיקת קריאה בלבד: מציג את המזהים הפנימיים והמיפוי של כל מחיצה במחשב, כולל מחיצות מערכת נסתרות שאין להן אות כונן.' },
+        [PSCustomObject]@{ Id='boot-winre'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; SafeReadOnly=$true
+            En='Boot & WinRE Recovery Info'; He='בדיקת אתחול (BCD) ו-WinRE'
+            CmdText='reagentc /info & bcdedit /enum {current}'
+            DescEn='Checks active boot partition, UEFI/BIOS path & Recovery image'; DescHe='בודק תצורת Boot ומצב מחיצת ההתאוששות (WinRE)'
+            ExplainEn='Checks which partition boots Windows (UEFI/BIOS path) and whether the built-in Windows Recovery Environment (WinRE) is enabled.'
+            ExplainHe='בדיקת קריאה בלבד: בודק מאיזו מחיצה המחשב עולה (Boot/EFI) והאם סביבת ההתאוששות המובנית (WinRE) מופעלת ותקינה.' },
 
         # Group: Native Windows GUI Consoles & Terminals (Zero 3rd-party software)
-        [PSCustomObject]@{ Id='gui-diskpart'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Open DiskPart Terminal'; He='פתח חלון DiskPart (מנהל)'; CmdText='diskpart.exe'; DescEn='Opens native Windows interactive diskpart shell as Administrator'; DescHe='פותח שורת פקודה ייעודית של DiskPart לניהול ידני מלא' },
-        [PSCustomObject]@{ Id='gui-defrag'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Optimize & Defrag Drives UI'; He='כלי מיטוב ו-TRIM של Windows'; CmdText='dfrgui.exe'; DescEn='Built-in Windows Drive Optimizer for SSD TRIM & HDD Defrag'; DescHe='הממשק המובנה למיטוב SSD (TRIM) ואיחוי HDD' },
-        [PSCustomObject]@{ Id='gui-cleanmgr'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Windows Disk Cleanup'; He='ניקוי דיסק של Windows'; CmdText='cleanmgr.exe'; DescEn='Clean Windows Update leftovers, cache & old OS files'; DescHe='מנקה קבצי מערכת ישנים, עדכוני Windows וזבל בבטחה' },
-        [PSCustomObject]@{ Id='gui-settings-disks'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Win11 Disks & Volumes Settings'; He='הגדרות דיסקים וווליומים (Windows)'; CmdText='ms-settings:disksandvolumes'; DescEn='Opens modern Windows Settings Storage Disks & Volumes view'; DescHe='פותח את ניהול הכוננים המודרני בהגדרות Windows' },
-        [PSCustomObject]@{ Id='gui-resmon'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Disk Activity Monitor'; He='מוניטור פעילות דיסק בזמן אמת'; CmdText='resmon.exe'; DescEn='See which process is reading/writing to disk right now (100% Disk)'; DescHe='מראה איזה תהליך תוקע את הדיסק בקריאה/כתיבה בזמן אמת' },
-        [PSCustomObject]@{ Id='gui-bitlocker'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='BitLocker Control Panel'; He='ניהול הצפנת BitLocker'; CmdText='control /name Microsoft.BitLockerDriveEncryption'; DescEn='Manage BitLocker encryption & backup recovery keys'; DescHe='פתיחת מסך הפעלה/כיבוי וגיבוי מפתחות BitLocker' }
+        [PSCustomObject]@{ Id='gui-diskpart'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; SafeReadOnly=$true
+            En='Open DiskPart Terminal'; He='פתח חלון DiskPart (מנהל)'
+            CmdText='diskpart.exe'
+            DescEn='Opens native Windows interactive diskpart shell as Administrator'; DescHe='פותח שורת פקודה ייעודית של DiskPart לניהול ידני מלא'
+            ExplainEn='Opens Windows built-in DiskPart command-line window cleanly without touching any disk until you type commands yourself.'
+            ExplainHe='פותח את חלון ה-DiskPart הרשמי של Windows (לא משנה כלום עד שתקלידו פקודות בעצמכם). הקונסולה כאן תדפיס לכם תזכורת לפקודות שימושיות.' },
+        [PSCustomObject]@{ Id='gui-defrag'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; SafeReadOnly=$true
+            En='Optimize & Defrag Drives UI'; He='כלי מיטוב ו-TRIM של Windows'
+            CmdText='dfrgui.exe'
+            DescEn='Built-in Windows Drive Optimizer for SSD TRIM & HDD Defrag'; DescHe='הממשק המובנה למיטוב SSD (TRIM) ואיחוי HDD'
+            ExplainEn='Opens Windows built-in Optimize Drives window where you can see last TRIM/Defrag date and schedule automatic optimization.'
+            ExplainHe='פותח את החלון הרשמי של Windows למיטוב כוננים — שם אפשר לראות מתי בוצע לאחרונה TRIM ל-SSD או איחוי לדיסק מכני.' },
+        [PSCustomObject]@{ Id='gui-cleanmgr'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; SafeReadOnly=$true
+            En='Windows Disk Cleanup'; He='ניקוי דיסק של Windows'
+            CmdText='cleanmgr.exe'
+            DescEn='Clean Windows Update leftovers, cache & old OS files'; DescHe='מנקה קבצי מערכת ישנים, עדכוני Windows וזבל בבטחה'
+            ExplainEn='Opens Windows Disk Cleanup so you can safely reclaim gigabytes from Recycle Bin, temporary files, and old Windows Update cache.'
+            ExplainHe='פותח את כלי ניקוי הדיסק המובנה — מאפשר לפנות בבטחה גיגה-בייטים של קבצי עדכון ישנים, סל מיחזור וקבצים זמניים.' },
+        [PSCustomObject]@{ Id='gui-settings-disks'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; SafeReadOnly=$true
+            En='Win11 Disks & Volumes Settings'; He='הגדרות דיסקים וווליומים (Windows)'
+            CmdText='ms-settings:disksandvolumes'
+            DescEn='Opens modern Windows Settings Storage Disks & Volumes view'; DescHe='פותח את ניהול הכוננים המודרני בהגדרות Windows'
+            ExplainEn='Opens the modern Windows Settings -> Storage -> Disks & Volumes panel.'
+            ExplainHe='פותח את תפריט הכוננים המודרני ישירות בתוך הגדרות Windows.' },
+        [PSCustomObject]@{ Id='gui-resmon'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; SafeReadOnly=$true
+            En='Disk Activity Monitor'; He='מוניטור פעילות דיסק בזמן אמת'
+            CmdText='resmon.exe'
+            DescEn='See which process is reading/writing to disk right now (100% Disk)'; DescHe='מראה איזה תהליך תוקע את הדיסק בקריאה/כתיבה בזמן אמת'
+            ExplainEn='Opens Windows Resource Monitor — switch to the Disk tab to see exactly which program is causing 100% disk usage.'
+            ExplainHe='פותח את מוניטור המשאבים של Windows: עברו ללשונית Disk כדי לראות מיד איזו תוכנה מעמיסה כרגע 100% על הדיסק.' },
+        [PSCustomObject]@{ Id='gui-bitlocker'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; SafeReadOnly=$true
+            En='BitLocker Control Panel'; He='ניהול הצפנת BitLocker'
+            CmdText='control /name Microsoft.BitLockerDriveEncryption'
+            DescEn='Manage BitLocker encryption & backup recovery keys'; DescHe='פתיחת מסך הפעלה/כיבוי וגיבוי מפתחות BitLocker'
+            ExplainEn='Opens Windows BitLocker Drive Encryption Control Panel to back up your recovery key or turn encryption On/Off safely.'
+            ExplainHe='פותח את לוח הבקרה של BitLocker לגיבוי מפתח שחזור או הפעלה/כיבוי של ההצפנה.' }
     )
 }
 
@@ -781,119 +881,177 @@ function Invoke-TechFlexBuiltInDiskTool {
         [Parameter(Mandatory)][string]$Id,
         [string]$DriveLetter = '',
         [int]$DiskNumber = 0,
+        [bool]$Hebrew = $true,
         [scriptblock]$LogCallback = $null
     )
     $log = { param($m, $l='INFO') if ($LogCallback) { & $LogCallback $m $l } }
     $dl = if ($DriveLetter -and $DriveLetter -match '^[A-Za-z]') { $DriveLetter.Trim().Substring(0, 1).ToUpperInvariant() }
           elseif ($env:SystemDrive) { $env:SystemDrive.Substring(0, 1).ToUpperInvariant() } else { 'C' }
+    $toolMeta = Get-TechFlexBuiltInDiskToolsCatalog | Where-Object { $_.Id -eq $Id } | Select-Object -First 1
+
+    & $log '------------------------------------------------------------' 'INFO'
+    if ($toolMeta) {
+        $titleTxt = if ($Hebrew) { $toolMeta.He } else { $toolMeta.En }
+        $expTxt = if ($Hebrew) { $toolMeta.ExplainHe } else { $toolMeta.ExplainEn }
+        $cmdShow = ($toolMeta.CmdText -replace '\{D\}', $dl)
+        & $log ("$(if($Hebrew){'הפעלת כלי:'}else{'Running tool:'}) $titleTxt") 'INFO'
+        & $log ("$(if($Hebrew){'הסבר למשתמש:'}else{'What this does:'}) $expTxt") 'INFO'
+        & $log ("$(if($Hebrew){'פקודה מובנית:'}else{'Windows command:'}) $cmdShow") 'INFO'
+    }
 
     switch ($Id) {
         'smart-reliability' {
-            & $log 'Querying PhysicalDisk SMART & Reliability Counters...' 'INFO'
             $rows = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
                 $r = Get-StorageReliabilityCounter -PhysicalDisk $_ -ErrorAction SilentlyContinue
                 [PSCustomObject]@{ Disk=$_.DeviceId; Model=$_.FriendlyName; Media=$_.MediaType; Health=$_.HealthStatus; TempC=$r.Temperature; WearPct=$r.Wear; PowerHrs=$r.PowerOnHours; ReadErr=$r.ReadErrorsUncorrected; WriteErr=$r.WriteErrorsUncorrected }
             })
             $txt = ($rows | Format-Table -AutoSize | Out-String -Width 160).Trim()
             & $log "`n$txt" 'OK'
+            foreach ($row in $rows) {
+                $tInfo = if ($row.TempC) { "$($row.TempC)°C" } else { if($Hebrew){'לא מדווח'}else{'N/A'} }
+                $wInfo = if ($null -ne $row.WearPct) { "$($row.WearPct)%" } else { if($Hebrew){'לא מדווח'}else{'N/A'} }
+                $warnMsg = if ($row.Health -ne 'Healthy' -or $row.ReadErr -gt 0 -or $row.WriteErr -gt 0) {
+                    if ($Hebrew) { "שימו לב: ייתכנו שגיאות בכונן! מומלץ לגבות מידע חשוב." } else { "Warning: drive reports errors/warning! Back up important data." }
+                } elseif ($row.TempC -and $row.TempC -ge 60) {
+                    if ($Hebrew) { "הדיסק חם יחסית ($tInfo) — בדקו אוורור." } else { "Drive temperature is high ($tInfo) — check airflow." }
+                } else {
+                    if ($Hebrew) { "הדיסק נראה תקין ובריא." } else { "Drive sensors look healthy." }
+                }
+                & $log ("=> Disk #$($row.Disk) ($($row.Model)): $(if($Hebrew){'מצב'}else{'Health'})=$($row.Health), $(if($Hebrew){'טמפרטורה'}else{'Temp'})=$tInfo, $(if($Hebrew){'שחיקה'}else{'Wear'})=$wInfo. $warnMsg") $(if($row.Health -eq 'Healthy'){'OK'}else{'WARN'})
+            }
             return $txt
         }
         'smart-predict' {
-            & $log 'Checking MSStorageDriver_FailurePredictStatus (WMI)...' 'INFO'
             try {
                 $p = @(Get-CimInstance -Namespace root\wmi -ClassName MSStorageDriver_FailurePredictStatus -ErrorAction Stop | Select-Object InstanceName, PredictFailure, Reason)
                 $txt = ($p | Format-Table -AutoSize | Out-String -Width 160).Trim()
-                & $log "`n$txt" $(if (@($p | Where-Object { $_.PredictFailure }).Count -gt 0) { 'WARN' } else { 'OK' })
+                $bad = @($p | Where-Object { $_.PredictFailure }).Count
+                & $log "`n$txt" $(if ($bad -gt 0) { 'WARN' } else { 'OK' })
+                & $log $(if ($bad -gt 0) {
+                    if ($Hebrew) { "התראה חמורה: אחד הדיסקים צופה תקלה קרובה! גבו את כל הקבצים מיד." } else { "ALERT: Drive predicts hardware failure soon! Back up immediately." }
+                } else {
+                    if ($Hebrew) { "משמעות התוצאה: כל הדיסקים מדווחים PredictFailure=False — אין התראת כשל צפוי בחומרה." } else { "Meaning: All disks report PredictFailure=False — no imminent hardware failure predicted." }
+                }) $(if ($bad -gt 0) { 'ERR' } else { 'OK' })
                 return $txt
             } catch {
                 & $log "FailurePredictStatus notice: $($_.Exception.Message)" 'WARN'
             }
         }
         'dirty-query' {
-            & $log "Running: fsutil dirty query ${dl}:" 'INFO'
             $out = (& fsutil.exe dirty query "${dl}:" 2>&1) | Out-String
-            & $log $out.Trim() $(if ($out -match 'NOT Dirty|אינו פגום') { 'OK' } else { 'WARN' })
+            $clean = ($out -match 'NOT Dirty|אינו פגום')
+            & $log $out.Trim() $(if ($clean) { 'OK' } else { 'WARN' })
+            & $log $(if ($clean) {
+                if ($Hebrew) { "משמעות התוצאה: כונן ${dl}: נקי משגיאות! לא מסומן לבדיקה אוטומטית." } else { "Meaning: Drive ${dl}: is clean (NOT Dirty). No forced error scan pending." }
+            } else {
+                if ($Hebrew) { "משמעות התוצאה: כונן ${dl}: מסומן כ-Dirty (לרוב משליפת USB בלי 'הוצא בבטחה'). תוכלו להריץ 'בדיקת תקינות' או ללחוץ 'מנע סריקת chkdsk בהפעלה'." } else { "Meaning: Drive ${dl}: is marked Dirty — Windows will keep prompting Scan & Fix. Run Check Health or Exclude from boot scan." }
+            }) $(if ($clean) { 'OK' } else { 'WARN' })
             return $out.Trim()
         }
         'chkntfs-query' {
-            & $log "Running: chkntfs ${dl}:" 'INFO'
             $out = (& chkntfs.exe "${dl}:" 2>&1) | Out-String
             & $log $out.Trim() 'INFO'
+            & $log $(if ($Hebrew) { "משמעות: כאן רואים אם לכונן ${dl}: מתוכננת בדיקת דיסק בעליית Windows הבאה." } else { "Meaning: Shows whether drive ${dl}: has a boot-time chkdsk queued." }) 'OK'
             return $out.Trim()
         }
         'chkntfs-exclude' {
             if (-not (Test-TechFlexIsAdmin)) { throw 'Administrator rights required for chkntfs /x.' }
-            & $log "Running: chkntfs /x ${dl}:" 'INFO'
             $out = (& chkntfs.exe /x "${dl}:" 2>&1) | Out-String
-            & $log "Excluded ${dl}: from boot-time chkdsk: $($out.Trim())" 'OK'
+            & $log $out.Trim() 'OK'
+            & $log $(if ($Hebrew) { "בוצע! מעכשיו Windows ידלג על סריקת כונן ${dl}: בזמן ההדלקה ולא יעכב את פתיחת המחשב." } else { "Done! Windows will now skip scanning drive ${dl}: during startup." }) 'OK'
             return $out.Trim()
         }
         'trim-status' {
-            & $log 'Running: fsutil behavior query DisableDeleteNotify' 'INFO'
             $out = (& fsutil.exe behavior query DisableDeleteNotify 2>&1) | Out-String
+            $on = ($out -match 'DisableDeleteNotify\s*=\s*0')
             & $log $out.Trim() 'OK'
+            & $log $(if ($on) {
+                if ($Hebrew) { "משמעות התוצאה: מצוין! הערך הוא 0 — משמעותו ש-TRIM פועל, והמחשב שומר על מהירות ה-SSD אוטומטית." } else { "Meaning: Value is 0 — TRIM is ON and keeping your SSD fast & healthy." }
+            } else {
+                if ($Hebrew) { "משמעות התוצאה: TRIM כבוי או מוגבל! לחצו על 'הפעל TRIM ל-SSD במערכת' כדי לשפר ביצועים." } else { "Meaning: TRIM is disabled. Click 'Enable SSD TRIM Globally' to turn it on." }
+            }) $(if ($on) { 'OK' } else { 'WARN' })
             return $out.Trim()
         }
         'trim-enable' {
             if (-not (Test-TechFlexIsAdmin)) { throw 'Administrator rights required to enable TRIM.' }
-            & $log 'Running: fsutil behavior set DisableDeleteNotify 0' 'INFO'
             $out = (& fsutil.exe behavior set DisableDeleteNotify 0 2>&1) | Out-String
             & $log $out.Trim() 'OK'
+            & $log $(if ($Hebrew) { "בוצע! פקודת TRIM הופעלה עבור כל כונני ה-SSD במחשב." } else { "Done! TRIM notifications are now enabled system-wide." }) 'OK'
             return $out.Trim()
         }
         'flush-cache' {
-            & $log "Flushing write cache for volume ${dl}: ..." 'INFO'
             Write-VolumeCache -DriveLetter $dl -ErrorAction Stop
-            & $log "Write cache flushed cleanly on ${dl}: (safe to unplug if USB)." 'OK'
+            & $log $(if ($Hebrew) { "הושלם! כל הקבצים שהמתינו בזיכרון המחשב נכתבו במלואם לכונן ${dl}: — כעת בטוח לשלוף אותו." } else { "Done! All pending memory buffers have been written to drive ${dl}: — safe to unplug." }) 'OK'
         }
         'diskpart-dump' {
             $tmpDp = Join-Path $env:TEMP ("tfx-dp-dump-" + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.txt')
             [System.IO.File]::WriteAllText($tmpDp, "list disk`r`nlist volume`r`nlist vdisk`r`n", [System.Text.Encoding]::ASCII)
             try {
-                & $log 'Running DiskPart read-only inventory...' 'INFO'
                 $out = (& diskpart.exe /s $tmpDp 2>&1) | Out-String
                 & $log "`n$($out.Trim())" 'OK'
+                & $log $(if ($Hebrew) { "הסבר: זו תמונת המצב המדויקת של DiskPart — למעלה הדיסקים הפיזיים, באמצע האותיות והמחיצות, ולמטה דיסקים וירטואליים." } else { "Summary: Top shows physical disks, middle shows volumes/letters, bottom shows virtual VHD disks." }) 'OK'
                 return $out.Trim()
             } finally { Remove-Item -LiteralPath $tmpDp -Force -ErrorAction SilentlyContinue }
         }
         'disk-rescan' {
-            & $log 'Forcing Windows storage & USB rescan...' 'INFO'
             try { Update-HostStorageCache -ErrorAction SilentlyContinue | Out-Null } catch { }
             $tmpDp = Join-Path $env:TEMP ("tfx-dp-rs-" + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.txt')
             [System.IO.File]::WriteAllText($tmpDp, "rescan`r`n", [System.Text.Encoding]::ASCII)
             try { (& diskpart.exe /s $tmpDp 2>&1) | Out-Null } finally { Remove-Item -LiteralPath $tmpDp -Force -ErrorAction SilentlyContinue }
-            & $log 'Storage rescan completed.' 'OK'
+            & $log $(if ($Hebrew) { "סריקת החומרה מחדש הושלמה! לחצו על 'רענן כוננים ו-SMART' למעלה כדי לעדכן את הכרטיסים." } else { "Hardware storage rescan finished! Click 'Rescan Disks & SMART' above to update cards." }) 'OK'
         }
         'vss-storage' {
-            & $log 'Running: vssadmin list shadowstorage' 'INFO'
             $out = (& vssadmin.exe list shadowstorage 2>&1) | Out-String
             & $log "`n$($out.Trim())" 'INFO'
+            & $log $(if ($Hebrew) { "הסבר: השורה 'Used Shadow Copy Storage space' מראה כמה מקום תופסים גיבויי נקודות השחזור. 'Maximum' זה הגבול המקסימלי שווינדוס מרשה להקצות להן." } else { "Meaning: 'Used Shadow Copy Storage space' shows exact space taken by restore points & shadow copies." }) 'OK'
             return $out.Trim()
         }
         'bitlocker-status' {
-            & $log 'Running: manage-bde -status' 'INFO'
             $out = (& manage-bde.exe -status 2>&1) | Out-String
             & $log "`n$($out.Trim())" 'INFO'
+            $encOn = ($out -match 'Protection Status:\s*Protection On')
+            & $log $(if ($encOn) {
+                if ($Hebrew) { "משמעות: לפחות כונן אחד מוצפן ומוגן ב-BitLocker! ודאו שגיביתם את מפתח השחזור (Recovery Key) לפני החלפת חומרה/פירמוט." } else { "Meaning: At least one drive has BitLocker Protection ON! Ensure you backed up its recovery key." }
+            } else {
+                if ($Hebrew) { "משמעות: הצפנת BitLocker כבויה כעת על הכוננים שנבדקו." } else { "Meaning: BitLocker protection is currently OFF on checked drives." }
+            }) 'OK'
             return $out.Trim()
         }
         'mountvol-map' {
-            & $log 'Running: mountvol' 'INFO'
             $out = (& mountvol.exe 2>&1) | Out-String
             & $log "`n$($out.Trim())" 'INFO'
+            & $log $(if ($Hebrew) { "הסבר: כאן מופיעים מזהי ה-GUID של כל המחיצות — גם מחיצות מערכת נסתרות שאין להן אות כמו C או D." } else { "Meaning: Shows internal GUID identifiers for every volume, including hidden EFI/Recovery partitions." }) 'OK'
             return $out.Trim()
         }
         'boot-winre' {
-            & $log 'Running: reagentc /info & bcdedit /enum {current}' 'INFO'
             $rOut = (& reagentc.exe /info 2>&1) | Out-String
             $bOut = (& bcdedit.exe /enum '{current}' 2>&1) | Out-String
             & $log "`n--- WinRE ---`n$($rOut.Trim())`n--- BCD Current ---`n$($bOut.Trim())" 'INFO'
+            $winreOn = ($rOut -match 'Enabled|מופעל')
+            & $log $(if ($winreOn) {
+                if ($Hebrew) { "משמעות: סביבת ההתאוששות (WinRE) פעילה ותקינה — כלומר מסך תיקון האתחול של Windows זמין במקרה תקלה." } else { "Meaning: Windows Recovery (WinRE) is Enabled and healthy." }
+            } else {
+                if ($Hebrew) { "שימו לב: WinRE לא נראה מופעל כעת (מצב Disabled)." } else { "Notice: Windows Recovery (WinRE) appears Disabled." }
+            }) $(if ($winreOn) { 'OK' } else { 'WARN' })
         }
-        'gui-diskpart'       { Start-Process diskpart.exe; & $log 'Launched DiskPart terminal.' 'OK' }
-        'gui-defrag'         { Start-Process dfrgui.exe; & $log 'Launched Windows Optimize Drives (dfrgui).' 'OK' }
-        'gui-cleanmgr'       { Start-Process cleanmgr.exe; & $log 'Launched Windows Disk Cleanup (cleanmgr).' 'OK' }
-        'gui-settings-disks' { Start-Process 'ms-settings:disksandvolumes'; & $log 'Opened Windows Storage Disks & Volumes Settings.' 'OK' }
-        'gui-resmon'         { Start-Process resmon.exe; & $log 'Launched Resource Monitor (Disk Activity).' 'OK' }
-        'gui-bitlocker'      { Start-Process control.exe '/name Microsoft.BitLockerDriveEncryption'; & $log 'Opened BitLocker Control Panel.' 'OK' }
+        'gui-diskpart' {
+            Start-Process diskpart.exe
+            & $log $(if ($Hebrew) { "נפתח חלון DiskPart! פקודות שימושיות: 'list disk' להצגת דיסקים -> 'select disk X' לבחירת דיסק -> 'list partition' -> 'detail disk'." } else { "DiskPart launched! Useful commands: 'list disk', 'select disk X', 'list partition', 'detail disk'." }) 'OK'
+        }
+        'gui-defrag' {
+            Start-Process dfrgui.exe
+            & $log $(if ($Hebrew) { "נפתח חלון מיטוב הכוננים של Windows! בחרו כונן ולחצו 'מטב' (Optimize) להרצת TRIM על SSD או איחוי על דיסק קשיח רגיל." } else { "Optimize Drives opened! Select a drive and click Optimize to TRIM an SSD or defragment an HDD." }) 'OK'
+        }
+        'gui-cleanmgr' {
+            Start-Process cleanmgr.exe
+            & $log $(if ($Hebrew) { "נפתח ניקוי הדיסק! טיפ למשתמש: לחצו בתחתית על 'נקה קבצי מערכת' כדי לפנות עשרות גיגה-בייט משאריות עדכוני Windows." } else { "Disk Cleanup opened! Tip: click 'Clean up system files' to reclaim space from old Windows Updates." }) 'OK'
+        }
+        'gui-settings-disks' { Start-Process 'ms-settings:disksandvolumes'; & $log $(if($Hebrew){'נפתח תפריט ההגדרות המודרני של כוננים וווליומים בווינדוס.'}else{'Opened Windows Storage Disks & Volumes Settings.'}) 'OK' }
+        'gui-resmon' {
+            Start-Process resmon.exe
+            & $log $(if ($Hebrew) { "נפתח מוניטור המשאבים! לחצו למעלה על הלשונית Disk ותראו מיד איזה תהליך קורא/כותב הכי הרבה לדיסק." } else { "Resource Monitor opened! Switch to the Disk tab to spot heavy disk read/write processes." }) 'OK'
+        }
+        'gui-bitlocker' { Start-Process control.exe '/name Microsoft.BitLockerDriveEncryption'; & $log $(if($Hebrew){'נפתח מסך ניהול וגיבוי מפתחות BitLocker.'}else{'Opened BitLocker Control Panel.'}) 'OK' }
     }
 }
 
@@ -1036,9 +1194,14 @@ function New-TechFlexDiskManagerView {
             </DataGrid>
         </TabItem>
         <TabItem x:Name="TabDiskBuiltIn" Header="Built-in Windows Disk Tools &amp; Commands (No 3rd-Party Software)">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
-                <WrapPanel x:Name="PnlDiskBuiltInTools"/>
-            </ScrollViewer>
+            <DockPanel LastChildFill="True">
+                <Border DockPanel.Dock="Top" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Padding="10,7">
+                    <TextBlock x:Name="TxtDiskBuiltInBanner" Text="Click any tool below: it explains step-by-step in plain language what it checks, runs the native Windows command (zero 3rd-party software), and translates the result below." FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <WrapPanel x:Name="PnlDiskBuiltInTools"/>
+                </ScrollViewer>
+            </DockPanel>
         </TabItem>
     </TabControl>
 </Grid>
@@ -1051,7 +1214,7 @@ function New-TechFlexDiskManagerView {
         'LblKpiDisks','ValKpiDisks','LblKpiTotalCap','ValKpiTotalCap','LblKpiUnalloc','ValKpiUnalloc','LblKpiSmart','ValKpiSmart',
         'BtnDskCreate','BtnDskExtend','BtnDskShrink','BtnDskLetter','BtnDskRename','BtnDskOptimize','BtnDskCheck',
         'BtnDskSpace','BtnDskExplore','BtnDskInit','BtnDskOnlineRO','BtnDskWriteProtect','BtnDskMbrGpt','BtnDskFormat','BtnDskDelete',
-        'TxtDiskSelInfo','PnlDiskVisualMap','TabDiskParts','TabDiskBuiltIn','GridDiskSegments','PnlDiskBuiltInTools'
+        'TxtDiskSelInfo','PnlDiskVisualMap','TabDiskParts','TabDiskBuiltIn','TxtDiskBuiltInBanner','GridDiskSegments','PnlDiskBuiltInTools'
     )) { $c[$n] = $rootEl.FindName($n) }
 
     $st = @{
@@ -1516,22 +1679,23 @@ function New-TechFlexDiskManagerView {
             $cardBtn.Tag = @{ St = $st; Tool = $tool }
             $cardBtn.Add_Click({
                 param($sender, $e)
-                $s = $sender.Tag.St; $tl = $sender.Tag.Tool
+                $s = $sender.Tag.St; $tl = $sender.Tag.Tool; $he = [bool]$s['LangHe']
                 $seg = $s['SelectedSeg']; $d = $s['SelectedDisk']
                 $dl = if ($seg -and $seg.DriveLetter) { $seg.DriveLetter } elseif ($env:SystemDrive) { $env:SystemDrive.Substring(0,1) } else { 'C' }
                 $dn = if ($d) { $d.DiskNumber } else { 0 }
+                $expLine = if ($he) { $tl.ExplainHe } else { $tl.ExplainEn }
+                $s['C'].TxtDiskSelInfo.Text = "$(if($he){$tl.He}else{$tl.En}): $expLine"
                 if ($tl.IsLauncher) {
-                    try { Invoke-TechFlexBuiltInDiskTool -Id $tl.Id -DriveLetter $dl -DiskNumber $dn -LogCallback $s['LogCallback'] | Out-Null }
+                    try { Invoke-TechFlexBuiltInDiskTool -Id $tl.Id -DriveLetter $dl -DiskNumber $dn -Hebrew:$he -LogCallback $s['LogCallback'] | Out-Null }
                     catch { [System.Windows.MessageBox]::Show($_.Exception.Message, $tl.En, 'OK', 'Error') | Out-Null }
                     return
                 }
                 if ($s['RunAsyncAction']) {
                     & $s['RunAsyncAction'] {
-                        Invoke-TechFlexBuiltInDiskTool -Id $TaskParams.Id -DriveLetter $TaskParams.Dl -DiskNumber $TaskParams.Dn -LogCallback $logCb | Out-Null
-                        if ($TaskParams.Id -eq 'disk-rescan' -and $logCb) { & $logCb 'Click Rescan Disks above to refresh UI cards.' 'INFO' }
-                    } @{ Id = $tl.Id; Dl = $dl; Dn = $dn }
+                        Invoke-TechFlexBuiltInDiskTool -Id $TaskParams.Id -DriveLetter $TaskParams.Dl -DiskNumber $TaskParams.Dn -Hebrew:$TaskParams.He -LogCallback $logCb | Out-Null
+                    } @{ Id = $tl.Id; Dl = $dl; Dn = $dn; He = $he }
                 } else {
-                    Invoke-TechFlexBuiltInDiskTool -Id $tl.Id -DriveLetter $dl -DiskNumber $dn -LogCallback $s['LogCallback'] | Out-Null
+                    Invoke-TechFlexBuiltInDiskTool -Id $tl.Id -DriveLetter $dl -DiskNumber $dn -Hebrew:$he -LogCallback $s['LogCallback'] | Out-Null
                 }
             })
             [void]$c.PnlDiskBuiltInTools.Children.Add($cardBtn)
@@ -1549,6 +1713,7 @@ function New-TechFlexDiskManagerView {
         $c.BtnDiskLegacyMgmt.Content = & $st['T'] 'Windows diskmgmt.msc' 'ניהול דיסקים הקלאסי'
         $c.TabDiskParts.Header = & $st['T'] 'Partitions & Volumes' 'מחיצות וווליומים'
         $c.TabDiskBuiltIn.Header = & $st['T'] 'Built-in Windows Tools & Commands (No Software)' 'כלים ופקודות מובנים (ללא תוכנות)'
+        $c.TxtDiskBuiltInBanner.Text = & $st['T'] 'Click any tool below: it explains step-by-step in plain language what it does, runs the native Windows command (zero 3rd-party software), and explains what the result means.' 'בחרו כל כלי למטה — הכלי יסביר בעברית פשוטה מה הוא הולך לבדוק או לשנות, יריץ את הפקודה המובנית של Windows (ללא תוכנות חיצוניות), ויתרגם לכם בסוף מה התוצאה אומרת.'
         $c.LblKpiDisks.Text = & $st['T'] 'Physical Disks' 'דיסקים פיזיים'
         $c.LblKpiTotalCap.Text = & $st['T'] 'Total Capacity' 'נפח כולל'
         $c.LblKpiUnalloc.Text = & $st['T'] 'Unallocated Space' 'שטח פנוי להקצאה'

@@ -497,6 +497,10 @@ Assert-True ($null -ne $wpStat -and ($wpStat.PSObject.Properties.Name -contains 
 Assert-True ([bool](Get-Command Get-TechFlexBuiltInDiskToolsCatalog -ErrorAction SilentlyContinue) -and [bool](Get-Command Invoke-TechFlexBuiltInDiskTool -ErrorAction SilentlyContinue)) 'DiskMgr: built-in zero-software disk tools helpers exist'
 $builtInTools = @(Get-TechFlexBuiltInDiskToolsCatalog)
 Assert-True ($builtInTools.Count -ge 18 -and (@($builtInTools | Where-Object { $_.Id -eq 'dirty-query' }).Count -eq 1) -and (@($builtInTools | Where-Object { $_.Id -eq 'trim-status' }).Count -eq 1) -and (@($builtInTools | Where-Object { $_.Id -eq 'diskpart-dump' }).Count -eq 1)) "DiskMgr: built-in tools catalog exposes $($builtInTools.Count) native Windows commands & consoles"
+Assert-True ((@($builtInTools | Where-Object { $_.ExplainEn -and $_.ExplainHe }).Count) -eq $builtInTools.Count) 'DiskMgr: every built-in disk tool has plain-language EN & HE explanations'
+$expLogs = [System.Collections.Generic.List[string]]::new()
+$null = Invoke-TechFlexBuiltInDiskTool -Id 'trim-status' -Hebrew:$true -LogCallback { param($m,$l) [void]$expLogs.Add($m) }
+Assert-True ((($expLogs -join "`n") -match 'הסבר למשתמש:') -and (($expLogs -join "`n") -match 'משמעות התוצאה:')) 'DiskMgr: Invoke-TechFlexBuiltInDiskTool prints plain-language before & after explanations'
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."

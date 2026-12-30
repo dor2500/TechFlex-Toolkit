@@ -2835,6 +2835,7 @@ function Start-TechFlexGui {
             }
             $p = [System.Windows.Documents.Paragraph]::new()
             $p.Margin = [System.Windows.Thickness]::new(0, 1, 0, 1)
+            if ($Message -match '[\u0590-\u05FF]') { $p.FlowDirection = [System.Windows.FlowDirection]::RightToLeft }
             $r1 = [System.Windows.Documents.Run]::new("[$ts][$Level] ")
             $r1.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($color)
             $r1.FontWeight = 'Bold'
@@ -3523,6 +3524,7 @@ function Start-TechFlexGui {
                     $brush = if ($brushSet.ContainsKey($lvl)) { $brushSet[$lvl] } else { $brushSet['INFO'] }
                     $p = [System.Windows.Documents.Paragraph]::new()
                     $p.Margin = [System.Windows.Thickness]::new(0, 1, 0, 1)
+                    if ($it.Msg -match '[\u0590-\u05FF]') { $p.FlowDirection = [System.Windows.FlowDirection]::RightToLeft }
                     $r1 = [System.Windows.Documents.Run]::new("[$($it.Ts)][$lvl] "); $r1.Foreground = $brush; $r1.FontWeight = 'Bold'
                     $r2 = [System.Windows.Documents.Run]::new($it.Msg); $r2.Foreground = $brush
                     $p.Inlines.Add($r1); $p.Inlines.Add($r2)
