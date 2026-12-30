@@ -1781,7 +1781,10 @@ $script:MainWindowXaml = @'
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <TextBlock Text="&#xF000;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Grid>
+                                        <TextBlock x:Name="FallbackOfficeHeader" Text="&#xF000;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Image x:Name="ImgOfficeHeaderIcon" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    </Grid>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock x:Name="TxtOfficeHeader" Text="Microsoft Office Deployment" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -1892,67 +1895,91 @@ $script:MainWindowXaml = @'
                                             </StackPanel>
 
                                             <UniformGrid Columns="4" Margin="0,0,0,12" FlowDirection="LeftToRight">
-                                                <Border x:Name="TileOfficeWord" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="0,0,5,6">
+                                                <Border x:Name="TileOfficeWord" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="0,0,5,6">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#185ABD" Margin="0,0,0,4">
-                                                            <TextBlock Text="W" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeWord" Width="32" Height="32" CornerRadius="8" Background="#185ABD">
+                                                                <TextBlock Text="W" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgOfficeWord" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
                                                         <TextBlock x:Name="TxtOfficeAppWord" Text="Word" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeExcel" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="2.5,0,2.5,6">
+                                                <Border x:Name="TileOfficeExcel" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="2.5,0,2.5,6">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#107C41" Margin="0,0,0,4">
-                                                            <TextBlock Text="X" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeExcel" Width="32" Height="32" CornerRadius="8" Background="#107C41">
+                                                                <TextBlock Text="X" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgOfficeExcel" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
                                                         <TextBlock x:Name="TxtOfficeAppExcel" Text="Excel" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficePpt" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="2,8" Margin="2.5,0,2.5,6">
+                                                <Border x:Name="TileOfficePpt" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="2,9" Margin="2.5,0,2.5,6">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#C43E1C" Margin="0,0,0,4">
-                                                            <TextBlock Text="P" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficePpt" Width="32" Height="32" CornerRadius="8" Background="#C43E1C">
+                                                                <TextBlock Text="P" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgOfficePpt" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
                                                         <TextBlock x:Name="TxtOfficeAppPowerPoint" Text="PowerPoint" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeOutlook" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="5,0,0,6">
+                                                <Border x:Name="TileOfficeOutlook" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="5,0,0,6">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#0078D4" Margin="0,0,0,4">
-                                                            <TextBlock Text="O" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeOutlook" Width="32" Height="32" CornerRadius="8" Background="#0078D4">
+                                                                <TextBlock Text="O" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgOfficeOutlook" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
                                                         <TextBlock x:Name="TxtOfficeAppOutlook" Text="Outlook" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeOneNote" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="0,0,5,0">
+                                                <Border x:Name="TileOfficeOneNote" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="0,0,5,0">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#7719AA" Margin="0,0,0,4">
-                                                            <TextBlock Text="N" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeOneNote" Width="32" Height="32" CornerRadius="8" Background="#7719AA">
+                                                                <TextBlock Text="N" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgOfficeOneNote" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
                                                         <TextBlock x:Name="TxtOfficeAppOneNote" Text="OneNote" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeAccess" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="2.5,0,2.5,0">
+                                                <Border x:Name="TileOfficeAccess" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="2.5,0,2.5,0">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#A4373A" Margin="0,0,0,4">
-                                                            <TextBlock Text="A" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeAccess" Width="32" Height="32" CornerRadius="8" Background="#A4373A">
+                                                                <TextBlock Text="A" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgOfficeAccess" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
                                                         <TextBlock x:Name="TxtOfficeAppAccess" Text="Access" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficePublisher" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="2.5,0,2.5,0">
+                                                <Border x:Name="TileOfficePublisher" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="2.5,0,2.5,0">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#077568" Margin="0,0,0,4">
-                                                            <TextBlock Text="Pub" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficePublisher" Width="32" Height="32" CornerRadius="8" Background="#077568">
+                                                                <TextBlock Text="Pub" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgOfficePublisher" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
                                                         <TextBlock x:Name="TxtOfficeAppPublisher" Text="Publisher" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeTeams" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,8" Margin="5,0,0,0">
+                                                <Border x:Name="TileOfficeTeams" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="5,0,0,0">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Border Width="30" Height="30" CornerRadius="8" Background="#6264A7" Margin="0,0,0,4">
-                                                            <TextBlock Text="T" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
+                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeTeams" Width="32" Height="32" CornerRadius="8" Background="#6264A7">
+                                                                <TextBlock Text="T" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Image x:Name="ImgOfficeTeams" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
                                                         <TextBlock x:Name="TxtOfficeAppTeams" Text="Teams" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
@@ -3339,8 +3366,9 @@ function Start-TechFlexGui {
         'TxtAppsHeader', 'TxtAppsSubheader', 'TxtAppsIntegrityHint', 'BadgeAppsIntegrity', 'AppsWinstallPane', 'WsColNav', 'WsColPack', 'WsSearchExtras', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsBulkUninstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
-        'TxtOfficeHeader', 'TxtOfficeSubheader', 'BadgeOfficeStatus', 'DotOfficeStatus', 'TxtOfficeStatusBadge', 'TxtOfficeConfigTitle', 'BtnOfficePreset365', 'TxtOfficePreset365', 'BtnOfficePreset2024', 'TxtOfficePreset2024', 'BtnOfficePresetHome', 'TxtOfficePresetHome', 'TxtOfficePreviewTitle',
+        'TxtOfficeHeader', 'TxtOfficeSubheader', 'FallbackOfficeHeader', 'ImgOfficeHeaderIcon', 'BadgeOfficeStatus', 'DotOfficeStatus', 'TxtOfficeStatusBadge', 'TxtOfficeConfigTitle', 'BtnOfficePreset365', 'TxtOfficePreset365', 'BtnOfficePreset2024', 'TxtOfficePreset2024', 'BtnOfficePresetHome', 'TxtOfficePresetHome', 'TxtOfficePreviewTitle',
         'TileOfficeWord', 'TileOfficeExcel', 'TileOfficePpt', 'TileOfficeOutlook', 'TileOfficeOneNote', 'TileOfficeAccess', 'TileOfficePublisher', 'TileOfficeTeams',
+        'FallbackOfficeWord', 'ImgOfficeWord', 'FallbackOfficeExcel', 'ImgOfficeExcel', 'FallbackOfficePpt', 'ImgOfficePpt', 'FallbackOfficeOutlook', 'ImgOfficeOutlook', 'FallbackOfficeOneNote', 'ImgOfficeOneNote', 'FallbackOfficeAccess', 'ImgOfficeAccess', 'FallbackOfficePublisher', 'ImgOfficePublisher', 'FallbackOfficeTeams', 'ImgOfficeTeams',
         'TxtOfficeAppWord', 'TxtOfficeAppExcel', 'TxtOfficeAppPowerPoint', 'TxtOfficeAppOutlook', 'TxtOfficeAppOneNote', 'TxtOfficeAppAccess', 'TxtOfficeAppPublisher', 'TxtOfficeAppTeams',
         'LblOfficeSumProduct', 'ValOfficeSumProduct', 'LblOfficeSumTarget', 'ValOfficeSumTarget', 'LblOfficeSumMode', 'ValOfficeSumMode', 'TxtOfficeCleanupHint',
         'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
@@ -7942,6 +7970,34 @@ function Start-TechFlexGui {
         $logoFile = Join-Path $script:AppRoot 'assets\logo.png'
         if (Test-Path -LiteralPath $logoFile) {
             $controls.ImgHeaderLogo.Source = [System.Windows.Media.Imaging.BitmapImage]::new([Uri]$logoFile)
+        }
+        $offIconsDir = Join-Path $script:AppRoot 'assets\office-icons'
+        if (Test-Path -LiteralPath $offIconsDir) {
+            $offBind = @(
+                @{ File = 'office.png';     Img = $controls.ImgOfficeHeaderIcon; Fb = $controls.FallbackOfficeHeader }
+                @{ File = 'word.png';       Img = $controls.ImgOfficeWord;       Fb = $controls.FallbackOfficeWord }
+                @{ File = 'excel.png';      Img = $controls.ImgOfficeExcel;      Fb = $controls.FallbackOfficeExcel }
+                @{ File = 'powerpoint.png'; Img = $controls.ImgOfficePpt;        Fb = $controls.FallbackOfficePpt }
+                @{ File = 'outlook.png';    Img = $controls.ImgOfficeOutlook;    Fb = $controls.FallbackOfficeOutlook }
+                @{ File = 'onenote.png';    Img = $controls.ImgOfficeOneNote;    Fb = $controls.FallbackOfficeOneNote }
+                @{ File = 'access.png';     Img = $controls.ImgOfficeAccess;     Fb = $controls.FallbackOfficeAccess }
+                @{ File = 'publisher.png';  Img = $controls.ImgOfficePublisher;  Fb = $controls.FallbackOfficePublisher }
+                @{ File = 'teams.png';      Img = $controls.ImgOfficeTeams;      Fb = $controls.FallbackOfficeTeams }
+            )
+            foreach ($ob in $offBind) {
+                $fp = Join-Path $offIconsDir $ob.File
+                if ($ob.Img -and (Test-Path -LiteralPath $fp)) {
+                    try {
+                        $b = [System.IO.File]::ReadAllBytes($fp)
+                        $ms = [System.IO.MemoryStream]::new($b)
+                        $bmp = [System.Windows.Media.Imaging.BitmapImage]::new()
+                        $bmp.BeginInit(); $bmp.DecodePixelWidth = 68; $bmp.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                        $bmp.StreamSource = $ms; $bmp.EndInit(); $bmp.Freeze(); $ms.Dispose()
+                        $ob.Img.Source = $bmp
+                        if ($ob.Fb) { $ob.Fb.Visibility = 'Collapsed' }
+                    } catch { }
+                }
+            }
         }
         $sideFile = Join-Path $script:AppRoot 'assets\sidebar_accent.png'
         if (Test-Path -LiteralPath $sideFile) {
