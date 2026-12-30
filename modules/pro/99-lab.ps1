@@ -201,25 +201,29 @@ Add-Type -Namespace Tfx -Name Pwr -MemberDefinition '[DllImport("kernel32.dll")]
     Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -match 'tray\.ps1' | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
     Start-Process powershell.exe "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$p`""; 'Tray icon started (right-click it). Exit from its menu.'
 }
-Add-TfxPro -Id 'lab-status-web' -Cat $T -Mode change -Plan 'Adds a netsh http urlacl and a Private-profile inbound firewall rule for the chosen port, then starts the token-protected status page. Close the minimized PowerShell window to stop it; remove the rule named TechFlex status page <port> afterwards.' -Refs '30,85' -Params @('Port') -En 'Phone status page on the LAN (read-only, token-protected)' -He 'דף מצב לטלפון ברשת המקומית (קריאה בלבד, עם קוד)' -Run {
+Add-TfxPro -Id 'lab-status-web' -Cat $T -Mode change -Plan 'WARNING / אזהרה: plain HTTP, NOT encrypted - anyone sniffing this LAN can see the token and the status data. Use only on a trusted private network. Adds a netsh http urlacl and a Private-profile inbound firewall rule for the chosen port, binds to this PC LAN address, then starts the token-protected status page. Close the minimized PowerShell window to stop it; the firewall rule and urlacl are removed automatically on close.' -Refs '30,85' -Params @('Port') -En 'Phone status page on the LAN (read-only, token-protected)' -He 'דף מצב לטלפון ברשת המקומית (קריאה בלבד, עם קוד)' -Run {
     param($a)
     $port = if ($a.Port) { [int]$a.Port } else { 8765 }
     $rb = [byte[]]::new(16); [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($rb); $tok = -join ($rb | ForEach-Object { $_.ToString('x2') })
+    $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127|169)' -and $_.PrefixOrigin -ne 'WellKnown' } | Select-Object -First 1).IPAddress
+    $bindHost = if ($ip) { $ip } else { '+' }
     $s = @"
-`$l = New-Object Net.HttpListener; `$l.Prefixes.Add('http://+:$port/'); `$l.Start()
+`$l = New-Object Net.HttpListener; `$l.Prefixes.Add('http://${bindHost}:$port/')
+try { `$l.Start()
 while (`$l.IsListening) { `$c = `$l.GetContext(); `$r = `$c.Response
   if (`$c.Request.Url.AbsolutePath -ne '/$tok') { `$r.StatusCode = 404; `$r.Close(); continue }
   `$os = Get-CimInstance Win32_OperatingSystem; `$cpu = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; `$v = Get-Volume -DriveLetter C
   `$z = Get-CimInstance -Namespace root\wmi MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue | Select-Object -First 1
   `$h = "<html><meta name=viewport content='width=device-width'><meta http-equiv=refresh content=10><body style='font-family:sans-serif;font-size:20px'><h3>`$env:COMPUTERNAME</h3>CPU `$cpu%<br>RAM `$([math]::Round(100-100*`$os.FreePhysicalMemory/`$os.TotalVisibleMemorySize))%<br>C: free `$([math]::Round(`$v.SizeRemaining/1GB,1)) GB<br>Temp `$(if(`$z){[math]::Round(`$z.CurrentTemperature/10-273.15)}else{'n/a'}) C<br>Uptime `$([math]::Round(((Get-Date)-`$os.LastBootUpTime).TotalHours,1)) h<br><small>`$(Get-Date)</small></body></html>"
   `$b = [Text.Encoding]::UTF8.GetBytes(`$h); `$r.ContentType = 'text/html; charset=utf-8'; `$r.OutputStream.Write(`$b, 0, `$b.Length); `$r.Close() }
+} finally { try { `$l.Stop(); `$l.Close() } catch { }; Remove-NetFirewallRule -DisplayName 'TechFlex status page $port' -ErrorAction SilentlyContinue; netsh http delete urlacl url=http://${bindHost}:$port/ | Out-Null }
 "@
     $p = Join-Path (Get-TfxStateDir) 'status-web.ps1'; Set-Content $p $s -Encoding UTF8
-    Invoke-TfxNative netsh "http add urlacl url=http://+:$port/ user=`"$env:USERDOMAIN\$env:USERNAME`"" | Out-Null
+    Invoke-TfxNative netsh "http add urlacl url=http://${bindHost}:$port/ user=`"$env:USERDOMAIN\$env:USERNAME`"" | Out-Null
     New-NetFirewallRule -DisplayName "TechFlex status page $port" -Direction Inbound -Protocol TCP -LocalPort $port -Action Allow -Profile Private -ErrorAction SilentlyContinue | Out-Null
     Start-Process powershell.exe "-NoProfile -WindowStyle Minimized -ExecutionPolicy Bypass -File `"$p`""
-    $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127|169)' -and $_.PrefixOrigin -ne 'WellKnown' } | Select-Object -First 1).IPAddress
-    "Open on the phone (same Wi-Fi): http://${ip}:$port/$tok  - close the minimized PowerShell window to stop it. Firewall rule 'TechFlex status page $port' (Private only)."
+    "WARNING: plain HTTP, not encrypted - anyone sniffing this LAN can see the token and status data. Trusted private network only. / אזהרה: HTTP לא מוצפן - מי שמאזין לרשת המקומית רואה את הקוד ואת הנתונים. רשת פרטית מהימנה בלבד."
+    "Open on the phone (same Wi-Fi): http://${ip}:$port/$tok  - close the minimized PowerShell window to stop it; the firewall rule and urlacl are removed automatically."
 }
 Add-TfxPro -Id 'lab-remote-run' -Cat $T -Refs '21,205,216' -Params @('Computers', 'Tool') -En 'Run a read-only Pro check on other PCs (WinRM) - mini fleet console' -He 'הרצת בדיקה לקריאה בלבד על מחשבים אחרים (WinRM)' -Run {
     param($a)

@@ -80,6 +80,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.21.1: LAN status page & RustDesk hardening
+
+- **LAN status page (lab-status-web):** binds to this PC's LAN address instead of all interfaces, shows a clear unencrypted-HTTP warning (English + Hebrew), and automatically removes its firewall rule and urlacl when the window closes or on error.
+- **RustDesk password warning:** RustDesk only accepts a password on the command line (visible in the process command line locally); this is now documented in code. AnyDesk already sends its password via stdin. Prefer a one-time password or typing it in the RustDesk window.
+
 ## 🆕 What's New in v1.21.0: driver source control, BIOS confirmation & driver report
 
 - **Driver source buttons:** new Toolbox options — OEM tool only, Windows Update only, and everything except SDIO (Hebrew + English), next to the existing all-sources auto-install.

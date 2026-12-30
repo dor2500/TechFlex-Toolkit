@@ -413,7 +413,10 @@ function Get-RustDeskSessionArguments {
 }
 
 function Start-RustDeskSession {
-    # RustDesk only takes a password on the command line (no stdin option in its source).
+    # WARNING: RustDesk only takes a password on the command line (no stdin option in its source),
+    # so while connecting it is visible in the process command line to local users/tools that can
+    # inspect processes. AnyDesk does not have this issue (password via stdin). Prefer a one-time
+    # password, or connect without a password and type it in the RustDesk window instead.
     param([Parameter(Mandatory)][string]$ExePath, [Parameter(Mandatory)][string]$Target, [string]$Password = '', [switch]$FileTransfer)
     $psi = [System.Diagnostics.ProcessStartInfo]::new($ExePath, (Get-RustDeskSessionArguments -Target $Target -FileTransfer:$FileTransfer -Password $Password))
     $psi.UseShellExecute = $false
