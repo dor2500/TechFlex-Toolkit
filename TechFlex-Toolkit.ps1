@@ -74,6 +74,7 @@ catch {
 . (Join-Path $script:ModulesDir 'security.ps1')
 . (Join-Path $script:ModulesDir 'backup.ps1')
 . (Join-Path $script:ModulesDir 'snapshot.ps1')
+. (Join-Path $script:ModulesDir 'diskmgr.ps1')
 . (Join-Path $script:ModulesDir 'updates.ps1')
 . (Join-Path $script:ModulesDir 'cmdhub.ps1')
 . (Join-Path $script:ModulesDir 'remote.ps1')
@@ -962,6 +963,12 @@ $script:MainWindowXaml = @'
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7F4;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavDrivers" Text="Drivers &amp; Hardware" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnDisks" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEDA2;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavDisks" Text="Disk &amp; Partition Pro" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="NavBtnSecurity" Style="{StaticResource NavButton}">
@@ -2487,6 +2494,9 @@ $script:MainWindowXaml = @'
                     </Grid>
                 </Border>
 
+                <!-- PAGE 16: DISK & PARTITION PRO MANAGER (embedded from modules/diskmgr.ps1) -->
+                <Border x:Name="PageDisks" Style="{StaticResource PageSurface}" Visibility="Collapsed"/>
+
                 <!-- PAGE 14: PI AGENT (OpenRouter key / Claude Code / Codex / Gemini CLI) -->
                 <Border x:Name="PagePiAgent" Style="{StaticResource PageSurface}" Visibility="Collapsed">
                     <Grid>
@@ -2729,12 +2739,12 @@ function Start-TechFlexGui {
         'LblMAC', 'ValMAC', 'BtnCopyMAC', 'BtnRefreshAll3',
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
         'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
-        'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
+        'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnDisks', 'TxtNavDisks', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnFirstSetup', 'TxtNavFirstSetup', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
         'NavBtnPiAgent', 'TxtNavPiAgent', 'PagePiAgent', 'TxtPiHeader', 'TxtPiSubheader', 'LblPiProvider', 'CmbPiProvider', 'LblPiModel', 'TxtPiModel', 'CmbPiModels', 'BtnPiLoadModels', 'BtnPiRedetect', 'PanelPiKey', 'LblPiKey', 'TxtPiKey', 'ChkPiRemember', 'BtnPiSaveKey', 'BtnPiGetKey', 'TxtPiDetect', 'TxtPiChat', 'TxtPiPrompt', 'BtnPiSend', 'BtnPiTerminal', 'BtnPiCopy', 'BtnPiClear',
         'NavBtnOss', 'TxtNavOss', 'PageOss', 'TxtOssHeader', 'TxtOssSubheader', 'TxtOssSearch', 'TxtOssCount', 'PanelOssCats', 'PanelOssCards',
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
-        'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageDisks', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
         'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
@@ -2846,15 +2856,15 @@ function Start-TechFlexGui {
         if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 170 } else { 250 })) }
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageFirstSetup, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss, $controls.NavBtnDisks)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageFirstSetup, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss, $controls.PageDisks)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
             $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
         }
         # Breadcrumb: "<group> > <page>" in the title bar
         $grp = if ($Index -in 0, 1, 11, 12, 13, 14) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9, 15) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
-        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavFirstSetup, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss)
+        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavFirstSetup, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss, $controls.TxtNavDisks)
         if ($controls.TxtPageTitle) {
             $g = "$($grp.Text)"
             $controls.TxtPageGroup.Text = if ($g.Length -gt 1) { $g.Substring(0, 1) + $g.Substring(1).ToLowerInvariant() } else { $g }
@@ -3191,7 +3201,9 @@ function Start-TechFlexGui {
         if ($state.ScanRows) { & $showScanResults } else { $controls.TxtScanSummary.Text = $s.ScanIdle }
         if ($null -ne $state.ActivePage) { & $setNavHighlight $state.ActivePage }
         $controls.TxtSidebarFooter.Text = $s.SidebarFooter
+        $controls.TxtNavDisks.Text = $s.NavDisks
         if ($fsView) { & $fsView.SetLanguage ($Lang -eq 'he') }
+        if ($diskView) { & $diskView.SetLanguage ($Lang -eq 'he') }
         $controls.TxtToolboxHeader.Text = $s.ToolboxHeader
         $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
@@ -3632,6 +3644,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'security.ps1')
             . (Join-Path $ModulesDir 'backup.ps1')
             . (Join-Path $ModulesDir 'snapshot.ps1')
+            . (Join-Path $ModulesDir 'diskmgr.ps1')
             . (Join-Path $ModulesDir 'updates.ps1')
             . (Join-Path $ModulesDir 'cmdhub.ps1')
             . (Join-Path $ModulesDir 'remote.ps1')
@@ -3983,6 +3996,8 @@ function Start-TechFlexGui {
         & $writeLog 'First Setup selections reset and temporary files cleaned.' 'OK'
     }
     $controls.PageFirstSetup.Child = $fsView.RootElement
+    $diskView = New-TechFlexDiskManagerView -Hebrew:($defaultLang -eq 'he') -OwnerWindow $window -RunAsyncAction $startAsyncTask -LogCallback $writeLog
+    $controls.PageDisks.Child = $diskView.RootElement
 
     # Navigation Events
     $controls.NavBtnNetwork.Add_Click({ & $setNavHighlight 0 })
@@ -4484,6 +4499,7 @@ function Start-TechFlexGui {
     $controls.NavBtnCmdHub.Add_Click({ & $setNavHighlight 8; & $refreshCmdGrid })
     $controls.NavBtnOffline.Add_Click({ & $setNavHighlight 9; & $refreshOfflineRepo })
     $controls.NavBtnSysTools.Add_Click({ & $setNavHighlight 10; & $refreshWuStatus })
+    $controls.NavBtnDisks.Add_Click({ & $setNavHighlight 16; if (-not $state.DisksLoaded) { $state.DisksLoaded = $true; & $diskView.Refresh } })
 
     $showVendorSoftwarePicker = {
         param($Profile, [bool]$OnlyIfHasUninstalled = $false)

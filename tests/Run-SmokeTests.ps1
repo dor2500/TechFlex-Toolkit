@@ -471,6 +471,30 @@ $dryRes = Invoke-PcSnapshotApply -Snapshot $snapIn -Audit $auditRes -DryRun:$tru
 Assert-True ($dryRes.Skipped -ge 3 -and (Test-Path -LiteralPath $dryRes.LogFilePath) -and ((Get-Content -LiteralPath $dryRes.LogFilePath -Raw) -match 'BLOCKED-SKIP')) 'Snapshot apply dry-run: skips unsafe items and writes structured log'
 Remove-Item -LiteralPath $snapXmlPath, $dryRes.LogFilePath -Force -ErrorAction SilentlyContinue
 
+# Disk & Partition Pro Manager (v1.25.0: SMART map, safety guardrails, write-protect & UEFI_NTFS fix)
+. (Join-Path $root 'modules\diskmgr.ps1')
+foreach ($fn in 'Get-TechFlexFreeDriveLetters', 'Get-TechFlexDiskInventory', 'Test-TechFlexPartitionSafety', 'Get-TechFlexPartitionResizeBounds', 'New-TechFlexPartition', 'Resize-TechFlexPartitionPro', 'Remove-TechFlexPartitionPro', 'Format-TechFlexVolumePro', 'Set-TechFlexDriveLetter', 'Set-TechFlexVolumeLabel', 'Initialize-TechFlexDiskPro', 'Set-TechFlexDiskState', 'Invoke-TechFlexMbrToGpt', 'Invoke-TechFlexDriveMaintenance', 'Get-TechFlexDriveSpaceAnalysis', 'Get-TechFlexUsbWriteProtectStatus', 'Invoke-TechFlexWriteProtectFix', 'New-TechFlexDiskManagerView') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "DiskMgr: function exists: $fn"
+}
+Assert-True ($mainRawForCtrls -match 'x:Name="PageDisks"' -and $mainRawForCtrls -match 'x:Name="NavBtnDisks"') 'Main GUI: PageDisks and NavBtnDisks wired'
+$invLive = @(Get-TechFlexDiskInventory)
+Assert-True ($invLive.Count -ge 1 -and $invLive[0].SizeGB -gt 0) "DiskMgr: Get-TechFlexDiskInventory enumerates live disks ($($invLive.Count))"
+$mockRawDisk = [PSCustomObject]@{ DiskNumber = 2; PartitionStyle = 'RAW'; IsOffline = $false; IsReadOnly = $false }
+$mockGptDisk = [PSCustomObject]@{ DiskNumber = 0; PartitionStyle = 'GPT'; IsOffline = $false; IsReadOnly = $false }
+$mockMbrDisk = [PSCustomObject]@{ DiskNumber = 1; PartitionStyle = 'MBR'; IsOffline = $false; IsReadOnly = $false }
+$mockBootSeg = [PSCustomObject]@{ Kind = 'Partition'; PartitionNumber = 3; DriveLetter = 'C'; Role = 'WindowsOS'; IsProtectedOS = $true; IsBoot = $true; IsSystem = $false; ProtectReasonEn = 'OS'; ProtectReasonHe = 'OS' }
+$mockDataSeg = [PSCustomObject]@{ Kind = 'Partition'; PartitionNumber = 1; DriveLetter = 'D'; Role = 'Data'; IsProtectedOS = $false; IsBoot = $false; IsSystem = $false; ProtectReasonEn = ''; ProtectReasonHe = '' }
+$mockUnalloc = [PSCustomObject]@{ Kind = 'Unallocated'; PartitionNumber = 0; DriveLetter = ''; Role = 'Unallocated'; IsProtectedOS = $false; IsBoot = $false; IsSystem = $false }
+Assert-True (-not (Test-TechFlexPartitionSafety -Action 'Delete' -Disk $mockGptDisk -Segment $mockBootSeg -IsAdmin:$true).Allowed) 'DiskMgr safety: blocks deleting Windows OS Boot partition'
+Assert-True (-not (Test-TechFlexPartitionSafety -Action 'Format' -Disk $mockGptDisk -Segment $mockBootSeg -IsAdmin:$true).Allowed) 'DiskMgr safety: blocks formatting Windows OS Boot partition'
+Assert-True (-not (Test-TechFlexPartitionSafety -Action 'ChangeLetter' -Disk $mockGptDisk -Segment $mockBootSeg -IsAdmin:$true).Allowed) 'DiskMgr safety: blocks changing active OS drive letter'
+Assert-True ((Test-TechFlexPartitionSafety -Action 'Delete' -Disk $mockGptDisk -Segment $mockDataSeg -IsAdmin:$true).Severity -eq 'Danger') 'DiskMgr safety: marks data partition delete as Danger'
+Assert-True ((Test-TechFlexPartitionSafety -Action 'Create' -Disk $mockGptDisk -Segment $mockUnalloc -IsAdmin:$true).Allowed) 'DiskMgr safety: allows creating partition in unallocated gap'
+Assert-True ((Test-TechFlexPartitionSafety -Action 'Initialize' -Disk $mockRawDisk -IsAdmin:$true).Allowed -and -not (Test-TechFlexPartitionSafety -Action 'Initialize' -Disk $mockGptDisk -IsAdmin:$true).Allowed) 'DiskMgr safety: allows Initialize only on RAW disks'
+Assert-True ((Test-TechFlexPartitionSafety -Action 'MbrToGpt' -Disk $mockMbrDisk -IsAdmin:$true).Allowed -and -not (Test-TechFlexPartitionSafety -Action 'MbrToGpt' -Disk $mockGptDisk -IsAdmin:$true).Allowed) 'DiskMgr safety: allows MBR->GPT only on MBR disks'
+$wpStat = Get-TechFlexUsbWriteProtectStatus
+Assert-True ($null -ne $wpStat -and ($wpStat.PSObject.Properties.Name -contains 'RegistryWriteProtect') -and ($wpStat.PSObject.Properties.Name -contains 'IsRufusUefiNtfs')) 'DiskMgr: Get-TechFlexUsbWriteProtectStatus reports policy & Rufus UEFI_NTFS flags'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }
