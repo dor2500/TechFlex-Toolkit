@@ -520,6 +520,9 @@ $mockRgHtml = @'
 '@
 $parsedRg = @(ConvertFrom-RgAdguardHtml -Html $mockRgHtml)
 Assert-True ($parsedRg.Count -eq 3 -and $parsedRg[2].IsRecommended -and $parsedRg[2].Selected -and $parsedRg[1].Selected -and -not $parsedRg[0].Selected -and $parsedRg[2].DownloadUrl -eq 'http://dl.example.com/main?x=1&y=2') 'RgStore: ConvertFrom-RgAdguardHtml HTML-decodes URLs and pre-selects recommended bundle + matching dependency'
+Assert-True ($mainRawForCtrls -match 'x:Name="ImgRgRecIcon"' -and $mainRawForCtrls -match 'x:Name="ImgRgQuickWA"' -and $mainRawForCtrls -match 'x:Name="LstRgCatalog"' -and $mainRawForCtrls -match 'Binding RowIconId') 'RgStore: official app icons, Store catalog browser & row glyphs wired in WsRgStoreView'
+Assert-True ([bool](Get-Command Get-MsStoreAppMetadata -ErrorAction SilentlyContinue) -and [bool](Get-Command Search-MsStoreCatalog -ErrorAction SilentlyContinue)) 'RgStore: Get-MsStoreAppMetadata & Search-MsStoreCatalog functions exist'
+Assert-True ($mainRawForCtrls -match 'x:Name="TileOfficeOneDrive"' -and $mainRawForCtrls -match 'x:Name="TileOfficeLync"') 'Office: OneDrive & Skype for Business (Lync) tiles wired in PageOffice'
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."

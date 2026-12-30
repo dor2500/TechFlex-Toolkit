@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.27.0",
+  "VersionBadge": "v1.27.1",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -627,17 +627,17 @@
   "OfficeSwitchRunBtn": "החלף לגרסה שנבחרה",
   "OfficeSwitchCancelBtn": "ביטול",
   "RgNavLabel": "התקנה מקישור חנות MS (.msix)",
-  "RgHeader": "הורדה והתקנה ישירה מחנות Microsoft",
-  "RgSubheader": "הדביקו כל קישור מחנות Microsoft (apps.microsoft.com), מזהה מוצר (כמו 9NKSQGP7F2NH) או PackageFamilyName — הכלי ישלוף את חבילות ה-MSIX/APPX הרשמיות + קבצי התלות, יאמת SHA-1 ויתקין ישירות ללא צורך בחנות.",
-  "RgUrlHint": "הדביקו קישור מחנות Microsoft או Product ID (לדוגמה: https://apps.microsoft.com/detail/9NKSQGP7F2NH)...",
+  "RgHeader": "חנות Microsoft המלאה והתקנת MSIX ישירה",
+  "RgSubheader": "חפשו וגלשו בכל חנות Microsoft או הדביקו קישור / מזהה מוצר להורדה והתקנה ישירה של קבצי MSIX/APPX רשמיים — בלי אפליקציית החנות ובלי התחברות.",
+  "RgUrlHint": "חפשו אפליקציה מחנות Microsoft (לדוגמה: WhatsApp, VLC, CapCut) או הדביקו קישור / Product ID...",
   "RgBtnPasteFetch": "הדבק ושלוף",
-  "RgBtnFetch": "חפש קבצים",
+  "RgBtnFetch": "חפש / שלוף",
   "RgBtnInstallRec": "התקן מומלץ אוטומטית",
   "RgBtnInstallChecked": "התקן מסומנים",
   "RgBtnSaveOffline": "שמור מסומנים ל-OfflineApps",
   "RgBtnCopyLink": "העתק קישור ישיר",
-  "RgStatusIdle": "הדביקו קישור מחנות Microsoft למעלה ולחצו חפש קבצים. החבילה הראשית ותלויות המערכת ייבחרו אוטומטית.",
+  "RgStatusIdle": "חפשו כל אפליקציה, בחרו קטגוריה למעלה או הדביקו קישור מהחנות לקבלת חבילות התקנה חתומות.",
   "RgStatusFetching": "שולף קישורים ישירים משרתי Microsoft Store...",
   "RgStatusFound": "נמצאו {0} קבצים ({1} מסומנים להתקנה אוטומטית). לחצו על 'התקן מומלץ אוטומטית' לאימות SHA-1 והתקנה ישירה.",
-  "RgBtnOpenLinkBar": "קישור חנות (.msix)"
+  "RgBtnOpenLinkBar": "חנות MS וקישור MSIX"
 }

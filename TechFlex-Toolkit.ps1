@@ -1700,56 +1700,161 @@ $script:MainWindowXaml = @'
                                             </Grid>
                                         </Border>
 
-                                        <Border Grid.Row="1" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,10">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="86"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <Grid Grid.Column="0">
-                                                    <TextBox x:Name="TxtRgUrl" Height="35" Padding="10,0" VerticalContentAlignment="Center" FontSize="12.5" FlowDirection="LeftToRight"/>
-                                                    <TextBlock x:Name="TxtRgUrlHint" Text="Paste Microsoft Store link or Product ID (e.g. https://apps.microsoft.com/detail/9NKSQGP7F2NH)..." Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="12,0,12,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+                                        <Grid Grid.Row="1" Margin="0,0,0,8">
+                                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                            <Border Grid.Row="0" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="86"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid Grid.Column="0">
+                                                        <TextBox x:Name="TxtRgUrl" Height="35" Padding="10,0" VerticalContentAlignment="Center" FontSize="12.5" FlowDirection="LeftToRight"/>
+                                                        <TextBlock x:Name="TxtRgUrlHint" Text="Paste Microsoft Store link or Product ID (e.g. https://apps.microsoft.com/detail/9NKSQGP7F2NH)..." Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="12,0,12,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+                                                    </Grid>
+                                                    <ComboBox x:Name="CmbRgRing" Grid.Column="1" Height="35" Margin="8,0,0,0" FlowDirection="LeftToRight" SelectedIndex="0">
+                                                        <ComboBoxItem Content="RP"/>
+                                                        <ComboBoxItem Content="Retail"/>
+                                                        <ComboBoxItem Content="WIS"/>
+                                                        <ComboBoxItem Content="WIF"/>
+                                                    </ComboBox>
+                                                    <Button x:Name="BtnRgPasteFetch" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Paste &amp; Fetch" Padding="12,7" Margin="8,0,0,0"/>
+                                                    <Button x:Name="BtnRgFetch" Grid.Column="3" Style="{StaticResource AccentButton}" Content="Fetch Packages" Padding="14,7" Margin="6,0,0,0"/>
                                                 </Grid>
-                                                <ComboBox x:Name="CmbRgRing" Grid.Column="1" Height="35" Margin="8,0,0,0" FlowDirection="LeftToRight" SelectedIndex="0">
-                                                    <ComboBoxItem Content="RP"/>
-                                                    <ComboBoxItem Content="Retail"/>
-                                                    <ComboBoxItem Content="WIS"/>
-                                                    <ComboBoxItem Content="WIF"/>
-                                                </ComboBox>
-                                                <Button x:Name="BtnRgPasteFetch" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Paste &amp; Fetch" Padding="12,7" Margin="8,0,0,0"/>
-                                                <Button x:Name="BtnRgFetch" Grid.Column="3" Style="{StaticResource AccentButton}" Content="Fetch Packages" Padding="14,7" Margin="6,0,0,0"/>
-                                            </Grid>
-                                        </Border>
+                                            </Border>
+                                            <WrapPanel x:Name="PanelRgQuick" Grid.Row="1">
+                                                <Button x:Name="BtnRgQuickWA" Style="{StaticResource PillButton}" Tag="https://apps.microsoft.com/detail/9NKSQGP7F2NH" Margin="0,0,5,4" Padding="8,4">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image x:Name="ImgRgQuickWA" Width="16" Height="16" Margin="0,0,6,0" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Text="WhatsApp" FontSize="11.5" VerticalAlignment="Center"/></StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnRgQuickTg" Style="{StaticResource PillButton}" Tag="https://apps.microsoft.com/detail/9NZTWSQNTD0S" Margin="0,0,5,4" Padding="8,4">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image x:Name="ImgRgQuickTg" Width="16" Height="16" Margin="0,0,6,0" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Text="Telegram" FontSize="11.5" VerticalAlignment="Center"/></StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnRgQuickSp" Style="{StaticResource PillButton}" Tag="https://apps.microsoft.com/detail/9NCBCSZSJRSB" Margin="0,0,5,4" Padding="8,4">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image x:Name="ImgRgQuickSp" Width="16" Height="16" Margin="0,0,6,0" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Text="Spotify" FontSize="11.5" VerticalAlignment="Center"/></StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnRgQuickNf" Style="{StaticResource PillButton}" Tag="https://apps.microsoft.com/detail/9WZDNCRFJ3TJ" Margin="0,0,5,4" Padding="8,4">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image x:Name="ImgRgQuickNf" Width="16" Height="16" Margin="0,0,6,0" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Text="Netflix" FontSize="11.5" VerticalAlignment="Center"/></StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnRgQuickAm" Style="{StaticResource PillButton}" Tag="https://apps.microsoft.com/detail/9PFHDD62MXS1" Margin="0,0,5,4" Padding="8,4">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image x:Name="ImgRgQuickAm" Width="16" Height="16" Margin="0,0,6,0" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Text="Apple Music" FontSize="11.5" VerticalAlignment="Center"/></StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnRgQuickIc" Style="{StaticResource PillButton}" Tag="https://apps.microsoft.com/detail/9PKTQ5699M62" Margin="0,0,8,4" Padding="8,4">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image x:Name="ImgRgQuickIc" Width="16" Height="16" Margin="0,0,6,0" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Text="iCloud" FontSize="11.5" VerticalAlignment="Center"/></StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnRgCatPopular" Style="{StaticResource PillButton}" Tag="popular" Margin="0,0,5,4" Padding="9,4"><TextBlock Text="&#x2B50; Store Top" FontSize="11.5"/></Button>
+                                                <Button x:Name="BtnRgCatMedia" Style="{StaticResource PillButton}" Tag="music video streaming" Margin="0,0,5,4" Padding="9,4"><TextBlock Text="&#xE768; Media &amp; Music" FontFamily="Segoe UI,Segoe MDL2 Assets" FontSize="11.5"/></Button>
+                                                <Button x:Name="BtnRgCatProd" Style="{StaticResource PillButton}" Tag="productivity notes pdf" Margin="0,0,5,4" Padding="9,4"><TextBlock Text="Productivity" FontSize="11.5"/></Button>
+                                                <Button x:Name="BtnRgCatUtil" Style="{StaticResource PillButton}" Tag="windows utility files" Margin="0,0,0,4" Padding="9,4"><TextBlock Text="Utilities" FontSize="11.5"/></Button>
+                                            </WrapPanel>
+                                        </Grid>
 
-                                        <Border x:Name="RgRecommendCard" Grid.Row="2" Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,10" Visibility="Collapsed">
+                                        <Border x:Name="RgRecommendCard" Grid.Row="2" Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,10" Visibility="Collapsed">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock x:Name="TxtRgRecName" Text="" FontSize="13" FontWeight="Bold" Foreground="#ECFDF5" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock x:Name="TxtRgRecMeta" Text="" FontSize="11.5" Foreground="#A7F3D0" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="#043A2C" VerticalAlignment="Center" Margin="0,0,12,0" ClipToBounds="True">
+                                                    <Grid>
+                                                        <TextBlock x:Name="FallbackRgRecIcon" Text="&#xE719;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#6EE7B7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <Image x:Name="ImgRgRecIcon" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="TxtRgRecTitle" Text="" FontSize="14.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="TxtRgRecName" Text="" FontSize="12" Foreground="#D1FAE5" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                                    <TextBlock x:Name="TxtRgRecMeta" Text="" FontSize="11" Foreground="#A7F3D0" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
-                                                <Button x:Name="BtnRgInstallRec" Grid.Column="1" Style="{StaticResource AccentButton}" Background="#10B981" BorderBrush="#34D399" Content="Auto-Install Recommended" Padding="14,7" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                                <Button x:Name="BtnRgBackToStore" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Store Results" Padding="11,8" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                                <Button x:Name="BtnRgInstallRec" Grid.Column="3" Style="{StaticResource AccentButton}" Background="#10B981" BorderBrush="#34D399" Content="Auto-Install Recommended" Padding="14,8" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
 
-                                        <DataGrid x:Name="GridRgFiles" Grid.Row="3" AutoGenerateColumns="False" CanUserAddRows="False"
-                                                  Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
-                                                  BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
-                                                  HeadersVisibility="Column" ColumnHeaderHeight="30" RowHeight="28" FlowDirection="LeftToRight">
-                                            <DataGrid.Columns>
-                                                <DataGridCheckBoxColumn Header="" Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="38"/>
-                                                <DataGridTextColumn Header="File" Binding="{Binding FileName}" IsReadOnly="True" Width="2*"/>
-                                                <DataGridTextColumn Header="Arch" Binding="{Binding Arch}" IsReadOnly="True" Width="64"/>
-                                                <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" IsReadOnly="True" Width="88"/>
-                                                <DataGridTextColumn Header="Type" Binding="{Binding Kind}" IsReadOnly="True" Width="115"/>
-                                                <DataGridTextColumn Header="SHA-1" Binding="{Binding Sha1}" IsReadOnly="True" Width="110"/>
-                                            </DataGrid.Columns>
-                                        </DataGrid>
+                                        <Grid Grid.Row="3" Margin="0,0,0,6">
+                                            <ListBox x:Name="LstRgCatalog" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+                                                <ListBox.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel Orientation="Horizontal"/>
+                                                    </ItemsPanelTemplate>
+                                                </ListBox.ItemsPanel>
+                                                <ListBox.ItemContainerStyle>
+                                                    <Style TargetType="ListBoxItem">
+                                                        <Setter Property="Padding" Value="0"/>
+                                                        <Setter Property="Margin" Value="0,0,8,8"/>
+                                                        <Setter Property="Background" Value="Transparent"/>
+                                                        <Setter Property="BorderThickness" Value="0"/>
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="ListBoxItem">
+                                                                    <ContentPresenter/>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </ListBox.ItemContainerStyle>
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Width="248" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="11,10" Cursor="Hand">
+                                                            <Grid FlowDirection="LeftToRight">
+                                                                <Grid.RowDefinitions>
+                                                                    <RowDefinition Height="Auto"/>
+                                                                    <RowDefinition Height="Auto"/>
+                                                                </Grid.RowDefinitions>
+                                                                <Grid Grid.Row="0">
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="48"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10" Background="{DynamicResource BgInput}" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                                        <Grid>
+                                                                            <TextBlock Text="&#xE719;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                            <Image Tag="{Binding ProductId}" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                        </Grid>
+                                                                    </Border>
+                                                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                                        <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                                        <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                                            <Border Background="#064E3B" CornerRadius="5" Padding="5,1" Margin="0,0,5,0"><TextBlock Text="{Binding Price}" FontSize="10" FontWeight="SemiBold" Foreground="#6EE7B7"/></Border>
+                                                                            <TextBlock Text="{Binding RatingBadge}" FontSize="10.5" Foreground="#FBBF24" VerticalAlignment="Center"/>
+                                                                        </StackPanel>
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                                <TextBlock Grid.Row="1" Text="{Binding Description}" FontSize="10.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" MaxHeight="20" Margin="0,7,0,0"/>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+
+                                            <DataGrid x:Name="GridRgFiles" AutoGenerateColumns="False" CanUserAddRows="False"
+                                                      Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                                      BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
+                                                      HeadersVisibility="Column" ColumnHeaderHeight="30" RowHeight="32" FlowDirection="LeftToRight">
+                                                <DataGrid.Columns>
+                                                    <DataGridCheckBoxColumn Header="" Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="34"/>
+                                                    <DataGridTemplateColumn Header="" Width="36" IsReadOnly="True">
+                                                        <DataGridTemplateColumn.CellTemplate>
+                                                            <DataTemplate>
+                                                                <Grid Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding RowGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{Binding RowGlyphColor}" Visibility="{Binding RowGlyphVis}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                    <Image Tag="{Binding RowIconId}" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </DataGridTemplateColumn.CellTemplate>
+                                                    </DataGridTemplateColumn>
+                                                    <DataGridTextColumn Header="File" Binding="{Binding FileName}" IsReadOnly="True" Width="2*"/>
+                                                    <DataGridTextColumn Header="Arch" Binding="{Binding Arch}" IsReadOnly="True" Width="62"/>
+                                                    <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" IsReadOnly="True" Width="84"/>
+                                                    <DataGridTextColumn Header="Type" Binding="{Binding Kind}" IsReadOnly="True" Width="118"/>
+                                                    <DataGridTextColumn Header="SHA-1" Binding="{Binding Sha1}" IsReadOnly="True" Width="105"/>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </Grid>
 
                                         <Grid Grid.Row="4" Margin="0,10,0,0">
                                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -2035,95 +2140,113 @@ $script:MainWindowXaml = @'
                                             </StackPanel>
                                             <TextBlock x:Name="TxtOfficeTilesHint" Text="Click an app below to include/exclude it, or toggle Project &amp; Visio:" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,9" TextWrapping="Wrap"/>
 
-                                            <UniformGrid Columns="5" Margin="0,0,0,10" FlowDirection="LeftToRight">
-                                                <Border x:Name="TileOfficeWord" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="0,0,4,5" Cursor="Hand">
+                                            <UniformGrid Columns="6" Margin="0,0,0,10" FlowDirection="LeftToRight">
+                                                <Border x:Name="TileOfficeWord" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="0,0,3,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeWord" Width="30" Height="30" CornerRadius="8" Background="#185ABD"><TextBlock Text="W" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficeWord" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeWord" Width="28" Height="28" CornerRadius="8" Background="#185ABD"><TextBlock Text="W" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeWord" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppWord" Text="Word" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppWord" Text="Word" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeExcel" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,5" Cursor="Hand">
+                                                <Border x:Name="TileOfficeExcel" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,3,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeExcel" Width="30" Height="30" CornerRadius="8" Background="#107C41"><TextBlock Text="X" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficeExcel" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeExcel" Width="28" Height="28" CornerRadius="8" Background="#107C41"><TextBlock Text="X" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeExcel" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppExcel" Text="Excel" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppExcel" Text="Excel" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficePpt" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="1,8" Margin="2,0,2,5" Cursor="Hand">
+                                                <Border x:Name="TileOfficePpt" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="1,7" Margin="2,0,3,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficePpt" Width="30" Height="30" CornerRadius="8" Background="#C43E1C"><TextBlock Text="P" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficePpt" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficePpt" Width="28" Height="28" CornerRadius="8" Background="#C43E1C"><TextBlock Text="P" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficePpt" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppPowerPoint" Text="PowerPoint" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppPowerPoint" Text="PowerPoint" FontSize="9" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeOutlook" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,5" Cursor="Hand">
+                                                <Border x:Name="TileOfficeOutlook" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,3,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeOutlook" Width="30" Height="30" CornerRadius="8" Background="#0078D4"><TextBlock Text="O" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficeOutlook" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeOutlook" Width="28" Height="28" CornerRadius="8" Background="#0078D4"><TextBlock Text="O" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeOutlook" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppOutlook" Text="Outlook" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppOutlook" Text="Outlook" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeOneNote" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="4,0,0,5" Cursor="Hand">
+                                                <Border x:Name="TileOfficeOneNote" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,3,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeOneNote" Width="30" Height="30" CornerRadius="8" Background="#7719AA"><TextBlock Text="N" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficeOneNote" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeOneNote" Width="28" Height="28" CornerRadius="8" Background="#7719AA"><TextBlock Text="N" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeOneNote" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppOneNote" Text="OneNote" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppOneNote" Text="OneNote" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeAccess" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="0,0,4,0" Cursor="Hand">
+                                                <Border x:Name="TileOfficeAccess" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,0,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeAccess" Width="30" Height="30" CornerRadius="8" Background="#A4373A"><TextBlock Text="A" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficeAccess" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeAccess" Width="28" Height="28" CornerRadius="8" Background="#A4373A"><TextBlock Text="A" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeAccess" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppAccess" Text="Access" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppAccess" Text="Access" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficePublisher" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,0" Cursor="Hand">
+                                                <Border x:Name="TileOfficePublisher" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="0,0,3,0" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficePublisher" Width="30" Height="30" CornerRadius="8" Background="#077568"><TextBlock Text="Pub" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficePublisher" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficePublisher" Width="28" Height="28" CornerRadius="8" Background="#077568"><TextBlock Text="Pub" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficePublisher" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppPublisher" Text="Publisher" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppPublisher" Text="Publisher" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeTeams" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,0" Cursor="Hand">
+                                                <Border x:Name="TileOfficeTeams" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,3,0" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeTeams" Width="30" Height="30" CornerRadius="8" Background="#6264A7"><TextBlock Text="T" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficeTeams" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeTeams" Width="28" Height="28" CornerRadius="8" Background="#6264A7"><TextBlock Text="T" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeTeams" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppTeams" Text="Teams" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppTeams" Text="Teams" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeProject" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,0" Cursor="Hand" Opacity="0.45">
+                                                <Border x:Name="TileOfficeOneDrive" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,3,0" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeProject" Width="30" Height="30" CornerRadius="8" Background="#217346"><TextBlock Text="Prj" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficeProject" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeOneDrive" Width="28" Height="28" CornerRadius="8" Background="#0364B8"><TextBlock Text="OD" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeOneDrive" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppProject" Text="Project" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppOneDrive" Text="OneDrive" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeVisio" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="4,0,0,0" Cursor="Hand" Opacity="0.45">
+                                                <Border x:Name="TileOfficeLync" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,3,0" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeVisio" Width="30" Height="30" CornerRadius="8" Background="#3955A3"><TextBlock Text="V" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                                            <Image x:Name="ImgOfficeVisio" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeLync" Width="28" Height="28" CornerRadius="8" Background="#00708F"><TextBlock Text="S" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeLync" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppVisio" Text="Visio" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppLync" Text="Skype Bus." FontSize="9" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeProject" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,3,0" Cursor="Hand" Opacity="0.45">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeProject" Width="28" Height="28" CornerRadius="8" Background="#217346"><TextBlock Text="Prj" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeProject" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <TextBlock x:Name="TxtOfficeAppProject" Text="Project" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeVisio" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1.5" CornerRadius="10" Padding="2,7" Margin="2,0,0,0" Cursor="Hand" Opacity="0.45">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Grid Width="30" Height="30" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeVisio" Width="28" Height="28" CornerRadius="8" Background="#3955A3"><TextBlock Text="V" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeVisio" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <TextBlock x:Name="TxtOfficeAppVisio" Text="Visio" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
                                             </UniformGrid>
@@ -3527,7 +3650,7 @@ function Start-TechFlexGui {
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
         'TxtAppsHeader', 'TxtAppsSubheader', 'TxtAppsIntegrityHint', 'BadgeAppsIntegrity', 'AppsWinstallPane', 'WsColNav', 'WsColPack', 'WsSearchExtras', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsRgOpen', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite',
-        'WsRgStoreView', 'TxtRgHeader', 'TxtRgSubheader', 'TxtRgUrl', 'TxtRgUrlHint', 'CmbRgRing', 'BtnRgPasteFetch', 'BtnRgFetch', 'RgRecommendCard', 'TxtRgRecName', 'TxtRgRecMeta', 'BtnRgInstallRec', 'GridRgFiles', 'TxtRgStatus', 'BtnRgInstallChecked', 'BtnRgSaveOffline', 'BtnRgCopyLink',
+        'WsRgStoreView', 'TxtRgHeader', 'TxtRgSubheader', 'TxtRgUrl', 'TxtRgUrlHint', 'CmbRgRing', 'BtnRgPasteFetch', 'BtnRgFetch', 'BtnRgQuickWA', 'BtnRgQuickTg', 'BtnRgQuickSp', 'BtnRgQuickNf', 'BtnRgQuickAm', 'BtnRgQuickIc', 'ImgRgQuickWA', 'ImgRgQuickTg', 'ImgRgQuickSp', 'ImgRgQuickNf', 'ImgRgQuickAm', 'ImgRgQuickIc', 'BtnRgCatPopular', 'BtnRgCatMedia', 'BtnRgCatProd', 'BtnRgCatUtil', 'RgRecommendCard', 'FallbackRgRecIcon', 'ImgRgRecIcon', 'TxtRgRecTitle', 'TxtRgRecName', 'TxtRgRecMeta', 'BtnRgBackToStore', 'BtnRgInstallRec', 'LstRgCatalog', 'GridRgFiles', 'TxtRgStatus', 'BtnRgInstallChecked', 'BtnRgSaveOffline', 'BtnRgCopyLink',
         'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsBulkUninstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
@@ -3535,9 +3658,9 @@ function Start-TechFlexGui {
         'TxtOfficeAddonsTitle', 'LblOfficeProject', 'CmbOfficeProject', 'LblOfficeVisio', 'CmbOfficeVisio', 'ChkOfficeAddonsOnly', 'ChkOfficeProofing',
         'TxtOfficeBehaviorTitle', 'ChkOfficeSilent', 'ChkOfficeRemoveMsi', 'ChkOfficeUpdates', 'BtnOfficeQuickRepair', 'BtnOfficeFullRepair',
         'TxtOfficePreviewTitle', 'TxtOfficeTilesHint',
-        'TileOfficeWord', 'TileOfficeExcel', 'TileOfficePpt', 'TileOfficeOutlook', 'TileOfficeOneNote', 'TileOfficeAccess', 'TileOfficePublisher', 'TileOfficeTeams', 'TileOfficeProject', 'TileOfficeVisio',
-        'FallbackOfficeWord', 'ImgOfficeWord', 'FallbackOfficeExcel', 'ImgOfficeExcel', 'FallbackOfficePpt', 'ImgOfficePpt', 'FallbackOfficeOutlook', 'ImgOfficeOutlook', 'FallbackOfficeOneNote', 'ImgOfficeOneNote', 'FallbackOfficeAccess', 'ImgOfficeAccess', 'FallbackOfficePublisher', 'ImgOfficePublisher', 'FallbackOfficeTeams', 'ImgOfficeTeams', 'FallbackOfficeProject', 'ImgOfficeProject', 'FallbackOfficeVisio', 'ImgOfficeVisio',
-        'TxtOfficeAppWord', 'TxtOfficeAppExcel', 'TxtOfficeAppPowerPoint', 'TxtOfficeAppOutlook', 'TxtOfficeAppOneNote', 'TxtOfficeAppAccess', 'TxtOfficeAppPublisher', 'TxtOfficeAppTeams', 'TxtOfficeAppProject', 'TxtOfficeAppVisio',
+        'TileOfficeWord', 'TileOfficeExcel', 'TileOfficePpt', 'TileOfficeOutlook', 'TileOfficeOneNote', 'TileOfficeAccess', 'TileOfficePublisher', 'TileOfficeTeams', 'TileOfficeOneDrive', 'TileOfficeLync', 'TileOfficeProject', 'TileOfficeVisio',
+        'FallbackOfficeWord', 'ImgOfficeWord', 'FallbackOfficeExcel', 'ImgOfficeExcel', 'FallbackOfficePpt', 'ImgOfficePpt', 'FallbackOfficeOutlook', 'ImgOfficeOutlook', 'FallbackOfficeOneNote', 'ImgOfficeOneNote', 'FallbackOfficeAccess', 'ImgOfficeAccess', 'FallbackOfficePublisher', 'ImgOfficePublisher', 'FallbackOfficeTeams', 'ImgOfficeTeams', 'FallbackOfficeOneDrive', 'ImgOfficeOneDrive', 'FallbackOfficeLync', 'ImgOfficeLync', 'FallbackOfficeProject', 'ImgOfficeProject', 'FallbackOfficeVisio', 'ImgOfficeVisio',
+        'TxtOfficeAppWord', 'TxtOfficeAppExcel', 'TxtOfficeAppPowerPoint', 'TxtOfficeAppOutlook', 'TxtOfficeAppOneNote', 'TxtOfficeAppAccess', 'TxtOfficeAppPublisher', 'TxtOfficeAppTeams', 'TxtOfficeAppOneDrive', 'TxtOfficeAppLync', 'TxtOfficeAppProject', 'TxtOfficeAppVisio',
         'LblOfficeSumProduct', 'ValOfficeSumProduct', 'LblOfficeSumAddons', 'ValOfficeSumAddons', 'LblOfficeSumTarget', 'ValOfficeSumTarget', 'LblOfficeSumMode', 'ValOfficeSumMode', 'TxtOfficeLiveXmlTitle', 'BtnOfficeCopyXml', 'TxtOfficeXmlLive', 'TxtOfficeCleanupHint',
         'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
         'LblOfficeLanguage', 'CmbOfficeLanguage', 'LblOfficeArch', 'CmbOfficeArch', 'LblOfficeMode', 'CmbOfficeMode', 'LblOfficeProductKey', 'TxtOfficeProductKey',
@@ -3964,6 +4087,8 @@ function Start-TechFlexGui {
             @{ Tile = $controls.TileOfficeAccess;    Id = 'Access';     NA = ($isHome -or $isBiz) }
             @{ Tile = $controls.TileOfficePublisher; Id = 'Publisher';  NA = ($isHome -or $isBiz) }
             @{ Tile = $controls.TileOfficeTeams;     Id = 'Teams';      NA = $isHome }
+            @{ Tile = $controls.TileOfficeOneDrive;  Id = 'OneDrive';   NA = $false }
+            @{ Tile = $controls.TileOfficeLync;      Id = 'Lync';       NA = ($isHome -or $isBiz) }
         )
         foreach ($tm in $tileMap) {
             $excluded = $addonsOnly -or $tm.NA -or $state.OfficeExcludedApps.Contains($tm.Id)
@@ -4101,6 +4226,8 @@ function Start-TechFlexGui {
         @{ Tile = $controls.TileOfficeAccess;    AppId = 'Access' }
         @{ Tile = $controls.TileOfficePublisher; AppId = 'Publisher' }
         @{ Tile = $controls.TileOfficeTeams;     AppId = 'Teams' }
+        @{ Tile = $controls.TileOfficeOneDrive;  AppId = 'OneDrive' }
+        @{ Tile = $controls.TileOfficeLync;      AppId = 'Lync' }
     )) {
         $appIdCopy = $pair.AppId
         $pair.Tile.Add_MouseLeftButtonUp({
@@ -6460,7 +6587,7 @@ function Start-TechFlexGui {
         return $null
     }
     $wsPaintVisibleIcons = {
-        foreach ($lb in @($controls.LstWsApps, $controls.LstWsPackApps)) {
+        foreach ($lb in @($controls.LstWsApps, $controls.LstWsPackApps, $controls.LstRgCatalog, $controls.GridRgFiles)) {
             if (-not $lb -or $lb.Visibility -ne 'Visible') { continue }
             $q = [System.Collections.Generic.Queue[System.Windows.DependencyObject]]::new()
             $q.Enqueue($lb)
@@ -6806,13 +6933,123 @@ function Start-TechFlexGui {
 
     # ----- Direct Microsoft Store Link (.msix via store.rg-adguard.net) -----
     $state.RgPackages = @()
+    $rgCacheDir = Join-Path $env:TEMP 'tfx-icon-cache'
+    if (-not (Test-Path -LiteralPath $rgCacheDir)) { New-Item -ItemType Directory -Path $rgCacheDir -Force | Out-Null }
+    if ($controls.LstRgCatalog) {
+        $controls.LstRgCatalog.AddHandler([System.Windows.Controls.ScrollViewer]::ScrollChangedEvent, [System.Windows.RoutedEventHandler]{ & $wsPaintVisibleIcons })
+        $controls.LstRgCatalog.ItemContainerGenerator.Add_StatusChanged({
+            if ($controls.LstRgCatalog.ItemContainerGenerator.Status -eq [System.Windows.Controls.Primitives.GeneratorStatus]::ContainersGenerated) {
+                $window.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Loaded, [action]$wsPaintVisibleIcons) | Out-Null
+            }
+        })
+    }
+    if ($controls.GridRgFiles) {
+        $controls.GridRgFiles.Add_LoadingRow({ $window.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Loaded, [action]$wsPaintVisibleIcons) | Out-Null })
+    }
+
+    $loadRgQuickIcons = {
+        if ($state.RgQuickIconsLoaded) { return }
+        $state.RgQuickIconsLoaded = $true
+        $qTargets = @(
+            @{ Ctrl = 'ImgRgQuickWA'; Id = '9NKSQGP7F2NH' },
+            @{ Ctrl = 'ImgRgQuickTg'; Id = '9NZTWSQNTD0S' },
+            @{ Ctrl = 'ImgRgQuickSp'; Id = '9NCBCSZSJRSB' },
+            @{ Ctrl = 'ImgRgQuickNf'; Id = '9WZDNCRFJ3TJ' },
+            @{ Ctrl = 'ImgRgQuickAm'; Id = '9PFHDD62MXS1' },
+            @{ Ctrl = 'ImgRgQuickIc'; Id = '9PKTQ5699M62' }
+        )
+        & $wsFetch {
+            param($a)
+            $out = @{}
+            $wcQ = New-Object System.Net.WebClient; $wcQ.Headers['User-Agent'] = 'TechFlex-Toolkit'
+            try {
+                foreach ($qt in $a.Targets) {
+                    try {
+                        $cf = Join-Path $a.CacheDir ($qt.Id + '.png')
+                        if (Test-Path -LiteralPath $cf) {
+                            $out[$qt.Ctrl] = [System.IO.File]::ReadAllBytes($cf)
+                            continue
+                        }
+                        $meta = Get-MsStoreAppMetadata -InputText $qt.Id
+                        if ($meta -and $meta.IconUrl) {
+                            $bytes = $wcQ.DownloadData($meta.IconUrl)
+                            if ($bytes -and $bytes.Length -gt 64) {
+                                [System.IO.File]::WriteAllBytes($cf, $bytes)
+                                $out[$qt.Ctrl] = $bytes
+                            }
+                        }
+                    } catch { }
+                }
+            } finally { $wcQ.Dispose() }
+            return [pscustomobject]@{ Icons = $out }
+        } @{ Targets = $qTargets; CacheDir = $rgCacheDir } {
+            param($res, $ctx)
+            if (-not $res -or -not $res.Icons) { return }
+            foreach ($k in $res.Icons.Keys) {
+                $imgC = $controls[$k]
+                $rawB = $res.Icons[$k]
+                if ($imgC -and $rawB) {
+                    try {
+                        $msQ = [System.IO.MemoryStream]::new([byte[]]$rawB)
+                        $bQ = New-Object System.Windows.Media.Imaging.BitmapImage
+                        $bQ.BeginInit(); $bQ.DecodePixelWidth = 32; $bQ.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                        $bQ.StreamSource = $msQ; $bQ.EndInit(); $bQ.Freeze(); $msQ.Dispose()
+                        $imgC.Source = $bQ
+                        $imgC.Visibility = 'Visible'
+                    } catch { }
+                }
+            }
+        } @{} 'rgstore.ps1'
+    }
+    $runRgStoreSearch = {
+        param([string]$Query)
+        $q = if ($Query) { $Query.Trim() } else { 'popular' }
+        $controls.BtnRgFetch.IsEnabled = $false
+        $controls.RgRecommendCard.Visibility = 'Collapsed'
+        $controls.GridRgFiles.Visibility = 'Collapsed'
+        $controls.LstRgCatalog.Visibility = 'Visible'
+        $controls.TxtRgStatus.Text = if ($state.Lang -eq 'he') { "מחפש בחנות Microsoft: $q..." } else { "Searching live Microsoft Store for '$q'..." }
+        & $wsFetch {
+            param($a)
+            $apps = @(Search-MsStoreCatalog -Query $a.Q -Market $a.Mkt -Language $a.Loc -Limit 21)
+            $wcC = New-Object System.Net.WebClient; $wcC.Headers['User-Agent'] = 'TechFlex-Toolkit'
+            try {
+                foreach ($app in $apps) {
+                    $cPath = Join-Path $a.CacheDir ($app.ProductId + '.png')
+                    if (-not (Test-Path -LiteralPath $cPath) -and $app.IconUrl) {
+                        try {
+                            $ib = $wcC.DownloadData($app.IconUrl)
+                            if ($ib -and $ib.Length -gt 64) { [System.IO.File]::WriteAllBytes($cPath, $ib) }
+                        } catch { }
+                    }
+                    $rBadge = if ($app.Rating -gt 0) { "$([char]0x2605) $($app.Rating)" } else { '' }
+                    $app | Add-Member -NotePropertyMembers @{ CachedIconPath = $(if (Test-Path -LiteralPath $cPath) { $cPath } else { $null }); RatingBadge = $rBadge } -Force
+                }
+            } finally { $wcC.Dispose() }
+            return [pscustomobject]@{ Apps = $apps; Query = $a.Q }
+        } @{ Q = $q; Mkt = 'IL'; Loc = $(if ($state.Lang -eq 'he') { 'he-il' } else { 'en-us' }); CacheDir = $rgCacheDir } {
+            param($res, $ctx)
+            $controls.BtnRgFetch.IsEnabled = $true
+            if ($res.WsError) { $controls.TxtRgStatus.Text = $res.WsError; return }
+            $apps = @($res.Apps)
+            $state.RgCatalog = $apps
+            $controls.LstRgCatalog.ItemsSource = $apps
+            $controls.LstRgCatalog.Visibility = 'Visible'
+            $controls.GridRgFiles.Visibility = 'Collapsed'
+            $window.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Loaded, [action]$wsPaintVisibleIcons) | Out-Null
+            $controls.TxtRgStatus.Text = if ($state.Lang -eq 'he') { "נמצאו $($apps.Count) אפליקציות מחנות Microsoft עבור '$($res.Query)'. לחצו על כל אפליקציה להורדה והתקנה ישירה." } else { "Showing $($apps.Count) live Microsoft Store apps for '$($res.Query)'. Click any app to fetch .msix/.appx installers." }
+        } @{} 'rgstore.ps1'
+    }
     $openRgStoreView = {
         param([string]$PrefillUrl = '', [switch]$AutoFetch)
         $state.WsNavSuppress = $true; $controls.LstWsNav.SelectedIndex = -1; $state.WsNavSuppress = $false
         & $wsShow 'rgstore'
+        & $loadRgQuickIcons
         if ($PrefillUrl) { $controls.TxtRgUrl.Text = $PrefillUrl }
         if ($AutoFetch -and $controls.TxtRgUrl.Text.Trim()) {
             $controls.BtnRgFetch.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+        } elseif (-not $state.RgCatalog -and -not $state.RgPackages) {
+            & $runRgStoreSearch 'popular'
         } else {
             $controls.TxtRgUrl.Focus() | Out-Null
         }
@@ -6823,18 +7060,50 @@ function Start-TechFlexGui {
 
     $runRgFetch = {
         $q = $controls.TxtRgUrl.Text.Trim()
-        if (-not $q) { return }
+        if (-not $q) { & $runRgStoreSearch 'popular'; return }
+        # Treat plain keywords without URL / ProductId (12 alphanumeric w/ digit) / PackageFamilyName as a live Store catalog search
+        $isDirectStoreTarget = ($q -match '^https?://' -or $q -match '^ms-windows-store://' -or $q -match 'apps\.microsoft\.com' -or ($q -match '^[A-Za-z0-9]{12}$' -and $q -match '\d') -or $q -match '_[a-z0-9]{13}$')
+        if (-not $isDirectStoreTarget) {
+            & $runRgStoreSearch $q
+            return
+        }
         $ringItem = $controls.CmbRgRing.SelectedItem
         $ring = if ($ringItem) { "$($ringItem.Content)" } else { 'RP' }
         $controls.BtnRgFetch.IsEnabled = $false
         $controls.BtnRgPasteFetch.IsEnabled = $false
         $controls.RgRecommendCard.Visibility = 'Collapsed'
+        $controls.LstRgCatalog.Visibility = 'Collapsed'
+        $controls.GridRgFiles.Visibility = 'Visible'
         $controls.GridRgFiles.ItemsSource = $null
         $controls.TxtRgStatus.Text = $state.Strings.RgStatusFetching
         & $wsFetch {
             param($a)
-            Get-RgAdguardStorePackages -InputText $a.Q -Ring $a.Ring
-        } @{ Q = $q; Ring = $ring } {
+            $r = Get-RgAdguardStorePackages -InputText $a.Q -Ring $a.Ring
+            $iconBytes = $null
+            $iconFile = ''
+            if ($r.AppTitle -or $r.IconUrl) {
+                $pidMatch = [regex]::Match($a.Q, '([A-Za-z0-9]{12})')
+                $idKey = if ($pidMatch.Success) { $pidMatch.Groups[1].Value.ToUpperInvariant() } else { [math]::Abs($a.Q.GetHashCode()).ToString() }
+                $cf = Join-Path $a.CacheDir ($idKey + '.png')
+                if (Test-Path -LiteralPath $cf) {
+                    $iconBytes = [System.IO.File]::ReadAllBytes($cf)
+                    $iconFile = $cf
+                } elseif ($r.IconUrl) {
+                    try {
+                        $wcIco = New-Object System.Net.WebClient; $wcIco.Headers['User-Agent'] = 'TechFlex-Toolkit'
+                        try {
+                            $iconBytes = $wcIco.DownloadData($r.IconUrl)
+                            if ($iconBytes -and $iconBytes.Length -gt 64) {
+                                [System.IO.File]::WriteAllBytes($cf, $iconBytes)
+                                $iconFile = $cf
+                            }
+                        } finally { $wcIco.Dispose() }
+                    } catch { }
+                }
+            }
+            $r | Add-Member -NotePropertyMembers @{ IconBytes = $iconBytes; IconFile = $iconFile } -Force
+            return $r
+        } @{ Q = $q; Ring = $ring; CacheDir = $rgCacheDir } {
             param($res, $ctx)
             $controls.BtnRgFetch.IsEnabled = $true
             $controls.BtnRgPasteFetch.IsEnabled = $true
@@ -6843,22 +7112,87 @@ function Start-TechFlexGui {
                 & $writeLog "Store Link fetch: $($res.WsError)" 'WARN'
                 return
             }
+            $appBmp = $null
+            if ($res.IconBytes -and $res.IconBytes.Length -gt 64) {
+                try {
+                    $msI = [System.IO.MemoryStream]::new([byte[]]$res.IconBytes)
+                    $bI = New-Object System.Windows.Media.Imaging.BitmapImage
+                    $bI.BeginInit(); $bI.DecodePixelWidth = 64; $bI.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                    $bI.StreamSource = $msI; $bI.EndInit(); $bI.Freeze(); $msI.Dispose()
+                    $appBmp = $bI
+                } catch { }
+            }
+            if ($controls.ImgRgRecIcon) {
+                $controls.ImgRgRecIcon.Source = $appBmp
+                $controls.FallbackRgRecIcon.Visibility = if ($appBmp) { 'Collapsed' } else { 'Visible' }
+            }
             $pkgs = @($res.Packages)
+            $rowIconId = if ($res.IconFile -and (Test-Path -LiteralPath $res.IconFile)) { [System.IO.Path]::GetFileNameWithoutExtension($res.IconFile) } else { '' }
+            foreach ($pk in $pkgs) {
+                $gChar = if ($pk.Kind -eq 'App Package') { [string][char]0xE74C } elseif ($pk.IsDependency) { [string][char]0xE71D } else { [string][char]0xE7C3 }
+                $gCol  = if ($pk.Kind -eq 'App Package') { '#38BDF8' } elseif ($pk.IsDependency) { '#F59E0B' } else { '#94A3B8' }
+                $pkIconId = if ($pk.Kind -eq 'App Package' -and $rowIconId) { $rowIconId } else { $null }
+                $rowGlyphVis = if ($pkIconId) { 'Collapsed' } else { 'Visible' }
+                $pk | Add-Member -NotePropertyMembers @{ RowIconId = $pkIconId; RowGlyph = $gChar; RowGlyphColor = $gCol; RowGlyphVis = $rowGlyphVis } -Force
+            }
             $state.RgPackages = $pkgs
             $controls.GridRgFiles.ItemsSource = $pkgs
+            $controls.GridRgFiles.Visibility = 'Visible'
+            $controls.LstRgCatalog.Visibility = 'Collapsed'
+            $window.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Loaded, [action]$wsPaintVisibleIcons) | Out-Null
             $selCount = @($pkgs | Where-Object { $_.Selected }).Count
             $hasRows = ($pkgs.Count -gt 0)
             foreach ($b in $controls.BtnRgInstallChecked, $controls.BtnRgSaveOffline, $controls.BtnRgCopyLink) { $b.IsEnabled = $hasRows }
             if ($res.Recommended) {
                 $rec = $res.Recommended
+                $controls.TxtRgRecTitle.Text = if ($res.AppTitle) { "$($res.AppTitle)  ·  $($res.Publisher)" } else { $rec.FileName }
                 $controls.TxtRgRecName.Text = $rec.FileName
                 $controls.TxtRgRecMeta.Text = "$($rec.Arch) · $($rec.SizeText) · $($rec.Kind) · SHA1: $($rec.Sha1)"
+                if ($controls.BtnRgBackToStore) {
+                    $controls.BtnRgBackToStore.Content = if ($state.Lang -eq 'he') { '← חזור לחנות' } else { '← Store Catalog' }
+                    $controls.BtnRgBackToStore.Visibility = if ($state.RgCatalog) { 'Visible' } else { 'Collapsed' }
+                }
                 $controls.RgRecommendCard.Visibility = 'Visible'
             }
             $controls.TxtRgStatus.Text = ($state.Strings.RgStatusFound -f $pkgs.Count, $selCount)
         } @{} 'rgstore.ps1'
     }
     $controls.BtnRgFetch.Add_Click($runRgFetch)
+    foreach ($qb in $controls.BtnRgQuickWA, $controls.BtnRgQuickTg, $controls.BtnRgQuickSp, $controls.BtnRgQuickNf, $controls.BtnRgQuickAm, $controls.BtnRgQuickIc) {
+        if ($qb) {
+            $qb.Add_Click({
+                param($sender, $e)
+                $controls.TxtRgUrl.Text = [string]$sender.Tag
+                & $runRgFetch
+            })
+        }
+    }
+    foreach ($cb in $controls.BtnRgCatPopular, $controls.BtnRgCatMedia, $controls.BtnRgCatProd, $controls.BtnRgCatUtil) {
+        if ($cb) {
+            $cb.Add_Click({
+                param($sender, $e)
+                $controls.TxtRgUrl.Text = ''
+                & $runRgStoreSearch ([string]$sender.Tag)
+            })
+        }
+    }
+    if ($controls.LstRgCatalog) {
+        $controls.LstRgCatalog.Add_SelectionChanged({
+            $sel = $controls.LstRgCatalog.SelectedItem
+            if ($sel -and $sel.StoreUrl) {
+                $controls.LstRgCatalog.SelectedIndex = -1
+                $controls.TxtRgUrl.Text = $sel.StoreUrl
+                & $runRgFetch
+            }
+        })
+    }
+    if ($controls.BtnRgBackToStore) {
+        $controls.BtnRgBackToStore.Add_Click({
+            $controls.RgRecommendCard.Visibility = 'Collapsed'
+            $controls.GridRgFiles.Visibility = 'Collapsed'
+            $controls.LstRgCatalog.Visibility = 'Visible'
+        })
+    }
     $controls.BtnRgPasteFetch.Add_Click({
         try {
             $clip = [System.Windows.Clipboard]::GetText()
@@ -8543,6 +8877,8 @@ function Start-TechFlexGui {
                 @{ File = 'access.png';     Img = $controls.ImgOfficeAccess;     Fb = $controls.FallbackOfficeAccess }
                 @{ File = 'publisher.png';  Img = $controls.ImgOfficePublisher;  Fb = $controls.FallbackOfficePublisher }
                 @{ File = 'teams.png';      Img = $controls.ImgOfficeTeams;      Fb = $controls.FallbackOfficeTeams }
+                @{ File = 'onedrive.png';   Img = $controls.ImgOfficeOneDrive;   Fb = $controls.FallbackOfficeOneDrive }
+                @{ File = 'lync.png';       Img = $controls.ImgOfficeLync;       Fb = $controls.FallbackOfficeLync }
                 @{ File = 'project.png';    Img = $controls.ImgOfficeProject;    Fb = $controls.FallbackOfficeProject }
                 @{ File = 'visio.png';      Img = $controls.ImgOfficeVisio;      Fb = $controls.FallbackOfficeVisio }
             )

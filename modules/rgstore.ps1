@@ -37,6 +37,80 @@ function Resolve-MsStoreProductInput {
     return [PSCustomObject]@{ Type = 'ProductId'; Value = $raw }
 }
 
+function Get-MsStoreAppMetadata {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$InputText
+    )
+    $pidMatch = [regex]::Match($InputText, '(?:^|[/?=])(9[A-Za-z0-9]{11}|[A-Za-z0-9]{12})(?:[/?&#\s]|$)')
+    if (-not $pidMatch.Success) { return $null }
+    $storeId = $pidMatch.Groups[1].Value.ToUpperInvariant()
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $uri = "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=$storeId&market=US&languages=en-us,he-il&MS-CV=DGU1mcuYo0WMMp+F.1"
+        $j = Invoke-RestMethod -Uri $uri -TimeoutSec 8 -ErrorAction Stop
+        if ($j -and $j.Products -and $j.Products.Count -gt 0 -and $j.Products[0].LocalizedProperties -and $j.Products[0].LocalizedProperties.Count -gt 0) {
+            $lp = $j.Products[0].LocalizedProperties[0]
+            $img = @($lp.Images | Where-Object { $_.ImagePurpose -in @('Logo', 'Tile', 'BoxArt', 'Poster') } | Sort-Object { switch ($_.ImagePurpose) { 'Logo' { 0 } 'Tile' { 1 } 'BoxArt' { 2 } default { 3 } } }) | Select-Object -First 1
+            $iconUrl = ''
+            if ($img -and $img.Uri) {
+                $u = [string]$img.Uri
+                if ($u.StartsWith('//')) { $u = "https:$u" }
+                $iconUrl = $u
+            }
+            return [PSCustomObject]@{
+                ProductId = $storeId
+                Title     = [string]$lp.ProductTitle
+                Publisher = [string]$lp.PublisherName
+                IconUrl   = $iconUrl
+            }
+        }
+    } catch { }
+    return $null
+}
+
+function Search-MsStoreCatalog {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$Query,
+        [string]$Market = 'IL',
+        [string]$Language = 'en-us',
+        [int]$Limit = 24
+    )
+    $q = if ($Query) { $Query.Trim() } else { '' }
+    if (-not $q) { return @() }
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $encQ = [System.Uri]::EscapeDataString($q)
+    $uri = "https://apps.microsoft.com/api/products/search?gl=$Market&hl=$Language&query=$encQ&mediaType=apps"
+    $resp = Invoke-RestMethod -Uri $uri -Headers @{ 'User-Agent' = 'TechFlex-Toolkit/1.27' } -TimeoutSec 10 -ErrorAction Stop
+    $list = [System.Collections.Generic.List[PSCustomObject]]::new()
+    if ($resp -and $resp.productsList) {
+        foreach ($p in ($resp.productsList | Select-Object -First $Limit)) {
+            $pidStr = [string]$p.productId
+            if (-not $pidStr) { continue }
+            $ico = [string]$p.iconUrl
+            if (-not $ico -and $p.images -and $p.images.Count -gt 0) {
+                $bestImg = @($p.images | Sort-Object { switch ($_.imageType) { 'logo' { 0 } 'tile' { 1 } default { 2 } } }) | Select-Object -First 1
+                if ($bestImg -and $bestImg.url) { $ico = [string]$bestImg.url }
+            }
+            if ($ico -and $ico.StartsWith('//')) { $ico = "https:$ico" }
+            $price = if ($p.displayPrice) { [string]$p.displayPrice } else { 'Free' }
+            $rating = if ($p.averageRating -gt 0) { [math]::Round([double]$p.averageRating, 1) } else { 0 }
+            $list.Add([PSCustomObject]@{
+                ProductId   = $pidStr.ToUpperInvariant()
+                Title       = [string]$p.title
+                Publisher   = [string]$p.publisherName
+                Price       = $price
+                Rating      = $rating
+                Description = (([string]$p.description) -replace '\s+', ' ').Trim()
+                IconUrl     = $ico
+                StoreUrl    = "https://apps.microsoft.com/detail/$($pidStr.ToUpperInvariant())"
+            })
+        }
+    }
+    return $list.ToArray()
+}
+
 function ConvertFrom-RgAdguardHtml {
     [CmdletBinding()]
     param(
@@ -157,12 +231,18 @@ function Get-RgAdguardStorePackages {
         throw "No downloadable packages found for '$($resolved.Value)'."
     }
 
+    $meta = Get-MsStoreAppMetadata -InputText $InputText
+    if (-not $meta -and $resolved.Type -eq 'ProductId') { $meta = Get-MsStoreAppMetadata -InputText $resolved.Value }
+
     return [PSCustomObject]@{
-        QueryType  = $resolved.Type
-        QueryValue = $resolved.Value
-        Ring       = $Ring
-        CategoryId = $catId
-        Packages   = $packages
+        QueryType   = $resolved.Type
+        QueryValue  = $resolved.Value
+        Ring        = $Ring
+        CategoryId  = $catId
+        AppTitle    = $(if ($meta -and $meta.Title) { $meta.Title } else { $resolved.Value })
+        Publisher   = $(if ($meta -and $meta.Publisher) { $meta.Publisher } else { 'Microsoft Store' })
+        IconUrl     = $(if ($meta -and $meta.IconUrl) { $meta.IconUrl } else { '' })
+        Packages    = $packages
         Recommended = @($packages | Where-Object { $_.IsRecommended }) | Select-Object -First 1
     }
 }

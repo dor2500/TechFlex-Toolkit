@@ -168,7 +168,7 @@ footer a:hover{color:var(--txt)}
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.27.0</span></a>
+    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.27.1</span></a>
     <nav class="links">
       <a href="#features" data-en="Features">יכולות</a>
       <a href="#changelog" data-en="Changelog">לוג שינויים</a>
@@ -304,7 +304,7 @@ footer a:hover{color:var(--txt)}
 <section id="changelog">
   <div class="wrap">
     <h2 data-en="Changelog">לוג שינויים ועדכונים</h2>
-    <p class="sub" data-en="Latest improvements shipped from v1.20.0 through v1.26.3 — from automated motherboard &amp; driver installation to Disk Manager Pro, XML environment cloning, and full sub-menu icons.">כל החידושים והשיפורים שנוספו מגרסה v1.20.0 ועד v1.26.3 — סריקת דרייברים וביוס אוטומטית, מנהל כוננים מתקדם, שיבוט הגדרות XML, אשף הגדרה ראשונית וממשק עשיר באייקונים.</p>
+    <p class="sub" data-en="Latest improvements shipped from v1.20.0 through v1.27.1 — from automated motherboard &amp; driver installation to Disk Manager Pro, Microsoft Office 12-app workbench, and Direct MS Store downloader with official icons.">כל החידושים והשיפורים שנוספו מגרסה v1.20.0 ועד v1.27.1 — סריקת דרייברים וביוס אוטומטית, מנהל כוננים מתקדם, שיבוט הגדרות XML, מרכז פריסת Office מלא ומוריד אפליקציות ישיר מ-Microsoft Store עם אייקונים רשמיים.</p>
     <div class="cl-list" id="cllist"></div>
   </div>
 </section>
@@ -382,7 +382,21 @@ const SHOTS = [
 ];
 
 const CHANGELOG = [
-  { ver:'v1.27.0', date:'2026-12-30', latest:true,
+  { ver:'v1.27.1', date:'2026-12-30', latest:true,
+    heTitle:'חנות Microsoft המלאה בפנים עם אייקונים רשמיים + הרחבת אריחי Office ל-12 תוכנות',
+    enTitle:'Live Microsoft Store Catalog browser with official icons + 12-app Office grid',
+    he:[
+      'הטמעת גלישה וחיפוש בחנות Microsoft המלאה ישירות מתוך המסך (בלי פתיחת אפליקציית החנות ובלי חשבון): כרטיסי אפליקציות עם לוגו רשמי, דירוג כוכבים, תג מחיר, חיפוש חופשי, קטגוריות מהירות ו-6 קיצורי גישה עם אייקונים אמיתיים.',
+      'לחיצה על כל אפליקציה בחנות (או הדבקת קישור / Product ID) שולפת אוטומטית את קבצי ה-MSIX/APPX + קבצי התלות מה-CDN של מיקרוסופט ומציגה את אייקון האפליקציה גם בכרטיס ההמלצה ובשורות הטבלה.',
+      'דף Microsoft Office הורחב ל-12 אריחים לחיצים (6×2) עם אייקוני Fluent מקוריים גם ל-OneDrive ו-Skype for Business (Lync) לצד כל 10 יישומי Office, Project ו-Visio.'
+    ],
+    en:[
+      'Embedded a live full Microsoft Store catalog & search view directly inside Software & Store: displays app cards with official Store logos, publisher, star rating, price badge, category filters, and 6 quick-pick apps with real logos.',
+      'Clicking any Store app card (or pasting a Store URL / Product ID) fetches official signed .msix/.appx packages + runtime dependencies from Microsoft CDN and shows the app icon across the recommendation card and package rows.',
+      'Expanded Microsoft Office app tiles from 10 to 12 interactive tiles (6×2 grid) adding OneDrive and Skype for Business (Lync) with bundled official Fluent icons.'
+    ]
+  },
+  { ver:'v1.27.0', date:'2026-12-30', latest:false,
     heTitle:'מרכז פריסת Office המלא (Project / Visio / בחירת יישומים / דיאלוג החלפת גרסה) + מתקין ישיר מחנות Microsoft',
     enTitle:'Full Office Workbench (Project, Visio, app toggles, Switch target picker) + Direct MS Store Link MSIX installer',
     he:[

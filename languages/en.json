@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.27.0",
+  "VersionBadge": "v1.27.1",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -627,17 +627,17 @@
   "OfficeSwitchRunBtn": "Switch to Selected Version",
   "OfficeSwitchCancelBtn": "Cancel",
   "RgNavLabel": "Direct Store Link (.msix)",
-  "RgHeader": "Direct Microsoft Store Downloader & Installer",
-  "RgSubheader": "Paste any Microsoft Store app URL (apps.microsoft.com), Product ID (e.g. 9NKSQGP7F2NH), or PackageFamilyName to download & install official signed .msix/.appx packages directly — no Microsoft Store login required.",
-  "RgUrlHint": "Paste Microsoft Store link or Product ID (e.g. https://apps.microsoft.com/detail/9NKSQGP7F2NH)...",
+  "RgHeader": "Microsoft Store Catalog & Direct MSIX Installer",
+  "RgSubheader": "Browse & search the full live Microsoft Store or paste any Store URL / Product ID to download & install official .msix/.appx packages directly — no Store login required.",
+  "RgUrlHint": "Search Microsoft Store apps (e.g. capcut, vlc, spotify) or paste Store link / Product ID...",
   "RgBtnPasteFetch": "Paste & Fetch",
-  "RgBtnFetch": "Fetch Packages",
+  "RgBtnFetch": "Search / Fetch",
   "RgBtnInstallRec": "Auto-Install Recommended",
   "RgBtnInstallChecked": "Install Selected",
   "RgBtnSaveOffline": "Save Selected to OfflineApps",
   "RgBtnCopyLink": "Copy Direct Link",
-  "RgStatusIdle": "Paste a Microsoft Store link above and click Fetch Packages. Matching architecture + runtime dependencies are pre-selected automatically.",
+  "RgStatusIdle": "Search any Microsoft Store app above, pick a category, or paste a Store link to download & install signed .msix/.appx packages.",
   "RgStatusFetching": "Querying Microsoft Store delivery links...",
   "RgStatusFound": "Found {0} package(s) ({1} recommended/selected for install). Click Auto-Install to install with dependencies & SHA-1 verification.",
-  "RgBtnOpenLinkBar": "Store Link (.msix)"
+  "RgBtnOpenLinkBar": "MS Store & MSIX"
 }
