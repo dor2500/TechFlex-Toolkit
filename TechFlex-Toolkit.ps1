@@ -1299,7 +1299,7 @@ $script:MainWindowXaml = @'
                                 </StackPanel>
                             </Grid>
 
-                            <!-- winstall.app inside TechFlex: the site's catalog with icons, categories, app pages and community packs -->
+                                <!-- winstall.app inside TechFlex: the site's catalog with icons, categories, app pages and community packs -->
                             <Grid x:Name="AppsWinstallPane" Grid.Row="1" Grid.RowSpan="2">
                                 <Grid.Resources>
                                     <sys:Double x:Key="WsCardW">268</sys:Double>
@@ -1334,7 +1334,7 @@ $script:MainWindowXaml = @'
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
-                                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="10,7" Margin="0,0,0,2">
+                                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="9,5" Margin="0,0,0,2">
                                                         <ContentPresenter/>
                                                     </Border>
                                                     <ControlTemplate.Triggers>
@@ -1365,7 +1365,7 @@ $script:MainWindowXaml = @'
                                                     <Border CornerRadius="10" Background="{DynamicResource AccentSoft}" Visibility="{Binding LetterVis}">
                                                         <TextBlock Text="{Binding Letter}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="18" Foreground="{DynamicResource AccentBrush}"/>
                                                     </Border>
-                                                    <Image Source="{Binding IconUrl}" Width="42" Height="42" FlowDirection="LeftToRight" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    <Image Tag="{Binding Id}" Width="42" Height="42" FlowDirection="LeftToRight" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                 </Grid>
                                                 <StackPanel Grid.Column="1" Margin="11,0,4,0">
                                                     <TextBlock Text="{Binding Name}" FlowDirection="LeftToRight" HorizontalAlignment="Left" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
@@ -1417,13 +1417,13 @@ $script:MainWindowXaml = @'
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="190"/>
+                                    <ColumnDefinition Width="228"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="280"/>
+                                    <ColumnDefinition Width="244"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Search row -->
-                                <Grid Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+                                <Grid Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -1431,12 +1431,15 @@ $script:MainWindowXaml = @'
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid>
-                                        <TextBox x:Name="TxtWsSearch" Height="38" Padding="30,0,10,0" VerticalContentAlignment="Center" FontSize="13.5"/>
-                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
-                                        <TextBlock x:Name="TxtWsSearchHint" Text="Search 17,000+ apps..." Foreground="{DynamicResource TextMuted}" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="38,0,0,0" IsHitTestVisible="False"/>
+                                        <TextBox x:Name="TxtWsSearch" Height="36" Padding="38,0,14,0" VerticalContentAlignment="Center" FontSize="13"/>
+                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
+                                        <TextBlock x:Name="TxtWsSearchHint" Text="Search 17,000+ apps..." Foreground="{DynamicResource TextMuted}" FontSize="12.5" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="38,0,14,0" IsHitTestVisible="False"/>
                                     </Grid>
-                                    <Button x:Name="BtnWsSearch" Grid.Column="1" Style="{StaticResource AccentButton}" Padding="16,7" Margin="8,0,0,0">
-                                        <TextBlock x:Name="TxtWsSearchBtn" Text="Search"/>
+                                    <Button x:Name="BtnWsSearch" Grid.Column="1" Style="{StaticResource AccentButton}" Padding="14,7" Margin="8,0,0,0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtWsSearchBtn" Text="Search" VerticalAlignment="Center"/>
+                                        </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnWsStore" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Search Microsoft Store too" Padding="12,7" Margin="8,0,0,0"/>
                                     <Button x:Name="BtnWsUpgradeAll" Grid.Column="3" Style="{StaticResource FluentButton}" Content="Update all installed apps" Padding="12,7" Margin="8,0,0,0"/>
@@ -1675,21 +1678,21 @@ $script:MainWindowXaml = @'
                                             </ListBox.ItemTemplate>
                                         </ListBox>
                                         <StackPanel Grid.Row="2" Margin="0,10,0,0">
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                                <Button x:Name="BtnWsRemove" Style="{StaticResource FluentButton}" Content="Remove" Padding="10,6" Margin="0,0,6,0"/>
-                                                <Button x:Name="BtnWsClear" Style="{StaticResource FluentButton}" Content="Clear" Padding="10,6" Margin="0,0,6,0"/>
-                                                <Button x:Name="BtnWsImport" Style="{StaticResource FluentButton}" Content="Import" Padding="10,6"/>
-                                            </StackPanel>
-                                            <Button x:Name="BtnWsInstallPack" Style="{StaticResource AccentButton}" Padding="12,9" HorizontalAlignment="Stretch" Margin="0,0,0,8">
-                                                <StackPanel Orientation="Horizontal">
+                                            <UniformGrid Columns="3" Margin="0,0,0,8">
+                                                <Button x:Name="BtnWsRemove" Style="{StaticResource FluentButton}" Content="Remove" Padding="8,6" Margin="0,0,4,0"/>
+                                                <Button x:Name="BtnWsClear" Style="{StaticResource FluentButton}" Content="Clear" Padding="8,6" Margin="2,0,2,0"/>
+                                                <Button x:Name="BtnWsImport" Style="{StaticResource FluentButton}" Content="Import" Padding="8,6" Margin="4,0,0,0"/>
+                                            </UniformGrid>
+                                            <Button x:Name="BtnWsInstallPack" Style="{StaticResource AccentButton}" Padding="12,9" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,8">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                     <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                                     <TextBlock x:Name="TxtWsInstallPack" Text="Install the whole pack" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button x:Name="BtnWsExport" Style="{StaticResource FluentButton}" Content="Save as script" Padding="10,6" Margin="0,0,6,0"/>
-                                                <Button x:Name="BtnWsCopyCmd" Style="{StaticResource FluentButton}" Content="Copy command" Padding="10,6"/>
-                                            </StackPanel>
+                                            <UniformGrid Columns="2">
+                                                <Button x:Name="BtnWsExport" Style="{StaticResource FluentButton}" Content="Save as script" Padding="8,6" Margin="0,0,4,0"/>
+                                                <Button x:Name="BtnWsCopyCmd" Style="{StaticResource FluentButton}" Content="Copy command" Padding="8,6" Margin="4,0,0,0"/>
+                                            </UniformGrid>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -1847,67 +1850,100 @@ $script:MainWindowXaml = @'
                                 <UniformGrid Columns="3" Margin="0,0,0,14">
                                     <Button x:Name="BtnSysSfc" Style="{StaticResource AccentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysSfc" Text="Run SFC Scan" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysSfc" Text="Run SFC Scan" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysSfcDesc" Text="sfc /scannow" FontSize="11" Foreground="{DynamicResource AccentOnText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysDism" Style="{StaticResource AccentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysDism" Text="Run DISM RestoreHealth" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysDism" Text="Run DISM RestoreHealth" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysDismDesc" Text="DISM /RestoreHealth" FontSize="11" Foreground="{DynamicResource AccentOnText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysDismClean" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysDismClean" Text="DISM Cleanup" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysDismClean" Text="DISM Cleanup" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysDismCleanDesc" Text="StartComponentCleanup" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysWinUpdateReset" Style="{StaticResource FluentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysWinUpdateReset" Text="Reset Windows Update" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysWinUpdateReset" Text="Reset Windows Update" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysWinUpdateResetDesc" Text="SoftwareDistribution &amp; catroot2" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysChkdsk" Style="{StaticResource FluentButton}" Margin="4,0,4,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysChkdsk" Text="Check Disk (Scan)" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xEDA2;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysChkdsk" Text="Check Disk (Scan)" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysChkdskDesc" Text="chkdsk /scan" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysClearTemp" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysClearTemp" Text="Clear Temp Cache" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xEA99;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysClearTemp" Text="Clear Temp Cache" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysClearTempDesc" Text="Clean %TEMP% &amp; Windows\Temp" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysBatteryReport" Style="{StaticResource FluentButton}" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysBatteryReport" Text="Battery Report" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE83F;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysBatteryReport" Text="Battery Report" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysBatteryReportDesc" Text="powercfg /batteryreport" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysUpdate" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysUpdate" Text="Windows Update" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysUpdate" Text="Windows Update" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysUpdateDesc" Text="ms-settings:windowsupdate" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysWinUtil" Style="{StaticResource FluentButton}" Margin="8,0,0,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysWinUtil" Text="Chris Titus WinUtil" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysWinUtil" Text="Chris Titus WinUtil" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysWinUtilDesc" Text="GitHub open-source Windows utility" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysDebloatAll" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysDebloatAll" Text="Safe Windows Debloat" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xEA18;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysDebloatAll" Text="Safe Windows Debloat" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysDebloatAllDesc" Text="Remove bloatware, telemetry, Bing" FontSize="11" Foreground="#D1FAE5" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnSysDebloatTweaks" Style="{StaticResource FluentButton}" Margin="4,0,4,0" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtSysDebloatTweaks" Text="Privacy &amp; Classic Explorer" FontWeight="Bold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xEC50;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtSysDebloatTweaks" Text="Privacy &amp; Classic Explorer" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="TxtSysDebloatTweaksDesc" Text="Telemetry/Ads + Classic right-click" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Button>
@@ -2853,8 +2889,8 @@ function Start-TechFlexGui {
         $state.ActivePage = $Index
         # The "this PC" cards (name, IPv4, MAC, Windows) belong to the main screen only.
         if ($controls.InfoCardsRow) { $controls.InfoCardsRow.Visibility = if ($Index -eq 0) { 'Visible' } else { 'Collapsed' } }
-        # First Setup page: give more vertical room while keeping the live console readable below.
-        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -eq 11 -and -not $state.IsRunning) { 170 } else { 250 })) }
+        # Large browsing/management pages: give extra vertical room while keeping console visible below.
+        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) { $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($Index -in 2, 11, 16 -and -not $state.IsRunning) { 155 } else { 250 })) }
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
         $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss, $controls.NavBtnDisks)
@@ -3501,6 +3537,42 @@ function Start-TechFlexGui {
         & $buildAppCards
         & $refreshSysInfo
         & $refreshOfflineRepo
+
+        # Apply Segoe MDL2 icons uniformly across sub-tabs, action buttons, and admin consoles
+        $tfxBtnGlyphs = @{
+            BtnNetTabRepair = 0xE968; BtnNetTabMgmt = 0xE721
+            BtnScanStop = 0xE71A; BtnScanPing = 0xE968; BtnScanRdp = 0xE8AF; BtnScanWeb = 0xE774; BtnScanCopy = 0xE8C8; BtnScanExport = 0xE74E
+            BtnDiagScan = 0xE9D9; BtnDiagAutoFix = 0xE90F; BtnDiagExport = 0xE8A5; BtnDiagMinidump = 0xEBE8
+            BtnAiAnalyze = 0xE99A; BtnAiMarkWorked = 0xE73E
+            BtnWsStore = 0xE719; BtnWsUpgradeAll = 0xE896; BtnWsRemove = 0xE74D; BtnWsClear = 0xE74D; BtnWsImport = 0xE896; BtnWsExport = 0xE74E; BtnWsCopyCmd = 0xE8C8
+            BtnAppsSelectAll = 0xE762; BtnAppsTechPack = 0xE7B8; BtnAppsClearAll = 0xE74D; BtnAppsInstall = 0xE896; BtnAppsBulkUninstall = 0xE74D; BtnAppsDownloadOffline = 0xE896
+            BtnAppsWinstallOpen = 0xE774; BtnAppsWinstallImport = 0xE896; BtnAppsWinstallExport = 0xE74E
+            BtnOfficeDeploy = 0xE896; BtnOfficeSwitch = 0xE8AB; BtnOfficePreviewXml = 0xE943; BtnOfficeScrub = 0xE74D
+            BtnIsoFetchBuilds = 0xE72C; BtnIsoRefreshUsb = 0xE88E; BtnIsoPickApps = 0xE71D; BtnIsoDownload = 0xE896; BtnIsoDownloadBurn = 0xE945; BtnIsoBurnLocal = 0xE8B7; BtnIsoBuildCustom = 0xE90F
+            BtnOfflineOpenFolder = 0xE8B7; BtnOfflineOpenOffice = 0xE8A5; BtnOfflineRescan = 0xE72C
+            BtnDrvScan = 0xE721; BtnDrvAutoInstall = 0xE896; BtnDrvSupportPage = 0xE774; BtnDrvVendorPicker = 0xE71D; BtnDrvBackup = 0xE74E; BtnDrvRestore = 0xE777; BtnDrvRefresh = 0xE72C; BtnDrvDevMgr = 0xE7F4
+            BtnSecScan = 0xEA18; BtnSecFirewall = 0xE72E; BtnSecDisableStartup = 0xE74D; BtnSecCreateAdmin = 0xE77B; BtnSecRefresh = 0xE72C
+            BtnBkpProfile = 0xE8B7; BtnBkpRestorePt = 0xE777; BtnBkpAppsCsv = 0xE8FD; BtnBkpWifi = 0xE701; BtnBkpSnapshotExport = 0xE74E; BtnBkpSnapshotImport = 0xE896
+            BtnSysWuPause = 0xE769; BtnSysWuResume = 0xE768; BtnSysWuBlockDrivers = 0xE72E; BtnSysWuAllowDrivers = 0xE785; BtnSysWuNoReboot = 0xE7E8; BtnSysWingetUpgrade = 0xE896
+            BtnSysTaskMgr = 0xE9D9; BtnSysDevMgmt = 0xE7F4; BtnSysServices = 0xE912; BtnSysDiskMgmt = 0xEDA2; BtnSysEventVwr = 0xE81C; BtnSysResMon = 0xE9D2; BtnSysPerfMon = 0xE9D9
+            BtnSysRegedit = 0xE943; BtnSysGpedit = 0xEA18; BtnSysMsinfo = 0xE946; BtnSysDxdiag = 0xE7FC; BtnSysMdsched = 0xE964; BtnSysControl = 0xE713; BtnSysAppWiz = 0xE71D
+            BtnCmdRunCustomPs = 0xE756; BtnCmdRunCustomCmd = 0xE756
+            BtnPiLoadModels = 0xE72C; BtnPiRedetect = 0xE72C; BtnPiSaveKey = 0xE74E; BtnPiGetKey = 0xE721; BtnPiSend = 0xE724; BtnPiTerminal = 0xE756; BtnPiCopy = 0xE8C8; BtnPiClear = 0xE74D
+            BtnProRun = 0xE768; BtnProPreview = 0xE890; BtnProCancel = 0xE71A; BtnProFav = 0xE734; BtnProCopy = 0xE8C8; BtnProCopyRedacted = 0xE72E; BtnProSave = 0xE74E
+            BtnCopyLog = 0xE8C8; BtnExpandLog = 0xE740; BtnClearLog = 0xE74D
+        }
+        foreach ($bk in $tfxBtnGlyphs.Keys) {
+            $b = $controls[$bk]
+            if (-not $b) { continue }
+            $txt = if ($b.Content -is [string]) { $b.Content } elseif ($b.Content -is [System.Windows.Controls.StackPanel] -and $b.Content.Children.Count -ge 2) { $b.Content.Children[1].Text } else { '' }
+            if ($txt) {
+                $sp = [System.Windows.Controls.StackPanel]::new(); $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'
+                $ico = [System.Windows.Controls.TextBlock]::new(); $ico.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe MDL2 Assets'); $ico.Text = [string][char]$tfxBtnGlyphs[$bk]; $ico.FontSize = 13; $ico.VerticalAlignment = 'Center'; $ico.Margin = [System.Windows.Thickness]::new(0, 0, 6, 0)
+                $lbl = [System.Windows.Controls.TextBlock]::new(); $lbl.Text = $txt; $lbl.VerticalAlignment = 'Center'
+                [void]$sp.Children.Add($ico); [void]$sp.Children.Add($lbl)
+                $b.Content = $sp
+            }
+        }
     }
 
     # Async Runspace executor so UI never freezes
@@ -5128,7 +5200,12 @@ function Start-TechFlexGui {
     $controls.BtnExpandLog.Add_Click({
         $state.ConsoleExpanded = -not $state.ConsoleExpanded
         $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($(if ($state.ConsoleExpanded) { 460 } else { 250 }))
-        $controls.BtnExpandLog.Content = if ($state.ConsoleExpanded) { $state.Strings.LogCollapse } else { $state.Strings.LogExpand }
+        $expTxt = if ($state.ConsoleExpanded) { $state.Strings.LogCollapse } else { $state.Strings.LogExpand }
+        if ($controls.BtnExpandLog.Content -is [System.Windows.Controls.StackPanel] -and $controls.BtnExpandLog.Content.Children.Count -ge 2) {
+            $controls.BtnExpandLog.Content.Children[1].Text = $expTxt
+        } else {
+            $controls.BtnExpandLog.Content = $expTxt
+        }
     })
 
     # Network Events
@@ -5241,9 +5318,9 @@ function Start-TechFlexGui {
     $state.WsSeq = 0
     # Cards share the row evenly (at least 240 px each), so the grid fills the page at any window size.
     $controls.WsMiddle.Add_SizeChanged({
-        $w = $controls.WsMiddle.ActualWidth - 36
+        $w = $controls.WsMiddle.ActualWidth - 28
         if ($w -lt 100) { return }
-        $cols = [Math]::Max(1, [Math]::Floor(($w + 10) / 250))
+        $cols = [Math]::Max(1, [Math]::Floor(($w + 10) / 252))
         $controls.AppsWinstallPane.Resources['WsCardW'] = [double]([Math]::Floor(($w + 10) / $cols) - 10)
     })
 
@@ -5276,6 +5353,117 @@ function Start-TechFlexGui {
 
     $wsInPack = { param([string]$Id) foreach ($p in $state.WsPack) { if ($p.Id -eq $Id) { return $true } }; return $false }
     # A card for an app that came from winget itself (Store search, offline list): no icon, so a letter tile.
+    $state.WsBmpCache = @{}
+    $wsGetCachedBmp = {
+        param([string]$AppId)
+        if (-not $AppId) { return $null }
+        if ($state.WsBmpCache.ContainsKey($AppId)) { return $state.WsBmpCache[$AppId] }
+        $cf = Join-Path $env:TEMP ("tfx-icon-cache\" + ($AppId -replace '[^A-Za-z0-9._-]', '_') + ".png")
+        try {
+            if ((Test-Path -LiteralPath $cf) -and ((Get-Item -LiteralPath $cf).Length -gt 100)) {
+                $b = [System.IO.File]::ReadAllBytes($cf)
+                if ($b.Length -gt 100 -and (($b[0] -eq 0x89 -and $b[1] -eq 0x50) -or ($b[0] -eq 0xFF -and $b[1] -eq 0xD8) -or ($b[0] -eq 0x00 -and $b[1] -eq 0x00 -and $b[2] -eq 0x01))) {
+                    $ms = [System.IO.MemoryStream]::new($b)
+                    $bmp = New-Object System.Windows.Media.Imaging.BitmapImage
+                    $bmp.BeginInit(); $bmp.DecodePixelWidth = 64; $bmp.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                    $bmp.StreamSource = $ms; $bmp.EndInit(); $bmp.Freeze()
+                    $ms.Dispose()
+                    $state.WsBmpCache[$AppId] = $bmp
+                    return $bmp
+                }
+            }
+        } catch { }
+        return $null
+    }
+    $wsPaintVisibleIcons = {
+        foreach ($lb in @($controls.LstWsApps, $controls.LstWsPackApps)) {
+            if (-not $lb -or $lb.Visibility -ne 'Visible') { continue }
+            $q = [System.Collections.Generic.Queue[System.Windows.DependencyObject]]::new()
+            $q.Enqueue($lb)
+            while ($q.Count -gt 0) {
+                $cur = $q.Dequeue()
+                if ($cur -is [System.Windows.Controls.Image] -and $cur.Tag -and $null -eq $cur.Source) {
+                    $bmp = & $wsGetCachedBmp ([string]$cur.Tag)
+                    if ($bmp) {
+                        $cur.Source = $bmp
+                        if ($cur.Parent -is [System.Windows.Controls.Grid] -and $cur.Parent.Children.Count -ge 1) {
+                            $cur.Parent.Children[0].Visibility = 'Collapsed'
+                        }
+                    }
+                }
+                $cnt = [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($cur)
+                for ($k = 0; $k -lt $cnt; $k++) { $q.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($cur, $k)) }
+            }
+        }
+    }
+    $controls.LstWsApps.AddHandler([System.Windows.Controls.ScrollViewer]::ScrollChangedEvent, [System.Windows.RoutedEventHandler]{ & $wsPaintVisibleIcons })
+    $wsCacheIconsAsync = {
+        $cacheDir = Join-Path $env:TEMP 'tfx-icon-cache'
+        if (-not (Test-Path -LiteralPath $cacheDir)) { New-Item -ItemType Directory -Path $cacheDir -Force -ErrorAction SilentlyContinue | Out-Null }
+        $jobs = [System.Collections.Generic.List[PSCustomObject]]::new()
+        $seen = @{}
+        foreach ($it in @($state.WsApps)) {
+            $idStr = [string]$it.Id
+            if ($state.WsBmpCache.ContainsKey($idStr)) { continue }
+            $cf = Join-Path $cacheDir (($idStr -replace '[^A-Za-z0-9._-]', '_') + '.png')
+            if (Test-Path -LiteralPath $cf) {
+                $null = & $wsGetCachedBmp $idStr
+                if ($state.WsBmpCache.ContainsKey($idStr)) { continue }
+            }
+            $u = [string]$it.IconUrl
+            if ($u -and $u -match '^https?://' -and -not $seen.ContainsKey($cf)) {
+                $seen[$cf] = $true
+                $fb = Get-TfxAppIcon $idStr
+                [void]$jobs.Add([PSCustomObject]@{ Id = $idStr; Url = $u; Fallback = $(if($fb -and $fb -ne $u){[string]$fb}else{''}); CacheFile = $cf })
+            }
+        }
+        & $wsPaintVisibleIcons
+        if ($jobs.Count -eq 0) { return }
+        $pool = [runspacefactory]::CreateRunspacePool(1, 6)
+        $pool.Open()
+        $handles = [System.Collections.Generic.List[object]]::new()
+        $workerCode = {
+            param($item)
+            try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+            foreach ($tryUrl in @($item.Url, $item.Fallback)) {
+                if (-not $tryUrl) { continue }
+                try {
+                    if ((Test-Path -LiteralPath $item.CacheFile) -and ((Get-Item -LiteralPath $item.CacheFile).Length -gt 100)) { break }
+                    $wc = New-Object System.Net.WebClient; $wc.Headers['User-Agent'] = 'TechFlex-Toolkit'
+                    try {
+                        $b = $wc.DownloadData($tryUrl)
+                        if ($b -and $b.Length -gt 100 -and (($b[0] -eq 0x89 -and $b[1] -eq 0x50) -or ($b[0] -eq 0xFF -and $b[1] -eq 0xD8) -or ($b[0] -eq 0x00 -and $b[1] -eq 0x00 -and $b[2] -eq 0x01))) {
+                            $tmpF = "$($item.CacheFile).tmp"
+                            [System.IO.File]::WriteAllBytes($tmpF, $b)
+                            Move-Item -LiteralPath $tmpF -Destination $item.CacheFile -Force
+                            break
+                        }
+                    } finally { $wc.Dispose() }
+                } catch { }
+            }
+        }
+        foreach ($jb in $jobs) {
+            $psW = [powershell]::Create(); $psW.RunspacePool = $pool
+            $null = $psW.AddScript($workerCode).AddArgument($jb)
+            [void]$handles.Add([PSCustomObject]@{ PS = $psW; H = $psW.BeginInvoke() })
+        }
+        $tm = New-Object System.Windows.Threading.DispatcherTimer
+        $tm.Interval = [TimeSpan]::FromMilliseconds(220)
+        $tm.Tag = @{ Pool = $pool; Handles = $handles; Ticks = 0; Paint = $wsPaintVisibleIcons }
+        $tm.Add_Tick({
+            param($sender, $e)
+            $tg = $sender.Tag; $tg.Ticks++
+            & $tg.Paint
+            $allDone = (@($tg.Handles | Where-Object { -not $_.H.IsCompleted }).Count -eq 0)
+            if (($allDone -and $tg.Ticks -ge 2) -or $tg.Ticks -ge 30) {
+                $sender.Stop()
+                foreach ($ho in $tg.Handles) { try { $ho.PS.EndInvoke($ho.H) } catch { }; try { $ho.PS.Dispose() } catch { } }
+                try { $tg.Pool.Close(); $tg.Pool.Dispose() } catch { }
+            }
+        })
+        $tm.Start()
+    }
+
     $wsCardFromRow = {
         param($r)
         $n = if ($r.Name) { [string]$r.Name } else { [string]$r.Id }
@@ -5285,7 +5473,7 @@ function Start-TechFlexGui {
         [PSCustomObject]@{
             Id = [string]$r.Id; Name = $n; Publisher = $(if ($r.Source -eq 'msstore') { 'Microsoft Store' } else { 'winget' })
             Desc = $(if ($dsc) { $dsc } else { [string]$r.Id }); FullDesc = $(if ($dsc) { [string]$r.Id } else { '' }); Version = $(if ($r.Version -and $r.Version -ne 'Unknown') { [string]$r.Version } else { '' })
-            IconUrl = $ico; Letter = $n.Trim().Substring(0, 1).ToUpper(); LetterVis = $(if ($ico) { 'Collapsed' } else { 'Visible' }); Source = $(if ($r.Source -eq 'msstore') { 'msstore' } else { 'winget' })
+            IconUrl = $ico; Letter = $n.Trim().Substring(0, 1).ToUpper(); LetterVis = 'Visible'; Source = $(if ($r.Source -eq 'msstore') { 'msstore' } else { 'winget' })
             Downloads = 0; Tags = @(); AddGlyph = $glyphAdd
             CardDir = $(if ($state.Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' })
         }
@@ -5371,10 +5559,11 @@ function Start-TechFlexGui {
         if ($res.WsError) {
             & $writeLog "winstall.app: $($res.WsError)" 'WARN'
             if ($v.Kind -eq 'search') { & $wsStoreSearch $v.Query; return }
-            if ($v.Kind -eq 'all' -and $state.WsApps.Count -eq 0) {
-                # No internet / site down: still show the hand-picked list so the page is never empty.
+            if ($v.Kind -in 'all', 'trending', 'category') {
+                if ($state.WsApps.Count -eq 0) {
+                    foreach ($r in @(Get-WinstallPopularApps)) { $state.WsApps.Add((& $wsCardFromRow $r)) }
+                }
                 $v.Kind = 'offline'
-                foreach ($r in @(Get-WinstallPopularApps)) { $state.WsApps.Add((& $wsCardFromRow $r)) }
                 $controls.BtnWsMore.Visibility = 'Collapsed'
                 & $wsSyncGlyphs
                 $controls.TxtWsStatus.Text = & $wsStatus
@@ -5386,12 +5575,16 @@ function Start-TechFlexGui {
             return
         }
         $isPacks = $v.Kind -like 'packs*'
+        if (-not $isPacks -and $v.Offset -eq 0 -and @($res.Items).Count -gt 0) {
+            $state.WsApps.Clear()
+        }
         foreach ($it in @($res.Items)) {
             if ($isPacks) {
                 $it | Add-Member -NotePropertyName CountText -NotePropertyValue ($state.Strings.WsAppsCount -f $it.AppCount) -Force
                 $state.WsPacks.Add($it)
             } else {
                 if (& $wsInPack $it.Id) { $it.AddGlyph = $glyphInPack }
+                $it.LetterVis = 'Visible'
                 $state.WsApps.Add($it)
             }
         }
@@ -5400,6 +5593,7 @@ function Start-TechFlexGui {
         $shown = if ($isPacks) { $state.WsPacks.Count } else { $state.WsApps.Count }
         $more = ($v.Kind -notin 'trending', 'packs-trending') -and $shown -lt $v.Total -and @($res.Items).Count -gt 0
         $controls.BtnWsMore.Visibility = if ($more) { 'Visible' } else { 'Collapsed' }
+        & $wsCacheIconsAsync
         $controls.TxtWsStatus.Text = & $wsStatus
     }
     $wsLoad = {
@@ -5415,6 +5609,18 @@ function Start-TechFlexGui {
         $controls.LstWsPacks.Visibility = if ($isPacks) { 'Visible' } else { 'Collapsed' }
         & $wsShow 'browse'
         $controls.TxtWsTitle.Text = & $wsTitle
+        # Show instant curated popular apps right away (no blank screen while winstall.app loads)
+        if (-not $Append -and -not $isPacks -and $Kind -in 'all', 'trending', 'category') {
+            $catMap = @{ 'browser'='browser'; 'development'='dev'; 'documents'='docs'; 'communication'='comms'; 'collaboration'='comms'; 'security'='security'; 'photo'='media'; 'entertainment'='media'; 'game'='media' }
+            $popRows = @(Get-WinstallPopularApps)
+            if ($Kind -eq 'category' -and $catMap.ContainsKey($Query)) {
+                $targetCat = $catMap[$Query]
+                $popRows = @($popRows | Where-Object { $_.Category -eq $targetCat })
+            }
+            foreach ($pr in $popRows) { $state.WsApps.Add((& $wsCardFromRow $pr)) }
+            & $wsSyncGlyphs
+            & $wsCacheIconsAsync
+        }
         $controls.TxtWsStatus.Text = $state.Strings.WsLoading
         $controls.BtnWsMore.IsEnabled = $false
         $state.WsSeq++
@@ -6042,6 +6248,7 @@ function Start-TechFlexGui {
         $isHe = ($state.Lang -eq 'he')
         $light = [bool]$state.ThemeIsLight
         $all = $state.ToolboxCatalog
+        $tbGlyphs = @{ 'all'=0xE71D; 'fix'=0xE90F; 'tweak'=0xEC50; 'net'=0xE968; 'backup'=0xE74E; 'diag'=0xE9D9; 'hw'=0xE7F4; 'feat'=0xE7B8; 'cpl'=0xE713; 'opens'=0xE8A7; 'magic'=0xE734 }
         $cats = @([PSCustomObject]@{ Id = 'all'; En = 'All'; He = 'הכל' }) + @(Get-TechFlexToolboxCategories)
         $controls.PanelToolboxCats.Children.Clear()
         foreach ($c in $cats) {
@@ -6051,12 +6258,17 @@ function Start-TechFlexGui {
             $pill.Style = $window.FindResource('FluentButton')
             $pillSp = [System.Windows.Controls.StackPanel]::new()
             $pillSp.Orientation = 'Horizontal'
+            $pillIco = [System.Windows.Controls.TextBlock]::new()
+            $pillIco.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe MDL2 Assets')
+            $pillIco.Text = [string][char]$(if ($tbGlyphs.ContainsKey($c.Id)) { $tbGlyphs[$c.Id] } else { 0xE71D })
+            $pillIco.FontSize = 12; $pillIco.VerticalAlignment = 'Center'; $pillIco.Margin = [System.Windows.Thickness]::new(0, 0, 5, 0)
             $pillName = [System.Windows.Controls.TextBlock]::new()
             $pillName.Text = if ($isHe) { ConvertTo-TfxBidiSafe $c.He } else { $c.En }
             $pillNum = [System.Windows.Controls.TextBlock]::new()
             $pillNum.Text = "$n"
             $pillNum.Opacity = 0.7
             $pillNum.Margin = [System.Windows.Thickness]::new(7, 0, 0, 0)
+            $pillSp.Children.Add($pillIco) | Out-Null
             $pillSp.Children.Add($pillName) | Out-Null
             $pillSp.Children.Add($pillNum) | Out-Null
             $pill.Content = $pillSp
@@ -6186,12 +6398,17 @@ function Start-TechFlexGui {
         $isHe = ($state.Lang -eq 'he')
         $all = @(Get-TfxOssGuide)
         $colors = @{}
+        $ossGlyphs = @{ 'all'=0xE71D; 'daily'=0xE734; 'office'=0xE8A5; 'media'=0xE768; 'design'=0xEB9F; 'security'=0xEA18; 'files'=0xE8B7; 'system'=0xEDA2; 'net'=0xE968; 'dev'=0xE943 }
         $controls.PanelOssCats.Children.Clear()
         foreach ($c in @([PSCustomObject]@{ Id = 'all'; En = 'All'; He = 'הכל'; Color = $p.BorderBrushSubtle }) + @(Get-TfxOssGuideCategories)) {
             $colors[$c.Id] = $c.Color
             $isAct = ($state.OssCat -eq $c.Id)
             $n = if ($c.Id -eq 'all') { $all.Count } else { @($all | Where-Object { $_.Cat -eq $c.Id }).Count }
             $pill = & $ossButton "$(if ($isHe) { $c.He } else { $c.En })  $n" $c.Id { param($sender, $e) $state.OssCat = [string]$sender.Tag; & $refreshOss } -Main:$isAct
+            $gSp = [System.Windows.Controls.StackPanel]::new(); $gSp.Orientation = 'Horizontal'; $gSp.VerticalAlignment = 'Center'
+            $gIco = [System.Windows.Controls.TextBlock]::new(); $gIco.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe MDL2 Assets'); $gIco.Text = [string][char]$(if ($ossGlyphs.ContainsKey($c.Id)) { $ossGlyphs[$c.Id] } else { 0xE71D }); $gIco.FontSize = 12; $gIco.VerticalAlignment = 'Center'; $gIco.Margin = [System.Windows.Thickness]::new(0, 0, 5, 0)
+            $gLbl = [System.Windows.Controls.TextBlock]::new(); $gLbl.Text = [string]$pill.Content; $gLbl.VerticalAlignment = 'Center'
+            [void]$gSp.Children.Add($gIco); [void]$gSp.Children.Add($gLbl); $pill.Content = $gSp
             if (-not $isAct) { $pill.BorderBrush = $bc.ConvertFromString($c.Color) }
             $controls.PanelOssCats.Children.Add($pill) | Out-Null
         }

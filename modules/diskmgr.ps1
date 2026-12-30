@@ -1655,9 +1655,25 @@ function New-TechFlexDiskManagerView {
 
             $sp = New-Object System.Windows.Controls.StackPanel
             $topRow = New-Object System.Windows.Controls.DockPanel
+            $toolGlyphMap = @{
+                'smart-reliability'=@(0xE9D9,'#22C55E'); 'smart-predict'=@(0xEA18,'#22C55E'); 'dirty-query'=@(0xE7BA,'#F59E0B')
+                'chkntfs-query'=@(0xE81C,'#38BDF8'); 'chkntfs-exclude'=@(0xE72E,'#F59E0B'); 'trim-status'=@(0xE945,'#06B6D4')
+                'trim-enable'=@(0xE945,'#22C55E'); 'flush-cache'=@(0xE74E,'#3B82F6'); 'diskpart-dump'=@(0xE756,'#A855F7')
+                'disk-rescan'=@(0xE72C,'#38BDF8'); 'vss-storage'=@(0xE777,'#F97316'); 'bitlocker-status'=@(0xE72E,'#EAB308')
+                'mountvol-map'=@(0xEDA2,'#14B8A6'); 'boot-winre'=@(0xE90F,'#6366F1'); 'gui-diskpart'=@(0xE756,'#60A5FA')
+                'gui-defrag'=@(0xE945,'#10B981'); 'gui-cleanmgr'=@(0xE74D,'#F43F5E'); 'gui-settings-disks'=@(0xE713,'#38BDF8')
+                'gui-resmon'=@(0xE9D2,'#EC4899'); 'gui-bitlocker'=@(0xE72E,'#EAB308')
+            }
+            $gm = if ($toolGlyphMap.ContainsKey($tool.Id)) { $toolGlyphMap[$tool.Id] } else { @(0xEDA2, '#38BDF8') }
+            $icoChip = New-Object System.Windows.Controls.Border
+            $icoChip.Width = 22; $icoChip.Height = 22; $icoChip.CornerRadius = '5'; $icoChip.Background = $gm[1]; $icoChip.Margin = '0,0,7,0'
+            $icoTb = New-Object System.Windows.Controls.TextBlock
+            $icoTb.FontFamily = 'Segoe MDL2 Assets'; $icoTb.Text = [string][char]$gm[0]; $icoTb.FontSize = 12; $icoTb.Foreground = '#FFFFFF'
+            $icoTb.HorizontalAlignment = 'Center'; $icoTb.VerticalAlignment = 'Center'; $icoChip.Child = $icoTb
+            [void]$topRow.Children.Add($icoChip)
             $titleTb = New-Object System.Windows.Controls.TextBlock
             $titleTb.Text = if ($he) { $tool.He } else { $tool.En }
-            $titleTb.FontWeight = 'SemiBold'; $titleTb.FontSize = 12.5; $titleTb.TextWrapping = 'Wrap'
+            $titleTb.FontWeight = 'SemiBold'; $titleTb.FontSize = 12.5; $titleTb.TextWrapping = 'Wrap'; $titleTb.VerticalAlignment = 'Center'
             $titleTb.SetResourceReference([System.Windows.Controls.TextBlock]::ForegroundProperty, 'TextPrimary')
             [void]$topRow.Children.Add($titleTb)
             [void]$sp.Children.Add($topRow)
@@ -1709,30 +1725,45 @@ function New-TechFlexDiskManagerView {
         $c.DiskRootGrid.FlowDirection = if ($IsHe) { 'RightToLeft' } else { 'LeftToRight' }
         $c.TxtDiskHeader.Text = & $st['T'] 'Disk & Partition Pro Manager' 'ניהול כוננים ומחיצות מתקדם'
         $c.TxtDiskSubheader.Text = & $st['T'] 'Visual NVMe/SSD/HDD partition maps, SMART health/temp/wear, safe resize, MBR-to-GPT, TRIM & built-in Windows tools.' 'מפת מחיצות חזותית לדיסקים, מדדי SMART/טמפרטורה/שחיקה, כיווץ והרחבה, MBR ל-GPT, תיקון הגנת כתיבה וכלים מובנים.'
-        $c.BtnDiskRescan.Content = & $st['T'] 'Rescan Disks & SMART' 'רענן כוננים ו-SMART'
-        $c.BtnDiskLegacyMgmt.Content = & $st['T'] 'Windows diskmgmt.msc' 'ניהול דיסקים הקלאסי'
-        $c.TabDiskParts.Header = & $st['T'] 'Partitions & Volumes' 'מחיצות וווליומים'
-        $c.TabDiskBuiltIn.Header = & $st['T'] 'Built-in Windows Tools & Commands (No Software)' 'כלים ופקודות מובנים (ללא תוכנות)'
+        $setTabIco = {
+            param($tab, [int]$g, [string]$lbl)
+            $sp = New-Object System.Windows.Controls.StackPanel; $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'
+            $i = New-Object System.Windows.Controls.TextBlock; $i.FontFamily = 'Segoe MDL2 Assets'; $i.Text = [string][char]$g; $i.FontSize = 13; $i.Margin = '0,0,6,0'; $i.VerticalAlignment = 'Center'
+            $t2 = New-Object System.Windows.Controls.TextBlock; $t2.Text = $lbl; $t2.VerticalAlignment = 'Center'
+            [void]$sp.Children.Add($i); [void]$sp.Children.Add($t2); $tab.Header = $sp
+        }
+        & $setTabIco $c.TabDiskParts 0xEDA2 (& $st['T'] 'Partitions & Volumes' 'מחיצות וווליומים')
+        & $setTabIco $c.TabDiskBuiltIn 0xE756 (& $st['T'] 'Built-in Windows Tools & Commands (No Software)' 'כלים ופקודות מובנים (ללא תוכנות)')
         $c.TxtDiskBuiltInBanner.Text = & $st['T'] 'Click any tool below: it explains step-by-step in plain language what it does, runs the native Windows command (zero 3rd-party software), and explains what the result means.' 'בחרו כל כלי למטה — הכלי יסביר בעברית פשוטה מה הוא הולך לבדוק או לשנות, יריץ את הפקודה המובנית של Windows (ללא תוכנות חיצוניות), ויתרגם לכם בסוף מה התוצאה אומרת.'
         $c.LblKpiDisks.Text = & $st['T'] 'Physical Disks' 'דיסקים פיזיים'
         $c.LblKpiTotalCap.Text = & $st['T'] 'Total Capacity' 'נפח כולל'
         $c.LblKpiUnalloc.Text = & $st['T'] 'Unallocated Space' 'שטח פנוי להקצאה'
         $c.LblKpiSmart.Text = & $st['T'] 'SMART Health' 'בריאות SMART'
-        $c.BtnDskCreate.Content = & $st['T'] 'Create Partition' 'צור מחיצה'
-        $c.BtnDskExtend.Content = & $st['T'] 'Extend' 'הרחב'
-        $c.BtnDskShrink.Content = & $st['T'] 'Shrink' 'כווץ'
-        $c.BtnDskLetter.Content = & $st['T'] 'Drive Letter' 'אות כונן'
-        $c.BtnDskRename.Content = & $st['T'] 'Rename Label' 'שנה שם'
-        $c.BtnDskOptimize.Content = & $st['T'] 'TRIM / Optimize' 'TRIM / מיטוב'
-        $c.BtnDskCheck.Content = & $st['T'] 'Check Health' 'בדיקת תקינות'
-        $c.BtnDskSpace.Content = & $st['T'] 'Space Analyzer' 'ניתוח נפח תיקיות'
-        $c.BtnDskExplore.Content = & $st['T'] 'Open Folder' 'פתח בסייר'
-        $c.BtnDskInit.Content = & $st['T'] 'Initialize (GPT/MBR)' 'אתחול (GPT/MBR)'
-        $c.BtnDskOnlineRO.Content = & $st['T'] 'Online / Clear RO' 'העלה לאונליין / שחרר RO'
-        $c.BtnDskWriteProtect.Content = & $st['T'] 'Fix Write-Protect / UEFI_NTFS' 'תקן / מנע הגנת כתיבה'
-        $c.BtnDskMbrGpt.Content = & $st['T'] 'MBR -> GPT' 'המרה MBR -> GPT'
-        $c.BtnDskFormat.Content = & $st['T'] 'Format...' 'פירמוט...'
-        $c.BtnDskDelete.Content = & $st['T'] 'Delete' 'מחק מחיצה'
+        $dskBtns = @(
+            @($c.BtnDiskRescan, 0xE72C, (& $st['T'] 'Rescan Disks & SMART' 'רענן כוננים ו-SMART')),
+            @($c.BtnDiskLegacyMgmt, 0xE713, (& $st['T'] 'Windows diskmgmt.msc' 'ניהול דיסקים הקלאסי')),
+            @($c.BtnDskCreate, 0xE710, (& $st['T'] 'Create Partition' 'צור מחיצה')),
+            @($c.BtnDskExtend, 0xE740, (& $st['T'] 'Extend' 'הרחב')),
+            @($c.BtnDskShrink, 0xE73F, (& $st['T'] 'Shrink' 'כווץ')),
+            @($c.BtnDskLetter, 0xE8AC, (& $st['T'] 'Drive Letter' 'אות כונן')),
+            @($c.BtnDskRename, 0xE70F, (& $st['T'] 'Rename Label' 'שנה שם')),
+            @($c.BtnDskOptimize, 0xE945, (& $st['T'] 'TRIM / Optimize' 'TRIM / מיטוב')),
+            @($c.BtnDskCheck, 0xE9D9, (& $st['T'] 'Check Health' 'בדיקת תקינות')),
+            @($c.BtnDskSpace, 0xE9D2, (& $st['T'] 'Space Analyzer' 'ניתוח נפח תיקיות')),
+            @($c.BtnDskExplore, 0xE8B7, (& $st['T'] 'Open Folder' 'פתח בסייר')),
+            @($c.BtnDskInit, 0xE90F, (& $st['T'] 'Initialize (GPT/MBR)' 'אתחול (GPT/MBR)')),
+            @($c.BtnDskOnlineRO, 0xE785, (& $st['T'] 'Online / Clear RO' 'העלה לאונליין / שחרר RO')),
+            @($c.BtnDskWriteProtect, 0xEA18, (& $st['T'] 'Fix Write-Protect / UEFI_NTFS' 'תקן / מנע הגנת כתיבה')),
+            @($c.BtnDskMbrGpt, 0xE8AB, (& $st['T'] 'MBR -> GPT' 'המרה MBR -> GPT')),
+            @($c.BtnDskFormat, 0xE777, (& $st['T'] 'Format...' 'פירמוט...')),
+            @($c.BtnDskDelete, 0xE74D, (& $st['T'] 'Delete' 'מחק מחיצה'))
+        )
+        foreach ($db in $dskBtns) {
+            $sp = New-Object System.Windows.Controls.StackPanel; $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'
+            $ico = New-Object System.Windows.Controls.TextBlock; $ico.FontFamily = 'Segoe MDL2 Assets'; $ico.Text = [string][char]$db[1]; $ico.FontSize = 12.5; $ico.Margin = '0,0,5,0'; $ico.VerticalAlignment = 'Center'
+            $lbl = New-Object System.Windows.Controls.TextBlock; $lbl.Text = $db[2]; $lbl.VerticalAlignment = 'Center'
+            [void]$sp.Children.Add($ico); [void]$sp.Children.Add($lbl); $db[0].Content = $sp
+        }
         $cols = $c.GridDiskSegments.Columns
         $hdrs = if ($IsHe) { @('דיסק','מחיצה','אות','שם תווית','תפקיד','מע"ק','גודל GB','בשימוש GB','פנוי GB','אחוז','הגנה / הערות') } else { @('Disk','Part','Letter','Label','Role','FS','Size (GB)','Used (GB)','Free (GB)','Used %','Protection / Notes') }
         for ($i = 0; $i -lt $cols.Count; $i++) { $cols[$i].Header = $hdrs[$i] }

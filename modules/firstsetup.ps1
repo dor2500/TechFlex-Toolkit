@@ -1853,11 +1853,8 @@ function New-FirstSetupView {
         $st.C.ChkFsCleanupTemp.Content = & $st.T 'Clean temporary installers & cache when finished or closed' 'נקה קבצים זמניים ושאריות התקנה בסיום או בסגירת התפריט'
         $st.C.ChkFsCleanupOnlineRoot.Content = & $st.T 'Also delete online TechFlex-Toolkit folder on exit (no leftovers)' 'מחק בסגירת התוכנה גם את תיקיית TechFlex-Toolkit הזמנית (בלי שאריות)'
         $st.C.ChkFsApps.Content = & $st.T '5. Software via winstall / winget' '5. בחירת תוכנות להתקנה דרך winstall'
-        $st.C.BtnFsWinstallSearch.Content = & $st.T 'Search winstall' 'חפש ב-winstall'
-        $st.C.BtnFsWinstallReset.Content = & $st.T 'Reset' 'אפס לפרופיל'
         $st.C.LblFsSearchResults.Text = & $st.T 'winstall Search Results (click to add/remove):' 'תוצאות חיפוש winstall (לחץ להוספה/הסרה):'
         $st.C.LblFsPasteWinstall.Text = & $st.T 'Or paste winstall.app script / package IDs (one per line):' 'או הדבק סקריפט / קישור winstall.app / מזהי חבילות:'
-        $st.C.BtnFsParseWinstall.Content = & $st.T 'Parse / Sync' 'פענח רשימה'
         $st.C.ChkFsOffice.Content = & $st.T '6. Install Microsoft Office' '6. התקן את Microsoft Office'
         $st.C.ChkFsOfficeSwitch.Content = & $st.T 'Switch / Replace existing Office (remove current first, e.g. 365 -> 2021)' 'החלף גרסת אופיס קיימת (הסר קיימת והתקן חדשה, לדוגמה 365 ← 2021)'
         $st.C.LblFsOfficeVer.Text = & $st.T 'Version' 'גרסה'
@@ -1866,11 +1863,25 @@ function New-FirstSetupView {
         $st.C.LblFsOfficeLangQuick.Text = & $st.T 'Language' 'שפה'
         $st.C.LblFsOfficeApps.Text = & $st.T 'Office Apps Included:' 'אפליקציות אופיס להתקנה:'
         $st.C.LblFsOfficeLangs.Text = & $st.T 'Languages (all 100+ Office C2R languages available):' 'שפות התקנה (כל 100+ שפות האופיס הרשמיות):'
-        $st.C.BtnFsLangClear.Content = & $st.T 'Clear' 'נקה'
         $st.C.LblFsOfficeKey.Text = & $st.T 'Product Key (optional):' 'מפתח מוצר (אופציונלי):'
         $st.C.TxtFsFooterHint.Text = & $st.T 'When this menu or app closes, temporary files are cleaned automatically.' 'בסיום או בסגירת התפריט, קבצי ההתקנה הזמניים מנוקים אוטומטית.'
-        $st.C.BtnFsCancel.Content = & $st.T 'Reset & Clean Temp' 'איפוס וניקוי זמניים'
-        $st.C.BtnFsStart.Content = & $st.T 'Start First Setup' 'התחל התקנה ראשונית'
+        $fsBtnIcons = @(
+            @($st.C.BtnFsWinstallSearch, 0xE721, (& $st.T 'Search winstall' 'חפש ב-winstall')),
+            @($st.C.BtnFsWinstallReset, 0xE777, (& $st.T 'Reset' 'אפס לפרופיל')),
+            @($st.C.BtnFsParseWinstall, 0xE8FD, (& $st.T 'Parse / Sync' 'פענח רשימה')),
+            @($st.C.BtnFsLangClear, 0xE74D, (& $st.T 'Clear' 'נקה')),
+            @($st.C.BtnFsCancel, 0xE74D, (& $st.T 'Reset & Clean Temp' 'איפוס וניקוי זמניים')),
+            @($st.C.BtnFsStart, 0xE768, (& $st.T 'Start First Setup' 'התחל התקנה ראשונית')),
+            @($st.C.BtnFsOfficePreset2021, 0xE8AB, '365 -> 2021'),
+            @($st.C.BtnFsOfficePreset2024, 0xE8AB, '365 -> 2024')
+        )
+        foreach ($fb in $fsBtnIcons) {
+            if (-not $fb[0]) { continue }
+            $sp = New-Object System.Windows.Controls.StackPanel; $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'
+            $ico = New-Object System.Windows.Controls.TextBlock; $ico.FontFamily = 'Segoe MDL2 Assets'; $ico.Text = [string][char]$fb[1]; $ico.FontSize = 12.5; $ico.Margin = '0,0,5,0'; $ico.VerticalAlignment = 'Center'
+            $lbl = New-Object System.Windows.Controls.TextBlock; $lbl.Text = $fb[2]; $lbl.VerticalAlignment = 'Center'
+            [void]$sp.Children.Add($ico); [void]$sp.Children.Add($lbl); $fb[0].Content = $sp
+        }
         foreach ($ck in $st.CatTextMap.Keys) {
             $st.CatTextMap[$ck].Text = if ($IsHe) { $st.CatMeta[$ck].He } else { $st.CatMeta[$ck].En }
         }
