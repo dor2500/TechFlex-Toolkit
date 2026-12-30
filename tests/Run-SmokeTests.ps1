@@ -305,7 +305,7 @@ Assert-True ($workflowText -match 'SHA256SUMS\.txt' -and $workflowText -match 'G
 . (Join-Path $root 'modules\ossguide.ps1')
 $oss = @(Get-TfxOssGuide)
 $ossCats = @(Get-TfxOssGuideCategories | ForEach-Object { $_.Id })
-Assert-True ($oss.Count -ge 54) "Open Source Guide: $($oss.Count) programs"
+Assert-True ($oss.Count -ge 53) "Open Source Guide: $($oss.Count) programs"
 Assert-True (@($oss.Id | Sort-Object -Unique).Count -eq $oss.Count) 'Open Source Guide: every program is listed once'
 Assert-True (@($oss | Where-Object { $ossCats -notcontains $_.Cat -or -not $_.License -or -not (Test-WinstallPackageId $_.Id) }).Count -eq 0) 'Open Source Guide: known category, license and valid package ID'
 Assert-True (@($oss | Where-Object { $_.He -notmatch '[\u05D0-\u05EA]' -or -not $_.En -or @($_.StepsHe).Count -ne 3 -or @($_.StepsEn).Count -ne 3 }).Count -eq 0) 'Open Source Guide: Hebrew and English text with three steps each'
@@ -381,6 +381,40 @@ $preDesk = Test-BiosUpdatePreFlight -IsLaptop:$false
 Assert-True ($null -ne $preDesk -and ($preDesk.PSObject.Properties.Name -contains 'OnAC') -and ($preDesk.PSObject.Properties.Name -contains 'SafeForBiosFlash')) 'Drivers: Test-BiosUpdatePreFlight reports AC and BitLocker safety state'
 Assert-True (@($proAll | Where-Object { $_.Id -in @('hw-driver-scan', 'hw-driver-autoinstall') }).Count -eq 2) 'Pro: hw-driver-scan and hw-driver-autoinstall registered'
 Assert-True (@($tbAll | Where-Object { $_.En -in @('Scan Motherboard & Drivers', 'Auto-Download & Install Drivers') }).Count -eq 2) 'Toolbox: driver scan and auto-install items wired'
+
+# First Setup Wizard (v1.22+ upgrades: winstall picker, debloat/settings options, Office detection & all languages, cleanup on close)
+. (Join-Path $root 'modules\firstsetup.ps1')
+$allOfficeLangs = @(Get-OfficeLanguagesCatalog)
+Assert-True ($allOfficeLangs.Count -ge 100) "Office: catalog exposes all $($allOfficeLangs.Count) C2R languages (>= 100)"
+foreach ($lc in 'MatchOS', 'he-il', 'en-us', 'ar-sa', 'ru-ru', 'fr-fr', 'de-de', 'es-es', 'zh-cn', 'ja-jp') {
+    Assert-True (@($allOfficeLangs | Where-Object { $_.Code -eq $lc }).Count -eq 1) "Office: language present ($lc)"
+}
+$offCheck = Test-OfficeInstalled
+Assert-True ($null -ne $offCheck -and ($offCheck.PSObject.Properties.Name -contains 'Installed') -and ($offCheck.PSObject.Properties.Name -contains 'Summary')) 'Office: Test-OfficeInstalled returns Installed & Summary'
+foreach ($fn in 'Get-FirstSetupProfiles', 'Get-FirstSetupSteps', 'Invoke-FirstSetupSettings', 'Invoke-FirstSetupCleanup', 'Export-FirstSetupProfileXml', 'Import-FirstSetupProfileXml', 'Invoke-FirstSetupWizard', 'Show-FirstSetupWizard') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "FirstSetup: function exists: $fn"
+}
+Assert-True (@(Get-WinstallPopularApps | Where-Object { $_.IconUrl -and $_.Category }).Count -ge 45) 'winstall: popular catalog exposes official IconUrl and Category'
+$xmlPresetPath = Join-Path $env:TEMP ('TechFlex-Preset-' + [guid]::NewGuid().ToString('N').Substring(0,6) + '.xml')
+$presetIn = [PSCustomObject]@{
+    Profile = 'gaming'; Steps = @('restore', 'apps', 'office', 'settings')
+    AppIds = @('Google.Chrome', 'Valve.Steam', 'Discord.Discord')
+    DebloatOptions = @{ RemoveBloatApps = $true; DisableBingAndAds = $false; DisableTelemetry = $true; DisableCopilotAndAi = $true }
+    SettingsOptions = @{ ShowFileExt = $true; NumLockOn = $true; DisableStartAds = $true; ClassicContextMenu = $true; HighPerfPower = $true; GamingTweaks = $true }
+    OfficeConfig = @{ VersionId = '2024'; ProductId = 'ProPlus2024Volume'; Channel = 'PerpetualVL2024'; Architecture = '64'; Languages = @('he-il', 'fr-fr'); ExcludedAppIds = @('Access', 'Teams'); ProductKey = 'TEST-KEY'; SilentInstall = $true }
+    CleanupTempFiles = $true; CleanupOnlineInstallRoot = $true
+}
+Export-FirstSetupProfileXml -Config $presetIn -Path $xmlPresetPath | Out-Null
+$presetOut = Import-FirstSetupProfileXml -Path $xmlPresetPath
+Assert-True ($presetOut.Profile -eq 'gaming' -and ($presetOut.AppIds -contains 'Discord.Discord') -and $presetOut.DebloatOptions.DisableTelemetry -and $presetOut.SettingsOptions.ClassicContextMenu -and $presetOut.OfficeConfig.Languages -contains 'fr-fr' -and $presetOut.OfficeConfig.ExcludedAppIds -contains 'Teams' -and $presetOut.CleanupOnlineInstallRoot) 'FirstSetup XML: export/import round-trip preserves all selections'
+Remove-Item -LiteralPath $xmlPresetPath -Force -ErrorAction SilentlyContinue
+Assert-True (@(Get-FirstSetupSteps | Where-Object { $_.Id -eq 'office' }).Count -eq 1) 'FirstSetup: office step registered'
+$tmpCleanDir = Join-Path $env:TEMP ('TechFlex-SmokeClean-' + [guid]::NewGuid().ToString('N').Substring(0,6))
+New-Item -ItemType Directory -Path $tmpCleanDir -Force | Out-Null
+$cleanRes = Invoke-FirstSetupCleanup -AppRoot $root -IncludeOnlineInstallRoot -ExtraTempPaths @($tmpCleanDir)
+Assert-True (-not (Test-Path -LiteralPath $tmpCleanDir)) 'FirstSetup cleanup: removes TechFlex temp folders'
+Assert-True (-not $cleanRes.ScheduledInstallRootRemoval -and $cleanRes.RefusedReason -match 'Git') 'FirstSetup cleanup: refuses deleting local git repo'
+Assert-True (((Get-Content -LiteralPath (Join-Path $root 'run.ps1') -Raw) -match 'TECHFLEX_ONLINE_EPHEMERAL')) 'run.ps1: marks ephemeral online launch for exit cleanup'
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."

@@ -1,4 +1,4 @@
-# TechFlex-Toolkit.ps1
+﻿# TechFlex-Toolkit.ps1
 # Production-ready IT Technician Toolkit (PowerShell 5.1+ / WPF Dark Mode / Bilingual HE-RTL & EN-LTR)
 
 param(
@@ -1694,7 +1694,7 @@ $script:MainWindowXaml = @'
                                     <ComboBox x:Name="CmbOfficeEdition" Margin="0,0,0,12"/>
 
                                     <TextBlock x:Name="LblOfficeLanguage" Text="Language" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="CmbOfficeLanguage" Margin="0,0,0,12"/>
+                                    <ComboBox x:Name="CmbOfficeLanguage" IsTextSearchEnabled="True" MaxDropDownHeight="360" Margin="0,0,0,12"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="14,0,0,0">
@@ -3050,9 +3050,23 @@ function Start-TechFlexGui {
         $controls.CmbOfficeVersion.SelectedIndex = $selVerIdx
 
         $controls.CmbOfficeLanguage.Items.Clear()
-        $controls.CmbOfficeLanguage.Items.Add($s.OfficeLangHe) | Out-Null
-        $controls.CmbOfficeLanguage.Items.Add($s.OfficeLangEn) | Out-Null
-        $controls.CmbOfficeLanguage.Items.Add($s.OfficeLangBoth) | Out-Null
+        $langOpts = @(
+            [PSCustomObject]@{ Label = $s.OfficeLangHe; Codes = @('he-il') },
+            [PSCustomObject]@{ Label = $s.OfficeLangEn; Codes = @('en-us') },
+            [PSCustomObject]@{ Label = $s.OfficeLangBoth; Codes = @('he-il', 'en-us') }
+        )
+        if (Get-Command Get-OfficeLanguagesCatalog -ErrorAction SilentlyContinue) {
+            foreach ($ol in (Get-OfficeLanguagesCatalog)) {
+                $langOpts += [PSCustomObject]@{
+                    Label = "$($ol.Name) - $($ol.NativeName) [$($ol.Code)]"
+                    Codes = @($ol.Code)
+                }
+            }
+        }
+        $state.OfficeLanguageOptions = $langOpts
+        foreach ($lo in $langOpts) {
+            $controls.CmbOfficeLanguage.Items.Add($lo.Label) | Out-Null
+        }
         $controls.CmbOfficeLanguage.SelectedIndex = if ($state.Lang -eq 'he') { 0 } else { 1 }
 
         $controls.CmbOfficeArch.Items.Clear()
@@ -5648,10 +5662,15 @@ function Start-TechFlexGui {
         $ver = $state.OfficeCatalog[$vIdx]
         $eIdx = [math]::Max(0, $controls.CmbOfficeEdition.SelectedIndex)
         $ed = $ver.Editions[$eIdx]
-        $langs = switch ($controls.CmbOfficeLanguage.SelectedIndex) {
-            0 { @('he-il') }
-            1 { @('en-us') }
-            default { @('he-il', 'en-us') }
+        $lIdx = [math]::Max(0, $controls.CmbOfficeLanguage.SelectedIndex)
+        $langs = if ($state.OfficeLanguageOptions -and $lIdx -lt $state.OfficeLanguageOptions.Count) {
+            @($state.OfficeLanguageOptions[$lIdx].Codes)
+        } else {
+            switch ($lIdx) {
+                0 { @('he-il') }
+                1 { @('en-us') }
+                default { @('he-il', 'en-us') }
+            }
         }
         $arch = if ($controls.CmbOfficeArch.SelectedIndex -eq 1) { '32' } else { '64' }
         $modeIdx = $controls.CmbOfficeMode.SelectedIndex
@@ -6821,6 +6840,14 @@ function Start-TechFlexGui {
         }
     })
     $window.Add_Closing({ try { if ($state.Pro.PS) { $state.Pro.PS.Stop() } } catch { } })
+    $window.Add_Closed({
+        try {
+            if (Get-Command Invoke-FirstSetupCleanup -ErrorAction SilentlyContinue) {
+                $removeOnlineRoot = (($env:TECHFLEX_ONLINE_EPHEMERAL -eq '1') -or [bool]$state.CleanupInstallOnExit)
+                Invoke-FirstSetupCleanup -AppRoot $script:AppRoot -IncludeOnlineInstallRoot:$removeOnlineRoot -LogCallback $null | Out-Null
+            }
+        } catch { }
+    })
 
     $controls.BtnWinMin.Add_Click({ $window.WindowState = 'Minimized' })
     $controls.BtnWinMax.Add_Click({ $window.WindowState = if ($window.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' } })

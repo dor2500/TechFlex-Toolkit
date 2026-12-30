@@ -1,4 +1,4 @@
-# toolbox.ps1
+﻿# toolbox.ps1
 # Pro Toolbox: one-click quick fixes, Windows tweaks, network / backup / diagnostics tools,
 # hardware tests, optional Windows features and classic Control Panel shortcuts.
 #
@@ -854,7 +854,38 @@ function New-ToolboxItem {
 
 function Get-TechFlexToolboxCatalog {
     $i = @()
-    $i += New-ToolboxItem fix 'First Setup Wizard' 'אשף התקנה ראשונית' 'Prepare a new/customer PC in one click: restore point, drivers, base apps, debloat, settings, health check, customer report' 'הכנת מחשב חדש/לקוח בלחיצה אחת: נקודת שחזור, דרייברים, תוכנות בסיס, ניקוי, הגדרות, בדיקת בריאות ודוח ללקוח' { Show-FirstSetupWizard -LogCallback $logCb } -Kind Ui
+    $i += New-ToolboxItem fix 'First Setup Wizard' 'אשף התקנה ראשונית' 'Prepare a new/customer PC with interactive selection: debloat, tweaks, winstall apps, Office detection & all languages, drivers, and cleanup on close' 'הכנת מחשב חדש/לקוח עם מסך בחירה מלא: דיבלוט, הגדרות, בחירת תוכנות winstall, זיהוי והתקנת אופיס עם כל השפות, דרייברים וניקוי שאריות בסגירה' {
+        $choice = Show-FirstSetupWizard `
+            -Hebrew:($state.Lang -eq 'he') `
+            -OwnerWindow $window `
+            -Palette $state.Palette `
+            -OfflineAppsDir $script:OfflineAppsDir `
+            -AppRoot $script:AppRoot `
+            -ReturnChoiceOnly
+        if (-not $choice) {
+            try { Invoke-FirstSetupCleanup -LogCallback $null | Out-Null } catch { }
+            return
+        }
+        if ($choice.CleanupOnlineInstallRoot) {
+            $state.CleanupInstallOnExit = $true
+        }
+        $capturedChoice = $choice
+        $offlineDir = $script:OfflineAppsDir
+        $rootDir = $script:AppRoot
+        & $startAsyncTask 'First Setup Wizard' {
+            Invoke-FirstSetupWizard `
+                -Profile $capturedChoice.Profile `
+                -Steps $capturedChoice.Steps `
+                -AppIds $capturedChoice.AppIds `
+                -DebloatOptions $capturedChoice.DebloatOptions `
+                -SettingsOptions $capturedChoice.SettingsOptions `
+                -OfficeConfig $capturedChoice.OfficeConfig `
+                -OfflineAppsDir $offlineDir `
+                -AppRoot $rootDir `
+                -CleanupTempFiles $capturedChoice.CleanupTempFiles `
+                -LogCallback $logCb
+        } -SuccessMessage 'First setup completed. Please restart the PC if drivers/updates were installed.'
+    } -Kind Ui
     # ---------------- Quick fixes ----------------
     $i += New-ToolboxItem fix 'Restart Explorer' 'הפעלה מחדש של סייר' 'Fixes a frozen taskbar / Start / desktop' 'פותר שורת משימות, תפריט התחל או שולחן עבודה תקועים' { Restart-ExplorerShell -LogCallback $logCb }
     $i += New-ToolboxItem fix 'Rebuild Icon Cache' 'בניית מטמון אייקונים' 'Fixes blank or wrong icons and thumbnails' 'מתקן אייקונים ותמונות ממוזערות ריקים או שגויים' { Invoke-RebuildIconCache -LogCallback $logCb }

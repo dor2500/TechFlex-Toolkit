@@ -6,6 +6,52 @@ $script:OfficeCoreDir = Join-Path $PSScriptRoot 'office'
 . (Join-Path $script:OfficeCoreDir 'ConfigGenerator.ps1')
 . (Join-Path $script:OfficeCoreDir 'DeploymentEngine.ps1')
 
+function Test-OfficeInstalled {
+    [CmdletBinding()]
+    param()
+    $products = [System.Collections.Generic.List[string]]::new()
+    try {
+        $c2r = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+        if ($c2r -and $c2r.ProductReleaseIds) {
+            foreach ($id in ("$($c2r.ProductReleaseIds)" -split ',')) {
+                $t = $id.Trim()
+                if ($t) { $products.Add($t) }
+            }
+        }
+    }
+    catch { }
+
+    if ($products.Count -eq 0) {
+        try {
+            $uninst = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')
+            foreach ($rp in $uninst) {
+                Get-ItemProperty -Path $rp -ErrorAction SilentlyContinue |
+                    Where-Object { $_.DisplayName -match '^Microsoft (Office|365)' -and $_.DisplayName -notmatch 'Update|Language Pack|Proofing|MUI|Viewer|Connector|Access Database Engine' } |
+                    ForEach-Object { $products.Add([string]$_.DisplayName) }
+            }
+        }
+        catch { }
+    }
+
+    if ($products.Count -eq 0) {
+        foreach ($exe in @(
+            (Join-Path ${env:ProgramFiles} 'Microsoft Office\root\Office16\WINWORD.EXE'),
+            (Join-Path ${env:ProgramFiles(x86)} 'Microsoft Office\root\Office16\WINWORD.EXE'),
+            (Join-Path ${env:ProgramFiles} 'Microsoft Office\Office16\WINWORD.EXE'),
+            (Join-Path ${env:ProgramFiles} 'Microsoft Office\Office15\WINWORD.EXE')
+        )) {
+            if ($exe -and (Test-Path -LiteralPath $exe)) { $products.Add('Microsoft Office (Desktop)'); break }
+        }
+    }
+
+    $uniq = @($products | Select-Object -Unique)
+    return [PSCustomObject]@{
+        Installed = ($uniq.Count -gt 0)
+        Products  = $uniq
+        Summary   = if ($uniq.Count -gt 0) { $uniq -join ', ' } else { '' }
+    }
+}
+
 function Get-TechFlexOfficeVersions {
     # Expose 2013, 2016, 2019, 2021, 2024, and Microsoft 365
     return @(Get-OfficeVersionsCatalog | Where-Object { $_.Id -in @('M365', '2024', '2021', '2019', '2016', '2013') })
@@ -18,6 +64,7 @@ function New-TechFlexOfficeXml {
         [Parameter(Mandatory)][string]$Channel,
         [string]$Architecture = '64',
         [string[]]$Languages = @('he-il'),
+        [string[]]$ExcludedAppIds = @(),
         [string]$SourcePath = '',
         [string]$ProductKey = '',
         [bool]$SilentInstall = $false
@@ -30,6 +77,7 @@ function New-TechFlexOfficeXml {
         -Architecture $Architecture `
         -Channel $Channel `
         -Languages $Languages `
+        -ExcludedAppIds $ExcludedAppIds `
         -AcceptEula $true `
         -SilentInstall $SilentInstall `
         -RemoveMsi $true `

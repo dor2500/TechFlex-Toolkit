@@ -120,6 +120,7 @@ try { Remove-Item -LiteralPath $extractTemp -Recurse -Force -ErrorAction Silentl
 
 Add-TechFlexDefenderExclusion -Path $installRoot
 
+$env:TECHFLEX_ONLINE_EPHEMERAL = '1'
 $mainScript = Join-Path $installRoot 'TechFlex-Toolkit.ps1'
 $exe = (Get-Process -Id $PID).Path
 $launchTime = Get-Date

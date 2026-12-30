@@ -330,6 +330,20 @@ $script:TfxAppIcons = @{
     'HP.ImageAssistant' = 'https://api.winstall.app/icons/HP.ImageAssistant.png'
     'Dell.CommandUpdate.Universal' = 'https://api.winstall.app/icons/Dell.CommandUpdate.Universal.png'
     'Lenovo.SystemUpdate' = 'https://api.winstall.app/icons/Lenovo.SystemUpdate.png'
+    'Microsoft.Edge' = 'https://api.winstall.app/icons/Microsoft.Edge.png'
+    'CodecGuide.K-LiteCodecPack.Standard' = 'https://api.winstall.app/icons/CodecGuide.K-LiteCodecPack.Standard.png'
+    'Spotify.Spotify' = 'https://api.winstall.app/icons/Spotify.Spotify.png'
+    'Zoom.Zoom' = 'https://api.winstall.app/icons/Zoom.Zoom.png'
+    'Microsoft.Teams' = 'https://api.winstall.app/icons/Microsoft.Teams.png'
+    '9NKSQGP7F2NH' = 'https://www.google.com/s2/favicons?domain=whatsapp.com&sz=64'
+    'Telegram.TelegramDesktop' = 'https://api.winstall.app/icons/Telegram.TelegramDesktop.png'
+    'Discord.Discord' = 'https://api.winstall.app/icons/Discord.Discord.png'
+    'TimKosse.FileZilla.Client' = 'https://www.google.com/s2/favicons?domain=filezilla-project.org&sz=64'
+    'Valve.Steam' = 'https://api.winstall.app/icons/Valve.Steam.png'
+    'Malwarebytes.Malwarebytes' = 'https://api.winstall.app/icons/Malwarebytes.Malwarebytes.png'
+    'EclipseAdoptium.Temurin.21.JRE' = 'https://api.winstall.app/icons/EclipseAdoptium.Temurin.21.JRE.png'
+    'Microsoft.DotNet.DesktopRuntime.8' = 'https://api.winstall.app/icons/Microsoft.DotNet.DesktopRuntime.8.png'
+    'Microsoft.VCRedist.2015+.x64' = 'https://api.winstall.app/icons/Microsoft.VCRedist.2015%2B.x64.png'
 }
 
 # One short line per app for the cards, in both languages.
@@ -1388,18 +1402,28 @@ function Test-WinstallVersion {
 function Get-WinstallPopularApps {
     # Hand-picked popular winget packages shown before the first search (no network needed).
     $list = @(
-        'Google Chrome|Google.Chrome', 'Mozilla Firefox|Mozilla.Firefox', 'Brave|Brave.Brave', 'Microsoft Edge|Microsoft.Edge',
-        '7-Zip|7zip.7zip', 'WinRAR|RARLab.WinRAR', 'NanaZip|M2Team.NanaZip',
-        'VLC media player|VideoLAN.VLC', 'K-Lite Codec Pack Standard|CodecGuide.K-LiteCodecPack.Standard', 'Spotify|Spotify.Spotify', 'Audacity|Audacity.Audacity', 'OBS Studio|OBSProject.OBSStudio', 'HandBrake|HandBrake.HandBrake',
-        'Notepad++|Notepad++.Notepad++', 'Visual Studio Code|Microsoft.VisualStudioCode', 'Git|Git.Git', 'Python 3.13|Python.Python.3.13', 'Node.js LTS|OpenJS.NodeJS.LTS', 'PowerShell 7|Microsoft.PowerShell', 'Windows Terminal|Microsoft.WindowsTerminal', 'PowerToys|Microsoft.PowerToys',
-        'Adobe Acrobat Reader|Adobe.Acrobat.Reader.64-bit', 'SumatraPDF|SumatraPDF.SumatraPDF', 'LibreOffice|TheDocumentFoundation.LibreOffice', 'Zoom|Zoom.Zoom', 'Microsoft Teams|Microsoft.Teams', 'WhatsApp|9NKSQGP7F2NH', 'Telegram|Telegram.TelegramDesktop', 'Discord|Discord.Discord',
-        'TeamViewer|TeamViewer.TeamViewer', 'PuTTY|PuTTY.PuTTY', 'WinSCP|WinSCP.WinSCP', 'FileZilla|TimKosse.FileZilla.Client', 'Advanced IP Scanner|Famatech.AdvancedIPScanner', 'Wireshark|WiresharkFoundation.Wireshark',
-        'CPU-Z|CPUID.CPU-Z', 'HWiNFO|REALiX.HWiNFO', 'CrystalDiskInfo|CrystalDewWorld.CrystalDiskInfo', 'CrystalDiskMark|CrystalDewWorld.CrystalDiskMark', 'Rufus|Rufus.Rufus', 'Ventoy|Ventoy.Ventoy', 'Everything|voidtools.Everything', 'TreeSize Free|JAMSoftware.TreeSize.Free', 'WizTree|AntibodySoftware.WizTree',
-        'ShareX|ShareX.ShareX', 'Greenshot|Greenshot.Greenshot', 'qBittorrent|qBittorrent.qBittorrent', 'Steam|Valve.Steam', 'Malwarebytes|Malwarebytes.Malwarebytes', 'KeePassXC|KeePassXCTeam.KeePassXC', 'Bitwarden|Bitwarden.Bitwarden', 'Java Runtime (Temurin 21)|EclipseAdoptium.Temurin.21.JRE', '.NET Desktop Runtime 8|Microsoft.DotNet.DesktopRuntime.8', 'VC++ Redistributable 2015+ x64|Microsoft.VCRedist.2015+.x64'
+        'Google Chrome|Google.Chrome|browser', 'Mozilla Firefox|Mozilla.Firefox|browser', 'Brave|Brave.Brave|browser', 'Microsoft Edge|Microsoft.Edge|browser',
+        '7-Zip|7zip.7zip|utilities', 'WinRAR|RARLab.WinRAR|utilities', 'NanaZip|M2Team.NanaZip|utilities',
+        'VLC media player|VideoLAN.VLC|media', 'K-Lite Codec Pack Standard|CodecGuide.K-LiteCodecPack.Standard|media', 'Spotify|Spotify.Spotify|media', 'Audacity|Audacity.Audacity|media', 'OBS Studio|OBSProject.OBSStudio|media', 'HandBrake|HandBrake.HandBrake|media',
+        'Notepad++|Notepad++.Notepad++|dev', 'Visual Studio Code|Microsoft.VisualStudioCode|dev', 'Git|Git.Git|dev', 'Python 3.13|Python.Python.3.13|dev', 'Node.js LTS|OpenJS.NodeJS.LTS|dev', 'PowerShell 7|Microsoft.PowerShell|dev', 'Windows Terminal|Microsoft.WindowsTerminal|dev', 'PowerToys|Microsoft.PowerToys|utilities',
+        'Adobe Acrobat Reader|Adobe.Acrobat.Reader.64-bit|docs', 'SumatraPDF|SumatraPDF.SumatraPDF|docs', 'LibreOffice|TheDocumentFoundation.LibreOffice|docs', 'Zoom|Zoom.Zoom|comms', 'Microsoft Teams|Microsoft.Teams|comms', 'WhatsApp|9NKSQGP7F2NH|comms', 'Telegram|Telegram.TelegramDesktop|comms', 'Discord|Discord.Discord|comms',
+        'TeamViewer|TeamViewer.TeamViewer|network', 'PuTTY|PuTTY.PuTTY|network', 'WinSCP|WinSCP.WinSCP|network', 'FileZilla|TimKosse.FileZilla.Client|network', 'Advanced IP Scanner|Famatech.AdvancedIPScanner|network', 'Wireshark|WiresharkFoundation.Wireshark|network',
+        'CPU-Z|CPUID.CPU-Z|utilities', 'HWiNFO|REALiX.HWiNFO|utilities', 'CrystalDiskInfo|CrystalDewWorld.CrystalDiskInfo|utilities', 'CrystalDiskMark|CrystalDewWorld.CrystalDiskMark|utilities', 'Rufus|Rufus.Rufus|utilities', 'Ventoy|Ventoy.Ventoy|utilities', 'Everything|voidtools.Everything|utilities', 'TreeSize Free|JAMSoftware.TreeSize.Free|utilities', 'WizTree|AntibodySoftware.WizTree|utilities',
+        'ShareX|ShareX.ShareX|media', 'Greenshot|Greenshot.Greenshot|media', 'qBittorrent|qBittorrent.qBittorrent|network', 'Steam|Valve.Steam|media', 'Malwarebytes|Malwarebytes.Malwarebytes|security', 'KeePassXC|KeePassXCTeam.KeePassXC|security', 'Bitwarden|Bitwarden.Bitwarden|security', 'Java Runtime (Temurin 21)|EclipseAdoptium.Temurin.21.JRE|dev', '.NET Desktop Runtime 8|Microsoft.DotNet.DesktopRuntime.8|dev', 'VC++ Redistributable 2015+ x64|Microsoft.VCRedist.2015+.x64|dev'
     )
     foreach ($item in $list) {
-        $name, $id = $item -split '\|', 2
-        [PSCustomObject]@{ Name = $name; Id = $id; Version = ''; Source = $(if ($id -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' }) }
+        $parts = $item -split '\|', 3
+        $name = $parts[0]; $id = $parts[1]; $cat = if ($parts.Count -ge 3) { $parts[2] } else { 'utilities' }
+        $icon = Get-TfxAppIcon $id
+        [PSCustomObject]@{
+            Name     = $name
+            Id       = $id
+            Version  = ''
+            Category = $cat
+            IconUrl  = $icon
+            Letter   = $(if ($name.Trim()) { $name.Trim().Substring(0, 1).ToUpper() } else { '?' })
+            Source   = $(if ($id -match '^[A-Z0-9]{12}$') { 'msstore' } else { 'winget' })
+        }
     }
 }
 
