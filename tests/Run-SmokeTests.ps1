@@ -391,6 +391,17 @@ foreach ($lc in 'MatchOS', 'he-il', 'en-us', 'ar-sa', 'ru-ru', 'fr-fr', 'de-de',
 }
 $offCheck = Test-OfficeInstalled
 Assert-True ($null -ne $offCheck -and ($offCheck.PSObject.Properties.Name -contains 'Installed') -and ($offCheck.PSObject.Properties.Name -contains 'Summary')) 'Office: Test-OfficeInstalled returns Installed & Summary'
+Assert-True ([bool](Get-Command Invoke-TechFlexOfficeSwitch -ErrorAction SilentlyContinue)) 'Office: Invoke-TechFlexOfficeSwitch helper exists'
+Assert-True (((Get-Content -LiteralPath (Join-Path $root 'TechFlex-Toolkit.ps1') -Raw) -match 'BtnOfficeSwitch')) 'Office GUI: Switch Version button wired'
+$mainRawForCtrls = Get-Content -LiteralPath (Join-Path $root 'TechFlex-Toolkit.ps1') -Raw
+$mXaml = [regex]::Match($mainRawForCtrls, '(?s)\$script:MainWindowXaml = @''\r?\n(.*?)\r?\n''@')
+$mListed = [regex]::Match($mainRawForCtrls, '(?s)\$controls = @\{\}.*?foreach \(\$name in @\((.*?)\)\)')
+$xNamesSet = @([regex]::Matches($mXaml.Groups[1].Value, 'x:Name="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+$usedCtrlsSet = @([regex]::Matches($mainRawForCtrls, '\$controls\.([A-Za-z0-9_]+)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+$listedCtrlsSet = @([regex]::Matches($mListed.Groups[1].Value, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+$missingCtrls = @($usedCtrlsSet | Where-Object { $listedCtrlsSet -notcontains $_ })
+$badListedCtrls = @($listedCtrlsSet | Where-Object { $xNamesSet -notcontains $_ })
+Assert-True ($missingCtrls.Count -eq 0 -and $badListedCtrls.Count -eq 0) "GUI controls map: zero missing ($($missingCtrls -join ',')) and zero stale ($($badListedCtrls -join ','))"
 foreach ($fn in 'Get-FirstSetupProfiles', 'Get-FirstSetupSteps', 'Invoke-FirstSetupSettings', 'Invoke-FirstSetupCleanup', 'Export-FirstSetupProfileXml', 'Import-FirstSetupProfileXml', 'Invoke-FirstSetupWizard', 'Show-FirstSetupWizard') {
     Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "FirstSetup: function exists: $fn"
 }
@@ -401,12 +412,12 @@ $presetIn = [PSCustomObject]@{
     AppIds = @('Google.Chrome', 'Valve.Steam', 'Discord.Discord')
     DebloatOptions = @{ RemoveBloatApps = $true; DisableBingAndAds = $false; DisableTelemetry = $true; DisableCopilotAndAi = $true }
     SettingsOptions = @{ ShowFileExt = $true; NumLockOn = $true; DisableStartAds = $true; ClassicContextMenu = $true; HighPerfPower = $true; GamingTweaks = $true }
-    OfficeConfig = @{ VersionId = '2024'; ProductId = 'ProPlus2024Volume'; Channel = 'PerpetualVL2024'; Architecture = '64'; Languages = @('he-il', 'fr-fr'); ExcludedAppIds = @('Access', 'Teams'); ProductKey = 'TEST-KEY'; SilentInstall = $true }
+    OfficeConfig = @{ VersionId = '2024'; ProductId = 'ProPlus2024Volume'; Channel = 'PerpetualVL2024'; Architecture = '64'; Languages = @('he-il', 'fr-fr'); ExcludedAppIds = @('Access', 'Teams'); ProductKey = 'TEST-KEY'; SwitchExisting = $true; SilentInstall = $true }
     CleanupTempFiles = $true; CleanupOnlineInstallRoot = $true
 }
 Export-FirstSetupProfileXml -Config $presetIn -Path $xmlPresetPath | Out-Null
 $presetOut = Import-FirstSetupProfileXml -Path $xmlPresetPath
-Assert-True ($presetOut.Profile -eq 'gaming' -and ($presetOut.AppIds -contains 'Discord.Discord') -and $presetOut.DebloatOptions.DisableTelemetry -and $presetOut.SettingsOptions.ClassicContextMenu -and $presetOut.OfficeConfig.Languages -contains 'fr-fr' -and $presetOut.OfficeConfig.ExcludedAppIds -contains 'Teams' -and $presetOut.CleanupOnlineInstallRoot) 'FirstSetup XML: export/import round-trip preserves all selections'
+Assert-True ($presetOut.Profile -eq 'gaming' -and ($presetOut.AppIds -contains 'Discord.Discord') -and $presetOut.DebloatOptions.DisableTelemetry -and $presetOut.SettingsOptions.ClassicContextMenu -and $presetOut.OfficeConfig.Languages -contains 'fr-fr' -and $presetOut.OfficeConfig.ExcludedAppIds -contains 'Teams' -and $presetOut.OfficeConfig.SwitchExisting -and $presetOut.CleanupOnlineInstallRoot) 'FirstSetup XML: export/import round-trip preserves all selections'
 Remove-Item -LiteralPath $xmlPresetPath -Force -ErrorAction SilentlyContinue
 Assert-True (@(Get-FirstSetupSteps | Where-Object { $_.Id -eq 'office' }).Count -eq 1) 'FirstSetup: office step registered'
 $tmpCleanDir = Join-Path $env:TEMP ('TechFlex-SmokeClean-' + [guid]::NewGuid().ToString('N').Substring(0,6))

@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.23.0",
+  "VersionBadge": "v1.23.1",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -547,5 +547,7 @@
   "AppsBulkUninstallSuccess": "הסרת {0} הסתיימה (קוד יציאה {1}).",
   "AppsBulkUninstallWorking": "מסיר את {0}",
   "AppsBulkUninstallRun": "הסר את הנבחרות",
-  "AppsBulkUninstallFailed": "הסרת {0} נכשלה (קוד יציאה {1})."
+  "AppsBulkUninstallFailed": "הסרת {0} נכשלה (קוד יציאה {1}).",
+  "OfficeBtnSwitch": "החלף גרסה (למשל 365 ← 2021)",
+  "OfficeSwitchConfirm": "להסיר את ה-Microsoft Office המותקן כעת ({0}) ולהתקין במקומו {1}?\n\nיישומי אופיס פתוחים ייסגרו אוטומטית."
 }

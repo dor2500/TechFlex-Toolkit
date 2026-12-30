@@ -1711,6 +1711,7 @@ $script:MainWindowXaml = @'
 
                             <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
                                 <Button x:Name="BtnOfficeDeploy" Style="{StaticResource AccentButton}" Content="Start Office Deployment" Margin="0,0,10,0"/>
+                                <Button x:Name="BtnOfficeSwitch" Style="{StaticResource FluentButton}" Content="Switch Installed Version (e.g. 365 to 2021)" Margin="0,0,10,0"/>
                                 <Button x:Name="BtnOfficePreviewXml" Style="{StaticResource FluentButton}" Content="Preview XML" Margin="0,0,10,0"/>
                                 <Button x:Name="BtnOfficeScrub" Style="{StaticResource DangerButton}" Content="Remove / Scrub Existing Office"/>
                             </StackPanel>
@@ -2753,7 +2754,7 @@ function Start-TechFlexGui {
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
         'TxtOfficeHeader', 'TxtOfficeSubheader', 'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
         'LblOfficeLanguage', 'CmbOfficeLanguage', 'LblOfficeArch', 'CmbOfficeArch', 'LblOfficeMode', 'CmbOfficeMode', 'LblOfficeProductKey', 'TxtOfficeProductKey',
-        'BtnOfficeDeploy', 'BtnOfficePreviewXml', 'BtnOfficeScrub',
+        'BtnOfficeDeploy', 'BtnOfficeSwitch', 'BtnOfficePreviewXml', 'BtnOfficeScrub',
         'TxtOfflineHeader', 'TxtOfflineSubheader', 'LblOfflinePath', 'ValOfflinePath', 'LblOfflineCount', 'ValOfflineCount',
         'LblOfflineOfficeCache', 'ValOfflineOfficeCache', 'ChkForceOffline', 'BtnOfflineOpenFolder', 'BtnOfflineOpenOffice',
         'BtnOfflineRescan', 'GridOfflineFiles',
@@ -2766,6 +2767,7 @@ function Start-TechFlexGui {
         'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
         'TxtSysUpdatesGroup', 'TxtWuStatusBadge', 'BtnSysWuPause', 'BtnSysWuResume', 'BtnSysWuBlockDrv', 'BtnSysWuAllowDrv', 'BtnSysWuNoReboot', 'BtnSysWingetUpgrade',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
+        'PageRemote', 'TxtRemoteHeader', 'TxtRemoteSubheader', 'BtnRemoteQuickAssist', 'BtnRemoteMstsc', 'BtnRemoteRdpOn', 'BtnRemoteRdpOff',
         'TxtLogHeader', 'TxtTaskTimer', 'BtnCopyLog', 'BtnExpandLog', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress', 'ConsoleRow', 'TaskCard', 'TxtTaskStep', 'TxtTaskTitle', 'TxtTaskPct', 'TaskBigProgress', 'TxtTaskDetail'
     )) {
         $controls[$name] = $window.FindName($name)
@@ -3295,6 +3297,7 @@ function Start-TechFlexGui {
         $controls.LblOfficeMode.Text = $s.OfficeModeLabel
         $controls.LblOfficeProductKey.Text = $s.OfficeProductKeyLabel
         $controls.BtnOfficeDeploy.Content = $s.OfficeBtnDeploy
+        $controls.BtnOfficeSwitch.Content = $s.OfficeBtnSwitch
         $controls.BtnOfficeScrub.Content = $s.OfficeBtnScrub
         $controls.BtnOfficePreviewXml.Content = $s.OfficeBtnPreviewXml
 
@@ -5739,6 +5742,30 @@ function Start-TechFlexGui {
         & $startAsyncTask {
             Invoke-TechFlexOfficeScrub -WorkDir (Join-Path $env:TEMP 'TechFlexOffice') -LogCallback $logCb | Out-Null
         }
+    })
+
+    $controls.BtnOfficeSwitch.Add_Click({
+        $p = & $getSelectedOfficeParams
+        if ($p.ProductKey -and ($p.ProductKey -notmatch '^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$')) {
+            if ([System.Windows.MessageBox]::Show("Product key '$($p.ProductKey)' does not match standard 25-character XXXXX-XXXXX-XXXXX-XXXXX-XXXXX format. Continue anyway?", $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
+        }
+        $cur = Test-OfficeInstalled
+        $curText = if ($cur.Installed) { $cur.Summary } else { 'None' }
+        $msg = [string]::Format($state.Strings.OfficeSwitchConfirm, $curText, "$($p.VersionId) / $($p.ProductId)")
+        if ([System.Windows.MessageBox]::Show($msg, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
+        & $startAsyncTask {
+            Invoke-TechFlexOfficeSwitch `
+                -VersionId $TaskParams.VersionId `
+                -ProductId $TaskParams.ProductId `
+                -Channel $TaskParams.Channel `
+                -Architecture $TaskParams.Arch `
+                -Languages $TaskParams.Languages `
+                -SourcePath $TaskParams.SourcePath `
+                -ProductKey $TaskParams.ProductKey `
+                -SilentInstall:$true `
+                -WorkDir (Join-Path $env:TEMP 'TechFlexOfficeSwitch') `
+                -LogCallback $logCb | Out-Null
+        } $p
     })
 
     # Offline Repository Events

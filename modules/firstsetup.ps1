@@ -318,6 +318,7 @@ function Export-FirstSetupProfileXml {
         }
         [void]$sb.AppendLine('    </ExcludedApps>')
         [void]$sb.AppendLine("    <ProductKey>$(& $esc ([string]$oc.ProductKey))</ProductKey>")
+        [void]$sb.AppendLine("    <SwitchExisting>$(& $b $([bool]$oc.SwitchExisting))</SwitchExisting>")
     }
     [void]$sb.AppendLine('  </Office>')
 
@@ -406,6 +407,7 @@ function Import-FirstSetupProfileXml {
             Languages      = $langs
             ExcludedAppIds = $excl
             ProductKey     = if ($root.Office.ProductKey) { ([string]$root.Office.ProductKey).Trim() } else { '' }
+            SwitchExisting = & $toBool $root.Office.SwitchExisting $false
             SilentInstall  = $true
         }
     }
@@ -508,23 +510,39 @@ function Invoke-FirstSetupWizard {
                     $excluded = if ($OfficeConfig -and $OfficeConfig.ExcludedAppIds) { @($OfficeConfig.ExcludedAppIds) } else { @() }
                     $key = if ($OfficeConfig -and $OfficeConfig.ProductKey) { [string]$OfficeConfig.ProductKey } else { '' }
                     $silent = if ($OfficeConfig -and $null -ne $OfficeConfig.SilentInstall) { [bool]$OfficeConfig.SilentInstall } else { $true }
-
-                    $xml = New-TechFlexOfficeXml `
-                        -VersionId $verId `
-                        -ProductId $prodId `
-                        -Channel $channel `
-                        -Architecture $arch `
-                        -Languages $langs `
-                        -ExcludedAppIds $excluded `
-                        -ProductKey $key `
-                        -SilentInstall $silent
+                    $switchExisting = [bool]($OfficeConfig -and $OfficeConfig.SwitchExisting)
 
                     $officeWork = Join-Path $env:TEMP ('TechFlexOffice-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
-                    $engine = if ($verId -eq '2013') { 'ODT2013' } else { 'ODT' }
-                    & $log ("Deploying Office: $prodId ($arch-bit, langs: " + ($langs -join ', ') + ')') 'INFO'
-                    $code = Invoke-OfficeDeployment -Engine $engine -XmlContent $xml -Mode 'Configure' -WorkDir $officeWork -LogCallback $LogCallback
+                    if ($switchExisting -and (Get-Command Invoke-TechFlexOfficeSwitch -ErrorAction SilentlyContinue)) {
+                        & $log ("Switching existing Microsoft Office -> $prodId ($verId, $arch-bit, langs: " + ($langs -join ', ') + ')') 'INFO'
+                        $code = Invoke-TechFlexOfficeSwitch `
+                            -VersionId $verId `
+                            -ProductId $prodId `
+                            -Channel $channel `
+                            -Architecture $arch `
+                            -Languages $langs `
+                            -ExcludedAppIds $excluded `
+                            -ProductKey $key `
+                            -SilentInstall $silent `
+                            -WorkDir $officeWork `
+                            -LogCallback $LogCallback
+                    } else {
+                        $xml = New-TechFlexOfficeXml `
+                            -VersionId $verId `
+                            -ProductId $prodId `
+                            -Channel $channel `
+                            -Architecture $arch `
+                            -Languages $langs `
+                            -ExcludedAppIds $excluded `
+                            -ProductKey $key `
+                            -SilentInstall $silent
+                        $engine = if ($verId -eq '2013') { 'ODT2013' } else { 'ODT' }
+                        & $log ("Deploying Office: $prodId ($arch-bit, langs: " + ($langs -join ', ') + ')') 'INFO'
+                        $code = Invoke-OfficeDeployment -Engine $engine -XmlContent $xml -Mode 'Configure' -WorkDir $officeWork -LogCallback $LogCallback
+                    }
                     if ($code -in 0, 3010) {
-                        $report.Installed += ("Microsoft Office ($prodId, $arch-bit, " + ($langs -join '+') + ')')
+                        $verb = if ($switchExisting) { 'Switched to' } else { 'Microsoft Office' }
+                        $report.Installed += ("$verb ($prodId, $arch-bit, " + ($langs -join '+') + ')')
                         & $log "Office installation succeeded (exit code $code)." 'OK'
                     } else {
                         $report.Failed += "Office $prodId (exit $code)"
@@ -892,12 +910,23 @@ function Show-FirstSetupWizard {
                                 <TextBlock x:Name="TxtOfficeStatus" HorizontalAlignment="Stretch" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12.5"/>
                             </Border>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                <Border Background="#EA580C28" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
-                                    <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#FB923C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <CheckBox x:Name="ChkOffice" FontWeight="SemiBold" FontSize="13.5" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '6. Install Microsoft Office' '6. התקן את Microsoft Office')))"/>
-                            </StackPanel>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                    <Border Background="#EA580C28" CornerRadius="6" Width="22" Height="22" Margin="0,0,8,0">
+                                        <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#FB923C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <CheckBox x:Name="ChkOffice" FontWeight="SemiBold" FontSize="13.5" Margin="0" VerticalAlignment="Center" Content="$([System.Security.SecurityElement]::Escape((& $t '6. Install Microsoft Office' '6. התקן את Microsoft Office')))"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="BtnOfficePreset2021" Style="{StaticResource CatPillBtn}" Margin="0,0,5,0" Content="365 → 2021"/>
+                                    <Button x:Name="BtnOfficePreset2024" Style="{StaticResource CatPillBtn}" Margin="0" Content="365 → 2024"/>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox x:Name="ChkOfficeSwitch" Margin="28,2,0,4" Foreground="#FBBF24" FontSize="12" Content="$([System.Security.SecurityElement]::Escape((& $t 'Switch / Replace existing Office (remove current first, e.g. 365 -> 2021)' 'החלף גרסת אופיס קיימת (הסר קיימת והתקן חדשה, לדוגמה 365 ← 2021)')))"/>
 
                             <StackPanel x:Name="PnlOfficeOptions" Margin="0,6,0,0">
                                 <Grid Margin="0,0,0,8">
@@ -1008,7 +1037,7 @@ function Show-FirstSetupWizard {
         'ChkCleanupTemp', 'ChkCleanupOnlineRoot',
         'ChkApps', 'PnlAppsSub', 'TxtSelectedAppsBadge', 'TxtWinstallSearch', 'BtnWinstallSearch', 'BtnWinstallReset', 'PnlWinstallCats',
         'PnlPopularApps', 'PnlSearchResultsWrap', 'PnlSearchResults', 'TxtSelectedPackageIds', 'BtnParseWinstall',
-        'BrdOfficeStatus', 'TxtOfficeStatus', 'ChkOffice', 'PnlOfficeOptions', 'CmbOfficeVer', 'CmbOfficeEd', 'CmbOfficeArch', 'CmbOfficeLangQuick',
+        'BrdOfficeStatus', 'TxtOfficeStatus', 'ChkOffice', 'ChkOfficeSwitch', 'BtnOfficePreset2021', 'BtnOfficePreset2024', 'PnlOfficeOptions', 'CmbOfficeVer', 'CmbOfficeEd', 'CmbOfficeArch', 'CmbOfficeLangQuick',
         'PnlOfficeApps', 'BtnLangHeEn', 'BtnLangHe', 'BtnLangEn', 'BtnLangClear', 'TxtOfficeLangFilter', 'PnlOfficeLangList', 'TxtSelectedLangsSummary', 'TxtOfficeKey',
         'BtnCancel', 'BtnStart'
     )) {
@@ -1334,14 +1363,46 @@ function Show-FirstSetupWizard {
             $c.TxtOfficeStatus.Inlines.Add((New-Object System.Windows.Documents.Run("Microsoft Office is installed: $($officeStatus.Summary)")))
         }
         $c.ChkOffice.IsChecked = $false
+        $c.ChkOfficeSwitch.IsEnabled = $true
+        $c.ChkOfficeSwitch.IsChecked = $false
     } else {
         $c.BrdOfficeStatus.Background = '#F59E0B22'
         $c.BrdOfficeStatus.BorderBrush = '#F59E0B'
         $c.TxtOfficeStatus.Text = (& $t 'Microsoft Office is NOT installed on this PC. Would you like to install Office?' 'Microsoft Office אינו מותקן במחשב זה — האם ברצונך להתקין אופיס?')
         $c.ChkOffice.IsChecked = $true
+        $c.ChkOfficeSwitch.IsEnabled = $true
+        $c.ChkOfficeSwitch.IsChecked = $false
     }
     $c.PnlOfficeOptions.IsEnabled = [bool]$c.ChkOffice.IsChecked
-    $c.ChkOffice.Add_Click({ $c.PnlOfficeOptions.IsEnabled = [bool]$c.ChkOffice.IsChecked })
+    $c.ChkOffice.Add_Click({
+        $c.PnlOfficeOptions.IsEnabled = [bool]$c.ChkOffice.IsChecked
+        if (-not $c.ChkOffice.IsChecked) { $c.ChkOfficeSwitch.IsChecked = $false }
+    })
+    $c.ChkOfficeSwitch.Add_Click({
+        if ($c.ChkOfficeSwitch.IsChecked) {
+            $c.ChkOffice.IsChecked = $true
+            $c.PnlOfficeOptions.IsEnabled = $true
+        }
+    })
+    $selectOfficeSwitchPreset = {
+        param([string]$TargetVerId, [string]$TargetProdId)
+        $c.ChkOffice.IsChecked = $true
+        $c.ChkOfficeSwitch.IsChecked = $true
+        $c.PnlOfficeOptions.IsEnabled = $true
+        for ($vi = 0; $vi -lt $officeVersions.Count; $vi++) {
+            if ($officeVersions[$vi].Id -eq $TargetVerId) {
+                $c.CmbOfficeVer.SelectedIndex = $vi
+                for ($ei = 0; $ei -lt $officeVersions[$vi].Editions.Count; $ei++) {
+                    if ($officeVersions[$vi].Editions[$ei].ProductId -eq $TargetProdId) {
+                        $c.CmbOfficeEd.SelectedIndex = $ei; break
+                    }
+                }
+                break
+            }
+        }
+    }
+    $c.BtnOfficePreset2021.Add_Click({ & $selectOfficeSwitchPreset '2021' 'ProPlus2021Volume' })
+    $c.BtnOfficePreset2024.Add_Click({ & $selectOfficeSwitchPreset '2024' 'ProPlus2024Volume' })
 
     foreach ($v in $officeVersions) {
         [void]$c.CmbOfficeVer.Items.Add($v.DisplayName)
@@ -1521,6 +1582,7 @@ function Show-FirstSetupWizard {
                 Languages      = $langsToUse
                 ExcludedAppIds = $excludedIds
                 ProductKey     = $c.TxtOfficeKey.Text.Trim()
+                SwitchExisting = [bool]$c.ChkOfficeSwitch.IsChecked
                 SilentInstall  = $true
             }
         }
@@ -1590,6 +1652,7 @@ function Show-FirstSetupWizard {
 
         $hasOffice = ($stepsSet -contains 'office') -and ($null -ne $cfg.OfficeConfig)
         $c.ChkOffice.IsChecked = $hasOffice
+        $c.ChkOfficeSwitch.IsChecked = [bool]($hasOffice -and $cfg.OfficeConfig.SwitchExisting)
         $c.PnlOfficeOptions.IsEnabled = $hasOffice
         if ($cfg.OfficeConfig) {
             $oc = $cfg.OfficeConfig

@@ -173,3 +173,88 @@ function Invoke-OfficeRepair {
     & $log "Office $RepairType finished with ExitCode: $($proc.ExitCode)" $(if ($proc.ExitCode -eq 0) { 'OK' } else { 'WARN' })
     return $proc.ExitCode
 }
+
+function Invoke-TechFlexOfficeSwitch {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$VersionId,
+        [Parameter(Mandatory)][string]$ProductId,
+        [Parameter(Mandatory)][string]$Channel,
+        [string]$Architecture = '64',
+        [string[]]$Languages = @('he-il', 'en-us'),
+        [string[]]$ExcludedAppIds = @(),
+        [string]$SourcePath = '',
+        [string]$ProductKey = '',
+        [bool]$SilentInstall = $true,
+        [bool]$ClearLicensingCache = $true,
+        [string]$WorkDir = (Join-Path $env:TEMP 'TechFlexOfficeSwitch'),
+        [scriptblock]$LogCallback
+    )
+
+    $log = {
+        param([string]$Msg, [string]$Lvl = 'INFO')
+        if ($LogCallback) { & $LogCallback $Msg $Lvl }
+    }
+
+    $current = Test-OfficeInstalled
+    if ($current.Installed) {
+        & $log ("Detected installed Office: $($current.Summary). Removing before installing $ProductId ($VersionId)...") 'INFO'
+        $scrubCode = Invoke-TechFlexOfficeScrub -WorkDir (Join-Path $WorkDir 'scrub') -LogCallback $LogCallback
+        if ($scrubCode -notin 0, 3010) {
+            & $log "Existing Office removal returned exit code $scrubCode; continuing with target install..." 'WARN'
+        }
+    } else {
+        & $log "No existing Office installation detected; installing $ProductId ($VersionId) directly..." 'INFO'
+    }
+
+    if ($ClearLicensingCache) {
+        foreach ($licDir in @(
+            (Join-Path $env:LOCALAPPDATA 'Microsoft\Office\Licenses'),
+            (Join-Path $env:LOCALAPPDATA 'Microsoft\Office\16.0\Licensing')
+        )) {
+            if (Test-Path -LiteralPath $licDir) {
+                try {
+                    Remove-Item -LiteralPath $licDir -Recurse -Force -ErrorAction SilentlyContinue
+                    & $log "Cleared Office licensing cache: $licDir" 'INFO'
+                } catch { }
+            }
+        }
+        foreach ($licReg in @(
+            'HKCU:\Software\Microsoft\Office\16.0\Common\Licensing\LicensingNext',
+            'HKCU:\Software\Microsoft\Office\16.0\Common\Licensing\CurrentSkuIdForApp'
+        )) {
+            if (Test-Path -LiteralPath $licReg) {
+                try { Remove-Item -LiteralPath $licReg -Recurse -Force -ErrorAction SilentlyContinue } catch { }
+            }
+        }
+    }
+
+    $xml = New-TechFlexOfficeXml `
+        -VersionId $VersionId `
+        -ProductId $ProductId `
+        -Channel $Channel `
+        -Architecture $Architecture `
+        -Languages $Languages `
+        -ExcludedAppIds $ExcludedAppIds `
+        -SourcePath $SourcePath `
+        -ProductKey $ProductKey `
+        -SilentInstall $SilentInstall
+
+    $engine = if ($VersionId -eq '2013') { 'ODT2013' } else { 'ODT' }
+    $switchOuterLog = $LogCallback
+    $deployLog = {
+        param($m)
+        if ($switchOuterLog) { & $switchOuterLog $m 'INFO' }
+    }
+    $installWork = Join-Path $WorkDir 'install'
+    & $log ("Deploying target Office: $ProductId ($VersionId, $Architecture-bit, langs: " + ($Languages -join ', ') + ')') 'INFO'
+    $code = Invoke-OfficeDeployment -Engine $engine -XmlContent $xml -Mode 'Configure' -WorkDir $installWork -LogCallback $deployLog
+    if ($code -eq 0) {
+        & $log "Switched Microsoft Office to $ProductId successfully." 'OK'
+    } elseif ($code -eq 3010) {
+        & $log "Switched Microsoft Office to $ProductId (system restart recommended)." 'WARN'
+    } else {
+        & $log "Target Office installation finished with exit code $code." 'WARN'
+    }
+    return $code
+}
