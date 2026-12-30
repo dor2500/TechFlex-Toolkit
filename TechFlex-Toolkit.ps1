@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 # so a Restricted machine policy does not block sysinfo.ps1 (and the other modules) at startup.
 try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch { }
 
-# Resolve AppRoot reliably for both .ps1 script and ps2exe compiled .exe
+# Resolve AppRoot reliably for the .ps1 script (run directly or by the TechFlex-Toolkit.exe launcher)
 function Get-TechFlexAppRoot {
     if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'languages'))) {
         return $PSScriptRoot

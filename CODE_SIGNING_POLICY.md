@@ -13,7 +13,7 @@ GitHub Actions workflow, on GitHub's own runners:
 
 | File | Built from |
 | --- | --- |
-| `TechFlex-Toolkit.exe` | `TechFlex-Toolkit.ps1`, compiled with [ps2exe](https://github.com/MScholtes/PS2EXE) by `build.ps1` |
+| `TechFlex-Toolkit.exe` | `launcher/TechFlexLocalLauncher.cs`, compiled with the C# compiler that ships with Windows; it runs `TechFlex-Toolkit.ps1`, which ships next to it as plain text |
 | `TechFlex-Online.exe` | `launcher/TechFlexLauncher.cs`, compiled with the C# compiler that ships with Windows |
 
 Both files carry the product name `TechFlex Toolkit` and the release version. Nothing from

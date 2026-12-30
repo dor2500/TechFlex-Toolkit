@@ -15,6 +15,7 @@ name: Build and sign
 on:
   push:
     tags: ['v*']
+  pull_request:   # build only: checks that both launchers compile; nothing is signed or uploaded to a release
   workflow_dispatch: {inputs: {release_tag: {description: 'Release tag to upload assets to (blank = version from build.ps1)', required: false, type: string}}}
 
 permissions:
@@ -44,6 +45,20 @@ jobs:
       - name: Build EXE files and ZIP
         shell: powershell
         run: ./build.ps1 -Version '${{ steps.ver.outputs.version }}'
+
+      - name: Check the build output
+        shell: powershell
+        run: |
+          foreach ($f in 'dist\TechFlex-Toolkit.exe', 'dist\TechFlex-Online.exe', 'dist\TechFlex-Toolkit-Portable.zip') {
+            if (-not (Test-Path -LiteralPath $f)) { throw "Missing $f" }
+          }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path 'dist\TechFlex-Toolkit-Portable.zip'))
+          try { $names = $zip.Entries.FullName } finally { $zip.Dispose() }
+          foreach ($n in 'TechFlex-Toolkit.exe', 'TechFlex-Toolkit.ps1') {
+            if ($names -notcontains $n) { throw "The ZIP has no $n" }
+          }
+          (Get-Item 'dist\TechFlex-Toolkit.exe').VersionInfo | Format-List ProductName, FileVersion
 
       - name: Upload unsigned EXE files
         id: unsigned
