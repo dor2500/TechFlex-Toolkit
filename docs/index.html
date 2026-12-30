@@ -168,7 +168,7 @@ footer a:hover{color:var(--txt)}
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.26.4</span></a>
+    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.27.0</span></a>
     <nav class="links">
       <a href="#features" data-en="Features">יכולות</a>
       <a href="#changelog" data-en="Changelog">לוג שינויים</a>
@@ -382,7 +382,23 @@ const SHOTS = [
 ];
 
 const CHANGELOG = [
-  { ver:'v1.26.4', date:'2026-12-30', latest:true,
+  { ver:'v1.27.0', date:'2026-12-30', latest:true,
+    heTitle:'מרכז פריסת Office המלא (Project / Visio / בחירת יישומים / דיאלוג החלפת גרסה) + מתקין ישיר מחנות Microsoft',
+    enTitle:'Full Office Workbench (Project, Visio, app toggles, Switch target picker) + Direct MS Store Link MSIX installer',
+    he:[
+      'שדרוג מלא של דף Office בלי שום שטח ריק: הוספת התקנת Microsoft Project ו-Visio (כתוספת או כהתקנה עצמאית), חבילות Proofing Tools, הגדרות התקנה שקטה/עדכונים וכפתורי תיקון מהיר ומלא.',
+      '10 אריחי יישומים לחיצים עם אייקונים רשמיים (Word, Excel, PowerPoint, Outlook, OneNote, Access, Publisher, Teams, Project, Visio) להכללה או החרגה של כל תוכנה בנפרד + תצוגת configuration.xml חיה בזמן אמת.',
+      'כפתור "החלף גרסה" פותח כעת דיאלוג בחירה מסודר שבו בוחרים במדויק לאיזו גרסה ומהדורה לעבור (כולל תוספת Project/Visio וניקוי מטמון רישוי).',
+      'אינטגרציה מובנית בעיצוב טבעי לשליפת והתקנת קבצי MSIX/APPX ישירות מקישור Microsoft Store (מבוסס store.rg-adguard.net): מדביקים קישור מהחנות (אפילו ישירות בשורת החיפוש ב-winstall), מאמת SHA-1 ומתקין אוטומטית עם קבצי התלות.'
+    ],
+    en:[
+      'Upgraded Microsoft Office Deployment with zero dead space: added Microsoft Project & Visio add-on/standalone support, Proofing Tools, silent/update/MSI toggles, and built-in Quick/Online Repair buttons.',
+      'Made all 10 official app tiles interactive click-to-include/exclude toggles alongside a live real-time configuration.xml code preview and Copy button.',
+      'Upgraded "Switch Version" to open an interactive target picker dialog asking exactly which version, edition, language, and add-ons to switch to.',
+      'Natively integrated Direct Microsoft Store Link installer (powered by store.rg-adguard.net): paste any apps.microsoft.com URL or Product ID right inside Software & Store, verify SHA-1, and auto-install MSIX bundles + dependencies (or save to OfflineApps).'
+    ]
+  },
+  { ver:'v1.26.4', date:'2026-12-30', latest:false,
     heTitle:'אייקוני Microsoft Office הרשמיים המקוריים בתצוגת החבילה',
     enTitle:'Official Microsoft Office & Microsoft 365 native icons',
     he:[

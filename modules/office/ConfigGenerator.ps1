@@ -14,8 +14,8 @@ function New-OfficeConfigurationXml {
         [ValidateSet('ODT', 'ODT2013', 'MSI')]
         [string]$Engine,
 
-        [Parameter(Mandatory)]
-        [string]$ProductId,
+        [AllowEmptyString()]
+        [string]$ProductId = '',
 
         [string]$Architecture = '64',
         [string]$Channel = 'Current',
@@ -65,29 +65,39 @@ function New-OfficeConfigurationXml {
     }
     [void]$sb.AppendLine("  <Add $($addAttrs -join ' ')>")
 
+    $hasCore = -not [string]::IsNullOrWhiteSpace($ProductId) -and $ProductId -ne 'NONE'
+    $keyConsumed = $false
     # Primary Office Product
-    $prodAttrs = @("ID=`"$(ConvertTo-XmlEscaped $ProductId)`"")
-    if (-not [string]::IsNullOrWhiteSpace($ProductKey)) {
-        $prodAttrs += "PIDKEY=`"$(ConvertTo-XmlEscaped $ProductKey.Trim())`""
-    }
-    [void]$sb.AppendLine("    <Product $($prodAttrs -join ' ')>")
-
-    foreach ($lang in $Languages) {
-        [void]$sb.AppendLine("      <Language ID=`"$(ConvertTo-XmlEscaped $lang)`" />")
-    }
-
-    foreach ($appId in ($ExcludedAppIds | Sort-Object -Unique)) {
-        # InfoPath is not a valid ExcludeApp ID after Office 2013
-        if ($appId -eq 'InfoPath' -and $Engine -ne 'ODT2013') { continue }
-        if (-not [string]::IsNullOrWhiteSpace($appId)) {
-            [void]$sb.AppendLine("      <ExcludeApp ID=`"$(ConvertTo-XmlEscaped $appId)`" />")
+    if ($hasCore) {
+        $prodAttrs = @("ID=`"$(ConvertTo-XmlEscaped $ProductId)`"")
+        if (-not [string]::IsNullOrWhiteSpace($ProductKey)) {
+            $prodAttrs += "PIDKEY=`"$(ConvertTo-XmlEscaped $ProductKey.Trim())`""
+            $keyConsumed = $true
         }
+        [void]$sb.AppendLine("    <Product $($prodAttrs -join ' ')>")
+
+        foreach ($lang in $Languages) {
+            [void]$sb.AppendLine("      <Language ID=`"$(ConvertTo-XmlEscaped $lang)`" />")
+        }
+
+        foreach ($appId in ($ExcludedAppIds | Sort-Object -Unique)) {
+            # InfoPath is not a valid ExcludeApp ID after Office 2013
+            if ($appId -eq 'InfoPath' -and $Engine -ne 'ODT2013') { continue }
+            if (-not [string]::IsNullOrWhiteSpace($appId)) {
+                [void]$sb.AppendLine("      <ExcludeApp ID=`"$(ConvertTo-XmlEscaped $appId)`" />")
+            }
+        }
+        [void]$sb.AppendLine('    </Product>')
     }
-    [void]$sb.AppendLine('    </Product>')
 
     # Optional Visio Add-on
     if (-not [string]::IsNullOrWhiteSpace($VisioProductId)) {
-        [void]$sb.AppendLine("    <Product ID=`"$(ConvertTo-XmlEscaped $VisioProductId)`">")
+        $vAttrs = @("ID=`"$(ConvertTo-XmlEscaped $VisioProductId)`"")
+        if (-not $keyConsumed -and -not [string]::IsNullOrWhiteSpace($ProductKey)) {
+            $vAttrs += "PIDKEY=`"$(ConvertTo-XmlEscaped $ProductKey.Trim())`""
+            $keyConsumed = $true
+        }
+        [void]$sb.AppendLine("    <Product $($vAttrs -join ' ')>")
         foreach ($lang in $Languages) {
             [void]$sb.AppendLine("      <Language ID=`"$(ConvertTo-XmlEscaped $lang)`" />")
         }
@@ -96,7 +106,12 @@ function New-OfficeConfigurationXml {
 
     # Optional Project Add-on
     if (-not [string]::IsNullOrWhiteSpace($ProjectProductId)) {
-        [void]$sb.AppendLine("    <Product ID=`"$(ConvertTo-XmlEscaped $ProjectProductId)`">")
+        $pAttrs = @("ID=`"$(ConvertTo-XmlEscaped $ProjectProductId)`"")
+        if (-not $keyConsumed -and -not [string]::IsNullOrWhiteSpace($ProductKey)) {
+            $pAttrs += "PIDKEY=`"$(ConvertTo-XmlEscaped $ProductKey.Trim())`""
+            $keyConsumed = $true
+        }
+        [void]$sb.AppendLine("    <Product $($pAttrs -join ' ')>")
         foreach ($lang in $Languages) {
             [void]$sb.AppendLine("      <Language ID=`"$(ConvertTo-XmlEscaped $lang)`" />")
         }

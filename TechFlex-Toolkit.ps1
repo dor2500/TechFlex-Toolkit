@@ -63,6 +63,7 @@ catch {
 . (Join-Path $script:ModulesDir 'sysinfo.ps1')
 . (Join-Path $script:ModulesDir 'network.ps1')
 . (Join-Path $script:ModulesDir 'apps.ps1')
+. (Join-Path $script:ModulesDir 'rgstore.ps1')
 . (Join-Path $script:ModulesDir 'office.ps1')
 . (Join-Path $script:ModulesDir 'sysutils.ps1')
 . (Join-Path $script:ModulesDir 'diagnostics.ps1')
@@ -1470,8 +1471,9 @@ $script:MainWindowXaml = @'
                                         </StackPanel>
                                     </Button>
                                     <StackPanel x:Name="WsSearchExtras" Grid.Row="0" Grid.Column="2" Orientation="Horizontal">
-                                        <Button x:Name="BtnWsStore" Style="{StaticResource FluentButton}" Content="Search Microsoft Store too" Padding="11,7" Margin="8,0,0,0"/>
-                                        <Button x:Name="BtnWsUpgradeAll" Style="{StaticResource FluentButton}" Content="Update all installed apps" Padding="11,7" Margin="8,0,0,0"/>
+                                        <Button x:Name="BtnWsRgOpen" Style="{StaticResource FluentButton}" Content="Store Link (.msix)" Padding="10,7" Margin="8,0,0,0"/>
+                                        <Button x:Name="BtnWsStore" Style="{StaticResource FluentButton}" Content="Search Microsoft Store too" Padding="10,7" Margin="6,0,0,0"/>
+                                        <Button x:Name="BtnWsUpgradeAll" Style="{StaticResource FluentButton}" Content="Update all installed apps" Padding="10,7" Margin="6,0,0,0"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -1671,6 +1673,94 @@ $script:MainWindowXaml = @'
                                             </ListBox.ItemsPanel>
                                         </ListBox>
                                     </Grid>
+
+                                    <!-- Direct Microsoft Store Link (.msix / .appx via store.rg-adguard.net) -->
+                                    <Grid x:Name="WsRgStoreView" Visibility="Collapsed">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="14,12" Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource AccentSoft}" VerticalAlignment="Top" Margin="0,0,12,0">
+                                                    <TextBlock Text="&#xE719;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock x:Name="TxtRgHeader" Text="Direct Microsoft Store Downloader &amp; Installer" FontSize="16.5" FontWeight="SemiBold"/>
+                                                    <TextBlock x:Name="TxtRgSubheader" Text="Paste any Microsoft Store app URL or Product ID to download &amp; install official signed .msix/.appx packages directly." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="86"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid Grid.Column="0">
+                                                    <TextBox x:Name="TxtRgUrl" Height="35" Padding="10,0" VerticalContentAlignment="Center" FontSize="12.5" FlowDirection="LeftToRight"/>
+                                                    <TextBlock x:Name="TxtRgUrlHint" Text="Paste Microsoft Store link or Product ID (e.g. https://apps.microsoft.com/detail/9NKSQGP7F2NH)..." Foreground="{DynamicResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="12,0,12,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+                                                </Grid>
+                                                <ComboBox x:Name="CmbRgRing" Grid.Column="1" Height="35" Margin="8,0,0,0" FlowDirection="LeftToRight" SelectedIndex="0">
+                                                    <ComboBoxItem Content="RP"/>
+                                                    <ComboBoxItem Content="Retail"/>
+                                                    <ComboBoxItem Content="WIS"/>
+                                                    <ComboBoxItem Content="WIF"/>
+                                                </ComboBox>
+                                                <Button x:Name="BtnRgPasteFetch" Grid.Column="2" Style="{StaticResource FluentButton}" Content="Paste &amp; Fetch" Padding="12,7" Margin="8,0,0,0"/>
+                                                <Button x:Name="BtnRgFetch" Grid.Column="3" Style="{StaticResource AccentButton}" Content="Fetch Packages" Padding="14,7" Margin="6,0,0,0"/>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border x:Name="RgRecommendCard" Grid.Row="2" Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,10" Visibility="Collapsed">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock x:Name="TxtRgRecName" Text="" FontSize="13" FontWeight="Bold" Foreground="#ECFDF5" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="TxtRgRecMeta" Text="" FontSize="11.5" Foreground="#A7F3D0" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <Button x:Name="BtnRgInstallRec" Grid.Column="1" Style="{StaticResource AccentButton}" Background="#10B981" BorderBrush="#34D399" Content="Auto-Install Recommended" Padding="14,7" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+
+                                        <DataGrid x:Name="GridRgFiles" Grid.Row="3" AutoGenerateColumns="False" CanUserAddRows="False"
+                                                  Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" RowBackground="{DynamicResource BgSurfaceAlt}" AlternatingRowBackground="{DynamicResource BgSurface}"
+                                                  BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrushSubtle}"
+                                                  HeadersVisibility="Column" ColumnHeaderHeight="30" RowHeight="28" FlowDirection="LeftToRight">
+                                            <DataGrid.Columns>
+                                                <DataGridCheckBoxColumn Header="" Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="38"/>
+                                                <DataGridTextColumn Header="File" Binding="{Binding FileName}" IsReadOnly="True" Width="2*"/>
+                                                <DataGridTextColumn Header="Arch" Binding="{Binding Arch}" IsReadOnly="True" Width="64"/>
+                                                <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" IsReadOnly="True" Width="88"/>
+                                                <DataGridTextColumn Header="Type" Binding="{Binding Kind}" IsReadOnly="True" Width="115"/>
+                                                <DataGridTextColumn Header="SHA-1" Binding="{Binding Sha1}" IsReadOnly="True" Width="110"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+
+                                        <Grid Grid.Row="4" Margin="0,10,0,0">
+                                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                            <TextBlock x:Name="TxtRgStatus" Grid.Row="0" Text="" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                            <WrapPanel Grid.Row="1" Orientation="Horizontal">
+                                                <Button x:Name="BtnRgInstallChecked" Style="{StaticResource AccentButton}" Content="Install Selected" Padding="13,7" Margin="0,0,8,4" IsEnabled="False"/>
+                                                <Button x:Name="BtnRgSaveOffline" Style="{StaticResource FluentButton}" Content="Save Selected to OfflineApps" Padding="12,7" Margin="0,0,8,4" IsEnabled="False"/>
+                                                <Button x:Name="BtnRgCopyLink" Style="{StaticResource FluentButton}" Content="Copy Direct Link" Padding="12,7" Margin="0,0,0,4" IsEnabled="False"/>
+                                            </WrapPanel>
+                                        </Grid>
+                                    </Grid>
                                 </Grid>
 
                                 <!-- Right: my pack -->
@@ -1806,210 +1896,283 @@ $script:MainWindowXaml = @'
                                     </Grid.ColumnDefinitions>
 
                                     <!-- Left: Configuration & Presets Card -->
-                                    <Border Grid.Column="0" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,8,0">
+                                    <Border Grid.Column="0" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="13,11" Margin="0,0,8,0">
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                                <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <TextBlock x:Name="TxtOfficeConfigTitle" Text="Deployment &amp; Licensing Settings" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtOfficeConfigTitle" Text="Deployment &amp; Licensing Settings" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
                                             </StackPanel>
 
-                                            <WrapPanel Margin="0,0,0,12">
-                                                <Button x:Name="BtnOfficePreset365" Style="{StaticResource PillButton}" Margin="0,0,6,6">
+                                            <WrapPanel Margin="0,0,0,8">
+                                                <Button x:Name="BtnOfficePreset365" Style="{StaticResource PillButton}" Margin="0,0,5,5" Padding="9,4">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#3B82F6" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="TxtOfficePreset365" Text="Preset: M365 Business" FontSize="11.5" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#3B82F6" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficePreset365" Text="Preset: M365 Business" FontSize="11" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
-                                                <Button x:Name="BtnOfficePreset2024" Style="{StaticResource PillButton}" Margin="0,0,6,6">
+                                                <Button x:Name="BtnOfficePreset2024" Style="{StaticResource PillButton}" Margin="0,0,5,5" Padding="9,4">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#10B981" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="TxtOfficePreset2024" Text="Preset: LTSC 2024 ProPlus" FontSize="11.5" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#10B981" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficePreset2024" Text="Preset: LTSC 2024 ProPlus" FontSize="11" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
-                                                <Button x:Name="BtnOfficePresetHome" Style="{StaticResource PillButton}" Margin="0,0,0,6">
+                                                <Button x:Name="BtnOfficePresetHome" Style="{StaticResource PillButton}" Margin="0,0,5,5" Padding="9,4">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#F59E0B" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="TxtOfficePresetHome" Text="Preset: 2021 Home &amp; Student" FontSize="11.5" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#F59E0B" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficePresetHome" Text="Preset: 2021 Home &amp; Student" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="BtnOfficePresetProBundle" Style="{StaticResource PillButton}" Margin="0,0,0,5" Padding="9,4">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#8B5CF6" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficePresetProBundle" Text="Preset: 2024 Pro + Project + Visio" FontSize="11" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
                                             </WrapPanel>
 
-                                            <Grid>
+                                            <Grid Margin="0,0,0,8">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                        <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="LblOfficeVersion" Text="Office Version" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                                        <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeVersion" Text="Office Version" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                                                     </StackPanel>
-                                                    <ComboBox x:Name="CmbOfficeVersion" Margin="0,0,0,12"/>
+                                                    <ComboBox x:Name="CmbOfficeVersion" Height="31" Margin="0,0,0,7"/>
 
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                        <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#10B981" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="LblOfficeEdition" Text="Edition" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                                        <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#10B981" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeEdition" Text="Edition" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                                                     </StackPanel>
-                                                    <ComboBox x:Name="CmbOfficeEdition" Margin="0,0,0,12"/>
+                                                    <ComboBox x:Name="CmbOfficeEdition" Height="31" Margin="0,0,0,7"/>
 
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                        <TextBlock Text="&#xE775;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#3B82F6" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="LblOfficeLanguage" Text="Language" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                                        <TextBlock Text="&#xE775;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#3B82F6" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeLanguage" Text="Language" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                                                     </StackPanel>
-                                                    <ComboBox x:Name="CmbOfficeLanguage" IsTextSearchEnabled="True" MaxDropDownHeight="360"/>
+                                                    <ComboBox x:Name="CmbOfficeLanguage" Height="31" IsTextSearchEnabled="True" MaxDropDownHeight="360"/>
                                                 </StackPanel>
 
-                                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                        <TextBlock Text="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="LblOfficeArch" Text="Architecture" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                                        <TextBlock Text="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#F59E0B" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeArch" Text="Architecture" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                                                     </StackPanel>
-                                                    <ComboBox x:Name="CmbOfficeArch" Margin="0,0,0,12"/>
+                                                    <ComboBox x:Name="CmbOfficeArch" Height="31" Margin="0,0,0,7"/>
 
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                        <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#A855F7" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="LblOfficeMode" Text="Deployment Mode" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                                        <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#A855F7" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeMode" Text="Deployment Mode" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                                                     </StackPanel>
-                                                    <ComboBox x:Name="CmbOfficeMode" Margin="0,0,0,12"/>
+                                                    <ComboBox x:Name="CmbOfficeMode" Height="31" Margin="0,0,0,7"/>
 
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                        <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#FBBF24" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="LblOfficeProductKey" Text="Product Key (Optional)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                                        <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#FBBF24" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="LblOfficeProductKey" Text="Product Key (Optional)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                                                     </StackPanel>
-                                                    <TextBox x:Name="TxtOfficeProductKey" Height="34" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,5" FontSize="12.5" FontFamily="Consolas" CharacterCasing="Upper" FlowDirection="LeftToRight" ToolTip="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"/>
+                                                    <TextBox x:Name="TxtOfficeProductKey" Height="31" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="8,4" FontSize="12" FontFamily="Consolas" CharacterCasing="Upper" FlowDirection="LeftToRight" ToolTip="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"/>
                                                 </StackPanel>
                                             </Grid>
+
+                                            <!-- Additional Products: Project / Visio / Proofing -->
+                                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                        <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="#10B981" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAddonsTitle" Text="Additional Products (Project &amp; Visio)" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                                            <TextBlock x:Name="LblOfficeProject" Text="Microsoft Project (Add-on / Standalone)" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,3"/>
+                                                            <ComboBox x:Name="CmbOfficeProject" Height="30"/>
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                                            <TextBlock x:Name="LblOfficeVisio" Text="Microsoft Visio (Add-on / Standalone)" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,3"/>
+                                                            <ComboBox x:Name="CmbOfficeVisio" Height="30"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <WrapPanel Orientation="Horizontal">
+                                                        <CheckBox x:Name="ChkOfficeAddonsOnly" Content="Install Project / Visio only (skip core Office suite)" FontSize="11" Margin="0,0,12,2"/>
+                                                        <CheckBox x:Name="ChkOfficeProofing" Content="Include Proofing Tools pack" FontSize="11" Margin="0,0,0,2"/>
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Installation Behavior & Repair -->
+                                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                        <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeBehaviorTitle" Text="Installation Behavior &amp; Repair" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <WrapPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                        <CheckBox x:Name="ChkOfficeSilent" Content="Silent unattended install (Level=None)" FontSize="11" Margin="0,0,12,3"/>
+                                                        <CheckBox x:Name="ChkOfficeRemoveMsi" Content="Auto-remove legacy MSI Office" IsChecked="True" FontSize="11" Margin="0,0,12,3"/>
+                                                        <CheckBox x:Name="ChkOfficeUpdates" Content="Enable automatic Office updates" IsChecked="True" FontSize="11" Margin="0,0,0,3"/>
+                                                    </WrapPanel>
+                                                    <WrapPanel Orientation="Horizontal">
+                                                        <Button x:Name="BtnOfficeQuickRepair" Style="{StaticResource FluentButton}" Content="Quick Repair" Padding="10,4" FontSize="11" Margin="0,0,8,0"/>
+                                                        <Button x:Name="BtnOfficeFullRepair" Style="{StaticResource FluentButton}" Content="Online Full Repair" Padding="10,4" FontSize="11"/>
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </Border>
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- Right: Visual App Suite & Live Summary Card -->
-                                    <Border Grid.Column="1" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="8,0,0,0">
+                                    <!-- Right: Interactive Visual App Suite (10 Official Icons) + Live XML Preview -->
+                                    <Border Grid.Column="1" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="13,11" Margin="8,0,0,0">
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                                 <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,8,0" VerticalAlignment="Center">
                                                     <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <TextBlock x:Name="TxtOfficePreviewTitle" Text="Included Suite Apps &amp; Live Summary" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center"/>
                                             </StackPanel>
+                                            <TextBlock x:Name="TxtOfficeTilesHint" Text="Click an app below to include/exclude it, or toggle Project &amp; Visio:" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,9" TextWrapping="Wrap"/>
 
-                                            <UniformGrid Columns="4" Margin="0,0,0,12" FlowDirection="LeftToRight">
-                                                <Border x:Name="TileOfficeWord" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="0,0,5,6">
+                                            <UniformGrid Columns="5" Margin="0,0,0,10" FlowDirection="LeftToRight">
+                                                <Border x:Name="TileOfficeWord" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="0,0,4,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeWord" Width="32" Height="32" CornerRadius="8" Background="#185ABD">
-                                                                <TextBlock Text="W" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
-                                                            <Image x:Name="ImgOfficeWord" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeWord" Width="30" Height="30" CornerRadius="8" Background="#185ABD"><TextBlock Text="W" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeWord" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppWord" Text="Word" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppWord" Text="Word" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeExcel" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="2.5,0,2.5,6">
+                                                <Border x:Name="TileOfficeExcel" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeExcel" Width="32" Height="32" CornerRadius="8" Background="#107C41">
-                                                                <TextBlock Text="X" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
-                                                            <Image x:Name="ImgOfficeExcel" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeExcel" Width="30" Height="30" CornerRadius="8" Background="#107C41"><TextBlock Text="X" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeExcel" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppExcel" Text="Excel" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppExcel" Text="Excel" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficePpt" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="2,9" Margin="2.5,0,2.5,6">
+                                                <Border x:Name="TileOfficePpt" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="1,8" Margin="2,0,2,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficePpt" Width="32" Height="32" CornerRadius="8" Background="#C43E1C">
-                                                                <TextBlock Text="P" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
-                                                            <Image x:Name="ImgOfficePpt" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficePpt" Width="30" Height="30" CornerRadius="8" Background="#C43E1C"><TextBlock Text="P" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficePpt" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppPowerPoint" Text="PowerPoint" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppPowerPoint" Text="PowerPoint" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeOutlook" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="5,0,0,6">
+                                                <Border x:Name="TileOfficeOutlook" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeOutlook" Width="32" Height="32" CornerRadius="8" Background="#0078D4">
-                                                                <TextBlock Text="O" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
-                                                            <Image x:Name="ImgOfficeOutlook" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeOutlook" Width="30" Height="30" CornerRadius="8" Background="#0078D4"><TextBlock Text="O" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeOutlook" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppOutlook" Text="Outlook" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppOutlook" Text="Outlook" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeOneNote" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="0,0,5,0">
+                                                <Border x:Name="TileOfficeOneNote" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="4,0,0,5" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeOneNote" Width="32" Height="32" CornerRadius="8" Background="#7719AA">
-                                                                <TextBlock Text="N" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
-                                                            <Image x:Name="ImgOfficeOneNote" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeOneNote" Width="30" Height="30" CornerRadius="8" Background="#7719AA"><TextBlock Text="N" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeOneNote" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppOneNote" Text="OneNote" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppOneNote" Text="OneNote" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeAccess" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="2.5,0,2.5,0">
+                                                <Border x:Name="TileOfficeAccess" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="0,0,4,0" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeAccess" Width="32" Height="32" CornerRadius="8" Background="#A4373A">
-                                                                <TextBlock Text="A" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
-                                                            <Image x:Name="ImgOfficeAccess" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeAccess" Width="30" Height="30" CornerRadius="8" Background="#A4373A"><TextBlock Text="A" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeAccess" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppAccess" Text="Access" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppAccess" Text="Access" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficePublisher" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="2.5,0,2.5,0">
+                                                <Border x:Name="TileOfficePublisher" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,0" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficePublisher" Width="32" Height="32" CornerRadius="8" Background="#077568">
-                                                                <TextBlock Text="Pub" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
-                                                            <Image x:Name="ImgOfficePublisher" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficePublisher" Width="30" Height="30" CornerRadius="8" Background="#077568"><TextBlock Text="Pub" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficePublisher" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppPublisher" Text="Publisher" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppPublisher" Text="Publisher" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border x:Name="TileOfficeTeams" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="3,9" Margin="5,0,0,0">
+                                                <Border x:Name="TileOfficeTeams" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,0" Cursor="Hand">
                                                     <StackPanel HorizontalAlignment="Center">
-                                                        <Grid Width="34" Height="34" Margin="0,0,0,5" HorizontalAlignment="Center">
-                                                            <Border x:Name="FallbackOfficeTeams" Width="32" Height="32" CornerRadius="8" Background="#6264A7">
-                                                                <TextBlock Text="T" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            </Border>
-                                                            <Image x:Name="ImgOfficeTeams" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeTeams" Width="30" Height="30" CornerRadius="8" Background="#6264A7"><TextBlock Text="T" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeTeams" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                         </Grid>
-                                                        <TextBlock x:Name="TxtOfficeAppTeams" Text="Teams" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                        <TextBlock x:Name="TxtOfficeAppTeams" Text="Teams" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeProject" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="2,0,2,0" Cursor="Hand" Opacity="0.45">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeProject" Width="30" Height="30" CornerRadius="8" Background="#217346"><TextBlock Text="Prj" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeProject" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <TextBlock x:Name="TxtOfficeAppProject" Text="Project" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="TileOfficeVisio" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1.5" CornerRadius="10" Padding="2,8" Margin="4,0,0,0" Cursor="Hand" Opacity="0.45">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Grid Width="32" Height="32" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                                            <Border x:Name="FallbackOfficeVisio" Width="30" Height="30" CornerRadius="8" Background="#3955A3"><TextBlock Text="V" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                                            <Image x:Name="ImgOfficeVisio" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <TextBlock x:Name="TxtOfficeAppVisio" Text="Visio" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
                                             </UniformGrid>
 
-                                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,0,0,10">
                                                 <StackPanel>
-                                                    <Grid Margin="0,0,0,6">
+                                                    <Grid Margin="0,0,0,4">
                                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock x:Name="LblOfficeSumProduct" Text="Product ID / Channel:" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
-                                                        <TextBlock x:Name="ValOfficeSumProduct" Grid.Column="1" Text="--" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" FlowDirection="LeftToRight" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="LblOfficeSumProduct" Text="Product ID / Channel:" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
+                                                        <TextBlock x:Name="ValOfficeSumProduct" Grid.Column="1" Text="--" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" FlowDirection="LeftToRight" TextTrimming="CharacterEllipsis"/>
                                                     </Grid>
-                                                    <Grid Margin="0,0,0,6">
+                                                    <Grid Margin="0,0,0,4">
                                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock x:Name="LblOfficeSumTarget" Text="Target Language &amp; Arch:" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
-                                                        <TextBlock x:Name="ValOfficeSumTarget" Grid.Column="1" Text="--" FontSize="12" FontWeight="SemiBold" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="LblOfficeSumAddons" Text="Add-ons &amp; Options:" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
+                                                        <TextBlock x:Name="ValOfficeSumAddons" Grid.Column="1" Text="--" FontSize="11.5" FontWeight="SemiBold" Foreground="#10B981" TextTrimming="CharacterEllipsis"/>
                                                     </Grid>
-                                                    <Grid Margin="0,0,0,8">
+                                                    <Grid Margin="0,0,0,4">
                                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                        <TextBlock x:Name="LblOfficeSumMode" Text="Execution Mode:" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
-                                                        <TextBlock x:Name="ValOfficeSumMode" Grid.Column="1" Text="--" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="LblOfficeSumTarget" Text="Target Language &amp; Arch:" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
+                                                        <TextBlock x:Name="ValOfficeSumTarget" Grid.Column="1" Text="--" FontSize="11.5" FontWeight="SemiBold" FlowDirection="LeftToRight" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
                                                     </Grid>
-                                                    <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,6">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                            <TextBlock Text="&#xEA99;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,1,7,0" VerticalAlignment="Top"/>
-                                                            <TextBlock x:Name="TxtOfficeCleanupHint" Grid.Column="1" Text="Temporary ODT setup files are automatically cleaned after deployment finishes." FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
-                                                        </Grid>
-                                                    </Border>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="LblOfficeSumMode" Text="Execution Mode:" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="0,0,8,0"/>
+                                                        <TextBlock x:Name="ValOfficeSumMode" Grid.Column="1" Text="--" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    </Grid>
                                                 </StackPanel>
+                                            </Border>
+
+                                            <!-- Live configuration.xml Preview -->
+                                            <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,5">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <TextBlock Text="&#xE943;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                            <TextBlock x:Name="TxtOfficeLiveXmlTitle" Text="Live configuration.xml Preview" FontSize="11.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                        <Button x:Name="BtnOfficeCopyXml" Style="{StaticResource MiniIconButton}" Content="Copy XML" FontFamily="Segoe UI" FontSize="11" Padding="8,2" HorizontalAlignment="Right"/>
+                                                    </Grid>
+                                                    <TextBox x:Name="TxtOfficeXmlLive" IsReadOnly="True" Height="88" FontFamily="Consolas" FontSize="10.5" FlowDirection="LeftToRight" TextWrapping="NoWrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="{DynamicResource BgConsoleInner}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,4"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border Background="{DynamicResource AccentSoft}" CornerRadius="8" Padding="9,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="&#xEA99;" FontFamily="Segoe MDL2 Assets" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,1,7,0" VerticalAlignment="Top"/>
+                                                    <TextBlock x:Name="TxtOfficeCleanupHint" Grid.Column="1" Text="Temporary ODT setup files are automatically cleaned after deployment finishes." FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                                                </Grid>
                                             </Border>
                                         </StackPanel>
                                     </Border>
@@ -3363,14 +3526,19 @@ function Start-TechFlexGui {
         'BtnNetRenew', 'TxtNetRenewIP', 'TxtNetRenewIPDesc', 'BtnNetFlush', 'TxtNetFlushDNS', 'TxtNetFlushDNSDesc',
         'BtnNetFullReset', 'TxtNetFullReset', 'TxtNetFullResetDesc', 'BtnNetPing', 'TxtNetPingTest', 'TxtNetPingTestDesc',
         'BtnNetAdapters', 'TxtNetOpenAdapters', 'TxtNetOpenAdaptersDesc', 'TxtNetAdaptersTitle', 'GridAdapters',
-        'TxtAppsHeader', 'TxtAppsSubheader', 'TxtAppsIntegrityHint', 'BadgeAppsIntegrity', 'AppsWinstallPane', 'WsColNav', 'WsColPack', 'WsSearchExtras', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite', 'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsBulkUninstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
+        'TxtAppsHeader', 'TxtAppsSubheader', 'TxtAppsIntegrityHint', 'BadgeAppsIntegrity', 'AppsWinstallPane', 'WsColNav', 'WsColPack', 'WsSearchExtras', 'AppsCatalogTop', 'AppsCatalogScroll', 'TxtWsSearch', 'TxtWsSearchHint', 'BtnWsSearch', 'TxtWsSearchBtn', 'BtnWsRgOpen', 'BtnWsStore', 'BtnWsUpgradeAll', 'LstWsNav', 'WsMiddle', 'WsBrowse', 'TxtWsTitle', 'TxtWsStatus', 'LstWsApps', 'LstWsPacks', 'BtnWsMore', 'TxtWsMore', 'WsAppView', 'BtnWsBack', 'GlyphWsBack', 'TxtWsBack', 'WsDetLetterBox', 'TxtWsDetLetter', 'ImgWsDetIcon', 'TxtWsDetName', 'TxtWsDetPublisher', 'TxtWsDetDesc', 'BtnWsDetAdd', 'GlyphWsDetAdd', 'TxtWsDetAdd', 'BtnWsDetInstall', 'BtnWsDetHome', 'BtnWsDetSite', 'TxtWsDetVersionLbl', 'CmbWsDetVersion', 'TxtWsDetCmdLbl', 'TxtWsDetCmd', 'BtnWsDetCopy', 'TxtWsDetIdLbl', 'TxtWsDetId', 'TxtWsDetLicenseLbl', 'TxtWsDetLicense', 'TxtWsDetMinOsLbl', 'TxtWsDetMinOs', 'TxtWsDetTagsLbl', 'LstWsDetTags', 'WsDetAboutCard', 'TxtWsDetAboutLbl', 'TxtWsDetAbout', 'WsPackView', 'BtnWsPackBack', 'GlyphWsPackBack', 'TxtWsPackBack', 'TxtWsPvName', 'TxtWsPvDesc', 'TxtWsPvCount', 'LstWsPackApps', 'BtnWsPvAddAll', 'TxtWsPvAddAll', 'BtnWsPvInstall', 'BtnWsPvSite',
+        'WsRgStoreView', 'TxtRgHeader', 'TxtRgSubheader', 'TxtRgUrl', 'TxtRgUrlHint', 'CmbRgRing', 'BtnRgPasteFetch', 'BtnRgFetch', 'RgRecommendCard', 'TxtRgRecName', 'TxtRgRecMeta', 'BtnRgInstallRec', 'GridRgFiles', 'TxtRgStatus', 'BtnRgInstallChecked', 'BtnRgSaveOffline', 'BtnRgCopyLink',
+        'TxtWsPackTitle', 'TxtWsPackHint', 'LstWsPack', 'BtnWsRemove', 'BtnWsClear', 'BtnWsImport', 'BtnWsInstallPack', 'TxtWsInstallPack', 'BtnWsExport', 'BtnWsCopyCmd', 'BtnAppsSelectAll', 'BtnAppsTechPack', 'BtnAppsClearAll', 'BtnAppsInstall', 'BtnAppsBulkUninstall', 'BtnAppsDownloadOffline', 'TxtAppsSearch', 'TxtAppsSelectedCount', 'BtnAppsWinstallOpen', 'BtnAppsWinstallImport', 'BtnAppsWinstallExport',
         'TxtAppsSysinternalsGroup', 'PanelSysinternalsApps', 'TxtAppsHardwareGroup', 'PanelHardwareApps',
         'TxtAppsNetBootGroup', 'PanelNetBootApps', 'TxtAppsGitHubGroup', 'PanelGitHubApps', 'TxtAppsStoreGroup', 'PanelStoreApps', 'TxtAppsFreewareGroup', 'PanelFreewareApps',
-        'TxtOfficeHeader', 'TxtOfficeSubheader', 'FallbackOfficeHeader', 'ImgOfficeHeaderIcon', 'BadgeOfficeStatus', 'DotOfficeStatus', 'TxtOfficeStatusBadge', 'TxtOfficeConfigTitle', 'BtnOfficePreset365', 'TxtOfficePreset365', 'BtnOfficePreset2024', 'TxtOfficePreset2024', 'BtnOfficePresetHome', 'TxtOfficePresetHome', 'TxtOfficePreviewTitle',
-        'TileOfficeWord', 'TileOfficeExcel', 'TileOfficePpt', 'TileOfficeOutlook', 'TileOfficeOneNote', 'TileOfficeAccess', 'TileOfficePublisher', 'TileOfficeTeams',
-        'FallbackOfficeWord', 'ImgOfficeWord', 'FallbackOfficeExcel', 'ImgOfficeExcel', 'FallbackOfficePpt', 'ImgOfficePpt', 'FallbackOfficeOutlook', 'ImgOfficeOutlook', 'FallbackOfficeOneNote', 'ImgOfficeOneNote', 'FallbackOfficeAccess', 'ImgOfficeAccess', 'FallbackOfficePublisher', 'ImgOfficePublisher', 'FallbackOfficeTeams', 'ImgOfficeTeams',
-        'TxtOfficeAppWord', 'TxtOfficeAppExcel', 'TxtOfficeAppPowerPoint', 'TxtOfficeAppOutlook', 'TxtOfficeAppOneNote', 'TxtOfficeAppAccess', 'TxtOfficeAppPublisher', 'TxtOfficeAppTeams',
-        'LblOfficeSumProduct', 'ValOfficeSumProduct', 'LblOfficeSumTarget', 'ValOfficeSumTarget', 'LblOfficeSumMode', 'ValOfficeSumMode', 'TxtOfficeCleanupHint',
+        'TxtOfficeHeader', 'TxtOfficeSubheader', 'FallbackOfficeHeader', 'ImgOfficeHeaderIcon', 'BadgeOfficeStatus', 'DotOfficeStatus', 'TxtOfficeStatusBadge', 'TxtOfficeConfigTitle', 'BtnOfficePreset365', 'TxtOfficePreset365', 'BtnOfficePreset2024', 'TxtOfficePreset2024', 'BtnOfficePresetHome', 'TxtOfficePresetHome', 'BtnOfficePresetProBundle', 'TxtOfficePresetProBundle',
+        'TxtOfficeAddonsTitle', 'LblOfficeProject', 'CmbOfficeProject', 'LblOfficeVisio', 'CmbOfficeVisio', 'ChkOfficeAddonsOnly', 'ChkOfficeProofing',
+        'TxtOfficeBehaviorTitle', 'ChkOfficeSilent', 'ChkOfficeRemoveMsi', 'ChkOfficeUpdates', 'BtnOfficeQuickRepair', 'BtnOfficeFullRepair',
+        'TxtOfficePreviewTitle', 'TxtOfficeTilesHint',
+        'TileOfficeWord', 'TileOfficeExcel', 'TileOfficePpt', 'TileOfficeOutlook', 'TileOfficeOneNote', 'TileOfficeAccess', 'TileOfficePublisher', 'TileOfficeTeams', 'TileOfficeProject', 'TileOfficeVisio',
+        'FallbackOfficeWord', 'ImgOfficeWord', 'FallbackOfficeExcel', 'ImgOfficeExcel', 'FallbackOfficePpt', 'ImgOfficePpt', 'FallbackOfficeOutlook', 'ImgOfficeOutlook', 'FallbackOfficeOneNote', 'ImgOfficeOneNote', 'FallbackOfficeAccess', 'ImgOfficeAccess', 'FallbackOfficePublisher', 'ImgOfficePublisher', 'FallbackOfficeTeams', 'ImgOfficeTeams', 'FallbackOfficeProject', 'ImgOfficeProject', 'FallbackOfficeVisio', 'ImgOfficeVisio',
+        'TxtOfficeAppWord', 'TxtOfficeAppExcel', 'TxtOfficeAppPowerPoint', 'TxtOfficeAppOutlook', 'TxtOfficeAppOneNote', 'TxtOfficeAppAccess', 'TxtOfficeAppPublisher', 'TxtOfficeAppTeams', 'TxtOfficeAppProject', 'TxtOfficeAppVisio',
+        'LblOfficeSumProduct', 'ValOfficeSumProduct', 'LblOfficeSumAddons', 'ValOfficeSumAddons', 'LblOfficeSumTarget', 'ValOfficeSumTarget', 'LblOfficeSumMode', 'ValOfficeSumMode', 'TxtOfficeLiveXmlTitle', 'BtnOfficeCopyXml', 'TxtOfficeXmlLive', 'TxtOfficeCleanupHint',
         'LblOfficeVersion', 'CmbOfficeVersion', 'LblOfficeEdition', 'CmbOfficeEdition',
         'LblOfficeLanguage', 'CmbOfficeLanguage', 'LblOfficeArch', 'CmbOfficeArch', 'LblOfficeMode', 'CmbOfficeMode', 'LblOfficeProductKey', 'TxtOfficeProductKey',
         'BtnOfficeDeploy', 'BtnOfficeSwitch', 'BtnOfficePreviewXml', 'BtnOfficeScrub',
@@ -3416,6 +3584,7 @@ function Start-TechFlexGui {
         Gateway      = ''
         AppChecks    = @()
         OfficeCatalog = @(Get-TechFlexOfficeVersions)
+        OfficeExcludedApps = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
         IsoCatalog    = @(Get-WindowsIsoCatalog)
         IsoLiveRels   = $null
         UsbDrives     = @()
@@ -3762,17 +3931,69 @@ function Start-TechFlexGui {
         $archText = if ($controls.CmbOfficeArch.SelectedIndex -eq 1) { 'x86 (32-bit)' } else { 'x64 (64-bit)' }
         $modeText = if ($controls.CmbOfficeMode.SelectedItem) { "$($controls.CmbOfficeMode.SelectedItem)" } else { 'Online' }
 
-        $controls.ValOfficeSumProduct.Text = "$($ed.ProductId)  ($($ed.Channel))"
+        $addonsOnly = ($controls.ChkOfficeAddonsOnly -and $controls.ChkOfficeAddonsOnly.IsChecked -eq $true)
+        $projIdx = if ($controls.CmbOfficeProject) { [math]::Max(0, $controls.CmbOfficeProject.SelectedIndex) } else { 0 }
+        $visIdx  = if ($controls.CmbOfficeVisio)   { [math]::Max(0, $controls.CmbOfficeVisio.SelectedIndex) }   else { 0 }
+        $projId  = if ($ver.ProjectOptions -and $projIdx -lt $ver.ProjectOptions.Count) { [string]$ver.ProjectOptions[$projIdx].ProductId } else { '' }
+        $visId   = if ($ver.VisioOptions   -and $visIdx  -lt $ver.VisioOptions.Count)   { [string]$ver.VisioOptions[$visIdx].ProductId }   else { '' }
+        $proofing = ($controls.ChkOfficeProofing -and $controls.ChkOfficeProofing.IsChecked -eq $true)
+
+        $controls.ValOfficeSumProduct.Text = if ($addonsOnly) { "$(if ($state.Lang -eq 'he') { 'תוספים בלבד (ללא חבילת ליבה)' } else { 'Add-ons Only (Skip Core Office)' }) · $($ed.Channel)" } else { "$($ed.ProductId)  ($($ed.Channel))" }
         $controls.ValOfficeSumTarget.Text = "$langCode  ·  $archText"
         $controls.ValOfficeSumMode.Text = $modeText
 
+        $addonParts = @()
+        if ($projId) { $addonParts += $projId }
+        if ($visId)  { $addonParts += $visId }
+        if ($proofing) { $addonParts += 'ProofingTools' }
+        if ($state.OfficeExcludedApps.Count -gt 0) { $addonParts += ("-" + ($state.OfficeExcludedApps.Count) + " excluded") }
+        $controls.ValOfficeSumAddons.Text = if ($addonParts.Count -gt 0) { $addonParts -join '  |  ' } elseif ($state.Lang -eq 'he') { 'חבילה מלאה ללא תוספים' } else { 'Standard Suite (No extras)' }
+
         $pidStr = [string]$ed.ProductId
-        $isHome = $pidStr -match 'HomeStudent'
+        $isHome = $pidStr -match 'HomeStudent|Home2024'
         $isBiz = $pidStr -match 'HomeBusiness|BusinessRetail'
-        $controls.TileOfficeOutlook.Opacity = if ($isHome) { 0.35 } else { 1.0 }
-        $controls.TileOfficeAccess.Opacity = if ($isHome -or $isBiz) { 0.35 } else { 1.0 }
-        $controls.TileOfficePublisher.Opacity = if ($isHome -or $isBiz) { 0.35 } else { 1.0 }
-        $controls.TileOfficeTeams.Opacity = if ($isHome) { 0.45 } else { 1.0 }
+        $accBrush = $window.FindResource('AccentBrush')
+        $subBrush = $window.FindResource('BorderBrushSubtle')
+
+        $tileMap = @(
+            @{ Tile = $controls.TileOfficeWord;      Id = 'Word';       NA = $false }
+            @{ Tile = $controls.TileOfficeExcel;     Id = 'Excel';      NA = $false }
+            @{ Tile = $controls.TileOfficePpt;       Id = 'PowerPoint'; NA = $false }
+            @{ Tile = $controls.TileOfficeOutlook;   Id = 'Outlook';    NA = $isHome }
+            @{ Tile = $controls.TileOfficeOneNote;   Id = 'OneNote';    NA = $false }
+            @{ Tile = $controls.TileOfficeAccess;    Id = 'Access';     NA = ($isHome -or $isBiz) }
+            @{ Tile = $controls.TileOfficePublisher; Id = 'Publisher';  NA = ($isHome -or $isBiz) }
+            @{ Tile = $controls.TileOfficeTeams;     Id = 'Teams';      NA = $isHome }
+        )
+        foreach ($tm in $tileMap) {
+            $excluded = $addonsOnly -or $tm.NA -or $state.OfficeExcludedApps.Contains($tm.Id)
+            $tm.Tile.Opacity = if ($excluded) { 0.30 } else { 1.0 }
+            $tm.Tile.BorderBrush = if ($excluded) { $subBrush } else { $accBrush }
+        }
+        if ($controls.TileOfficeProject) {
+            $hasPrj = -not [string]::IsNullOrWhiteSpace($projId)
+            $controls.TileOfficeProject.Opacity = if ($hasPrj) { 1.0 } else { 0.38 }
+            $controls.TileOfficeProject.BorderBrush = if ($hasPrj) { $accBrush } else { $subBrush }
+        }
+        if ($controls.TileOfficeVisio) {
+            $hasVis = -not [string]::IsNullOrWhiteSpace($visId)
+            $controls.TileOfficeVisio.Opacity = if ($hasVis) { 1.0 } else { 0.38 }
+            $controls.TileOfficeVisio.BorderBrush = if ($hasVis) { $accBrush } else { $subBrush }
+        }
+
+        if ($controls.TxtOfficeXmlLive) {
+            try {
+                $langs = if ($state.OfficeLanguageOptions -and $lIdx -lt $state.OfficeLanguageOptions.Count) { @($state.OfficeLanguageOptions[$lIdx].Codes) } else { @('he-il') }
+                $arch = if ($controls.CmbOfficeArch.SelectedIndex -eq 1) { '32' } else { '64' }
+                $silent = ($controls.ChkOfficeSilent -and $controls.ChkOfficeSilent.IsChecked -eq $true)
+                $remMsi = (-not $controls.ChkOfficeRemoveMsi -or $controls.ChkOfficeRemoveMsi.IsChecked -eq $true)
+                $enUpd  = (-not $controls.ChkOfficeUpdates   -or $controls.ChkOfficeUpdates.IsChecked -eq $true)
+                $srcP   = if ($controls.CmbOfficeMode.SelectedIndex -ge 1) { $script:OfflineOfficeDir } else { '' }
+                $keyV   = if ($controls.TxtOfficeProductKey) { $controls.TxtOfficeProductKey.Text.Trim().ToUpperInvariant() } else { '' }
+                $coreId = if ($addonsOnly) { '' } else { $ed.ProductId }
+                $controls.TxtOfficeXmlLive.Text = New-TechFlexOfficeXml -VersionId $ver.Id -ProductId $coreId -Channel $ed.Channel -Architecture $arch -Languages $langs -ExcludedAppIds @($state.OfficeExcludedApps) -VisioProductId $visId -ProjectProductId $projId -IncludeProofingTools $proofing -SourcePath $srcP -ProductKey $keyV -SilentInstall $silent -RemoveMsi $remMsi -EnableUpdates $enUpd
+            } catch { }
+        }
     }
 
     $refreshOfficeBanner = {
@@ -3842,21 +4063,76 @@ function Start-TechFlexGui {
         foreach ($ed in $ver.Editions) {
             $controls.CmbOfficeEdition.Items.Add($(if ($state.Lang -eq 'he') { ConvertTo-TfxBidiSafe $ed.Name } else { $ed.Name })) | Out-Null
         }
-        if ($controls.CmbOfficeEdition.Items.Count -gt 0) {
-            $controls.CmbOfficeEdition.SelectedIndex = 0
+        if ($controls.CmbOfficeEdition.Items.Count -gt 0) { $controls.CmbOfficeEdition.SelectedIndex = 0 }
+
+        if ($controls.CmbOfficeProject) {
+            $controls.CmbOfficeProject.Items.Clear()
+            foreach ($po in @($ver.ProjectOptions)) {
+                $lbl = if ($po.ProductId -eq '') { $(if ($state.Lang -eq 'he') { 'ללא (None)' } else { 'None' }) } else { $(if ($state.Lang -eq 'he') { ConvertTo-TfxBidiSafe $po.Name } else { $po.Name }) }
+                $controls.CmbOfficeProject.Items.Add($lbl) | Out-Null
+            }
+            if ($controls.CmbOfficeProject.Items.Count -gt 0) { $controls.CmbOfficeProject.SelectedIndex = 0 }
+        }
+        if ($controls.CmbOfficeVisio) {
+            $controls.CmbOfficeVisio.Items.Clear()
+            foreach ($vo in @($ver.VisioOptions)) {
+                $lbl = if ($vo.ProductId -eq '') { $(if ($state.Lang -eq 'he') { 'ללא (None)' } else { 'None' }) } else { $(if ($state.Lang -eq 'he') { ConvertTo-TfxBidiSafe $vo.Name } else { $vo.Name }) }
+                $controls.CmbOfficeVisio.Items.Add($lbl) | Out-Null
+            }
+            if ($controls.CmbOfficeVisio.Items.Count -gt 0) { $controls.CmbOfficeVisio.SelectedIndex = 0 }
         }
         & $updateOfficePreview
     })
-    foreach ($cmb in $controls.CmbOfficeEdition, $controls.CmbOfficeLanguage, $controls.CmbOfficeArch, $controls.CmbOfficeMode) {
-        $cmb.Add_SelectionChanged($updateOfficePreview)
+    foreach ($cmb in $controls.CmbOfficeEdition, $controls.CmbOfficeLanguage, $controls.CmbOfficeArch, $controls.CmbOfficeMode, $controls.CmbOfficeProject, $controls.CmbOfficeVisio) {
+        if ($cmb) { $cmb.Add_SelectionChanged($updateOfficePreview) }
     }
+    foreach ($chk in $controls.ChkOfficeAddonsOnly, $controls.ChkOfficeProofing, $controls.ChkOfficeSilent, $controls.ChkOfficeRemoveMsi, $controls.ChkOfficeUpdates) {
+        if ($chk) { $chk.Add_Checked($updateOfficePreview); $chk.Add_Unchecked($updateOfficePreview) }
+    }
+    if ($controls.TxtOfficeProductKey) { $controls.TxtOfficeProductKey.Add_TextChanged($updateOfficePreview) }
+
+    # Interactive click-to-toggle on all 10 Office/Project/Visio visual icon tiles
+    foreach ($pair in @(
+        @{ Tile = $controls.TileOfficeWord;      AppId = 'Word' }
+        @{ Tile = $controls.TileOfficeExcel;     AppId = 'Excel' }
+        @{ Tile = $controls.TileOfficePpt;       AppId = 'PowerPoint' }
+        @{ Tile = $controls.TileOfficeOutlook;   AppId = 'Outlook' }
+        @{ Tile = $controls.TileOfficeOneNote;   AppId = 'OneNote' }
+        @{ Tile = $controls.TileOfficeAccess;    AppId = 'Access' }
+        @{ Tile = $controls.TileOfficePublisher; AppId = 'Publisher' }
+        @{ Tile = $controls.TileOfficeTeams;     AppId = 'Teams' }
+    )) {
+        $appIdCopy = $pair.AppId
+        $pair.Tile.Add_MouseLeftButtonUp({
+            if ($state.OfficeExcludedApps.Contains($appIdCopy)) { [void]$state.OfficeExcludedApps.Remove($appIdCopy) }
+            else { [void]$state.OfficeExcludedApps.Add($appIdCopy) }
+            & $updateOfficePreview
+        }.GetNewClosure())
+    }
+    if ($controls.TileOfficeProject) {
+        $controls.TileOfficeProject.Add_MouseLeftButtonUp({
+            if ($controls.CmbOfficeProject.Items.Count -gt 1) {
+                $controls.CmbOfficeProject.SelectedIndex = if ($controls.CmbOfficeProject.SelectedIndex -gt 0) { 0 } else { 1 }
+            }
+        })
+    }
+    if ($controls.TileOfficeVisio) {
+        $controls.TileOfficeVisio.Add_MouseLeftButtonUp({
+            if ($controls.CmbOfficeVisio.Items.Count -gt 1) {
+                $controls.CmbOfficeVisio.SelectedIndex = if ($controls.CmbOfficeVisio.SelectedIndex -gt 0) { 0 } else { 1 }
+            }
+        })
+    }
+
     $controls.BtnOfficePreset365.Add_Click({
         $controls.CmbOfficeVersion.SelectedIndex = 0
         if ($controls.CmbOfficeEdition.Items.Count -gt 0) { $controls.CmbOfficeEdition.SelectedIndex = 0 }
+        $controls.ChkOfficeAddonsOnly.IsChecked = $false
         & $updateOfficePreview
     })
     $controls.BtnOfficePreset2024.Add_Click({
         for ($i = 0; $i -lt $state.OfficeCatalog.Count; $i++) { if ($state.OfficeCatalog[$i].Id -eq '2024') { $controls.CmbOfficeVersion.SelectedIndex = $i; break } }
+        $controls.ChkOfficeAddonsOnly.IsChecked = $false
         & $updateOfficePreview
     })
     $controls.BtnOfficePresetHome.Add_Click({
@@ -3869,8 +4145,18 @@ function Start-TechFlexGui {
                 break
             }
         }
+        $controls.ChkOfficeAddonsOnly.IsChecked = $false
         & $updateOfficePreview
     })
+    if ($controls.BtnOfficePresetProBundle) {
+        $controls.BtnOfficePresetProBundle.Add_Click({
+            for ($i = 0; $i -lt $state.OfficeCatalog.Count; $i++) { if ($state.OfficeCatalog[$i].Id -eq '2024') { $controls.CmbOfficeVersion.SelectedIndex = $i; break } }
+            $controls.ChkOfficeAddonsOnly.IsChecked = $false
+            if ($controls.CmbOfficeProject.Items.Count -gt 1) { $controls.CmbOfficeProject.SelectedIndex = 1 }
+            if ($controls.CmbOfficeVisio.Items.Count -gt 1) { $controls.CmbOfficeVisio.SelectedIndex = 1 }
+            & $updateOfficePreview
+        })
+    }
 
     $applyTheme = {
         param([string]$Theme)
@@ -4023,6 +4309,17 @@ function Start-TechFlexGui {
         $controls.BtnAppsWinstallOpen.Content = $s.AppsWinstallOpen
         $controls.TxtWsSearchHint.Text = $s.WsSearchHint
         $controls.TxtWsSearchBtn.Text = $s.WsSearch
+        $controls.BtnWsRgOpen.Content = $s.RgBtnOpenLinkBar
+        $controls.TxtRgHeader.Text = $s.RgHeader
+        $controls.TxtRgSubheader.Text = $s.RgSubheader
+        $controls.TxtRgUrlHint.Text = $s.RgUrlHint
+        $controls.BtnRgPasteFetch.Content = $s.RgBtnPasteFetch
+        $controls.BtnRgFetch.Content = $s.RgBtnFetch
+        $controls.BtnRgInstallRec.Content = $s.RgBtnInstallRec
+        $controls.BtnRgInstallChecked.Content = $s.RgBtnInstallChecked
+        $controls.BtnRgSaveOffline.Content = $s.RgBtnSaveOffline
+        $controls.BtnRgCopyLink.Content = $s.RgBtnCopyLink
+        if (-not $controls.TxtRgStatus.Text) { $controls.TxtRgStatus.Text = $s.RgStatusIdle }
         $controls.BtnWsStore.Content = $s.WsStore
         $controls.BtnWsUpgradeAll.Content = $s.WsUpgradeAll
         $controls.TxtWsPackHint.Text = $s.WsPackHint
@@ -4069,9 +4366,27 @@ function Start-TechFlexGui {
         $controls.TxtOfficePreset365.Text = $s.OfficePreset365
         $controls.TxtOfficePreset2024.Text = $s.OfficePreset2024
         $controls.TxtOfficePresetHome.Text = $s.OfficePresetHome
+        $controls.TxtOfficePresetProBundle.Text = $s.OfficePresetProBundle
+        $controls.TxtOfficeAddonsTitle.Text = $s.OfficeAddonsTitle
+        $controls.LblOfficeProject.Text = $s.OfficeProjectLabel
+        $controls.LblOfficeVisio.Text = $s.OfficeVisioLabel
+        $controls.ChkOfficeAddonsOnly.Content = $s.OfficeChkAddonsOnly
+        $controls.ChkOfficeProofing.Content = $s.OfficeChkProofing
+        $controls.TxtOfficeBehaviorTitle.Text = $s.OfficeBehaviorTitle
+        $controls.ChkOfficeSilent.Content = $s.OfficeChkSilent
+        $controls.ChkOfficeRemoveMsi.Content = $s.OfficeChkRemoveMsi
+        $controls.ChkOfficeUpdates.Content = $s.OfficeChkUpdates
+        $controls.BtnOfficeQuickRepair.Content = $s.OfficeBtnQuickRepair
+        $controls.BtnOfficeFullRepair.Content = $s.OfficeBtnFullRepair
+        $controls.TxtOfficeTilesHint.Text = $s.OfficeTilesHint
+        $controls.TxtOfficeAppProject.Text = $s.OfficeAppProject
+        $controls.TxtOfficeAppVisio.Text = $s.OfficeAppVisio
         $controls.LblOfficeSumProduct.Text = $s.OfficeSummaryProduct
+        $controls.LblOfficeSumAddons.Text = $s.OfficeSummaryAddons
         $controls.LblOfficeSumTarget.Text = $s.OfficeSummaryTarget
         $controls.LblOfficeSumMode.Text = $s.OfficeSummaryMode
+        $controls.TxtOfficeLiveXmlTitle.Text = $s.OfficeLiveXmlTitle
+        $controls.BtnOfficeCopyXml.Content = $s.OfficeBtnCopyXml
         $controls.TxtOfficeCleanupHint.Text = $s.OfficeCleanupHint
         $controls.TxtOfficeAppWord.Text = $s.OfficeAppWord
         $controls.TxtOfficeAppExcel.Text = $s.OfficeAppExcel
@@ -4306,10 +4621,11 @@ function Start-TechFlexGui {
             BtnScanStop = 0xE71A; BtnScanPing = 0xE968; BtnScanRdp = 0xE8AF; BtnScanWeb = 0xE774; BtnScanCopy = 0xE8C8; BtnScanExport = 0xE74E
             BtnDiagScan = 0xE9D9; BtnDiagAutoFix = 0xE90F; BtnDiagExport = 0xE8A5; BtnDiagMinidump = 0xEBE8
             BtnAiAnalyze = 0xE99A; BtnAiMarkWorked = 0xE73E
-            BtnWsStore = 0xE719; BtnWsUpgradeAll = 0xE896; BtnWsRemove = 0xE74D; BtnWsClear = 0xE74D; BtnWsImport = 0xE896; BtnWsExport = 0xE74E; BtnWsCopyCmd = 0xE8C8
+            BtnWsStore = 0xE719; BtnWsRgOpen = 0xE71B; BtnRgPasteFetch = 0xE77F; BtnRgFetch = 0xE721; BtnRgInstallChecked = 0xE896; BtnRgSaveOffline = 0xE74E; BtnRgCopyLink = 0xE8C8
+            BtnWsUpgradeAll = 0xE896; BtnWsRemove = 0xE74D; BtnWsClear = 0xE74D; BtnWsImport = 0xE896; BtnWsExport = 0xE74E; BtnWsCopyCmd = 0xE8C8
             BtnAppsSelectAll = 0xE762; BtnAppsTechPack = 0xE7B8; BtnAppsClearAll = 0xE74D; BtnAppsInstall = 0xE896; BtnAppsBulkUninstall = 0xE74D; BtnAppsDownloadOffline = 0xE896
             BtnAppsWinstallOpen = 0xE774; BtnAppsWinstallImport = 0xE896; BtnAppsWinstallExport = 0xE74E
-            BtnOfficeDeploy = 0xE896; BtnOfficeSwitch = 0xE8AB; BtnOfficePreviewXml = 0xE943; BtnOfficeScrub = 0xE74D
+            BtnOfficeDeploy = 0xE896; BtnOfficeSwitch = 0xE8AB; BtnOfficePreviewXml = 0xE943; BtnOfficeScrub = 0xE74D; BtnOfficeQuickRepair = 0xE90F; BtnOfficeFullRepair = 0xE774
             BtnIsoFetchBuilds = 0xE72C; BtnIsoRefreshUsb = 0xE88E; BtnIsoPickApps = 0xE71D; BtnIsoDownload = 0xE896; BtnIsoDownloadBurn = 0xE945; BtnIsoBurnLocal = 0xE8B7; BtnIsoBuildCustom = 0xE90F
             BtnOfflineOpenFolder = 0xE8B7; BtnOfflineOpenOffice = 0xE8A5; BtnOfflineRescan = 0xE72C
             BtnDrvScan = 0xE721; BtnDrvAutoInstall = 0xE896; BtnDrvSupportPage = 0xE774; BtnDrvVendorPicker = 0xE71D; BtnDrvBackup = 0xE74E; BtnDrvRestore = 0xE777; BtnDrvRefresh = 0xE72C; BtnDrvDevMgr = 0xE7F4
@@ -6316,9 +6632,10 @@ function Start-TechFlexGui {
     }
     $wsShow = {
         param([string]$View)
-        $controls.WsBrowse.Visibility = if ($View -eq 'browse') { 'Visible' } else { 'Collapsed' }
-        $controls.WsAppView.Visibility = if ($View -eq 'app') { 'Visible' } else { 'Collapsed' }
-        $controls.WsPackView.Visibility = if ($View -eq 'pack') { 'Visible' } else { 'Collapsed' }
+        $controls.WsBrowse.Visibility      = if ($View -eq 'browse')  { 'Visible' } else { 'Collapsed' }
+        $controls.WsAppView.Visibility     = if ($View -eq 'app')     { 'Visible' } else { 'Collapsed' }
+        $controls.WsPackView.Visibility    = if ($View -eq 'pack')    { 'Visible' } else { 'Collapsed' }
+        $controls.WsRgStoreView.Visibility = if ($View -eq 'rgstore') { 'Visible' } else { 'Collapsed' }
         if ($View -ne 'app') { $state.WsDet = $null }
     }
 
@@ -6487,9 +6804,109 @@ function Start-TechFlexGui {
         & $wsSyncGlyphs
     }
 
+    # ----- Direct Microsoft Store Link (.msix via store.rg-adguard.net) -----
+    $state.RgPackages = @()
+    $openRgStoreView = {
+        param([string]$PrefillUrl = '', [switch]$AutoFetch)
+        $state.WsNavSuppress = $true; $controls.LstWsNav.SelectedIndex = -1; $state.WsNavSuppress = $false
+        & $wsShow 'rgstore'
+        if ($PrefillUrl) { $controls.TxtRgUrl.Text = $PrefillUrl }
+        if ($AutoFetch -and $controls.TxtRgUrl.Text.Trim()) {
+            $controls.BtnRgFetch.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+        } else {
+            $controls.TxtRgUrl.Focus() | Out-Null
+        }
+    }
+    $controls.BtnWsRgOpen.Add_Click({ & $openRgStoreView })
+    $controls.TxtRgUrl.Add_TextChanged({ $controls.TxtRgUrlHint.Visibility = if ($controls.TxtRgUrl.Text) { 'Collapsed' } else { 'Visible' } })
+    $controls.TxtRgUrl.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { $controls.BtnRgFetch.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)) } })
+
+    $runRgFetch = {
+        $q = $controls.TxtRgUrl.Text.Trim()
+        if (-not $q) { return }
+        $ringItem = $controls.CmbRgRing.SelectedItem
+        $ring = if ($ringItem) { "$($ringItem.Content)" } else { 'RP' }
+        $controls.BtnRgFetch.IsEnabled = $false
+        $controls.BtnRgPasteFetch.IsEnabled = $false
+        $controls.RgRecommendCard.Visibility = 'Collapsed'
+        $controls.GridRgFiles.ItemsSource = $null
+        $controls.TxtRgStatus.Text = $state.Strings.RgStatusFetching
+        & $wsFetch {
+            param($a)
+            Get-RgAdguardStorePackages -InputText $a.Q -Ring $a.Ring
+        } @{ Q = $q; Ring = $ring } {
+            param($res, $ctx)
+            $controls.BtnRgFetch.IsEnabled = $true
+            $controls.BtnRgPasteFetch.IsEnabled = $true
+            if ($res.WsError) {
+                $controls.TxtRgStatus.Text = $res.WsError
+                & $writeLog "Store Link fetch: $($res.WsError)" 'WARN'
+                return
+            }
+            $pkgs = @($res.Packages)
+            $state.RgPackages = $pkgs
+            $controls.GridRgFiles.ItemsSource = $pkgs
+            $selCount = @($pkgs | Where-Object { $_.Selected }).Count
+            $hasRows = ($pkgs.Count -gt 0)
+            foreach ($b in $controls.BtnRgInstallChecked, $controls.BtnRgSaveOffline, $controls.BtnRgCopyLink) { $b.IsEnabled = $hasRows }
+            if ($res.Recommended) {
+                $rec = $res.Recommended
+                $controls.TxtRgRecName.Text = $rec.FileName
+                $controls.TxtRgRecMeta.Text = "$($rec.Arch) · $($rec.SizeText) · $($rec.Kind) · SHA1: $($rec.Sha1)"
+                $controls.RgRecommendCard.Visibility = 'Visible'
+            }
+            $controls.TxtRgStatus.Text = ($state.Strings.RgStatusFound -f $pkgs.Count, $selCount)
+        } @{} 'rgstore.ps1'
+    }
+    $controls.BtnRgFetch.Add_Click($runRgFetch)
+    $controls.BtnRgPasteFetch.Add_Click({
+        try {
+            $clip = [System.Windows.Clipboard]::GetText()
+            if (-not [string]::IsNullOrWhiteSpace($clip)) {
+                $controls.TxtRgUrl.Text = $clip.Trim()
+                & $runRgFetch
+            }
+        } catch { }
+    })
+    $controls.BtnRgInstallRec.Add_Click({
+        $picked = @($state.RgPackages | Where-Object { $_.Selected })
+        if ($picked.Count -eq 0) { $picked = @($state.RgPackages | Where-Object { $_.IsRecommended }) }
+        if ($picked.Count -eq 0) { return }
+        & $startAsyncTask {
+            Install-RgAdguardPackages -Packages $TaskParams.Pkgs -InstallAfterDownload:$true -LogCallback $logCb | Out-Null
+        } @{ Pkgs = $picked }
+    })
+    $controls.BtnRgInstallChecked.Add_Click({
+        $picked = @($state.RgPackages | Where-Object { $_.Selected })
+        if ($picked.Count -eq 0 -and $controls.GridRgFiles.SelectedItem) { $picked = @($controls.GridRgFiles.SelectedItem) }
+        if ($picked.Count -eq 0) { return }
+        & $startAsyncTask {
+            Install-RgAdguardPackages -Packages $TaskParams.Pkgs -InstallAfterDownload:$true -LogCallback $logCb | Out-Null
+        } @{ Pkgs = $picked }
+    })
+    $controls.BtnRgSaveOffline.Add_Click({
+        $picked = @($state.RgPackages | Where-Object { $_.Selected })
+        if ($picked.Count -eq 0 -and $controls.GridRgFiles.SelectedItem) { $picked = @($controls.GridRgFiles.SelectedItem) }
+        if ($picked.Count -eq 0) { return }
+        & $startAsyncTask {
+            Install-RgAdguardPackages -Packages $TaskParams.Pkgs -SaveDir $OfflineAppsDir -InstallAfterDownload:$false -LogCallback $logCb | Out-Null
+        } @{ Pkgs = $picked }
+    })
+    $controls.BtnRgCopyLink.Add_Click({
+        $row = $controls.GridRgFiles.SelectedItem
+        if (-not $row) { $row = @($state.RgPackages | Where-Object { $_.IsRecommended }) | Select-Object -First 1 }
+        if ($row -and $row.DownloadUrl) {
+            if (& $setClipboardSafe $row.DownloadUrl) { & $writeLog "Copied direct Store CDN link for $($row.FileName)" 'OK' }
+        }
+    })
+
     # ----- search -----
     $runWsSearch = {
         $q = $controls.TxtWsSearch.Text.Trim()
+        if ($q -match '(apps\.microsoft\.com|microsoft\.com/.*store|ms-windows-store://)') {
+            & $openRgStoreView -PrefillUrl $q -AutoFetch
+            return
+        }
         $state.WsNavSuppress = $true; $controls.LstWsNav.SelectedIndex = -1; $state.WsNavSuppress = $false
         if (-not $q) { $controls.LstWsNav.SelectedIndex = 0; return }
         & $wsLoad 'search' $q
@@ -6753,26 +7170,63 @@ function Start-TechFlexGui {
         }
         $srcPath = if ($modeIdx -ge 1) { $script:OfflineOfficeDir } else { '' }
         $rawKey = $controls.TxtOfficeProductKey.Text.Trim().ToUpperInvariant()
+
+        $projIdx = if ($controls.CmbOfficeProject) { [math]::Max(0, $controls.CmbOfficeProject.SelectedIndex) } else { 0 }
+        $visIdx  = if ($controls.CmbOfficeVisio)   { [math]::Max(0, $controls.CmbOfficeVisio.SelectedIndex) }   else { 0 }
+        $projId  = if ($ver.ProjectOptions -and $projIdx -lt $ver.ProjectOptions.Count) { [string]$ver.ProjectOptions[$projIdx].ProductId } else { '' }
+        $visId   = if ($ver.VisioOptions   -and $visIdx  -lt $ver.VisioOptions.Count)   { [string]$ver.VisioOptions[$visIdx].ProductId }   else { '' }
+        $addonsOnly = ($controls.ChkOfficeAddonsOnly -and $controls.ChkOfficeAddonsOnly.IsChecked -eq $true)
+        $proofing   = ($controls.ChkOfficeProofing   -and $controls.ChkOfficeProofing.IsChecked -eq $true)
+        $silent     = ($controls.ChkOfficeSilent     -and $controls.ChkOfficeSilent.IsChecked -eq $true)
+        $removeMsi  = (-not $controls.ChkOfficeRemoveMsi -or $controls.ChkOfficeRemoveMsi.IsChecked -eq $true)
+        $updates    = (-not $controls.ChkOfficeUpdates   -or $controls.ChkOfficeUpdates.IsChecked -eq $true)
+
         return @{
-            VersionId  = $ver.Id
-            ProductId  = $ed.ProductId
-            Channel    = $ed.Channel
-            Languages  = $langs
-            Arch       = $arch
-            Mode       = $mode
-            SourcePath = $srcPath
-            ProductKey = $rawKey
+            VersionId            = $ver.Id
+            ProductId            = $(if ($addonsOnly) { '' } else { $ed.ProductId })
+            Channel              = $ed.Channel
+            Languages            = $langs
+            Arch                 = $arch
+            Mode                 = $mode
+            SourcePath           = $srcPath
+            ProductKey           = $rawKey
+            ProjectProductId     = $projId
+            VisioProductId       = $visId
+            IncludeProofingTools = $proofing
+            ExcludedAppIds       = @($state.OfficeExcludedApps)
+            SilentInstall        = $silent
+            RemoveMsi            = $removeMsi
+            EnableUpdates        = $updates
+            AddonsOnly           = $addonsOnly
         }
+    }
+
+    if ($controls.BtnOfficeCopyXml) {
+        $controls.BtnOfficeCopyXml.Add_Click({
+            if ($controls.TxtOfficeXmlLive.Text -and (& $setClipboardSafe $controls.TxtOfficeXmlLive.Text)) {
+                & $writeLog 'Office configuration.xml copied to clipboard.' 'OK'
+            }
+        })
+    }
+    if ($controls.BtnOfficeQuickRepair) {
+        $controls.BtnOfficeQuickRepair.Add_Click({ & $startAsyncTask { Invoke-OfficeRepair -RepairType 'QuickRepair' -LogCallback $logCb } })
+    }
+    if ($controls.BtnOfficeFullRepair) {
+        $controls.BtnOfficeFullRepair.Add_Click({ & $startAsyncTask { Invoke-OfficeRepair -RepairType 'FullRepair' -LogCallback $logCb } })
     }
 
     $controls.BtnOfficePreviewXml.Add_Click({
         $p = & $getSelectedOfficeParams
-        $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -SourcePath $p.SourcePath -ProductKey $p.ProductKey
+        $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -ExcludedAppIds $p.ExcludedAppIds -VisioProductId $p.VisioProductId -ProjectProductId $p.ProjectProductId -IncludeProofingTools $p.IncludeProofingTools -SourcePath $p.SourcePath -ProductKey $p.ProductKey -SilentInstall $p.SilentInstall -RemoveMsi $p.RemoveMsi -EnableUpdates $p.EnableUpdates
         [System.Windows.MessageBox]::Show($xml, $state.Strings.OfficeXmlTitle, 'OK', 'Information') | Out-Null
     })
 
     $controls.BtnOfficeDeploy.Add_Click({
         $p = & $getSelectedOfficeParams
+        if (-not $p.ProductId -and -not $p.ProjectProductId -and -not $p.VisioProductId -and -not $p.IncludeProofingTools) {
+            [System.Windows.MessageBox]::Show($(if ($state.Lang -eq 'he') { 'סומן "התקן Project / Visio בלבד" אך לא נבחרו Project, Visio או כלי איות.' } else { 'Add-ons Only is checked, but neither Project, Visio, nor Proofing Tools is selected.' }), $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
+            return
+        }
         if ($p.ProductKey -and ($p.ProductKey -notmatch '^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$')) {
             if ([System.Windows.MessageBox]::Show("Product key '$($p.ProductKey)' does not match standard 25-character XXXXX-XXXXX-XXXXX-XXXXX-XXXXX format. Continue anyway?", $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
         }
@@ -6780,7 +7234,7 @@ function Start-TechFlexGui {
             & $writeLog "Offline Office package not found in $($script:OfflineOfficeDir)\Office\Data. Download it first or switch to Online mode." 'ERR'
             return
         }
-        $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -SourcePath $p.SourcePath -ProductKey $p.ProductKey
+        $xml = New-TechFlexOfficeXml -VersionId $p.VersionId -ProductId $p.ProductId -Channel $p.Channel -Architecture $p.Arch -Languages $p.Languages -ExcludedAppIds $p.ExcludedAppIds -VisioProductId $p.VisioProductId -ProjectProductId $p.ProjectProductId -IncludeProofingTools $p.IncludeProofingTools -SourcePath $p.SourcePath -ProductKey $p.ProductKey -SilentInstall $p.SilentInstall -RemoveMsi $p.RemoveMsi -EnableUpdates $p.EnableUpdates
         $engine = if ($p.VersionId -eq '2013') { 'ODT2013' } else { 'ODT' }
         & $startAsyncTask {
             $workDir = if ($TaskParams.Mode -eq 'Download' -or $TaskParams.SourcePath) { $OfflineOfficeDir } else { Join-Path $env:TEMP 'TechFlexOffice' }
@@ -6814,14 +7268,115 @@ function Start-TechFlexGui {
     })
 
     $controls.BtnOfficeSwitch.Add_Click({
+        $s = $state.Strings
+        $he = ($state.Lang -eq 'he')
+        $cur = Test-OfficeInstalled
+        $curText = if ($cur.Installed) { $cur.Summary } else { $(if ($he) { 'לא זוהה Office קיים' } else { 'None detected' }) }
+        $pal = $state.Palette
+        $dlgXaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="$($s.OfficeSwitchDialogTitle)" Width="520" SizeToContent="Height" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="$($pal.BgPrimary)" Foreground="$($pal.TextPrimary)"
+        FlowDirection="$(if ($he) { 'RightToLeft' } else { 'LeftToRight' })" FontFamily="Segoe UI Variable Text, Segoe UI">
+    <StackPanel Margin="20">
+        <TextBlock Text="$($s.OfficeSwitchDialogTitle)" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock Text="$($s.OfficeSwitchDialogSub)" FontSize="12" Foreground="$($pal.TextMuted)" TextWrapping="Wrap" Margin="0,4,0,12"/>
+        <Border Background="$($pal.BgInput)" BorderBrush="$($pal.BorderBrushSubtle)" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="$($s.OfficeSwitchCurrentLbl) " FontSize="12" Foreground="$($pal.TextMuted)"/>
+                <TextBlock Text="$(ConvertTo-XmlEscaped $curText)" FontSize="12" FontWeight="Bold" Foreground="#22C55E" FlowDirection="LeftToRight"/>
+            </StackPanel>
+        </Border>
+        <TextBlock Text="$($s.OfficeSwitchTargetVerLbl)" FontSize="12" Foreground="$($pal.TextMuted)" Margin="0,0,0,4"/>
+        <ComboBox x:Name="SwVer" Height="32" Margin="0,0,0,10"/>
+        <TextBlock Text="$($s.OfficeSwitchTargetEdLbl)" FontSize="12" Foreground="$($pal.TextMuted)" Margin="0,0,0,4"/>
+        <ComboBox x:Name="SwEd" Height="32" Margin="0,0,0,10"/>
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                <TextBlock Text="$($s.OfficeSwitchTargetLangLbl)" FontSize="12" Foreground="$($pal.TextMuted)" Margin="0,0,0,4"/>
+                <ComboBox x:Name="SwLang" Height="32"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                <TextBlock Text="$($s.OfficeSwitchTargetArchLbl)" FontSize="12" Foreground="$($pal.TextMuted)" Margin="0,0,0,4"/>
+                <ComboBox x:Name="SwArch" Height="32"/>
+            </StackPanel>
+        </Grid>
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                <TextBlock Text="Project" FontSize="12" Foreground="$($pal.TextMuted)" Margin="0,0,0,4"/>
+                <ComboBox x:Name="SwPrj" Height="32"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                <TextBlock Text="Visio" FontSize="12" Foreground="$($pal.TextMuted)" Margin="0,0,0,4"/>
+                <ComboBox x:Name="SwVis" Height="32"/>
+            </StackPanel>
+        </Grid>
+        <TextBlock Text="$($s.OfficeProductKeyLabel)" FontSize="12" Foreground="$($pal.TextMuted)" Margin="0,0,0,4"/>
+        <TextBox x:Name="SwKey" Height="32" Padding="8,5" FontFamily="Consolas" CharacterCasing="Upper" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
+        <CheckBox x:Name="SwClearLic" Content="$($s.OfficeSwitchClearLicLbl)" IsChecked="True" Margin="0,0,0,16"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="SwCancel" Content="$($s.OfficeSwitchCancelBtn)" Padding="16,8" Margin="0,0,8,0"/>
+            <Button x:Name="SwGo" Content="$($s.OfficeSwitchRunBtn)" Padding="18,8" FontWeight="Bold" Background="$($pal.AccentBrush)" Foreground="#FFFFFF" BorderThickness="0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
+"@
+        $swWin = [Windows.Markup.XamlReader]::Load([System.Xml.XmlNodeReader]::new([xml]$dlgXaml))
+        $swWin.Owner = $window
+        $swVer = $swWin.FindName('SwVer'); $swEd = $swWin.FindName('SwEd')
+        $swLang = $swWin.FindName('SwLang'); $swArch = $swWin.FindName('SwArch')
+        $swPrj = $swWin.FindName('SwPrj'); $swVis = $swWin.FindName('SwVis')
+        $swKey = $swWin.FindName('SwKey'); $swClr = $swWin.FindName('SwClearLic')
+        $swGo = $swWin.FindName('SwGo'); $swCan = $swWin.FindName('SwCancel')
+
+        foreach ($v in $state.OfficeCatalog) { $swVer.Items.Add($v.DisplayName) | Out-Null }
+        foreach ($lo in $state.OfficeLanguageOptions) { $swLang.Items.Add($lo.Label) | Out-Null }
+        foreach ($it in $controls.CmbOfficeArch.Items) { $swArch.Items.Add($it) | Out-Null }
+        $swLang.SelectedIndex = [math]::Max(0, $controls.CmbOfficeLanguage.SelectedIndex)
+        $swArch.SelectedIndex = [math]::Max(0, $controls.CmbOfficeArch.SelectedIndex)
+        $swKey.Text = $controls.TxtOfficeProductKey.Text
+
+        $fillTargetEditions = {
+            $vi = [math]::Max(0, $swVer.SelectedIndex)
+            $vv = $state.OfficeCatalog[$vi]
+            $swEd.Items.Clear()
+            foreach ($ee in $vv.Editions) { $swEd.Items.Add($ee.Name) | Out-Null }
+            if ($swEd.Items.Count -gt 0) { $swEd.SelectedIndex = 0 }
+            $swPrj.Items.Clear()
+            foreach ($po in @($vv.ProjectOptions)) { $swPrj.Items.Add($(if ($po.ProductId -eq '') { 'None' } else { $po.Name })) | Out-Null }
+            if ($swPrj.Items.Count -gt 0) { $swPrj.SelectedIndex = 0 }
+            $swVis.Items.Clear()
+            foreach ($vo in @($vv.VisioOptions)) { $swVis.Items.Add($(if ($vo.ProductId -eq '') { 'None' } else { $vo.Name })) | Out-Null }
+            if ($swVis.Items.Count -gt 0) { $swVis.SelectedIndex = 0 }
+        }
+        $swVer.Add_SelectionChanged($fillTargetEditions)
+        # Smart default: suggest switching to opposite common version (e.g. if 2024 installed -> M365, else -> 2021)
+        $swDefIdx = if ($cur.Summary -match '2024') { 0 } elseif ($cur.Summary -match '365') { 2 } else { 0 }
+        $swVer.SelectedIndex = [math]::Min($swDefIdx, $state.OfficeCatalog.Count - 1)
+        & $fillTargetEditions
+
+        $swCan.Add_Click({ $swWin.DialogResult = $false; $swWin.Close() })
+        $swGo.Add_Click({ $swWin.DialogResult = $true; $swWin.Close() })
+        if ($swWin.ShowDialog() -ne $true) { return }
+
+        # Sync chosen target back to main Office dropdowns cleanly
+        $controls.CmbOfficeVersion.SelectedIndex = $swVer.SelectedIndex
+        if ($swEd.SelectedIndex -ge 0) { $controls.CmbOfficeEdition.SelectedIndex = $swEd.SelectedIndex }
+        if ($swLang.SelectedIndex -ge 0) { $controls.CmbOfficeLanguage.SelectedIndex = $swLang.SelectedIndex }
+        if ($swArch.SelectedIndex -ge 0) { $controls.CmbOfficeArch.SelectedIndex = $swArch.SelectedIndex }
+        if ($swPrj.SelectedIndex -ge 0) { $controls.CmbOfficeProject.SelectedIndex = $swPrj.SelectedIndex }
+        if ($swVis.SelectedIndex -ge 0) { $controls.CmbOfficeVisio.SelectedIndex = $swVis.SelectedIndex }
+        $controls.TxtOfficeProductKey.Text = $swKey.Text
+        $controls.ChkOfficeAddonsOnly.IsChecked = $false
+
         $p = & $getSelectedOfficeParams
+        $p.ClearLic = ($swClr.IsChecked -eq $true)
         if ($p.ProductKey -and ($p.ProductKey -notmatch '^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$')) {
             if ([System.Windows.MessageBox]::Show("Product key '$($p.ProductKey)' does not match standard 25-character XXXXX-XXXXX-XXXXX-XXXXX-XXXXX format. Continue anyway?", $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
         }
-        $cur = Test-OfficeInstalled
-        $curText = if ($cur.Installed) { $cur.Summary } else { 'None' }
-        $msg = [string]::Format($state.Strings.OfficeSwitchConfirm, $curText, "$($p.VersionId) / $($p.ProductId)")
-        if ([System.Windows.MessageBox]::Show($msg, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
         & $startAsyncTask {
             Invoke-TechFlexOfficeSwitch `
                 -VersionId $TaskParams.VersionId `
@@ -6829,9 +7384,14 @@ function Start-TechFlexGui {
                 -Channel $TaskParams.Channel `
                 -Architecture $TaskParams.Arch `
                 -Languages $TaskParams.Languages `
+                -ExcludedAppIds $TaskParams.ExcludedAppIds `
+                -VisioProductId $TaskParams.VisioProductId `
+                -ProjectProductId $TaskParams.ProjectProductId `
+                -IncludeProofingTools $TaskParams.IncludeProofingTools `
                 -SourcePath $TaskParams.SourcePath `
                 -ProductKey $TaskParams.ProductKey `
-                -SilentInstall:$true `
+                -SilentInstall:$TaskParams.SilentInstall `
+                -ClearLicensingCache:$TaskParams.ClearLic `
                 -WorkDir (Join-Path $env:TEMP 'TechFlexOfficeSwitch') `
                 -LogCallback $logCb | Out-Null
         } $p
@@ -7983,6 +8543,8 @@ function Start-TechFlexGui {
                 @{ File = 'access.png';     Img = $controls.ImgOfficeAccess;     Fb = $controls.FallbackOfficeAccess }
                 @{ File = 'publisher.png';  Img = $controls.ImgOfficePublisher;  Fb = $controls.FallbackOfficePublisher }
                 @{ File = 'teams.png';      Img = $controls.ImgOfficeTeams;      Fb = $controls.FallbackOfficeTeams }
+                @{ File = 'project.png';    Img = $controls.ImgOfficeProject;    Fb = $controls.FallbackOfficeProject }
+                @{ File = 'visio.png';      Img = $controls.ImgOfficeVisio;      Fb = $controls.FallbackOfficeVisio }
             )
             foreach ($ob in $offBind) {
                 $fp = Join-Path $offIconsDir $ob.File

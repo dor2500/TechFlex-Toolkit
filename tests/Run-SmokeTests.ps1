@@ -502,6 +502,25 @@ $expLogs = [System.Collections.Generic.List[string]]::new()
 $null = Invoke-TechFlexBuiltInDiskTool -Id 'trim-status' -Hebrew:$true -LogCallback { param($m,$l) [void]$expLogs.Add($m) }
 Assert-True ((($expLogs -join "`n") -match 'הסבר למשתמש:') -and (($expLogs -join "`n") -match 'משמעות התוצאה:')) 'DiskMgr: Invoke-TechFlexBuiltInDiskTool prints plain-language before & after explanations'
 
+# Office Project/Visio/Addons-only XML + Direct Microsoft Store (rg-adguard) tests
+$officeProjVisXml = New-TechFlexOfficeXml -VersionId '2024' -ProductId '' -Channel 'PerpetualVL2024' -Architecture '64' -Languages @('he-il') -ProjectProductId 'ProjectPro2024Volume' -VisioProductId 'VisioPro2024Volume' -IncludeProofingTools $true -SilentInstall $true
+Assert-True ($officeProjVisXml -match 'ProjectPro2024Volume' -and $officeProjVisXml -match 'VisioPro2024Volume' -and $officeProjVisXml -match 'ProofingTools' -and $officeProjVisXml -match 'Display Level="None"') 'Office XML: standalone Project + Visio + ProofingTools + Silent works cleanly'
+
+. (Join-Path $root 'modules\rgstore.ps1')
+$rgUrl = Resolve-MsStoreProductInput 'https://apps.microsoft.com/detail/9NKSQGP7F2NH?hl=he-il'
+$rgId  = Resolve-MsStoreProductInput '9nksqgp7f2nh'
+$rgPfn = Resolve-MsStoreProductInput '5319275A.WhatsAppDesktop_cv1g1gvanyjgm'
+Assert-True ($rgUrl.Type -eq 'url' -and $rgId.Type -eq 'ProductId' -and $rgId.Value -eq '9NKSQGP7F2NH' -and $rgPfn.Type -eq 'PackageFamilyName') 'RgStore: Resolve-MsStoreProductInput detects URL, ProductId, and PackageFamilyName'
+$mockRgHtml = @'
+<table>
+<tr><td><a href="http://dl.example.com/pkg1?a=1&amp;b=2">Foo_1.0.0.0_neutral.BlockMap</a></td><td>1970-01-01</td><td>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</td><td>100 KB</td></tr>
+<tr><td><a href="http://dl.example.com/vclibs">Microsoft.VCLibs.140.00_14.0.33519.0_x64__8wekyb3d8bbwe.appx</a></td><td>2026-12-30</td><td>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</td><td>800 KB</td></tr>
+<tr><td><a href="http://dl.example.com/main?x=1&amp;y=2">WhatsApp_2.26.0.0_neutral_~_cv1g1gvanyjgm.msixbundle</a></td><td>2026-12-30</td><td>cccccccccccccccccccccccccccccccccccccccc</td><td>200 MB</td></tr>
+</table>
+'@
+$parsedRg = @(ConvertFrom-RgAdguardHtml -Html $mockRgHtml)
+Assert-True ($parsedRg.Count -eq 3 -and $parsedRg[2].IsRecommended -and $parsedRg[2].Selected -and $parsedRg[1].Selected -and -not $parsedRg[0].Selected -and $parsedRg[2].DownloadUrl -eq 'http://dl.example.com/main?x=1&y=2') 'RgStore: ConvertFrom-RgAdguardHtml HTML-decodes URLs and pre-selects recommended bundle + matching dependency'
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

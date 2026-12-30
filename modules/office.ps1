@@ -60,14 +60,19 @@ function Get-TechFlexOfficeVersions {
 function New-TechFlexOfficeXml {
     param(
         [Parameter(Mandatory)][string]$VersionId,
-        [Parameter(Mandatory)][string]$ProductId,
+        [AllowEmptyString()][string]$ProductId = '',
         [Parameter(Mandatory)][string]$Channel,
         [string]$Architecture = '64',
         [string[]]$Languages = @('he-il'),
         [string[]]$ExcludedAppIds = @(),
+        [string]$VisioProductId = '',
+        [string]$ProjectProductId = '',
+        [bool]$IncludeProofingTools = $false,
         [string]$SourcePath = '',
         [string]$ProductKey = '',
-        [bool]$SilentInstall = $false
+        [bool]$SilentInstall = $false,
+        [bool]$RemoveMsi = $true,
+        [bool]$EnableUpdates = $true
     )
 
     $engine = if ($VersionId -eq '2013') { 'ODT2013' } else { 'ODT' }
@@ -78,10 +83,13 @@ function New-TechFlexOfficeXml {
         -Channel $Channel `
         -Languages $Languages `
         -ExcludedAppIds $ExcludedAppIds `
+        -VisioProductId $VisioProductId `
+        -ProjectProductId $ProjectProductId `
+        -IncludeProofingTools $IncludeProofingTools `
         -AcceptEula $true `
         -SilentInstall $SilentInstall `
-        -RemoveMsi $true `
-        -EnableUpdates $true `
+        -RemoveMsi $RemoveMsi `
+        -EnableUpdates $EnableUpdates `
         -ProductKey $ProductKey `
         -SourcePath $SourcePath
 
@@ -178,11 +186,14 @@ function Invoke-TechFlexOfficeSwitch {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$VersionId,
-        [Parameter(Mandatory)][string]$ProductId,
+        [AllowEmptyString()][string]$ProductId = '',
         [Parameter(Mandatory)][string]$Channel,
         [string]$Architecture = '64',
         [string[]]$Languages = @('he-il', 'en-us'),
         [string[]]$ExcludedAppIds = @(),
+        [string]$VisioProductId = '',
+        [string]$ProjectProductId = '',
+        [bool]$IncludeProofingTools = $false,
         [string]$SourcePath = '',
         [string]$ProductKey = '',
         [bool]$SilentInstall = $true,
@@ -236,6 +247,9 @@ function Invoke-TechFlexOfficeSwitch {
         -Architecture $Architecture `
         -Languages $Languages `
         -ExcludedAppIds $ExcludedAppIds `
+        -VisioProductId $VisioProductId `
+        -ProjectProductId $ProjectProductId `
+        -IncludeProofingTools $IncludeProofingTools `
         -SourcePath $SourcePath `
         -ProductKey $ProductKey `
         -SilentInstall $SilentInstall
