@@ -426,6 +426,11 @@ New-Item -ItemType Directory -Path $tmpCleanDir -Force | Out-Null
 $cleanRes = Invoke-FirstSetupCleanup -AppRoot $root -IncludeOnlineInstallRoot -ExtraTempPaths @($tmpCleanDir)
 Assert-True (-not (Test-Path -LiteralPath $tmpCleanDir)) 'FirstSetup cleanup: removes TechFlex temp folders'
 Assert-True (-not $cleanRes.ScheduledInstallRootRemoval -and $cleanRes.RefusedReason -match 'Git') 'FirstSetup cleanup: refuses deleting local git repo'
+$fakeRunRoot = Join-Path $env:TEMP ('TechFlex-Run-smoke' + [guid]::NewGuid().ToString('N').Substring(0,6))
+New-Item -ItemType Directory -Path $fakeRunRoot -Force | Out-Null
+$rtSafety = Test-SafeTechFlexOnlineRoot -AppRoot $fakeRunRoot
+Assert-True ($rtSafety.Safe -and $rtSafety.Path -eq $fakeRunRoot) 'FirstSetup cleanup: allows ephemeral Temp runtime folder cleanup'
+Remove-Item -LiteralPath $fakeRunRoot -Force -ErrorAction SilentlyContinue
 Assert-True (((Get-Content -LiteralPath (Join-Path $root 'run.ps1') -Raw) -match 'TECHFLEX_ONLINE_EPHEMERAL')) 'run.ps1: marks ephemeral online launch for exit cleanup'
 
 # PC Snapshot XML Engine (v1.24.0: scan, safety guardrails, XML round-trip, dry-run & logging)

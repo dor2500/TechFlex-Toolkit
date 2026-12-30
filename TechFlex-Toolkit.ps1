@@ -39,24 +39,32 @@ function Get-TechFlexAppRoot {
 $script:AppRoot = Get-TechFlexAppRoot
 $script:ModulesDir = Join-Path $script:AppRoot 'modules'
 $script:LangDir = Join-Path $script:AppRoot 'languages'
-$script:OfflineAppsDir = Join-Path $script:AppRoot 'OfflineApps'
-$script:OfflineOfficeDir = Join-Path $script:AppRoot 'OfflineOffice'
-$script:OfflineIsoDir = Join-Path $script:AppRoot 'OfflineISOs'
-
-try {
-    if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
-        New-Item -ItemType Directory -Path $script:OfflineAppsDir -Force -ErrorAction Stop | Out-Null
-    }
-    $probeFile = Join-Path $script:OfflineAppsDir '.write_probe'
-    [System.IO.File]::WriteAllText($probeFile, 'ok')
-    Remove-Item -LiteralPath $probeFile -Force -ErrorAction SilentlyContinue
-}
-catch {
+$isOnlineEphemeralRoot = ($env:TECHFLEX_ONLINE_EPHEMERAL -eq '1')
+if ($isOnlineEphemeralRoot) {
+    # Online ephemeral runs execute from %TEMP%\TechFlex-Run-* so code disappears on exit;
+    # offline downloads (OfflineApps / OfflineOffice / OfflineISOs) go under %LOCALAPPDATA%\TechFlex-Toolkit only if created on demand.
     $localFallback = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit'
     $script:OfflineAppsDir = Join-Path $localFallback 'OfflineApps'
     $script:OfflineOfficeDir = Join-Path $localFallback 'OfflineOffice'
     $script:OfflineIsoDir = Join-Path $localFallback 'OfflineISOs'
-    New-Item -ItemType Directory -Path $script:OfflineAppsDir -Force -ErrorAction SilentlyContinue | Out-Null
+} else {
+    $script:OfflineAppsDir = Join-Path $script:AppRoot 'OfflineApps'
+    $script:OfflineOfficeDir = Join-Path $script:AppRoot 'OfflineOffice'
+    $script:OfflineIsoDir = Join-Path $script:AppRoot 'OfflineISOs'
+    try {
+        if (-not (Test-Path -LiteralPath $script:OfflineAppsDir)) {
+            New-Item -ItemType Directory -Path $script:OfflineAppsDir -Force -ErrorAction Stop | Out-Null
+        }
+        $probeFile = Join-Path $script:OfflineAppsDir '.write_probe'
+        [System.IO.File]::WriteAllText($probeFile, 'ok')
+        Remove-Item -LiteralPath $probeFile -Force -ErrorAction SilentlyContinue
+    }
+    catch {
+        $localFallback = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit'
+        $script:OfflineAppsDir = Join-Path $localFallback 'OfflineApps'
+        $script:OfflineOfficeDir = Join-Path $localFallback 'OfflineOffice'
+        $script:OfflineIsoDir = Join-Path $localFallback 'OfflineISOs'
+    }
 }
 
 # Load modules
@@ -8426,7 +8434,10 @@ function Start-TechFlexGui {
     }
     catch { }
     # A new session log, so "save workflow" (lab-flow-save) picks up only this session's actions.
-    try { Remove-Item -LiteralPath (Join-Path (Get-TfxStateDir) 'session-actions.log') -Force -ErrorAction SilentlyContinue } catch { }
+    try {
+        $sessLogPre = Join-Path (Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit') 'session-actions.log'
+        if (Test-Path -LiteralPath $sessLogPre) { Remove-Item -LiteralPath $sessLogPre -Force -ErrorAction SilentlyContinue }
+    } catch { }
 
     $proSaveUi = {
         try {
@@ -8840,7 +8851,13 @@ function Start-TechFlexGui {
     $window.Add_Closed({
         try {
             if (Get-Command Invoke-FirstSetupCleanup -ErrorAction SilentlyContinue) {
-                $removeOnlineRoot = (($env:TECHFLEX_ONLINE_EPHEMERAL -eq '1') -or [bool]$state.CleanupInstallOnExit)
+                $localOnlineDir = try { [System.IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit')).TrimEnd('\') } catch { '' }
+                $tempRunBase = try { [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd('\') } catch { '' }
+                $curAppRoot = try { [System.IO.Path]::GetFullPath($script:AppRoot).TrimEnd('\') } catch { '' }
+                $isLocalOnline = ($localOnlineDir -and $curAppRoot -eq $localOnlineDir -and -not (Test-Path -LiteralPath (Join-Path $curAppRoot '.git')))
+                $isTempRuntime = ($tempRunBase -and $curAppRoot.StartsWith($tempRunBase + '\TechFlex-Run-', [System.StringComparison]::OrdinalIgnoreCase))
+                $removeOnlineRoot = (($env:TECHFLEX_ONLINE_EPHEMERAL -eq '1') -or $isLocalOnline -or $isTempRuntime -or [bool]$state.CleanupInstallOnExit)
+                try { [System.Environment]::CurrentDirectory = [System.IO.Path]::GetTempPath() } catch { }
                 Invoke-FirstSetupCleanup -AppRoot $script:AppRoot -IncludeOnlineInstallRoot:$removeOnlineRoot -LogCallback $null | Out-Null
             }
         } catch { }

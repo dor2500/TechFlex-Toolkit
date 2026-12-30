@@ -130,6 +130,7 @@ function Test-SafeTechFlexOnlineRoot {
     try {
         $fullRoot = [System.IO.Path]::GetFullPath($AppRoot).TrimEnd('\')
         $expectedOnline = [System.IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit')).TrimEnd('\')
+        $tempBase = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd('\')
     } catch {
         return [PSCustomObject]@{ Safe = $false; Reason = 'Invalid path' }
     }
@@ -140,8 +141,9 @@ function Test-SafeTechFlexOnlineRoot {
     if (Test-Path -LiteralPath (Join-Path $fullRoot '.git')) {
         return [PSCustomObject]@{ Safe = $false; Reason = 'Git repository detected; refusing removal' }
     }
-    if ($fullRoot -ne $expectedOnline) {
-        return [PSCustomObject]@{ Safe = $false; Reason = 'Not the ephemeral LocalAppData online install folder' }
+    $isTempRuntime = $fullRoot.StartsWith($tempBase + '\TechFlex-Run-', [System.StringComparison]::OrdinalIgnoreCase)
+    if ($fullRoot -ne $expectedOnline -and -not $isTempRuntime) {
+        return [PSCustomObject]@{ Safe = $false; Reason = 'Not the ephemeral LocalAppData or Temp online install folder' }
     }
     foreach ($cacheRel in @('OfflineApps', 'OfflineISOs', 'OfflineOffice\Office\Data')) {
         $cacheDir = Join-Path $fullRoot $cacheRel
@@ -199,6 +201,41 @@ function Invoke-FirstSetupCleanup {
         & $log "Cleaned temporary item: $($t.FullName)" 'INFO'
     }
 
+    # Clean up transient runtime & empty leftover folders inside %LOCALAPPDATA%\TechFlex-Toolkit
+    # without deleting user offline caches (populated OfflineISOs / OfflineApps / OfflineOffice\Office\Data).
+    if (-not $DryRun) {
+        try {
+            $localAppDir = [System.IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit')).TrimEnd('\')
+            if ((Test-Path -LiteralPath $localAppDir) -and -not (Test-Path -LiteralPath (Join-Path $localAppDir '.git'))) {
+                $sessLog = Join-Path $localAppDir 'session-actions.log'
+                if (Test-Path -LiteralPath $sessLog) {
+                    Remove-Item -LiteralPath $sessLog -Force -ErrorAction SilentlyContinue
+                }
+                # Purge old legacy online codebase files left by older releases so only user-saved offline data remains
+                $isActiveRoot = $false
+                try { $isActiveRoot = (-not [string]::IsNullOrWhiteSpace($AppRoot)) -and ([System.IO.Path]::GetFullPath($AppRoot).TrimEnd('\') -eq $localAppDir) } catch { }
+                if (-not $isActiveRoot) {
+                    foreach ($legacyItem in @('TechFlex-Toolkit.ps1', 'run.ps1', 'modules', 'languages', 'assets', 'Logs', 'Wallpapers', 'Reports', 'ui.json', 'piagent.json')) {
+                        $lp = Join-Path $localAppDir $legacyItem
+                        if (Test-Path -LiteralPath $lp) {
+                            Remove-Item -LiteralPath $lp -Recurse -Force -ErrorAction SilentlyContinue
+                        }
+                    }
+                }
+                foreach ($sub in @('OfflineApps', 'OfflineISOs', 'OfflineOffice\Office\Data', 'OfflineOffice', 'AiMemory', 'Logs', 'Wallpapers', 'Reports')) {
+                    $sp = Join-Path $localAppDir $sub
+                    if ((Test-Path -LiteralPath $sp) -and (@(Get-ChildItem -LiteralPath $sp -Force -ErrorAction SilentlyContinue).Count -eq 0)) {
+                        Remove-Item -LiteralPath $sp -Force -ErrorAction SilentlyContinue
+                    }
+                }
+                if (@(Get-ChildItem -LiteralPath $localAppDir -Force -ErrorAction SilentlyContinue).Count -eq 0) {
+                    Remove-Item -LiteralPath $localAppDir -Force -ErrorAction SilentlyContinue
+                    $cleaned += $localAppDir
+                }
+            }
+        } catch { }
+    }
+
     if (-not [string]::IsNullOrWhiteSpace($AppRoot)) {
         $offlineOdtTmp = Join-Path $AppRoot 'OfflineOffice'
         if (Test-Path -LiteralPath $offlineOdtTmp) {
@@ -223,9 +260,18 @@ function Invoke-FirstSetupCleanup {
             $cleaned += $safety.Path
             if (-not $DryRun) {
                 try {
+                    # Release any CWD lock held by this process before the detached retry loop deletes the folder
+                    try {
+                        if ([System.Environment]::CurrentDirectory.StartsWith($safety.Path, [System.StringComparison]::OrdinalIgnoreCase)) {
+                            [System.Environment]::CurrentDirectory = $tempRoot
+                            Set-Location -LiteralPath $tempRoot -ErrorAction SilentlyContinue
+                        }
+                    } catch { }
+                    $targetQ = $safety.Path.Replace('"', '')
                     $psi = New-Object System.Diagnostics.ProcessStartInfo
                     $psi.FileName = 'cmd.exe'
-                    $psi.Arguments = "/c ping -n 4 127.0.0.1 >nul & rmdir /s /q `"$($safety.Path)`""
+                    # Wait briefly for PowerShell to exit, then retry rmdir up to 15 times until all handles clear
+                    $psi.Arguments = "/c cd /d `"$tempRoot`" & ping -n 3 127.0.0.1 >nul & for /l %i in (1,1,15) do @(if not exist `"$targetQ`" (exit 0) else (rmdir /s /q `"$targetQ`" 2>nul & if exist `"$targetQ`" ping -n 2 127.0.0.1 >nul))"
                     $psi.CreateNoWindow = $true
                     $psi.UseShellExecute = $false
                     $psi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
@@ -1351,7 +1397,10 @@ function New-FirstSetupView {
     $c.CmbFsProfile.Add_SelectionChanged({ param($s, $e) if (-not $st.UpdatingProfiles) { & $st.SetProfileDefaults } }.GetNewClosure())
     $c.BtnFsWinstallReset.Add_Click({ param($s, $e) & $st.SetProfileDefaults }.GetNewClosure())
     $c.CmbFsProfile.SelectedIndex = 0
-    $c.ChkFsCleanupOnlineRoot.IsChecked = ($env:TECHFLEX_ONLINE_EPHEMERAL -eq '1')
+    $localOnlineExpected = try { [System.IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit')).TrimEnd('\') } catch { '' }
+    $tempRunBase = try { [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd('\') } catch { '' }
+    $curAppRootNorm = try { [System.IO.Path]::GetFullPath($st.AppRoot).TrimEnd('\') } catch { '' }
+    $c.ChkFsCleanupOnlineRoot.IsChecked = (($env:TECHFLEX_ONLINE_EPHEMERAL -eq '1') -or ($localOnlineExpected -and $curAppRootNorm -eq $localOnlineExpected) -or ($tempRunBase -and $curAppRootNorm.StartsWith($tempRunBase + '\TechFlex-Run-', [System.StringComparison]::OrdinalIgnoreCase)))
     $c.TxtFsWinstallSearch.ToolTip = & $st.T 'Search package name on winstall / winget (e.g. VLC, Firefox, Discord)' 'חפש תוכנה ב-winstall / winget'
     $c.TxtFsOfficeLangFilter.ToolTip = & $st.T 'Type to filter languages (e.g. French, Arabic, Russian, he-il)' 'הקלד לחיפוש שפה (למשל Arabic, French, Russian)'
 

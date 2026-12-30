@@ -63,9 +63,9 @@ if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'TechFlex-Toolkit.ps1
     return
 }
 
-# Otherwise (iex online mode), download and extract the latest main branch to %LOCALAPPDATA%\TechFlex-Toolkit
+# Otherwise (iex online mode), download and extract the latest main branch to an ephemeral %TEMP% runtime folder
+# so nothing permanent is left behind in %LOCALAPPDATA% after closing TechFlex Toolkit.
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$installRoot = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit'
 $runId = [guid]::NewGuid().ToString('N')
 # A non-English user name can make %TEMP% an 8.3 path (C:\Users\5D7A~1\...), which Remove-Item may reject.
 # Prefer the long path; the toolkit started below inherits it.
@@ -73,6 +73,7 @@ if ($env:TEMP -match '~\d') {
     $longTemp = Join-Path $env:LOCALAPPDATA 'Temp'
     if ($longTemp -notmatch '~\d' -and (Test-Path -LiteralPath $longTemp)) { $env:TEMP = $longTemp; $env:TMP = $longTemp }
 }
+$installRoot = Join-Path $env:TEMP "TechFlex-Run-$runId"
 $zipPath = Join-Path $env:TEMP "TechFlex-Toolkit-$runId.zip"
 $extractTemp = Join-Path $env:TEMP "TechFlex-Toolkit-Extract-$runId"
 $zipUrl = 'https://github.com/dor2500/TechFlex-Toolkit/archive/refs/heads/main.zip'
@@ -97,7 +98,6 @@ if (-not (Test-Path -LiteralPath $installRoot)) {
     New-Item -ItemType Directory -Path $installRoot -Force | Out-Null
 }
 
-# Preserve existing OfflineApps / OfflineOffice if already populated
 foreach ($item in @('TechFlex-Toolkit.ps1', 'run.ps1', 'modules', 'languages', 'assets')) {
     $src = Join-Path $repoFolder.FullName $item
     $dst = Join-Path $installRoot $item
@@ -107,20 +107,14 @@ foreach ($item in @('TechFlex-Toolkit.ps1', 'run.ps1', 'modules', 'languages', '
     }
 }
 
-foreach ($dirName in @('OfflineApps', 'OfflineOffice', 'OfflineISOs', 'AiMemory')) {
-    $d = Join-Path $installRoot $dirName
-    if (-not (Test-Path -LiteralPath $d)) {
-        New-Item -ItemType Directory -Path $d -Force | Out-Null
-    }
-}
-
-# Cleanup must never stop the launch: Remove-Item can throw even with SilentlyContinue.
+# Cleanup download/extract staging immediately: Remove-Item can throw even with SilentlyContinue.
 try { Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue } catch { }
 try { Remove-Item -LiteralPath $extractTemp -Recurse -Force -ErrorAction SilentlyContinue } catch { }
 
 Add-TechFlexDefenderExclusion -Path $installRoot
 
 $env:TECHFLEX_ONLINE_EPHEMERAL = '1'
+$env:TECHFLEX_RUNTIME_ROOT = $installRoot
 $mainScript = Join-Path $installRoot 'TechFlex-Toolkit.ps1'
 $exe = (Get-Process -Id $PID).Path
 $launchTime = Get-Date

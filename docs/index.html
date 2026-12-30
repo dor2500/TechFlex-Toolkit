@@ -168,7 +168,7 @@ footer a:hover{color:var(--txt)}
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.27.1</span></a>
+    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.27.2</span></a>
     <nav class="links">
       <a href="#features" data-en="Features">יכולות</a>
       <a href="#changelog" data-en="Changelog">לוג שינויים</a>
@@ -292,7 +292,7 @@ footer a:hover{color:var(--txt)}
 <section id="faq">
   <div class="wrap">
     <h2 data-en="Questions">שאלות</h2>
-    <details><summary data-en="Does it need to be installed?">צריך להתקין?</summary><p data-en="No. The command downloads it to %LOCALAPPDATA%\TechFlex-Toolkit and opens it. The ZIP and EXE also run without installing.">לא. הפקודה מורידה את התוכנה ל-<code>%LOCALAPPDATA%\TechFlex-Toolkit</code> ופותחת אותה. גם ה-ZIP וה-EXE רצים בלי התקנה.</p></details>
+    <details><summary data-en="Does it need to be installed?">צריך להתקין?</summary><p data-en="No. The online command runs cleanly from temporary runtime storage and removes its program files on exit; the Portable ZIP and EXE also run without installing.">לא. הפקודה מריצה את הכלי באופן זמני ומנקה את קבצי התוכנה אוטומטית ביציאה (תוך שמירה רק על קבצי ISO/אופליין ששמרתם במפורש). גם ה-ZIP וה-EXE רצים בלי התקנה.</p></details>
     <details><summary data-en="Why does it ask for admin rights?">למה היא מבקשת הרשאות מנהל?</summary><p data-en="Many repairs (network reset, SFC, DISM, drivers, services) only work as administrator. The tool asks once when it starts.">הרבה תיקונים (איפוס רשת, SFC, DISM, דרייברים, שירותים) עובדים רק כמנהל. התוכנה מבקשת פעם אחת כשהיא עולה.</p></details>
     <details><summary data-en="Windows warns about TechFlex.cmd. Is that OK?">‏Windows מזהיר על TechFlex.cmd. זה בסדר?</summary><p data-en="Windows warns about any script downloaded from the internet. Click More info, then Run anyway. The file has four lines and you can open it in Notepad first.">‏Windows מזהיר על כל סקריפט שהורד מהאינטרנט. לוחצים "מידע נוסף" ואז "הפעל בכל זאת". בקובץ יש ארבע שורות, ואפשר לפתוח אותו קודם בפנקס רשימות.</p></details>
     <details><summary data-en="Does it work without internet?">עובד בלי אינטרנט?</summary><p data-en="Yes, with the Portable ZIP. Offline mode installs programs and Office from a local folder that you prepare in advance.">כן, עם ה-ZIP הנייד. מצב אופליין מתקין תוכנות ואופיס מתיקייה מקומית שמכינים מראש.</p></details>
@@ -382,7 +382,21 @@ const SHOTS = [
 ];
 
 const CHANGELOG = [
-  { ver:'v1.27.1', date:'2026-12-30', latest:true,
+  { ver:'v1.27.2', date:'2026-12-30', latest:true,
+    heTitle:'הרצה נקייה בלי שאריות ב-%LOCALAPPDATA% וניקוי אוטומטי ביציאה',
+    enTitle:'Zero AppData leftovers: ephemeral Temp runtime + reliable exit cleanup',
+    he:[
+      'הרצה מקוונת (TechFlex-Online.exe / irm | iex / TechFlex.cmd) מופעלת כעת מתיקיית %TEMP% זמנית במקום להשאיר קבצי קוד ותיקיות ב-%LOCALAPPDATA%\\TechFlex-Toolkit.',
+      'ביציאה מהכלי רץ מנגנון ניקוי אמין עם השהיה וניסיונות חוזרים שמוחק גם שאריות קוד ישנות, לוגים ותיקיות ריקות מתוך %LOCALAPPDATA%\\TechFlex-Toolkit (מבלי למחוק קבצי ISO או התקנות אופליין ששמרתם).',
+      'מצב נייד לא יוצר יותר תיקיות ריקות ב-AppData בעלייה רק כדי לבדוק הגדרות.'
+    ],
+    en:[
+      'Online launches (TechFlex-Online.exe / irm | iex / TechFlex.cmd) now extract into an ephemeral %TEMP%\\TechFlex-Run-* folder instead of unpacking scripts and assets into %LOCALAPPDATA%\\TechFlex-Toolkit.',
+      'Exit cleanup now releases working-directory locks and uses a hidden retry loop to remove the temporary runtime folder as well as legacy scripts, logs, and empty folders from %LOCALAPPDATA%\\TechFlex-Toolkit (preserving populated OfflineISOs/OfflineApps caches).',
+      'Portable mode no longer creates empty directories inside %LOCALAPPDATA% at startup.'
+    ]
+  },
+  { ver:'v1.27.1', date:'2026-12-30', latest:false,
     heTitle:'חנות Microsoft המלאה בפנים עם אייקונים רשמיים + הרחבת אריחי Office ל-12 תוכנות',
     enTitle:'Live Microsoft Store Catalog browser with official icons + 12-app Office grid',
     he:[

@@ -7,8 +7,9 @@
 $script:PiAgentDefaultModel = '~deepseek/deepseek-flash-latest'
 
 function Get-PiAgentConfigPath {
+    param([switch]$EnsureDir)
     $dir = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit'
-    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force -ErrorAction SilentlyContinue | Out-Null }
+    if ($EnsureDir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force -ErrorAction SilentlyContinue | Out-Null }
     return (Join-Path $dir 'piagent.json')
 }
 
@@ -39,7 +40,7 @@ function Save-PiAgentConfig {
         $enc = ConvertTo-SecureString -String $ApiKey.Trim() -AsPlainText -Force | ConvertFrom-SecureString
     }
     $obj = [ordered]@{ Provider = $Provider; Model = $Model; KeyEnc = $enc }
-    [System.IO.File]::WriteAllText((Get-PiAgentConfigPath), ($obj | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))
+    [System.IO.File]::WriteAllText((Get-PiAgentConfigPath -EnsureDir), ($obj | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))
 }
 
 # Finds a runnable file for a CLI. npm installs a .ps1 and a .cmd shim; the .cmd runs without the execution policy.
