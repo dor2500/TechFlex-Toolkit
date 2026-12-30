@@ -360,9 +360,54 @@ $drvGen = Get-DriverHealthClassification -DeviceName 'Microsoft Basic Display Ad
 $drvOld = Get-DriverHealthClassification -DeviceName 'NVIDIA GeForce GTX 1060' -DeviceClass 'Display' -DriverProviderName 'NVIDIA' -DriverVersion '27.21.14.5671' -DriverDate ([datetime]'2020-09-01')
 $drvOk = Get-DriverHealthClassification -DeviceName 'Realtek Gaming GbE' -DeviceClass 'Net' -DriverProviderName 'Realtek' -DriverVersion '10.68.815.2023' -DriverDate (Get-Date).AddMonths(-6)
 Assert-True ($drvMiss.Status -eq 'Missing' -and $drvGen.Status -eq 'Generic' -and $drvOld.Status -eq 'Outdated' -and $drvOk.Status -eq 'OK') 'Drivers: health classification flags missing, generic, outdated and OK drivers'
-foreach ($fn in 'Get-MotherboardAndSystemProfile', 'Get-InstalledDriverAudit', 'Get-DriverUpdateCandidates', 'Invoke-DriverHardwareScan', 'Invoke-AutoInstallDrivers') {
+foreach ($fn in 'Get-MotherboardAndSystemProfile', 'Get-InstalledDriverAudit', 'Get-DriverUpdateCandidates', 'Get-RecommendedVendorSoftware', 'Install-RecommendedVendorSoftware', 'Invoke-DriverHardwareScan', 'Invoke-AutoInstallDrivers') {
     Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Drivers: function exists: $fn"
 }
+$vGig = @(Get-RecommendedVendorSoftware -OemVendor 'Gigabyte' -CpuVendor 'Intel' -GpuDisplay 'NVIDIA GeForce RTX 4070' -NetDisplay 'Realtek Gaming 2.5GbE' -DiskDisplay 'Samsung SSD 990 PRO' -SkipInstalledCheck)
+Assert-True (($vGig.Name -contains 'GIGABYTE Control Center (GCC)') -and ($vGig.Id -contains 'Intel.IntelDriverAndSupportAssistant') -and ($vGig.Id -contains 'XP8CLZL93F5Z4P') -and ($vGig.Id -contains 'XPDDT99J9GKB5C')) 'Drivers: Gigabyte + Intel + NVIDIA + Samsung maps matching vendor software'
+$vAsusLap = @(Get-RecommendedVendorSoftware -OemVendor 'ASUS' -CpuVendor 'AMD' -GpuDisplay 'AMD Radeon' -IsLaptop $true -SkipInstalledCheck)
+$vAsusDesk = @(Get-RecommendedVendorSoftware -OemVendor 'ASUS' -CpuVendor 'AMD' -GpuDisplay 'AMD Radeon' -BoardProduct 'ROG STRIX B650E-F' -IsLaptop $false -SkipInstalledCheck)
+$vDellOem = @(Get-RecommendedVendorSoftware -OemVendor 'Dell' -CpuVendor 'Intel' -GpuDisplay 'Intel(R) UHD Graphics' -DiskDisplay 'NVMe SAMSUNG MZVLQ512HBLU-00BD1' -IsLaptop $true -SkipInstalledCheck)
+$vVm = @(Get-RecommendedVendorSoftware -OemVendor 'VirtualMachine' -CpuVendor 'Intel' -GpuDisplay 'Microsoft Basic Display Adapter' -DiskDisplay 'Samsung SSD 980 PRO' -SkipInstalledCheck)
+Assert-True (($vAsusLap.Id -contains '9N7R5S6B0ZZH') -and ($vAsusDesk.Id -contains 'Asus.ArmouryCrate') -and ($vAsusDesk.Name -contains 'AMD Software: Adrenalin / Auto-Detect')) 'Drivers: ASUS laptop picks MyASUS while desktop picks Armoury Crate + AMD'
+Assert-True ((Test-IsSupportedSamsungRetailSsd 'Samsung SSD 990 PRO 2TB') -and -not (Test-IsSupportedSamsungRetailSsd 'NVMe SAMSUNG MZVLQ512HBLU-00BD1') -and -not (Test-IsSupportedSamsungRetailSsd 'SAMSUNG PM9A1 NVMe 512GB')) 'Drivers: Samsung Magician only matches retail SSDs (skips OEM MZ/PM drives)'
+Assert-True (($vDellOem.Id -contains 'Dell.CommandUpdate.Universal') -and ($vDellOem.Id -notcontains 'XPDDT99J9GKB5C') -and ($vDellOem.Id -notcontains 'Intel.IntelDriverAndSupportAssistant') -and $vVm.Count -eq 0) 'Drivers: Dell skips OEM Samsung SSD & Intel DSA bloat; VMs skip vendor apps'
+$sdioYaml = @"
+PackageIdentifier: GlennDelahoy.SnappyDriverInstallerOrigin
+PackageVersion: 2.0.10.898
+InstallerType: zip
+NestedInstallerType: portable
+Installers:
+- Architecture: x86
+  NestedInstallerFiles:
+  - RelativeFilePath: SDIO_R898.exe
+  InstallerUrl: https://www.glenn.delahoy.com/downloads/sdio/SDIO_2.0.10.898.zip
+  InstallerSha256: A1B8A52C453BE538457B9D3B74DEEFC5EDA22943E8B19C62A610E60AC8CEF6B1
+- Architecture: x64
+  NestedInstallerFiles:
+  - RelativeFilePath: SDIO_x64_R898.exe
+  InstallerUrl: https://www.glenn.delahoy.com/downloads/sdio/SDIO_2.0.10.898.zip
+  InstallerSha256: A1B8A52C453BE538457B9D3B74DEEFC5EDA22943E8B19C62A610E60AC8CEF6B1
+"@
+$parsedSdio = ConvertFrom-WingetInstallerYaml -YamlText $sdioYaml
+$dellYaml = @"
+PackageIdentifier: Dell.CommandUpdate.Universal
+PackageVersion: 5.7.0
+InstallerType: exe
+InstallerSwitches:
+  Silent: /passthrough /S /V/quiet /V/norestart
+Installers:
+- Architecture: x64
+  InstallerUrl: https://dl.dell.com/test.exe
+  InstallerSha256: 98C20D9809D7469A760B42A9A258E8C67A35C6CF46AA6A9C173E29D39A056D89
+"@
+$parsedDell = ConvertFrom-WingetInstallerYaml -YamlText $dellYaml
+Assert-True ($parsedSdio.InstallerType -eq 'zip' -and $parsedSdio.NestedInstallerType -eq 'portable' -and $parsedSdio.RelativeFilePath -eq 'SDIO_x64_R898.exe' -and $parsedDell.SilentSwitch -eq '/passthrough /S /V/quiet /V/norestart' -and $parsedDell.InstallerUrl -eq 'https://dl.dell.com/test.exe') 'Drivers: winget-pkgs YAML parser extracts direct URL, SHA256, silent switch and x64 file'
+foreach ($fn in 'Resolve-WingetManifestInstaller', 'Install-FromWingetManifest', 'Install-TechFlexPackageWithBypass', 'Test-BiosUpdatePreFlight') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Drivers: helper exists: $fn"
+}
+$preDesk = Test-BiosUpdatePreFlight -IsLaptop:$false
+Assert-True ($null -ne $preDesk -and ($preDesk.PSObject.Properties.Name -contains 'OnAC') -and ($preDesk.PSObject.Properties.Name -contains 'SafeForBiosFlash')) 'Drivers: Test-BiosUpdatePreFlight reports AC and BitLocker safety state'
 Assert-True (@($proAll | Where-Object { $_.Id -in @('hw-driver-scan', 'hw-driver-autoinstall') }).Count -eq 2) 'Pro: hw-driver-scan and hw-driver-autoinstall registered'
 Assert-True (@($tbAll | Where-Object { $_.En -in @('Scan Motherboard & Drivers', 'Auto-Download & Install Drivers') }).Count -eq 2) 'Toolbox: driver scan and auto-install items wired'
 

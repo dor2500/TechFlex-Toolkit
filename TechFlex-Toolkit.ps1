@@ -221,7 +221,7 @@ $script:MainWindowXaml = @'
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         x:Name="MainWin"
         Title="TechFlex Toolkit"
-        Width="1300" Height="860"
+        Width="1180" Height="740"
         MinWidth="760" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgSidebar}"
@@ -2170,8 +2170,8 @@ $script:MainWindowXaml = @'
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, Motherboard &amp; Hardware" FontSize="23" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="TxtDrvSubheader" Text="Scan motherboard &amp; installed drivers, auto-download and install missing/outdated drivers, or back up &amp; restore drivers." FontSize="13" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                            <TextBlock x:Name="TxtDrvHeader" Text="Drivers, Motherboard &amp; Hardware" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="TxtDrvSubheader" Text="Scan motherboard &amp; installed drivers, auto-download and install missing/outdated drivers, or back up &amp; restore drivers." FontSize="13" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                         <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,10">
                             <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,6,0">
@@ -2210,9 +2210,11 @@ $script:MainWindowXaml = @'
                         </WrapPanel>
                         <Border Grid.Row="3" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,10">
                             <WrapPanel Orientation="Horizontal">
-                                <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                                <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                                <CheckBox x:Name="ChkDrvSdioFallback" Content="Scan &amp; install full motherboard/chipset drivers online via SDIO" IsChecked="True" FontSize="12" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvBiosUpdate" Content="Update BIOS &amp; Firmware if newer found" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvVendorApps" Content="Install vendor apps (Intel/NVIDIA/OEM/Samsung)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ChkDrvSdioFallback" Content="Online motherboard/chipset drivers via SDIO" IsChecked="True" FontSize="12" Margin="0,2,0,2" VerticalAlignment="Center"/>
                             </WrapPanel>
                         </Border>
                         <DataGrid x:Name="GridDriversHw" Grid.Row="4" AutoGenerateColumns="True" IsReadOnly="True"
@@ -3004,7 +3006,7 @@ function Start-TechFlexGui {
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
-        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvSdioFallback', 'GridDriversHw',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
         'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi',
@@ -3700,6 +3702,8 @@ function Start-TechFlexGui {
         $controls.BtnDrvDevMgr.Content = $s.DrvBtnDevMgr
         $controls.ChkDrvRestorePt.Content = $s.DrvChkRestorePt
         $controls.ChkDrvOemAuto.Content = $s.DrvChkOemAuto
+        $controls.ChkDrvBiosUpdate.Content = $s.DrvChkBiosUpdate
+        $controls.ChkDrvVendorApps.Content = $s.DrvChkVendorApps
         $controls.ChkDrvSdioFallback.Content = $s.DrvChkSdioFallback
         if ($state.LastDriverScan) { & $renderDriverScan $state.LastDriverScan }
         else {
@@ -4730,10 +4734,12 @@ function Start-TechFlexGui {
         $s = $state.Strings
         if ([System.Windows.MessageBox]::Show($s.DrvAutoConfirm, $s.DrvHeader, 'YesNo', 'Question') -ne 'Yes') { return }
         $opts = @{
-            CreateRestorePoint = ($controls.ChkDrvRestorePt.IsChecked -eq $true)
-            UseOemTool         = ($controls.ChkDrvOemAuto.IsChecked -eq $true)
-            UseSdioFallback    = ($controls.ChkDrvSdioFallback.IsChecked -eq $true)
-            ExistingScan       = $state.LastDriverScan
+            CreateRestorePoint    = ($controls.ChkDrvRestorePt.IsChecked -eq $true)
+            UseOemTool            = ($controls.ChkDrvOemAuto.IsChecked -eq $true)
+            IncludeBiosUpdates    = ($controls.ChkDrvBiosUpdate.IsChecked -eq $true)
+            InstallVendorSoftware = ($controls.ChkDrvVendorApps.IsChecked -eq $true)
+            UseSdioFallback       = ($controls.ChkDrvSdioFallback.IsChecked -eq $true)
+            ExistingScan          = $state.LastDriverScan
         }
         & $startAsyncTask {
             $res = Invoke-AutoInstallDrivers -ScanReport $TaskParams.ExistingScan `
@@ -4741,6 +4747,9 @@ function Start-TechFlexGui {
                 -UseWindowsUpdate:$true `
                 -UseOemTool:$TaskParams.UseOemTool `
                 -InstallOemToolIfMissing:$TaskParams.UseOemTool `
+                -IncludeBiosUpdates:$TaskParams.IncludeBiosUpdates `
+                -InstallVendorSoftware:$TaskParams.InstallVendorSoftware `
+                -OpenVendorPages:$TaskParams.InstallVendorSoftware `
                 -UseSdioFallback:$TaskParams.UseSdioFallback `
                 -ForceOffline:$SyncState.ForceOffline `
                 -AppRoot $AppRoot -OfflineAppsDir $OfflineAppsDir -LogCallback $logCb
