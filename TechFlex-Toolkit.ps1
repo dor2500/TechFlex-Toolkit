@@ -1,4 +1,4 @@
-﻿# TechFlex-Toolkit.ps1
+# TechFlex-Toolkit.ps1
 # Production-ready IT Technician Toolkit (PowerShell 5.1+ / WPF Dark Mode / Bilingual HE-RTL & EN-LTR)
 
 param(
@@ -79,6 +79,7 @@ catch {
 . (Join-Path $script:ModulesDir 'ossguide.ps1')
 . (Join-Path $script:ModulesDir 'netscan.ps1')
 . (Join-Path $script:ModulesDir 'piagent.ps1')
+. (Join-Path $script:ModulesDir 'firstsetup.ps1')
 . (Join-Path $script:ModulesDir 'pro.ps1')
 
 if ($Pro -or $ProList) {

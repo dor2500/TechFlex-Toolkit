@@ -1,4 +1,4 @@
-﻿# toolbox.ps1
+# toolbox.ps1
 # Pro Toolbox: one-click quick fixes, Windows tweaks, network / backup / diagnostics tools,
 # hardware tests, optional Windows features and classic Control Panel shortcuts.
 #
@@ -854,6 +854,7 @@ function New-ToolboxItem {
 
 function Get-TechFlexToolboxCatalog {
     $i = @()
+    $i += New-ToolboxItem fix 'First Setup Wizard' 'אשף התקנה ראשונית' 'Prepare a new/customer PC in one click: restore point, drivers, base apps, debloat, settings, health check, customer report' 'הכנת מחשב חדש/לקוח בלחיצה אחת: נקודת שחזור, דרייברים, תוכנות בסיס, ניקוי, הגדרות, בדיקת בריאות ודוח ללקוח' { Show-FirstSetupWizard -LogCallback $logCb } -Kind Ui
     # ---------------- Quick fixes ----------------
     $i += New-ToolboxItem fix 'Restart Explorer' 'הפעלה מחדש של סייר' 'Fixes a frozen taskbar / Start / desktop' 'פותר שורת משימות, תפריט התחל או שולחן עבודה תקועים' { Restart-ExplorerShell -LogCallback $logCb }
     $i += New-ToolboxItem fix 'Rebuild Icon Cache' 'בניית מטמון אייקונים' 'Fixes blank or wrong icons and thumbnails' 'מתקן אייקונים ותמונות ממוזערות ריקים או שגויים' { Invoke-RebuildIconCache -LogCallback $logCb }

@@ -80,7 +80,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
-## 🆕 What's New in v1.21.2: AnyDesk/RustDesk removed
+## 🆕 What's New in v1.22.0: First Setup Wizard
+
+- **First Setup Wizard** (Toolbox, first item): prepare a new/customer PC in one click. Profiles: Home customer / Office / Gaming, with a preview to tick each step on/off — restore point, Windows Update + drivers (OEM tool first, no SDIO by default, separate BIOS approval), base apps via winget per profile, bloatware removal, settings (file extensions, NumLock, performance, no Start ads), health check (disk, battery, BitLocker, Defender) and a customer summary report. Every step is skippable and a failed step never stops the rest.
+
+## What's New in v1.21.2: AnyDesk/RustDesk removed
 
 - **AnyDesk and RustDesk integration removed** (embedded screen, connect, unattended password, catalog/guide entries, Pro tools). Remote Support now offers Quick Assist, Remote Desktop (mstsc), Enable/Disable RDP and the IP scanner.
 
