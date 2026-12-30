@@ -494,6 +494,9 @@ Assert-True ((Test-TechFlexPartitionSafety -Action 'Initialize' -Disk $mockRawDi
 Assert-True ((Test-TechFlexPartitionSafety -Action 'MbrToGpt' -Disk $mockMbrDisk -IsAdmin:$true).Allowed -and -not (Test-TechFlexPartitionSafety -Action 'MbrToGpt' -Disk $mockGptDisk -IsAdmin:$true).Allowed) 'DiskMgr safety: allows MBR->GPT only on MBR disks'
 $wpStat = Get-TechFlexUsbWriteProtectStatus
 Assert-True ($null -ne $wpStat -and ($wpStat.PSObject.Properties.Name -contains 'RegistryWriteProtect') -and ($wpStat.PSObject.Properties.Name -contains 'IsRufusUefiNtfs')) 'DiskMgr: Get-TechFlexUsbWriteProtectStatus reports policy & Rufus UEFI_NTFS flags'
+Assert-True ([bool](Get-Command Get-TechFlexBuiltInDiskToolsCatalog -ErrorAction SilentlyContinue) -and [bool](Get-Command Invoke-TechFlexBuiltInDiskTool -ErrorAction SilentlyContinue)) 'DiskMgr: built-in zero-software disk tools helpers exist'
+$builtInTools = @(Get-TechFlexBuiltInDiskToolsCatalog)
+Assert-True ($builtInTools.Count -ge 18 -and (@($builtInTools | Where-Object { $_.Id -eq 'dirty-query' }).Count -eq 1) -and (@($builtInTools | Where-Object { $_.Id -eq 'trim-status' }).Count -eq 1) -and (@($builtInTools | Where-Object { $_.Id -eq 'diskpart-dump' }).Count -eq 1)) "DiskMgr: built-in tools catalog exposes $($builtInTools.Count) native Windows commands & consoles"
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."

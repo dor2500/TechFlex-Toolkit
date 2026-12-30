@@ -746,6 +746,157 @@ function Invoke-TechFlexWriteProtectFix {
     }
 }
 
+function Get-TechFlexBuiltInDiskToolsCatalog {
+    @(
+        # Group: Health, SMART, Dirty-Bit & TRIM (Built-in CLI / PowerShell)
+        [PSCustomObject]@{ Id='smart-reliability'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; En='SMART Counters & SSD Wear'; He='מדדי SMART, טמפרטורה ושחיקת SSD'; CmdText='Get-PhysicalDisk | Get-StorageReliabilityCounter'; DescEn='Read temperature, wear %, power-on hours & read/write errors'; DescHe='טמפרטורה, אחוז שחיקה, שעות עבודה ושגיאות קריאה/כתיבה' },
+        [PSCustomObject]@{ Id='smart-predict'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; En='SMART Failure Prediction'; He='בדיקת התראת כשל SMART'; CmdText='Get-CimInstance -Namespace root\wmi MSStorageDriver_FailurePredictStatus'; DescEn='Hardware PredictFailure flag directly from storage controller'; DescHe='בודק אם בקר הדיסק מדווח על כשל מתקרב (PredictFailure)' },
+        [PSCustomObject]@{ Id='dirty-query'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; En='Check Dirty Bit (Scan Flag)'; He='בדיקת דגל שגיאות (Dirty Bit)'; CmdText='fsutil dirty query {D}:'; DescEn='See why Windows keeps asking to Scan & Fix this drive'; DescHe='בודק אם הכונן מסומן כפגום (הסיבה לחלון "סרוק ותקן")' },
+        [PSCustomObject]@{ Id='chkntfs-query'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; En='Check Boot Auto-Chkdsk'; He='בדיקת תזמון סריקה בעלייה'; CmdText='chkntfs {D}:'; DescEn='Checks whether this drive is scheduled for chkdsk at boot'; DescHe='בודק אם Windows תזמן סריקת chkdsk לכונן בהפעלה הבאה' },
+        [PSCustomObject]@{ Id='chkntfs-exclude'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; En='Exclude Drive from Boot Scan'; He='מנע סריקת chkdsk בהפעלת המחשב'; CmdText='chkntfs /x {D}:'; DescEn='Stops Windows from auto-scanning a nagging drive on startup'; DescHe='מונע מווינדוס לסרוק אוטומטית כונן מציק בכל הדלקה' },
+        [PSCustomObject]@{ Id='trim-status'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; En='Verify SSD TRIM Status'; He='בדוק אם TRIM פעיל ל-SSD'; CmdText='fsutil behavior query DisableDeleteNotify'; DescEn='Confirm 0 (TRIM enabled) so SSD performance stays optimal'; DescHe='מוודא ש-DisableDeleteNotify = 0 (TRIM מופעל ותקין)' },
+        [PSCustomObject]@{ Id='trim-enable'; Group='Health'; IsLauncher=$false; NeedsDrive=$false; En='Enable SSD TRIM Globally'; He='הפעל TRIM ל-SSD במערכת'; CmdText='fsutil behavior set DisableDeleteNotify 0'; DescEn='Enables TRIM notification for NTFS & ReFS volumes'; DescHe='מפעיל פקודת TRIM עבור כל כונני NTFS ו-ReFS' },
+        [PSCustomObject]@{ Id='flush-cache'; Group='Health'; IsLauncher=$false; NeedsDrive=$true; En='Flush Drive Write Cache'; He='ניקוי Cache לפני ניתוק בטוח'; CmdText='Write-VolumeCache -DriveLetter {D}'; DescEn='Flushes pending OS write buffers before unplugging USB'; DescHe='מרוקן קבצים ממתינים מהזיכרון לדיסק לפני שליפת USB' },
+
+        # Group: Partitioning, Boot, VSS & BitLocker (Built-in CLI)
+        [PSCustomObject]@{ Id='diskpart-dump'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='DiskPart Full Table Dump'; He='פלט טבלאות DiskPart מלא'; CmdText='diskpart: list disk / list volume / list vdisk'; DescEn='Safe read-only diskpart summary printed cleanly to console'; DescHe='מציג רשימת דיסקים, ווליומים ודיסקים וירטואליים לקונסולה' },
+        [PSCustomObject]@{ Id='disk-rescan'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='Force Disk & USB Rescan'; He='רענון חומרת דיסקים בכוח (Rescan)'; CmdText='diskpart: rescan + Update-HostStorageCache'; DescEn='Re-detects hot-plugged SATA/USB drives and hidden partitions'; DescHe='מאלץ את Windows לסרוק מחדש כוננים ומחיצות שהתווספו' },
+        [PSCustomObject]@{ Id='vss-storage'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='Shadow Copies Space Usage'; He='שטח עותקי צל ונקודות שחזור'; CmdText='vssadmin list shadowstorage'; DescEn='Shows hidden GB consumed by System Restore & Volume Shadow Copies'; DescHe='מראה כמה GB תפוסים ע"י נקודות שחזור ועותקי צל נסתרים' },
+        [PSCustomObject]@{ Id='bitlocker-status'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='BitLocker Encryption Status'; He='מצב הצפנת BitLocker'; CmdText='manage-bde -status'; DescEn='Lists encryption state, protection & algorithm for all drives'; DescHe='מציג מצב הצפנה, הגנה ואלגוריתם לכל המחיצות' },
+        [PSCustomObject]@{ Id='mountvol-map'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='Volume GUID & EFI Mounts'; He='מיפוי ווליומים ומזהי GUID'; CmdText='mountvol'; DescEn='Shows Volume GUID paths including unmounted EFI / Recovery'; DescHe='מציג מזהי GUID של כל הווליומים כולל מחיצות EFI נסתרות' },
+        [PSCustomObject]@{ Id='boot-winre'; Group='Advanced'; IsLauncher=$false; NeedsDrive=$false; En='Boot & WinRE Recovery Info'; He='בדיקת אתחול (BCD) ו-WinRE'; CmdText='reagentc /info & bcdedit /enum {current}'; DescEn='Checks active boot partition, UEFI/BIOS path & Recovery image'; DescHe='בודק תצורת Boot ומצב מחיצת ההתאוששות (WinRE)' },
+
+        # Group: Native Windows GUI Consoles & Terminals (Zero 3rd-party software)
+        [PSCustomObject]@{ Id='gui-diskpart'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Open DiskPart Terminal'; He='פתח חלון DiskPart (מנהל)'; CmdText='diskpart.exe'; DescEn='Opens native Windows interactive diskpart shell as Administrator'; DescHe='פותח שורת פקודה ייעודית של DiskPart לניהול ידני מלא' },
+        [PSCustomObject]@{ Id='gui-defrag'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Optimize & Defrag Drives UI'; He='כלי מיטוב ו-TRIM של Windows'; CmdText='dfrgui.exe'; DescEn='Built-in Windows Drive Optimizer for SSD TRIM & HDD Defrag'; DescHe='הממשק המובנה למיטוב SSD (TRIM) ואיחוי HDD' },
+        [PSCustomObject]@{ Id='gui-cleanmgr'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Windows Disk Cleanup'; He='ניקוי דיסק של Windows'; CmdText='cleanmgr.exe'; DescEn='Clean Windows Update leftovers, cache & old OS files'; DescHe='מנקה קבצי מערכת ישנים, עדכוני Windows וזבל בבטחה' },
+        [PSCustomObject]@{ Id='gui-settings-disks'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Win11 Disks & Volumes Settings'; He='הגדרות דיסקים וווליומים (Windows)'; CmdText='ms-settings:disksandvolumes'; DescEn='Opens modern Windows Settings Storage Disks & Volumes view'; DescHe='פותח את ניהול הכוננים המודרני בהגדרות Windows' },
+        [PSCustomObject]@{ Id='gui-resmon'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='Disk Activity Monitor'; He='מוניטור פעילות דיסק בזמן אמת'; CmdText='resmon.exe'; DescEn='See which process is reading/writing to disk right now (100% Disk)'; DescHe='מראה איזה תהליך תוקע את הדיסק בקריאה/כתיבה בזמן אמת' },
+        [PSCustomObject]@{ Id='gui-bitlocker'; Group='Consoles'; IsLauncher=$true; NeedsDrive=$false; En='BitLocker Control Panel'; He='ניהול הצפנת BitLocker'; CmdText='control /name Microsoft.BitLockerDriveEncryption'; DescEn='Manage BitLocker encryption & backup recovery keys'; DescHe='פתיחת מסך הפעלה/כיבוי וגיבוי מפתחות BitLocker' }
+    )
+}
+
+function Invoke-TechFlexBuiltInDiskTool {
+    param(
+        [Parameter(Mandatory)][string]$Id,
+        [string]$DriveLetter = '',
+        [int]$DiskNumber = 0,
+        [scriptblock]$LogCallback = $null
+    )
+    $log = { param($m, $l='INFO') if ($LogCallback) { & $LogCallback $m $l } }
+    $dl = if ($DriveLetter -and $DriveLetter -match '^[A-Za-z]') { $DriveLetter.Trim().Substring(0, 1).ToUpperInvariant() }
+          elseif ($env:SystemDrive) { $env:SystemDrive.Substring(0, 1).ToUpperInvariant() } else { 'C' }
+
+    switch ($Id) {
+        'smart-reliability' {
+            & $log 'Querying PhysicalDisk SMART & Reliability Counters...' 'INFO'
+            $rows = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
+                $r = Get-StorageReliabilityCounter -PhysicalDisk $_ -ErrorAction SilentlyContinue
+                [PSCustomObject]@{ Disk=$_.DeviceId; Model=$_.FriendlyName; Media=$_.MediaType; Health=$_.HealthStatus; TempC=$r.Temperature; WearPct=$r.Wear; PowerHrs=$r.PowerOnHours; ReadErr=$r.ReadErrorsUncorrected; WriteErr=$r.WriteErrorsUncorrected }
+            })
+            $txt = ($rows | Format-Table -AutoSize | Out-String -Width 160).Trim()
+            & $log "`n$txt" 'OK'
+            return $txt
+        }
+        'smart-predict' {
+            & $log 'Checking MSStorageDriver_FailurePredictStatus (WMI)...' 'INFO'
+            try {
+                $p = @(Get-CimInstance -Namespace root\wmi -ClassName MSStorageDriver_FailurePredictStatus -ErrorAction Stop | Select-Object InstanceName, PredictFailure, Reason)
+                $txt = ($p | Format-Table -AutoSize | Out-String -Width 160).Trim()
+                & $log "`n$txt" $(if (@($p | Where-Object { $_.PredictFailure }).Count -gt 0) { 'WARN' } else { 'OK' })
+                return $txt
+            } catch {
+                & $log "FailurePredictStatus notice: $($_.Exception.Message)" 'WARN'
+            }
+        }
+        'dirty-query' {
+            & $log "Running: fsutil dirty query ${dl}:" 'INFO'
+            $out = (& fsutil.exe dirty query "${dl}:" 2>&1) | Out-String
+            & $log $out.Trim() $(if ($out -match 'NOT Dirty|אינו פגום') { 'OK' } else { 'WARN' })
+            return $out.Trim()
+        }
+        'chkntfs-query' {
+            & $log "Running: chkntfs ${dl}:" 'INFO'
+            $out = (& chkntfs.exe "${dl}:" 2>&1) | Out-String
+            & $log $out.Trim() 'INFO'
+            return $out.Trim()
+        }
+        'chkntfs-exclude' {
+            if (-not (Test-TechFlexIsAdmin)) { throw 'Administrator rights required for chkntfs /x.' }
+            & $log "Running: chkntfs /x ${dl}:" 'INFO'
+            $out = (& chkntfs.exe /x "${dl}:" 2>&1) | Out-String
+            & $log "Excluded ${dl}: from boot-time chkdsk: $($out.Trim())" 'OK'
+            return $out.Trim()
+        }
+        'trim-status' {
+            & $log 'Running: fsutil behavior query DisableDeleteNotify' 'INFO'
+            $out = (& fsutil.exe behavior query DisableDeleteNotify 2>&1) | Out-String
+            & $log $out.Trim() 'OK'
+            return $out.Trim()
+        }
+        'trim-enable' {
+            if (-not (Test-TechFlexIsAdmin)) { throw 'Administrator rights required to enable TRIM.' }
+            & $log 'Running: fsutil behavior set DisableDeleteNotify 0' 'INFO'
+            $out = (& fsutil.exe behavior set DisableDeleteNotify 0 2>&1) | Out-String
+            & $log $out.Trim() 'OK'
+            return $out.Trim()
+        }
+        'flush-cache' {
+            & $log "Flushing write cache for volume ${dl}: ..." 'INFO'
+            Write-VolumeCache -DriveLetter $dl -ErrorAction Stop
+            & $log "Write cache flushed cleanly on ${dl}: (safe to unplug if USB)." 'OK'
+        }
+        'diskpart-dump' {
+            $tmpDp = Join-Path $env:TEMP ("tfx-dp-dump-" + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.txt')
+            [System.IO.File]::WriteAllText($tmpDp, "list disk`r`nlist volume`r`nlist vdisk`r`n", [System.Text.Encoding]::ASCII)
+            try {
+                & $log 'Running DiskPart read-only inventory...' 'INFO'
+                $out = (& diskpart.exe /s $tmpDp 2>&1) | Out-String
+                & $log "`n$($out.Trim())" 'OK'
+                return $out.Trim()
+            } finally { Remove-Item -LiteralPath $tmpDp -Force -ErrorAction SilentlyContinue }
+        }
+        'disk-rescan' {
+            & $log 'Forcing Windows storage & USB rescan...' 'INFO'
+            try { Update-HostStorageCache -ErrorAction SilentlyContinue | Out-Null } catch { }
+            $tmpDp = Join-Path $env:TEMP ("tfx-dp-rs-" + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.txt')
+            [System.IO.File]::WriteAllText($tmpDp, "rescan`r`n", [System.Text.Encoding]::ASCII)
+            try { (& diskpart.exe /s $tmpDp 2>&1) | Out-Null } finally { Remove-Item -LiteralPath $tmpDp -Force -ErrorAction SilentlyContinue }
+            & $log 'Storage rescan completed.' 'OK'
+        }
+        'vss-storage' {
+            & $log 'Running: vssadmin list shadowstorage' 'INFO'
+            $out = (& vssadmin.exe list shadowstorage 2>&1) | Out-String
+            & $log "`n$($out.Trim())" 'INFO'
+            return $out.Trim()
+        }
+        'bitlocker-status' {
+            & $log 'Running: manage-bde -status' 'INFO'
+            $out = (& manage-bde.exe -status 2>&1) | Out-String
+            & $log "`n$($out.Trim())" 'INFO'
+            return $out.Trim()
+        }
+        'mountvol-map' {
+            & $log 'Running: mountvol' 'INFO'
+            $out = (& mountvol.exe 2>&1) | Out-String
+            & $log "`n$($out.Trim())" 'INFO'
+            return $out.Trim()
+        }
+        'boot-winre' {
+            & $log 'Running: reagentc /info & bcdedit /enum {current}' 'INFO'
+            $rOut = (& reagentc.exe /info 2>&1) | Out-String
+            $bOut = (& bcdedit.exe /enum '{current}' 2>&1) | Out-String
+            & $log "`n--- WinRE ---`n$($rOut.Trim())`n--- BCD Current ---`n$($bOut.Trim())" 'INFO'
+        }
+        'gui-diskpart'       { Start-Process diskpart.exe; & $log 'Launched DiskPart terminal.' 'OK' }
+        'gui-defrag'         { Start-Process dfrgui.exe; & $log 'Launched Windows Optimize Drives (dfrgui).' 'OK' }
+        'gui-cleanmgr'       { Start-Process cleanmgr.exe; & $log 'Launched Windows Disk Cleanup (cleanmgr).' 'OK' }
+        'gui-settings-disks' { Start-Process 'ms-settings:disksandvolumes'; & $log 'Opened Windows Storage Disks & Volumes Settings.' 'OK' }
+        'gui-resmon'         { Start-Process resmon.exe; & $log 'Launched Resource Monitor (Disk Activity).' 'OK' }
+        'gui-bitlocker'      { Start-Process control.exe '/name Microsoft.BitLockerDriveEncryption'; & $log 'Opened BitLocker Control Panel.' 'OK' }
+    }
+}
+
 function New-TechFlexDiskManagerView {
     param(
         [bool]$Hebrew = $false,
@@ -839,26 +990,57 @@ function New-TechFlexDiskManagerView {
         <StackPanel x:Name="PnlDiskVisualMap"/>
     </ScrollViewer>
 
-    <!-- Detailed Partitions & Unallocated Segments Table -->
-    <DataGrid x:Name="GridDiskSegments" Grid.Row="4" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-              GridLinesVisibility="Horizontal" SelectionMode="Single" FlowDirection="LeftToRight"
-              Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
-              RowBackground="{DynamicResource BgSurface}" AlternatingRowBackground="{DynamicResource BgSurfaceAlt}"
-              BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CanUserAddRows="False">
-        <DataGrid.Columns>
-            <DataGridTextColumn Header="Disk" Binding="{Binding DiskCol}" Width="55"/>
-            <DataGridTextColumn Header="Part" Binding="{Binding PartCol}" Width="55"/>
-            <DataGridTextColumn Header="Letter" Binding="{Binding LetterCol}" Width="55"/>
-            <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="140"/>
-            <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="95"/>
-            <DataGridTextColumn Header="FS" Binding="{Binding FileSystem}" Width="65"/>
-            <DataGridTextColumn Header="Size (GB)" Binding="{Binding SizeGB}" Width="80"/>
-            <DataGridTextColumn Header="Used (GB)" Binding="{Binding UsedGB}" Width="80"/>
-            <DataGridTextColumn Header="Free (GB)" Binding="{Binding FreeGB}" Width="80"/>
-            <DataGridTextColumn Header="Used %" Binding="{Binding UsedPctCol}" Width="70"/>
-            <DataGridTextColumn Header="Protection / Notes" Binding="{Binding NoteCol}" Width="*"/>
-        </DataGrid.Columns>
-    </DataGrid>
+    <!-- Tabs: Partitions Table vs Built-in Zero-Software Windows Tools & Commands -->
+    <TabControl Grid.Row="4" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderBrushSubtle}">
+        <TabControl.Resources>
+            <Style TargetType="TabItem">
+                <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border x:Name="Bd" Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1,1,1,0" CornerRadius="6,6,0,0" Padding="13,6" Margin="0,0,4,0">
+                                <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurface}"/>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </TabControl.Resources>
+        <TabItem x:Name="TabDiskParts" Header="Partitions &amp; Volumes">
+            <DataGrid x:Name="GridDiskSegments" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" SelectionMode="Single" FlowDirection="LeftToRight"
+                      Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}"
+                      RowBackground="{DynamicResource BgSurface}" AlternatingRowBackground="{DynamicResource BgSurfaceAlt}"
+                      BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0" CanUserAddRows="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Disk" Binding="{Binding DiskCol}" Width="55"/>
+                    <DataGridTextColumn Header="Part" Binding="{Binding PartCol}" Width="55"/>
+                    <DataGridTextColumn Header="Letter" Binding="{Binding LetterCol}" Width="55"/>
+                    <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="140"/>
+                    <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="95"/>
+                    <DataGridTextColumn Header="FS" Binding="{Binding FileSystem}" Width="65"/>
+                    <DataGridTextColumn Header="Size (GB)" Binding="{Binding SizeGB}" Width="80"/>
+                    <DataGridTextColumn Header="Used (GB)" Binding="{Binding UsedGB}" Width="80"/>
+                    <DataGridTextColumn Header="Free (GB)" Binding="{Binding FreeGB}" Width="80"/>
+                    <DataGridTextColumn Header="Used %" Binding="{Binding UsedPctCol}" Width="70"/>
+                    <DataGridTextColumn Header="Protection / Notes" Binding="{Binding NoteCol}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </TabItem>
+        <TabItem x:Name="TabDiskBuiltIn" Header="Built-in Windows Disk Tools &amp; Commands (No 3rd-Party Software)">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                <WrapPanel x:Name="PnlDiskBuiltInTools"/>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
 </Grid>
 "@
 
@@ -869,7 +1051,7 @@ function New-TechFlexDiskManagerView {
         'LblKpiDisks','ValKpiDisks','LblKpiTotalCap','ValKpiTotalCap','LblKpiUnalloc','ValKpiUnalloc','LblKpiSmart','ValKpiSmart',
         'BtnDskCreate','BtnDskExtend','BtnDskShrink','BtnDskLetter','BtnDskRename','BtnDskOptimize','BtnDskCheck',
         'BtnDskSpace','BtnDskExplore','BtnDskInit','BtnDskOnlineRO','BtnDskWriteProtect','BtnDskMbrGpt','BtnDskFormat','BtnDskDelete',
-        'TxtDiskSelInfo','PnlDiskVisualMap','GridDiskSegments'
+        'TxtDiskSelInfo','PnlDiskVisualMap','TabDiskParts','TabDiskBuiltIn','GridDiskSegments','PnlDiskBuiltInTools'
     )) { $c[$n] = $rootEl.FindName($n) }
 
     $st = @{
@@ -1299,15 +1481,74 @@ function New-TechFlexDiskManagerView {
         }
     })
 
+    $st['RenderBuiltInTools'] = {
+        $he = $st['LangHe']; $c = $st['C']
+        $c.PnlDiskBuiltInTools.Children.Clear()
+        foreach ($tool in (Get-TechFlexBuiltInDiskToolsCatalog)) {
+            $cardBtn = New-Object System.Windows.Controls.Button
+            $cardBtn.Width = 282; $cardBtn.Margin = '0,0,8,8'; $cardBtn.Padding = '10,8'
+            $cardBtn.HorizontalContentAlignment = 'Stretch'; $cardBtn.VerticalContentAlignment = 'Top'
+            $cardBtn.SetResourceReference([System.Windows.Controls.Control]::StyleProperty, 'FluentButton')
+
+            $sp = New-Object System.Windows.Controls.StackPanel
+            $topRow = New-Object System.Windows.Controls.DockPanel
+            $titleTb = New-Object System.Windows.Controls.TextBlock
+            $titleTb.Text = if ($he) { $tool.He } else { $tool.En }
+            $titleTb.FontWeight = 'SemiBold'; $titleTb.FontSize = 12.5; $titleTb.TextWrapping = 'Wrap'
+            $titleTb.SetResourceReference([System.Windows.Controls.TextBlock]::ForegroundProperty, 'TextPrimary')
+            [void]$topRow.Children.Add($titleTb)
+            [void]$sp.Children.Add($topRow)
+
+            $cmdTb = New-Object System.Windows.Controls.TextBlock
+            $cmdTb.Text = $tool.CmdText
+            $cmdTb.FontFamily = 'Consolas'; $cmdTb.FontSize = 10.5; $cmdTb.FlowDirection = [System.Windows.FlowDirection]::LeftToRight
+            $cmdTb.TextTrimming = 'CharacterEllipsis'; $cmdTb.Margin = '0,3,0,2'
+            $cmdTb.SetResourceReference([System.Windows.Controls.TextBlock]::ForegroundProperty, 'AccentBrush')
+            [void]$sp.Children.Add($cmdTb)
+
+            $descTb = New-Object System.Windows.Controls.TextBlock
+            $descTb.Text = if ($he) { $tool.DescHe } else { $tool.DescEn }
+            $descTb.FontSize = 11; $descTb.TextWrapping = 'Wrap'
+            $descTb.SetResourceReference([System.Windows.Controls.TextBlock]::ForegroundProperty, 'TextMuted')
+            [void]$sp.Children.Add($descTb)
+
+            $cardBtn.Content = $sp
+            $cardBtn.Tag = @{ St = $st; Tool = $tool }
+            $cardBtn.Add_Click({
+                param($sender, $e)
+                $s = $sender.Tag.St; $tl = $sender.Tag.Tool
+                $seg = $s['SelectedSeg']; $d = $s['SelectedDisk']
+                $dl = if ($seg -and $seg.DriveLetter) { $seg.DriveLetter } elseif ($env:SystemDrive) { $env:SystemDrive.Substring(0,1) } else { 'C' }
+                $dn = if ($d) { $d.DiskNumber } else { 0 }
+                if ($tl.IsLauncher) {
+                    try { Invoke-TechFlexBuiltInDiskTool -Id $tl.Id -DriveLetter $dl -DiskNumber $dn -LogCallback $s['LogCallback'] | Out-Null }
+                    catch { [System.Windows.MessageBox]::Show($_.Exception.Message, $tl.En, 'OK', 'Error') | Out-Null }
+                    return
+                }
+                if ($s['RunAsyncAction']) {
+                    & $s['RunAsyncAction'] {
+                        Invoke-TechFlexBuiltInDiskTool -Id $TaskParams.Id -DriveLetter $TaskParams.Dl -DiskNumber $TaskParams.Dn -LogCallback $logCb | Out-Null
+                        if ($TaskParams.Id -eq 'disk-rescan' -and $logCb) { & $logCb 'Click Rescan Disks above to refresh UI cards.' 'INFO' }
+                    } @{ Id = $tl.Id; Dl = $dl; Dn = $dn }
+                } else {
+                    Invoke-TechFlexBuiltInDiskTool -Id $tl.Id -DriveLetter $dl -DiskNumber $dn -LogCallback $s['LogCallback'] | Out-Null
+                }
+            })
+            [void]$c.PnlDiskBuiltInTools.Children.Add($cardBtn)
+        }
+    }.GetNewClosure()
+
     $st['SetLanguage'] = {
         param([bool]$IsHe)
         $st['LangHe'] = [bool]$IsHe
         $c = $st['C']
         $c.DiskRootGrid.FlowDirection = if ($IsHe) { 'RightToLeft' } else { 'LeftToRight' }
         $c.TxtDiskHeader.Text = & $st['T'] 'Disk & Partition Pro Manager' 'ניהול כוננים ומחיצות מתקדם'
-        $c.TxtDiskSubheader.Text = & $st['T'] 'Visual NVMe/SSD/HDD partition maps, SMART health/temp/wear, safe resize, MBR-to-GPT, TRIM & space analyzer.' 'מפת מחיצות חזותית לדיסקים, מדדי SMART/טמפרטורה/שחיקה, כיווץ והרחבה בטוחים, MBR ל-GPT, TRIM וניתוח שטח.'
+        $c.TxtDiskSubheader.Text = & $st['T'] 'Visual NVMe/SSD/HDD partition maps, SMART health/temp/wear, safe resize, MBR-to-GPT, TRIM & built-in Windows tools.' 'מפת מחיצות חזותית לדיסקים, מדדי SMART/טמפרטורה/שחיקה, כיווץ והרחבה, MBR ל-GPT, תיקון הגנת כתיבה וכלים מובנים.'
         $c.BtnDiskRescan.Content = & $st['T'] 'Rescan Disks & SMART' 'רענן כוננים ו-SMART'
         $c.BtnDiskLegacyMgmt.Content = & $st['T'] 'Windows diskmgmt.msc' 'ניהול דיסקים הקלאסי'
+        $c.TabDiskParts.Header = & $st['T'] 'Partitions & Volumes' 'מחיצות וווליומים'
+        $c.TabDiskBuiltIn.Header = & $st['T'] 'Built-in Windows Tools & Commands (No Software)' 'כלים ופקודות מובנים (ללא תוכנות)'
         $c.LblKpiDisks.Text = & $st['T'] 'Physical Disks' 'דיסקים פיזיים'
         $c.LblKpiTotalCap.Text = & $st['T'] 'Total Capacity' 'נפח כולל'
         $c.LblKpiUnalloc.Text = & $st['T'] 'Unallocated Space' 'שטח פנוי להקצאה'
@@ -1330,9 +1571,11 @@ function New-TechFlexDiskManagerView {
         $cols = $c.GridDiskSegments.Columns
         $hdrs = if ($IsHe) { @('דיסק','מחיצה','אות','שם תווית','תפקיד','מע"ק','גודל GB','בשימוש GB','פנוי GB','אחוז','הגנה / הערות') } else { @('Disk','Part','Letter','Label','Role','FS','Size (GB)','Used (GB)','Free (GB)','Used %','Protection / Notes') }
         for ($i = 0; $i -lt $cols.Count; $i++) { $cols[$i].Header = $hdrs[$i] }
+        & $st['RenderBuiltInTools']
         & $st['UpdateButtons']
     }.GetNewClosure()
 
+    & $st['RenderBuiltInTools']
     return [PSCustomObject]@{
         RootElement = $rootEl
         Controls    = $c
