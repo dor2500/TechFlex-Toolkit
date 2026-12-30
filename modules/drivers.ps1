@@ -1286,6 +1286,8 @@ function Invoke-AutoInstallDrivers {
         [bool]$InstallVendorSoftware = $true,
         [bool]$OpenVendorPages = $false,
         [bool]$UseSdioFallback = $true,
+        [bool]$ConfirmBiosUpdates = $true,
+        [scriptblock]$BiosConfirmCallback = $null,
         [switch]$ForceOffline,
         [string]$AppRoot = '',
         [string]$OfflineAppsDir = '',
@@ -1303,6 +1305,11 @@ function Invoke-AutoInstallDrivers {
         $ScanReport = Invoke-DriverHardwareScan -ForceOffline:$ForceOffline -AppRoot $AppRoot -LogCallback $LogCallback
     }
     $profile = $ScanReport.Profile
+    $auditBefore = @()
+    try { $auditBefore = @(Get-InstalledDriverAudit) } catch { }
+    $runLog = [System.Collections.Generic.List[string]]::new()
+    $origLog = $log
+    $log = { param([string]$Msg, [string]$Lvl = 'INFO'); $runLog.Add("[$Lvl] $Msg"); & $origLog $Msg $Lvl }
 
     # Step 2: Optional Restore Point for safety
     if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
@@ -1419,6 +1426,18 @@ function Invoke-AutoInstallDrivers {
         if ($oemTool -and $oemTool.Installed -and $oemTool.ExePath) {
             $biosPre = Test-BiosUpdatePreFlight -IsLaptop:$profile.IsLaptop
             $allowBiosHere = ($IncludeBiosUpdates -and $biosPre.SafeForBiosFlash)
+            if ($allowBiosHere -and $ConfirmBiosUpdates) {
+                $biosOk = $false
+                if ($BiosConfirmCallback) { try { $biosOk = [bool](& $BiosConfirmCallback) } catch { $biosOk = $false } }
+                else {
+                    try {
+                        Add-Type -AssemblyName PresentationFramework -ErrorAction Stop
+                        $ans = [System.Windows.MessageBox]::Show("A BIOS/firmware update may be installed by $($oemTool.ToolName). Keep AC power connected and do not turn off the PC during the update.`n`nInstall BIOS/firmware updates too? Choosing No still installs regular drivers.", 'TechFlex - BIOS update confirmation', 'YesNo', 'Warning')
+                        $biosOk = ($ans -eq 'Yes')
+                    } catch { $biosOk = $false }
+                }
+                if (-not $biosOk) { $allowBiosHere = $false; & $log 'BIOS/firmware updates declined by user; regular drivers will still run.' 'WARN' }
+            }
             if ($IncludeBiosUpdates -and -not $biosPre.SafeForBiosFlash) {
                 & $log 'Laptop is running on battery (no AC adapter detected). Skipping BIOS/Firmware flash for safety; driver updates will still run.' 'WARN'
             }
@@ -1512,9 +1531,40 @@ function Invoke-AutoInstallDrivers {
     }
     & $log "Auto-driver run finished. Remaining problem/missing devices: $($postScan.Summary.ProblemCount) | Generic: $($postScan.Summary.GenericCount)." 'OK'
 
+    $reportPath = ''
+    try {
+        $auditAfter = @(Get-InstalledDriverAudit)
+        $beforeMap = @{}; foreach ($d in $auditBefore) { $beforeMap[$d.InstanceId] = $d }
+        $repDir = if ($AppRoot) { Join-Path $AppRoot 'Reports' } else { Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\Reports' }
+        if (-not (Test-Path -LiteralPath $repDir)) { New-Item -ItemType Directory -Path $repDir -Force | Out-Null }
+        $reportPath = Join-Path $repDir ("driver-report-{0}-{1}.txt" -f $env:COMPUTERNAME, (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        $sb = [System.Text.StringBuilder]::new()
+        [void]$sb.AppendLine("TechFlex driver report - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - $env:COMPUTERNAME")
+        [void]$sb.AppendLine("Sources used: WindowsUpdate=$UseWindowsUpdate OEM=$UseOemTool SDIO=$UseSdioFallback BIOS=$IncludeBiosUpdates")
+        [void]$sb.AppendLine("Installed (Windows Update count): $installedCount | Reboot required: $rebootRequired")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('Changed devices (before -> after):')
+        $changed = 0
+        foreach ($d in $auditAfter) {
+            $b = $beforeMap[$d.InstanceId]
+            if (-not $b -or $b.Version -ne $d.Version -or $b.Provider -ne $d.Provider -or $b.Status -ne $d.Status) {
+                $changed++
+                $bv = if ($b) { "$($b.Provider) $($b.Version) [$($b.Status)]" } else { '(new)' }
+                [void]$sb.AppendLine("- $($d.DeviceName): $bv -> $($d.Provider) $($d.Version) [$($d.Status)]")
+            }
+        }
+        if ($changed -eq 0) { [void]$sb.AppendLine('- none detected') }
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('Run log:')
+        foreach ($l in $runLog) { [void]$sb.AppendLine($l) }
+        Set-Content -LiteralPath $reportPath -Value $sb.ToString() -Encoding UTF8
+        & $log "Driver report saved: $reportPath" 'OK'
+    } catch { & $log "Driver report failed: $($_.Exception.Message)" 'WARN' }
+
     return [PSCustomObject]@{
         PostScan       = $postScan
         InstalledCount = $installedCount
         RebootRequired = $rebootRequired
+        ReportPath     = $reportPath
     }
 }

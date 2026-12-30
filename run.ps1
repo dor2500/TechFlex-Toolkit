@@ -1,6 +1,10 @@
 # run.ps1
 # Bootstrapper for TechFlex-Toolkit
 # Online usage: irm https://raw.githubusercontent.com/dor2500/TechFlex-Toolkit/main/run.ps1 | iex
+# Opt out of the Defender exclusion: .\run.ps1 -NoDefenderExclusion
+# or set TECHFLEX_NO_DEFENDER_EXCLUSION=1 before launching (works with irm | iex too).
+param([switch]$NoDefenderExclusion)
+if ($NoDefenderExclusion) { $env:TECHFLEX_NO_DEFENDER_EXCLUSION = '1' }
 
 $ErrorActionPreference = 'Stop'
 try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch { }
@@ -13,6 +17,10 @@ try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAc
 function Add-TechFlexDefenderExclusion {
     param([string]$Path)
     if (-not $Path) { return }
+    if ($env:TECHFLEX_NO_DEFENDER_EXCLUSION -eq '1') {
+        Write-Host 'Defender exclusion skipped (opt-out).' -ForegroundColor DarkGray
+        return
+    }
     try {
         $full = [System.IO.Path]::GetFullPath($Path).TrimEnd('\', '/')
         # Refuse obviously-too-broad paths (drive root or C:\Users\<name>) as a safety net.

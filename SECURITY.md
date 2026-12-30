@@ -47,3 +47,7 @@ Inspect the source before running if in doubt, and verify downloads:
 Open an issue including: the exact detection name, TechFlex version, flagged
 file, scanner name/version, and a screenshot or log. With the exact detection
 name a false-positive report can be submitted to the vendor.
+
+## Defender exclusion opt-out
+
+`run.ps1` adds a Microsoft Defender exclusion for the toolkit's own folder only (never a drive or user root), so its scripts are not flagged as false positives. To prevent this, launch with `run.ps1 -NoDefenderExclusion` or set `TECHFLEX_NO_DEFENDER_EXCLUSION=1` before launching (the environment variable also works with the `irm | iex` one-liner). An exclusion added by an earlier run can be removed in Windows Security > Virus & threat protection > Exclusions.

@@ -80,6 +80,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
+## 🆕 What's New in v1.21.0: driver source control, BIOS confirmation & driver report
+
+- **Driver source buttons:** new Toolbox options — OEM tool only, Windows Update only, and everything except SDIO (Hebrew + English), next to the existing all-sources auto-install.
+- **BIOS confirmation:** before the OEM tool may install BIOS/firmware updates, TechFlex now asks separately; choosing No still installs regular drivers. AC-power and BitLocker pre-flight checks unchanged.
+- **Driver report:** every auto-driver run saves a report under `Reports\driver-report-<PC>-<date>.txt` listing sources used, changed devices with provider/version before -> after, and the full run log; the path is printed in the log.
+- **Defender exclusion opt-out:** `run.ps1 -NoDefenderExclusion` or `TECHFLEX_NO_DEFENDER_EXCLUSION=1` skips adding the Defender exclusion for the toolkit folder.
+
 ## 🆕 What's New in v1.19.2: security & trust
 
 - New **Security & trust** section (README, Hebrew README, site and SECURITY.md): unsigned-build disclosure, SHA-256 verification, process-scoped execution-policy guidance, exact AnyDesk/RustDesk wording (never installed silently; only after an explicit Install/connect click), and a false-positive reporting guide asking for the exact detection name, version, flagged file and screenshot/log (issue #9, from The Windows Forum / DevHunt feedback).
