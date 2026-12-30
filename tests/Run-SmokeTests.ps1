@@ -428,6 +428,49 @@ Assert-True (-not (Test-Path -LiteralPath $tmpCleanDir)) 'FirstSetup cleanup: re
 Assert-True (-not $cleanRes.ScheduledInstallRootRemoval -and $cleanRes.RefusedReason -match 'Git') 'FirstSetup cleanup: refuses deleting local git repo'
 Assert-True (((Get-Content -LiteralPath (Join-Path $root 'run.ps1') -Raw) -match 'TECHFLEX_ONLINE_EPHEMERAL')) 'run.ps1: marks ephemeral online launch for exit cleanup'
 
+# PC Snapshot XML Engine (v1.24.0: scan, safety guardrails, XML round-trip, dry-run & logging)
+. (Join-Path $root 'modules\snapshot.ps1')
+foreach ($fn in 'Get-PcSnapshotOsContext', 'Test-PcSnapshotRegistrySafety', 'Test-PcSnapshotFeatureSafety', 'Get-PcSnapshotRegistryCatalog', 'Export-PcSnapshotScan', 'Save-PcSnapshotXml', 'Import-PcSnapshotXml', 'Invoke-PcSnapshotAudit', 'Invoke-PcSnapshotApply', 'Show-PcSnapshotExportDialog', 'Show-PcSnapshotImportDialog') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Snapshot: function exists: $fn"
+}
+Assert-True ((Test-PcSnapshotRegistrySafety -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'HideFileExt' -Type 'DWord' -Value '0').Allowed) 'Snapshot safety: allows safe Explorer preference'
+Assert-True (-not (Test-PcSnapshotRegistrySafety -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip' -Name 'Start' -Type 'DWord' -Value '2').Allowed) 'Snapshot safety: blocks Services/driver registry hive'
+Assert-True (-not (Test-PcSnapshotRegistrySafety -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name 'EnableLUA' -Type 'DWord' -Value '0').Allowed) 'Snapshot safety: blocks UAC/Policies\System key'
+Assert-True (-not (Test-PcSnapshotRegistrySafety -Path 'HKLM:\SECURITY\Policy' -Name 'Secret' -Type 'String' -Value 'x').Allowed) 'Snapshot safety: blocks SECURITY hive'
+$win10Ctx = [PSCustomObject]@{ ComputerName='T'; UserName='U'; OsName='Windows 10 Pro'; OsBuild=19045; OsEdition='Professional'; IsHome=$false; IsAdmin=$true; Architecture='64-bit' }
+$homeCtx  = [PSCustomObject]@{ ComputerName='H'; UserName='U'; OsName='Windows 11 Home'; OsBuild=26100; OsEdition='Core'; IsHome=$true; IsAdmin=$true; Architecture='64-bit' }
+Assert-True (-not (Test-PcSnapshotRegistrySafety -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name 'TaskbarAl' -Type 'DWord' -Value '0' -MinBuild 22000 -TargetOsContext $win10Ctx).Allowed) 'Snapshot safety: blocks Win11-only key on Win10 target'
+Assert-True (-not (Test-PcSnapshotFeatureSafety -FeatureName 'SMB1Protocol' -TargetOsContext $win10Ctx).Allowed) 'Snapshot safety: blocks legacy SMB1Protocol feature'
+Assert-True (-not (Test-PcSnapshotFeatureSafety -FeatureName 'Microsoft-Hyper-V-All' -TargetOsContext $homeCtx).Allowed) 'Snapshot safety: blocks Hyper-V on Windows Home edition'
+
+$snapMock = [PSCustomObject]@{
+    SchemaVersion = '1.0'; CapturedAt = '2026-12-30T18:00:00'
+    SourceMeta = [PSCustomObject]@{ ComputerName='OLD-PC'; UserName='Dor'; OsName='Windows 11 Pro'; OsBuild=26100; OsEdition='Professional'; Architecture='64-bit' }
+    OfficeSummary = 'ProPlus2024Volume'; Warnings = @('Warning test')
+    Personalization = [PSCustomObject]@{ WallpaperPath=''; WallpaperStyle='10'; TileWallpaper='0'; WallpaperExt=''; AccentColor=''; WallpaperBase64='' }
+    Regional = [PSCustomObject]@{ TimeZoneId='Israel Standard Time'; PowerPlanName='Balanced'; PowerPlanGuid='381b4222-f694-41f0-9685-ff5bb260df2e'; InputLanguages=@('he-IL','en-US') }
+    Features = @(
+        [PSCustomObject]@{ Name='TelnetClient'; Tier='Safe'; Caption='Telnet' },
+        [PSCustomObject]@{ Name='SMB1Protocol'; Tier='UnsafeSkip'; Caption='SMBv1' },
+        [PSCustomObject]@{ Name='Microsoft-Hyper-V-All'; Tier='WarnReview'; Caption='Hyper-V' }
+    )
+    RegistryEntries = @(
+        [PSCustomObject]@{ Id='exp-hide-ext'; Category='Explorer'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name='HideFileExt'; Type='DWord'; Value='0'; DefaultValue='1'; IsModified=$true; MinBuild=0; RequiresAdmin=$false; Tier='Safe'; LabelEn='Show extensions'; LabelHe='הצג סיומות' },
+        [PSCustomObject]@{ Id='bad-drv'; Category='Bad'; Path='HKLM:\SYSTEM\CurrentControlSet\Services\BadSvc'; Name='Start'; Type='DWord'; Value='2'; DefaultValue='3'; IsModified=$true; MinBuild=0; RequiresAdmin=$true; Tier='Safe'; LabelEn='Bad svc'; LabelHe='רע' }
+    )
+    Applications = @([PSCustomObject]@{ Id='Google.Chrome'; Source='winget'; Version='' })
+    WifiProfiles = @(); SkippedItems = @()
+}
+$snapXmlPath = Join-Path $env:TEMP ('TechFlex-Snap-' + [guid]::NewGuid().ToString('N').Substring(0,6) + '.xml')
+Save-PcSnapshotXml -Snapshot $snapMock -Path $snapXmlPath | Out-Null
+$snapIn = Import-PcSnapshotXml -Path $snapXmlPath
+Assert-True ($snapIn.SourceMeta.ComputerName -eq 'OLD-PC' -and ($snapIn.Regional.InputLanguages -contains 'he-IL') -and ($snapIn.Applications.Id -contains 'Google.Chrome')) 'Snapshot XML: save and import round-trip preserves structure'
+$auditRes = Invoke-PcSnapshotAudit -Snapshot $snapIn -TargetOsContext $homeCtx -TargetFeaturesMap @{ 'TelnetClient' = 2 }
+Assert-True (@($auditRes.BlockedItems | Where-Object { $_.Item -match 'BadSvc' }).Count -eq 1 -and @($auditRes.BlockedItems | Where-Object { $_.Item -eq 'SMB1Protocol' }).Count -eq 1 -and @($auditRes.BlockedItems | Where-Object { $_.Item -eq 'Microsoft-Hyper-V-All' }).Count -eq 1) 'Snapshot audit: blocks tampered driver key, SMBv1, and Hyper-V on Home'
+$dryRes = Invoke-PcSnapshotApply -Snapshot $snapIn -Audit $auditRes -DryRun:$true
+Assert-True ($dryRes.Skipped -ge 3 -and (Test-Path -LiteralPath $dryRes.LogFilePath) -and ((Get-Content -LiteralPath $dryRes.LogFilePath -Raw) -match 'BLOCKED-SKIP')) 'Snapshot apply dry-run: skips unsafe items and writes structured log'
+Remove-Item -LiteralPath $snapXmlPath, $dryRes.LogFilePath -Force -ErrorAction SilentlyContinue
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }

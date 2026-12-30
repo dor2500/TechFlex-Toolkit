@@ -1785,6 +1785,24 @@ function New-FirstSetupView {
         $res = if ($own) { $dlg.ShowDialog($own) } else { $dlg.ShowDialog() }
         if ($res) {
             try {
+                [xml]$chkXml = Get-Content -LiteralPath $dlg.FileName -Raw -Encoding UTF8
+                if ($chkXml -and $chkXml.DocumentElement -and $chkXml.DocumentElement.LocalName -eq 'TechFlexPcSnapshot' -and (Get-Command Show-PcSnapshotImportDialog -ErrorAction SilentlyContinue)) {
+                    $snapRev = Show-PcSnapshotImportDialog -XmlPath $dlg.FileName -Hebrew:$st.LangHe -OwnerWindow $own
+                    if ($snapRev -and $snapRev.Confirmed) {
+                        $applyRes = Invoke-PcSnapshotApply `
+                            -Snapshot $snapRev.Snapshot `
+                            -Audit $snapRev.Audit `
+                            -CreateRestorePoint $snapRev.Options.CreateRestorePoint `
+                            -ApplyRegistry $snapRev.Options.ApplyRegistry `
+                            -ApplyFeatures $snapRev.Options.ApplyFeatures `
+                            -ApplyPersonalization $snapRev.Options.ApplyPersonalization `
+                            -ApplyRegional $snapRev.Options.ApplyRegional `
+                            -InstallApps $snapRev.Options.InstallApps `
+                            -LogCallback $null
+                        [System.Windows.MessageBox]::Show((& $st.T "PC Snapshot applied!`nApplied: $($applyRes.Applied) | Blocked/Skipped: $($applyRes.Skipped)`nLog: $($applyRes.LogFilePath)" "הגדרות המחשב נשפכו בהצלחה!`nהוחלו: $($applyRes.Applied) | נחסמו/דולגו: $($applyRes.Skipped)`nלוג מפורט: $($applyRes.LogFilePath)"), (& $st.T 'PC Snapshot Applied' 'שפיכת הגדרות הסתיימה'), 'OK', 'Information') | Out-Null
+                    }
+                    return
+                }
                 $importedCfg = Import-FirstSetupProfileXml -Path $dlg.FileName
                 & $st.ApplyChoice $importedCfg
                 [System.Windows.MessageBox]::Show((& $st.T "Loaded setup XML:`n$($dlg.FileName)" "הגדרות ההתקנה נטענו מקובץ:`n$($dlg.FileName)"), (& $st.T 'Import XML' 'ייבוא XML'), 'OK', 'Information') | Out-Null

@@ -73,6 +73,7 @@ catch {
 . (Join-Path $script:ModulesDir 'drivers.ps1')
 . (Join-Path $script:ModulesDir 'security.ps1')
 . (Join-Path $script:ModulesDir 'backup.ps1')
+. (Join-Path $script:ModulesDir 'snapshot.ps1')
 . (Join-Path $script:ModulesDir 'updates.ps1')
 . (Join-Path $script:ModulesDir 'cmdhub.ps1')
 . (Join-Path $script:ModulesDir 'remote.ps1')
@@ -2360,6 +2361,16 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnBkpAppsCsv" Style="{StaticResource FluentButton}" Content="Export Installed Apps (.csv)" Margin="0,0,8,0" Padding="14,12"/>
                             <Button x:Name="BtnBkpWifi" Style="{StaticResource FluentButton}" Content="Export Wi-Fi Profiles (.txt)" Margin="8,0,0,0" Padding="14,12"/>
                         </UniformGrid>
+                        <Border Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtBkpSnapTitle" Text="PC Environment Snapshot XML (Clone &amp; Pour Settings)" FontSize="15.5" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtBkpSnapWarn" Text="Warning: Scans enabled features, changed registry/settings, wallpaper, languages &amp; apps into XML. Unsafe hardware/security/driver keys are blocked automatically and logged." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                                <UniformGrid Columns="2">
+                                    <Button x:Name="BtnBkpSnapshotExport" Style="{StaticResource AccentButton}" Content="Scan PC &amp; Export Snapshot (.xml)" Margin="0,0,8,0" Padding="14,11"/>
+                                    <Button x:Name="BtnBkpSnapshotImport" Style="{StaticResource FluentButton}" Content="Import &amp; Pour Snapshot (.xml)" Margin="8,0,0,0" Padding="14,11"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Border>
 
@@ -2728,7 +2739,7 @@ function Start-TechFlexGui {
         'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'ValSecDefender', 'ValSecFirewall', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
-        'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi',
+        'TxtBkpHeader', 'TxtBkpSubheader', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi', 'TxtBkpSnapTitle', 'TxtBkpSnapWarn', 'BtnBkpSnapshotExport', 'BtnBkpSnapshotImport',
         'TxtIsoHeader', 'TxtIsoSubheader', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
         'TxtIsoCustomGroup', 'ChkIsoBypassWin11', 'ChkIsoSkipOobe', 'ChkIsoAutoDebloat', 'ChkIsoPostApps',
         'LblIsoLocalUser', 'TxtIsoLocalUser', 'LblIsoLocalPass', 'TxtIsoLocalPass', 'LblIsoCompName', 'TxtIsoCompName', 'ChkIsoAutoLogon', 'BtnIsoPickApps', 'TxtIsoAppsSummary',
@@ -3431,6 +3442,10 @@ function Start-TechFlexGui {
         $controls.BtnBkpRestorePt.Content = $s.BkpBtnRestorePt
         $controls.BtnBkpAppsCsv.Content = $s.BkpBtnAppsCsv
         $controls.BtnBkpWifi.Content = $s.BkpBtnWifi
+        $controls.TxtBkpSnapTitle.Text = $s.BkpSnapTitle
+        $controls.TxtBkpSnapWarn.Text = $s.BkpSnapWarn
+        $controls.BtnBkpSnapshotExport.Content = $s.BkpBtnSnapshotExport
+        $controls.BtnBkpSnapshotImport.Content = $s.BkpBtnSnapshotImport
 
         $controls.TxtCmdHeader.Text = $s.CmdHeader
         $controls.TxtCmdSubheader.Text = $s.CmdSubheader
@@ -3616,6 +3631,7 @@ function Start-TechFlexGui {
             . (Join-Path $ModulesDir 'drivers.ps1')
             . (Join-Path $ModulesDir 'security.ps1')
             . (Join-Path $ModulesDir 'backup.ps1')
+            . (Join-Path $ModulesDir 'snapshot.ps1')
             . (Join-Path $ModulesDir 'updates.ps1')
             . (Join-Path $ModulesDir 'cmdhub.ps1')
             . (Join-Path $ModulesDir 'remote.ps1')
@@ -4817,6 +4833,34 @@ function Start-TechFlexGui {
     $controls.BtnBkpWifi.Add_Click({
         $outTxt = Join-Path $script:AppRoot ("WifiProfiles-$($env:COMPUTERNAME)-$(Get-Date -Format 'yyyyMMdd-HHmm').txt")
         & $startAsyncTask { Export-WifiProfilesBackup -OutTxtPath $TaskParams.Out -LogCallback $logCb | Out-Null } @{ Out = $outTxt }
+    })
+    $controls.BtnBkpSnapshotExport.Add_Click({
+        $pal = (Get-TfxThemes)[$state.Theme].Colors
+        Show-PcSnapshotExportDialog -Hebrew:($state.Lang -eq 'he') -OwnerWindow $window -Palette $pal -LogCallback $writeLog | Out-Null
+    })
+    $controls.BtnBkpSnapshotImport.Add_Click({
+        $ofd = New-Object Microsoft.Win32.OpenFileDialog
+        $ofd.Filter = 'TechFlex PC Snapshot XML (*.xml)|*.xml|All files (*.*)|*.*'
+        $repDir = Join-Path $env:USERPROFILE 'Documents\TechFlex-Reports'
+        if (Test-Path -LiteralPath $repDir) { $ofd.InitialDirectory = $repDir }
+        if (-not $ofd.ShowDialog($window)) { return }
+        $pal = (Get-TfxThemes)[$state.Theme].Colors
+        $rev = Show-PcSnapshotImportDialog -XmlPath $ofd.FileName -Hebrew:($state.Lang -eq 'he') -OwnerWindow $window -Palette $pal
+        if (-not $rev -or -not $rev.Confirmed) { return }
+        $opts = $rev.Options
+        & $startAsyncTask {
+            $res = Invoke-PcSnapshotApply `
+                -Snapshot $TaskParams.Snapshot `
+                -Audit $TaskParams.Audit `
+                -CreateRestorePoint $TaskParams.Opts.CreateRestorePoint `
+                -ApplyRegistry $TaskParams.Opts.ApplyRegistry `
+                -ApplyFeatures $TaskParams.Opts.ApplyFeatures `
+                -ApplyPersonalization $TaskParams.Opts.ApplyPersonalization `
+                -ApplyRegional $TaskParams.Opts.ApplyRegional `
+                -InstallApps $TaskParams.Opts.InstallApps `
+                -LogCallback $logCb
+            & $logCb "Snapshot restore log: $($res.LogFilePath)" 'OK'
+        } @{ Snapshot = $rev.Snapshot; Audit = $rev.Audit; Opts = $opts }
     })
 
     $getCustomIsoOptions = {
