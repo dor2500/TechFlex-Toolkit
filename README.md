@@ -80,7 +80,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 ---
 
-## 🆕 What's New in v1.21.1: LAN status page & RustDesk hardening
+## 🆕 What's New in v1.21.2: AnyDesk/RustDesk removed
+
+- **AnyDesk and RustDesk integration removed** (embedded screen, connect, unattended password, catalog/guide entries, Pro tools). Remote Support now offers Quick Assist, Remote Desktop (mstsc), Enable/Disable RDP and the IP scanner.
+
+## What's New in v1.21.1: LAN status page & RustDesk hardening
 
 - **LAN status page (lab-status-web):** binds to this PC's LAN address instead of all interfaces, shows a clear unencrypted-HTTP warning (English + Hebrew), and automatically removes its firewall rule and urlacl when the window closes or on error.
 - **RustDesk password warning:** RustDesk only accepts a password on the command line (visible in the process command line locally); this is now documented in code. AnyDesk already sends its password via stdin. Prefer a one-time password or typing it in the RustDesk window.
@@ -107,7 +111,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
   ```
   The hash for the file you downloaded must match the line in `SHA256SUMS.txt` exactly. If it does not match, delete the file and download it again from the official release page.
 - **Execution policy stays process-scoped.** The one-liners use `-ExecutionPolicy Bypass` for that single PowerShell process only; it does not change the machine-wide or user policy, and it ends when the window closes. Do **not** permanently lower your system-wide execution policy (for example `Set-ExecutionPolicy Unrestricted -Scope LocalMachine`) to run TechFlex — it is not needed.
-- **Remote-support tools are never installed silently.** TechFlex shows the status/ID of AnyDesk or RustDesk when they are present. It does not download or install AnyDesk, RustDesk or TeamViewer in the background or on launch; a missing tool is only fetched from its official source after you explicitly click **Install** or start a connection, and TeamViewer is not bundled or installed by TechFlex at all.
+- **No AnyDesk/RustDesk integration.** Removed in v1.21.2; TechFlex does not download, install or launch them. Remote support is Quick Assist / RDP only.
 - **What changes on your PC?** Read-only tools only read. Tools marked CHANGE ask for confirmation first and can be previewed with `-DryRun` where supported; nothing is changed just by opening the app (apart from its own settings folder and, when permitted, a Defender exclusion for that folder only).
 - **Reporting a scanner detection (false positive).** Please open an issue with: the exact **detection name**, your **TechFlex version**, the **flagged file**, the scanner name/version, and a **screenshot or log**. With the exact detection name we can submit a false-positive report to the vendor; without it, there is nothing precise to submit.
 

@@ -17,7 +17,7 @@
 - [אבטחה ופרטיות](#oss-security): KeePassXC, Bitwarden, VeraCrypt, Cryptomator, simplewall, Tor Browser
 - [קבצים וגיבוי](#oss-files): Nextcloud Desktop, Syncthing, LocalSend, KopiaUI, WinDirStat, TestDisk & PhotoRec
 - [מערכת ודיסק און קי](#oss-system): Rufus, Ventoy, Microsoft PowerToys, System Informer, Libre Hardware Monitor, Bulk Crap Uninstaller, VirtualBox
-- [רשת ושליטה מרחוק](#oss-net): RustDesk, Wireshark, Nmap, WinSCP, WireGuard
+- [רשת ושליטה מרחוק](#oss-net): Wireshark, Nmap, WinSCP, WireGuard
 - [פיתוח ובינה מלאכותית](#oss-dev): Git, Notepad++, VSCodium, WinMerge, Ollama
 
 ---
@@ -618,17 +618,6 @@
 <a id="oss-net"></a>
 ## רשת ושליטה מרחוק
 
-### RustDesk
-
-שליטה מרחוק במחשב, עם אפשרות לשרת משלכם. חלופה ל-TeamViewer ול-AnyDesk.
-
-1. פותחים בשני המחשבים.
-2. מקלידים את המזהה של המחשב המרוחק ולוחצים Connect.
-3. מאשרים בצד השני או מקלידים סיסמה. לא נותנים מזהה וסיסמה למי שמתקשר ומבקש.
-
-[האתר הרשמי](https://rustdesk.com/) · [מדריך רשמי (אנגלית)](https://rustdesk.com/docs/en/) · [סרטונים בעברית](https://www.youtube.com/results?search_query=%D7%9E%D7%93%D7%A8%D7%99%D7%9A%20RustDesk%20%D7%91%D7%A2%D7%91%D7%A8%D7%99%D7%AA)
-
-הורדה: [RustDesk](https://github.com/rustdesk/rustdesk/releases/latest) (לא נמצאת ב-winget) · רישיון: AGPL-3.0
 
 ### Wireshark
 

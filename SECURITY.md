@@ -37,7 +37,7 @@ Inspect the source before running if in doubt, and verify downloads:
   PowerShell process only. It does not change machine/user policy and ends
   when the window closes. Never permanently lower the system-wide execution
   policy to run TechFlex.
-- AnyDesk/RustDesk are never downloaded or installed silently or on launch.
+- AnyDesk/RustDesk integration was removed in v1.21.2; TechFlex does not download, install or launch them.
   A missing remote-support tool is fetched from its official source only
   after an explicit Install/connect click. TeamViewer is not bundled or
   installed by TechFlex.

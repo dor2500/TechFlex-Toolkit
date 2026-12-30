@@ -9,7 +9,6 @@ $script:ScanPorts = @{
     445  = 'SMB'
     3389 = 'RDP'
     5900 = 'VNC'
-    7070 = 'AnyDesk'
     9100 = 'Print'
 }
 
@@ -88,7 +87,6 @@ function Get-ScanDeviceKind {
     if ($OpenPorts -contains 9100) { return 'printer' }
     if ($OpenPorts -contains 22) { return 'linux' }
     if ($OpenPorts -contains 3389 -or $OpenPorts -contains 445) { return 'pc' }
-    if ($OpenPorts -contains 7070) { return 'anydesk' }
     if ($OpenPorts -contains 80 -or $OpenPorts -contains 443) { return 'web' }
     # Locally administered MAC (2nd hex digit 2/6/A/E): phones and laptops with private Wi-Fi addresses.
     if ($Mac -match '^.[26AEae]') { return 'privatemac' }

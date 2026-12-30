@@ -119,7 +119,7 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `net-privacy-on` | CHANGE | Turn on privacy DNS over HTTPS + reduce telemetry (with rollback) | הפעלת DNS מוצפן (DoH) והפחתת טלמטריה (עם שחזור) | Provider |
 | `net-privacy-off` | CHANGE | Undo privacy DNS / telemetry changes (restore backup) | ביטול DNS פרטי וטלמטריה (שחזור) |  |
 | `net-wifi-drops` | READ | Wi-Fi drops: disconnect reasons, roaming between access points, nearby networks | ניתוקי Wi-Fi: סיבות ניתוק, מעברים בין נקודות גישה, רשתות סביבה |  |
-| `net-remote-preflight` | READ | Remote support pre-flight: Quick Assist, WebView2, reachability of AnyDesk / TeamViewer / ScreenConnect / RustDesk | בדיקה לפני תמיכה מרחוק: Quick Assist, ‏WebView2 וגישה לשרתי AnyDesk/TeamViewer/RustDesk |  |
+| `net-remote-preflight` | READ | Remote support pre-flight: Quick Assist, WebView2, reachability of TeamViewer / ScreenConnect | בדיקה לפני תמיכה מרחוק: Quick Assist, ‏WebView2 וגישה לשרתי TeamViewer/ScreenConnect |  |
 | `net-tls-inspect` | READ | SSL inspection check: who signed the Microsoft / winget certificates this PC sees | בדיקת יירוט SSL: מי חתם על תעודות Microsoft ו-winget שהמחשב רואה |  |
 
 <a id="security"></a>
@@ -578,8 +578,6 @@ Command line: `powershell -File TechFlex-Toolkit.ps1 -Pro sto-smart,hw-temps -Js
 | `ent-avma` | READ | Windows Server licensing: edition, AVMA, evaluation expiry | רישוי Windows Server: מהדורה, ‏AVMA, תפוגת ניסיון |  |
 | `ent-wef` | CHANGE | Configure Windows Event Forwarding to a collector (source-initiated) | הגדרת העברת אירועים לשרת אוסף (WEF) | Collector |
 | `ent-oem-branding` | CHANGE | MSP support branding (System > About: your name, phone, site) | מיתוג תמיכה (מערכת > אודות: שם, טלפון, אתר) | Company,Phone,Url,Hours |
-| `ent-rustdesk-server` | CHANGE | Point RustDesk at your own server (ID/relay + public key) | הפניית RustDesk לשרת שלך (ID/Relay ומפתח) | IdServer,Key |
-| `ent-remote-agent` | READ | Remote support agents status (AnyDesk / RustDesk services, IDs, start type) | מצב סוכני תמיכה מרחוק (AnyDesk/RustDesk) |  |
 | `ent-baseline-fleet` | READ | Compare with a healthy reference PC baseline (from another machine) | השוואה לתמונת מצב של מחשב תקין (ממחשב אחר) | BaselineFile |
 | `ent-bsod-webhook` | CHANGE | Alert a webhook (Teams/Slack/Discord) on blue screen or power loss | התראה ל-Webhook ‏(Teams/Slack/Discord) על מסך כחול או נפילת חשמל | WebhookUrl |
 | `ent-rule` | CHANGE | If-this-then-fix: run a TechFlex fix when an event appears | אם-אז: הרצת תיקון של TechFlex כשאירוע מופיע | EventLog,EventId,ProTool |
@@ -926,7 +924,6 @@ Built: **445**, partial: **17**, not built: **1**.
 | 238 | USB / Disk "Write-Protected" & `ReadOnly` Unlocker (Extended Storage) | Built | `sto-write-protect`, `sto-write-protect-clear` |
 | 239 | IT Infrastructure Port-Reachability Matrix (`AD`/`RDP`/`Mail`/`SMB`, Extended Network) | Built | `net-port-matrix` |
 | 240 | Top Disk-I/O & Bandwidth-Hog Spotter (Extended Diagnostics) | Built | `sto-io-hogs`, `sto-lower-priority` |
-| 241 | MSP Unattended Remote-Agent Quick-Provisioner (Extended Support) | Built | `ent-rustdesk-server`, `ent-remote-agent` |
 | 242 | Expiring 802.1X / VPN / Machine Certificate Auditor (Extended Enterprise) | Built | `sec-certs` |
 | 243 | Deep `BITS` Queue, `qmgr` & `CryptSvc` Update Engine Resetter (Extended Repair) | Built | `upd-reset-deep` |
 | 244 | RDS / Multi-User Session List & `mstsc /shadow` Support Helper (Extended Support) | Built | `net-rds-sessions`, `net-rdp-shadow` |
@@ -1147,5 +1144,4 @@ Built: **445**, partial: **17**, not built: **1**.
 | 459 | Webcam, Microphone & Windows Privacy Capability (`CapabilityAccessManager`) Auditor | Built | `hw-webcam`, `hw-camera-allow`, `hw-frameserver-restart` |
 | 460 | Wi-Fi 6/6E `netsh wlan` Channel Overlap, Roaming Aggressiveness & Dropouts Tuner | Built | `net-wifi-scan`, `net-wifi-nic`, `net-nic-power`, `net-wifi-drops` |
 | 461 | 100% Disk / High-CPU `svchost` Service Splitter & Bottleneck Profiler | Built | `hw-dpc`, `hw-svchost-top` |
-| 462 | Unattended Remote Support Handoff & Quick Assist / ScreenConnect Pre-Flight Checker | Built | `sec-remote-tools`, `ent-remote-agent`, `net-remote-preflight`, `ent-temp-admin` |
 | 463 | Offline `DISM /RestoreHealth` Source Auto-Matcher (`install.wim` / `install.esd`) | Built | `sto-dism-source` |

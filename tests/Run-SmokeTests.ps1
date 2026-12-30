@@ -68,7 +68,6 @@ $tb = @(Get-TechFlexToolboxCatalog)
 $tbCats = @(Get-TechFlexToolboxCategories | ForEach-Object { $_.Id })
 Assert-True ($tb.Count -ge 80) "Get-TechFlexToolboxCatalog contains $($tb.Count) tools (>= 80)"
 Assert-True (@($tb | Where-Object { $tbCats -notcontains $_.Cat -or -not $_.En -or -not $_.He -or -not $_.Script }).Count -eq 0) 'Every toolbox item has a known category, EN + HE names and a script'
-Assert-True ((Format-AnyDeskId '1717398281') -eq '1 717 398 281') 'Format-AnyDeskId groups digits like AnyDesk does'
 $archive = @($script:WindowsReleaseArchive)
 Assert-True ($archive.Count -ge 15 -and @($archive | Where-Object { -not $_.Esd -and $_.Cab -notmatch '^https://(download|go)\.microsoft\.com/' }).Count -eq 0) "Windows release archive has $($archive.Count) official Microsoft catalogs"
 $roundTrip = @($archive | Where-Object { (Find-WindowsReleaseArchive -OsId $_.Os -Release (Get-WindowsReleaseLabel $_)) -ne $_ })
@@ -81,7 +80,6 @@ $bad1607 = try { Get-EmbeddedEsdEntry -Table $e1607.Esd -Language 'English' -Arc
 $rows1607 = @(($e1607.Esd -split '\r?\n') | Where-Object { $_.Trim() })
 Assert-True ($he1607.Kind -eq 'Combined' -and $he1607.Sha1 -eq 'B7169BF7DA967B3C07970B0EB3B0339C54E77AF2' -and $he1607.FilePath -like 'http://fg.ds.b1.download.windowsupdate.com/*' -and $en1607.Kind -eq 'CombinedN' -and $bad1607) 'Windows 10 1607: Hebrew gets the full image, English the N image, a missing language lists what is left'
 Assert-True ($rows1607.Count -ge 100 -and @($rows1607 | Where-Object { $_ -notmatch '^[a-z]{2}(-[a-z]+)+ x(64|86) Combined\w* \d+ [a-z]/Updt/\d{4}/\d{2}/[\w\.\-]+_[0-9a-f]{40}\.esd$' }).Count -eq 0) "Windows 10 1607: $($rows1607.Count) ESDs, each on Microsoft's update server with its SHA1 in the name"
-Assert-True ([bool]('TechFlexWin32' -as [type])) 'TechFlexWin32 window-embedding helper compiles'
 
 # IP scanner: range parsing and device-type guesses
 . (Join-Path $root 'modules\netscan.ps1')
@@ -93,7 +91,7 @@ $junk = $false; try { ConvertTo-IpList 'hello' | Out-Null } catch { $junk = $tru
 Assert-True ($tooBig -and $junk) 'IP scanner: rejects oversized and malformed ranges'
 Assert-True ((Get-ScanDeviceKind -Ip '1.1.1.1' -Gateway '1.1.1.1') -eq 'router' -and (Get-ScanDeviceKind -Ip '1.1.1.5' -OpenPorts 9100) -eq 'printer' -and (Get-ScanDeviceKind -Ip '1.1.1.6' -OpenPorts 3389) -eq 'pc' -and (Get-ScanDeviceKind -Ip '1.1.1.7' -Mac '3A-11-22-33-44-55') -eq 'privatemac') 'IP scanner: device-type guesses'
 $heKeys = (Get-Content (Join-Path $root 'languages\he.json') -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties.Name
-Assert-True (@('self', 'router', 'printer', 'linux', 'pc', 'anydesk', 'web', 'privatemac', 'device' | Where-Object { $heKeys -notcontains ('ScanKind' + (Get-Culture).TextInfo.ToTitleCase($_)) }).Count -eq 0) 'IP scanner: every device type has a translation'
+Assert-True (@('self', 'router', 'printer', 'linux', 'pc', 'web', 'privatemac', 'device' | Where-Object { $heKeys -notcontains ('ScanKind' + (Get-Culture).TextInfo.ToTitleCase($_)) }).Count -eq 0) 'IP scanner: every device type has a translation'
 
 # winstall tab: parsing winget's search table (any language, CR spinner noise, truncated IDs dropped)
 . (Join-Path $root 'modules\apps.ps1')
@@ -117,35 +115,6 @@ $wsHe = Get-Content (Join-Path $root 'languages\he.json') -Raw -Encoding UTF8 | 
 $wsKeys = @('all', 'trending', 'packs', 'packs_trending') + @(Get-WinstallCategoryList)
 Assert-True (@($wsKeys | Where-Object { -not $wsEn."WsNav_$_" -or -not $wsHe."WsNav_$_" }).Count -eq 0) 'winstall.app: every menu section and category has a translation'
 . (Join-Path $root 'modules\remote.ps1')
-$adTrace = @(
-    'Incoming    2026-12-17, 12:56    Token                            1234567890    1234567890',
-    'Outgoing    2026-12-18, 13:05    User                             987654321    987654321',
-    'Incoming    2026-12-18, 07:12    Passwd                           1234567890    1234567890',
-    'garbage line')
-$adRows = @(ConvertFrom-AnyDeskConnectionTrace -Lines $adTrace -Names @{ '987654321' = 'Office PC' })
-Assert-True ($adRows.Count -eq 2 -and $adRows[0].Id -eq '987654321' -and $adRows[0].Dir -eq 'out' -and $adRows[0].Name -eq 'Office PC' -and $adRows[0].IdText -eq '987 654 321' -and $adRows[1].Count -eq 2 -and $adRows[1].Auth -eq 'Passwd' -and $adRows[1].When -eq '2026-12-18  07:12') 'AnyDesk: connection history groups by device, newest first'
-$adLog = @(
-    '   info 2026-12-18 13:05:36.841      front  43104  42988                  app.frontend_session - Session started.',
-    '   info 2026-12-18 13:05:36.846       ctrl   2812  18708                        ad_app.control - Session count: (1, 0).',
-    '   info 2026-12-18 13:20:37.282      front  43104  43256                  app.frontend_session - Session stopped.',
-    '   info 2026-12-18 07:12:00.776       back  20668  11111                   app.backend_session - Session started (ok).',
-    '   info 2026-12-18 07:12:00.803       ctrl   2812  18708                        ad_app.control - Session count: (1, 1).',
-    '   info 2026-12-18 07:12:00.900      front  43104  42988                  app.frontend_session - Requesting a new thumbnail.')
-$adEv = @(ConvertFrom-AnyDeskTraceLines -Lines $adLog)
-Assert-True (($adEv.Type -join ',') -eq 'OutStarted,Count,OutStopped,InStarted,Count' -and $adEv[0].Pid -eq 43104 -and $adEv[4].Incoming -eq 1 -and $adEv[1].Incoming -eq 0) 'AnyDesk: session start/stop events read from its log'
-$adBad = 0; foreach ($t in '1 --remove', '123;calc', '"123"', '-x') { try { Get-AnyDeskSessionArguments -Target $t | Out-Null } catch { $adBad++ } }
-Assert-True ((Get-AnyDeskSessionArguments -Target '123 456 789' -Plain -WithPassword) -eq '123456789 --plain --with-password' -and (Get-AnyDeskSessionArguments -Target '192.168.10.25' -FileTransfer) -eq '192.168.10.25 --file-transfer' -and $adBad -eq 4) 'AnyDesk: connect arguments accept IDs/IPs and reject anything else'
-$rdPeer = ConvertFrom-RustDeskPeerToml -Lines @('password = []', '[options]', "alias = 'Front desk'", '[info]', "username = 'tech'", "hostname = 'BENCH-LAPTOP'", "platform = 'Windows'")
-Assert-True ($rdPeer.alias -eq 'Front desk' -and $rdPeer.hostname -eq 'BENCH-LAPTOP' -and $rdPeer.platform -eq 'Windows' -and $rdPeer.username -eq 'tech') 'RustDesk: peer file gives name, user and platform'
-$rdEv = @(ConvertFrom-RustDeskLogLines -Since ([datetime]'2026-12-18 20:00') -Lines @(
-    '[2026-12-18 19:59:00.100 +02:00] INFO [src\client.rs:3759] peer info old',
-    '[2026-12-18 20:26:57.123 +02:00] ERROR [src\client.rs:5039] Connection closed: Failed to connect: the target device is offline or does not exist.: Please try later(0)',
-    '[2026-12-18 20:27:01.500 +02:00] INFO [src\client.rs:3759] peer info supported_encoding:x'))
-Assert-True ($rdEv.Count -eq 2 -and $rdEv[0].Type -eq 'OutError' -and $rdEv[0].Reason -eq 'the target device is offline or does not exist' -and $rdEv[1].Type -eq 'OutStarted') 'RustDesk: connect errors and logins read from its log'
-$rdBad = 0; foreach ($t in '1 --remove', '"x"', '-x') { try { Get-RustDeskSessionArguments -Target $t | Out-Null } catch { $rdBad++ } }
-Assert-True ((Get-RustDeskSessionArguments -Target '123 456 789' -Password 'p w') -eq '--connect 123456789 --password "p w"' -and (Get-RustDeskSessionArguments -Target '192.168.10.25' -FileTransfer) -eq '--file-transfer 192.168.10.25' -and $rdBad -eq 3) 'RustDesk: connect arguments accept IDs/IPs and reject anything else'
-Assert-True (-not (Get-Command Install-RemoteTool, Install-AnyDesk, Install-RustDesk, Get-AnyDeskPath, Get-RustDeskPath -ErrorAction SilentlyContinue)) 'Remote support uses installed AnyDesk/RustDesk only (no download/install helpers)'
-Assert-True (@(Get-TechFlexAppCatalog | Where-Object { $_.WingetId -match 'AnyDesk|RustDesk' }).Count -eq 0 -and @(Get-WinstallPopularApps | Where-Object { $_.Id -match 'AnyDesk|RustDesk' }).Count -eq 0 -and @($script:TfxRecommendedApps | Where-Object { $_ -match 'AnyDesk|RustDesk' }).Count -eq 0) 'App catalog does not silently install AnyDesk/RustDesk (install them manually from the official site)'
 $mainText = Get-Content (Join-Path $root 'TechFlex-Toolkit.ps1') -Raw -Encoding UTF8
 Assert-True ($mainText -match 'Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass') 'Portable startup bypasses ExecutionPolicy for its own process before loading modules'
 

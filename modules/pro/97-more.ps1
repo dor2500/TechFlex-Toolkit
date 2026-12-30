@@ -143,12 +143,12 @@ Add-TfxPro -Id 'hw-svchost-top' -Cat 'hardware' -Refs '461' -En 'Busy svchost sp
 }
 
 # 462: remote-support readiness and a temporary admin that removes itself
-Add-TfxPro -Id 'net-remote-preflight' -Cat 'network' -Refs '462' -En 'Remote support pre-flight: Quick Assist, WebView2, reachability of AnyDesk / TeamViewer / ScreenConnect / RustDesk' -He 'בדיקה לפני תמיכה מרחוק: Quick Assist, ‏WebView2 וגישה לשרתי AnyDesk/TeamViewer/RustDesk' -Run {
+Add-TfxPro -Id 'net-remote-preflight' -Cat 'network' -Refs '462' -En 'Remote support pre-flight: Quick Assist, WebView2, reachability of TeamViewer / ScreenConnect' -He 'בדיקה לפני תמיכה מרחוק: Quick Assist, ‏WebView2 וגישה לשרתי TeamViewer/ScreenConnect' -Run {
     $qa = Get-AppxPackage -Name 'MicrosoftCorporationII.QuickAssist' -ErrorAction SilentlyContinue
     "Quick Assist: $(if ($qa) { "installed $($qa.Version)" } else { 'not installed (winget install 9P7BP5VNWKX5)' })"
     $wv = Get-TfxRegValue 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' 'pv'
     "WebView2 runtime: $(if ($wv) { $wv } else { 'missing' })"
-    foreach ($h in @('remoteassistance.support.services.microsoft.com', 'boot.net.anydesk.com', 'router1.teamviewer.com', 'screenconnect.com', 'rs-ny.rustdesk.com')) {
+    foreach ($h in @('remoteassistance.support.services.microsoft.com', 'router1.teamviewer.com', 'screenconnect.com')) {
         $sw = [Diagnostics.Stopwatch]::StartNew()
         $ok = try { $c = [System.Net.Sockets.TcpClient]::new(); $t = $c.ConnectAsync($h, 443); $r = $t.Wait(4000) -and $c.Connected; $c.Close(); $r } catch { $false }
         [PSCustomObject]@{ Host = $h; Port443 = $(if ($ok) { 'OK' } else { 'BLOCKED / no answer' }); Ms = $sw.ElapsedMilliseconds }

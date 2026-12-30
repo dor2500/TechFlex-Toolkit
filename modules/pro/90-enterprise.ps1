@@ -57,18 +57,8 @@ Add-TfxPro -Id 'ent-wef' -Cat $T -Mode change -Refs '394' -Params @('Collector')
     Invoke-TfxNative gpupdate '/force /target:computer' 180 | Out-Null; 'Done. On the collector: wecutil qc and create a source-initiated subscription.'
 }
 Add-TfxPro -Id 'ent-oem-branding' -Cat $T -Mode change -Refs '329' -Params @('Company', 'Phone', 'Url', 'Hours') -En 'MSP support branding (System > About: your name, phone, site)' -He 'מיתוג תמיכה (מערכת > אודות: שם, טלפון, אתר)' -Plan 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation: Manufacturer=<Company>, SupportPhone=<Phone>, SupportURL=<Url>, SupportHours=<Hours> (Model unchanged)' -Run { param($a); $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation'; New-Item $k -Force | Out-Null; if ($a.Company) { Set-ItemProperty $k Manufacturer $a.Company }; if ($a.Phone) { Set-ItemProperty $k SupportPhone $a.Phone }; if ($a.Url) { Set-ItemProperty $k SupportURL $a.Url }; if ($a.Hours) { Set-ItemProperty $k SupportHours $a.Hours }; Get-ItemProperty $k | Select-Object Manufacturer, Model, SupportPhone, SupportURL, SupportHours }
-Add-TfxPro -Id 'ent-rustdesk-server' -Cat $T -Mode change -Refs '241' -Params @('IdServer', 'Key') -En 'Point RustDesk at your own server (ID/relay + public key)' -He 'הפניית RustDesk לשרת שלך (ID/Relay ומפתח)' -Plan "Write custom-rendezvous-server=<IdServer>, relay-server=<IdServer>, key=<Key> to %APPDATA%\RustDesk\config\RustDesk2.toml [options] and the service profile copy`r`nNo unattended password is set" -Run {
-    param($a)
-    $body = "rendezvous_server = '$($a.IdServer):21116'`nnat_type = 1`nserial = 0`n`n[options]`ncustom-rendezvous-server = '$($a.IdServer)'`nrelay-server = '$($a.IdServer)'`nkey = '$($a.Key)'`n"
-    foreach ($d in "$env:APPDATA\RustDesk\config", "$env:SystemRoot\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config") { New-Item -ItemType Directory $d -Force -ErrorAction SilentlyContinue | Out-Null; $f = "$d\RustDesk2.toml"; if (Test-Path $f) { Copy-Item $f "$f.bak" -Force }; Set-Content $f $body -Encoding UTF8 -ErrorAction SilentlyContinue; "Wrote $f" }
-    Get-Service RustDesk -ErrorAction SilentlyContinue | Restart-Service -Force -ErrorAction SilentlyContinue; 'Restart the RustDesk app.'
-}
-Add-TfxPro -Id 'ent-remote-agent' -Cat $T -Refs '241,462' -En 'Remote support agents status (AnyDesk / RustDesk services, IDs, start type)' -He 'מצב סוכני תמיכה מרחוק (AnyDesk/RustDesk)' -Run {
-    Get-Service AnyDesk, RustDesk -ErrorAction SilentlyContinue | Select-Object Name, Status, StartType
-    $ad = "$env:ProgramData\AnyDesk\system.conf"; if (Test-Path $ad) { "AnyDesk ID: $(((Get-Content $ad) | Where-Object { $_ -match '^ad\.anynet\.id=' }) -replace '.*=', '')" }
-    $rd = "$env:APPDATA\RustDesk\config\RustDesk.toml"; if (Test-Path $rd) { "RustDesk ID: $(((Get-Content $rd) | Where-Object { $_ -match '^id\s*=' }) -replace ".*=\s*'?([^']*)'?", '$1')" }
-    'TechFlex embeds both apps; unattended passwords are never set by TechFlex - set them yourself in the app if needed.'
-}
+
+
 Add-TfxPro -Id 'ent-baseline-fleet' -Cat $T -Refs '251,376' -Params @('BaselineFile') -En 'Compare with a healthy reference PC baseline (from another machine)' -He 'השוואה לתמונת מצב של מחשב תקין (ממחשב אחר)' -Run { param($a); Invoke-TfxPro -Id 'sec-baseline-diff' -Arguments @{ BaselineFile = $a.BaselineFile } }
 Add-TfxPro -Id 'ent-bsod-webhook' -Cat $T -Mode change -Refs '359' -Params @('WebhookUrl') -En 'Alert a webhook (Teams/Slack/Discord) on blue screen or power loss' -He 'התראה ל-Webhook ‏(Teams/Slack/Discord) על מסך כחול או נפילת חשמל' -Plan "Scheduled task 'TechFlex Crash Alert' (SYSTEM) triggered by System events 1001 (BugCheck) and 41 (Kernel-Power)`r`nIt POSTs {text: '<PC> crashed: <first line>'} to <WebhookUrl> (stored in %ProgramData%\TechFlex\webhook.txt)" -Run {
     param($a)

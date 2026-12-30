@@ -38,6 +38,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager
 
 **דרישות:** Windows 10 או 11, PowerShell 5.1 (מגיע עם Windows), הרשאות מנהל.
 
+### מה חדש ב-v1.21.2: AnyDesk ו-RustDesk הוסרו
+
+- **השילוב של AnyDesk ו-RustDesk הוסר** (מסך מוטמע, חיבור, סיסמת גישה, קטלוג/מדריך וכלי Pro). בתמיכה מרחוק נשארו Quick Assist, שולחן עבודה מרוחק (mstsc), הפעלה/כיבוי RDP וסורק הרשת.
+
 ### מה חדש ב-v1.21.1: הקשחת דף המצב ברשת ו-RustDesk
 
 - **דף מצב ברשת המקומית (lab-status-web):** נקשר לכתובת ה-LAN של המחשב במקום לכל הממשקים, מציג אזהרת HTTP לא מוצפן ברורה (עברית + אנגלית), ומסיר אוטומטית את כלל ה-Firewall וה-urlacl בסגירת החלון או בשגיאה.
