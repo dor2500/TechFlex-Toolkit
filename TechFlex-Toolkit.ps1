@@ -85,6 +85,7 @@ if ($isOnlineEphemeralRoot) {
 . (Join-Path $script:ModulesDir 'snapshot.ps1')
 . (Join-Path $script:ModulesDir 'diskmgr.ps1')
 . (Join-Path $script:ModulesDir 'bench.ps1')
+. (Join-Path $script:ModulesDir 'browser.ps1')
 . (Join-Path $script:ModulesDir 'hwmonitor.ps1')
 . (Join-Path $script:ModulesDir 'updates.ps1')
 . (Join-Path $script:ModulesDir 'cmdhub.ps1')
@@ -930,6 +931,12 @@ $script:MainWindowXaml = @'
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE99A;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavPiAgent" Text="Pi Agent (AI)" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnBrowser" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEB41;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavBrowser" Text="In-App Browser" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="NavBtnPro" Style="{StaticResource NavButton}" Visibility="Collapsed">
@@ -3467,6 +3474,8 @@ $script:MainWindowXaml = @'
                 <Border x:Name="PageDisks" Style="{StaticResource PageSurface}" Visibility="Collapsed"/>
                 <!-- PAGE 17: LIVE HARDWARE DASHBOARD (embedded from modules/hwmonitor.ps1) -->
                 <Border x:Name="PageHwDash" Style="{StaticResource PageSurface}" Visibility="Collapsed"/>
+                <!-- PAGE 18: IN-APP BROWSER (embedded from modules/browser.ps1) -->
+                <Border x:Name="PageBrowser" Style="{StaticResource PageSurface}" Visibility="Collapsed"/>
 
                 <!-- PAGE 14: PI AGENT (OpenRouter key / Claude Code / Codex / Gemini CLI) -->
                 <Border x:Name="PagePiAgent" Style="{StaticResource PageSurface}" Visibility="Collapsed">
@@ -3727,13 +3736,13 @@ function Start-TechFlexGui {
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
         'LblMAC', 'ValMAC', 'BtnCopyMAC', 'BtnRefreshAll3',
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
-        'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnHwDash', 'TxtNavHwDash', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
+        'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnHwDash', 'TxtNavHwDash', 'NavBtnBrowser', 'TxtNavBrowser', 'PageBrowser', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnDisks', 'TxtNavDisks', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnFirstSetup', 'TxtNavFirstSetup', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
         'NavBtnPiAgent', 'TxtNavPiAgent', 'PagePiAgent', 'TxtPiHeader', 'TxtPiSubheader', 'LblPiProvider', 'CmbPiProvider', 'LblPiModel', 'TxtPiModel', 'CmbPiModels', 'BtnPiLoadModels', 'BtnPiRedetect', 'PanelPiKey', 'LblPiKey', 'TxtPiKey', 'ChkPiRemember', 'BtnPiSaveKey', 'BtnPiGetKey', 'TxtPiDetect', 'TxtPiChat', 'TxtPiPrompt', 'BtnPiSend', 'BtnPiTerminal', 'BtnPiCopy', 'BtnPiClear',
         'NavBtnOss', 'TxtNavOss', 'PageOss', 'TxtOssHeader', 'TxtOssSubheader', 'TxtOssSearch', 'TxtOssCount', 'PanelOssCats', 'PanelOssCards',
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
-        'PageNetwork', 'PageHwDash', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageDisks', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'PageNetwork', 'PageHwDash', 'PageBrowser', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageDisks', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
         'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvRstrui', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvBackupFirst', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'LblSecDefender', 'ValSecDefender', 'LblSecFirewall', 'ValSecFirewall', 'LblSecBitLocker', 'ValSecBitLocker',
@@ -3897,8 +3906,8 @@ function Start-TechFlexGui {
         & $updateResponsiveLayout
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss, $controls.NavBtnDisks, $controls.NavBtnHwDash)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageFirstSetup, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss, $controls.PageDisks, $controls.PageHwDash)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss, $controls.NavBtnDisks, $controls.NavBtnHwDash, $controls.NavBtnBrowser)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageFirstSetup, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss, $controls.PageDisks, $controls.PageHwDash, $controls.PageBrowser)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
             $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
@@ -3906,13 +3915,16 @@ function Start-TechFlexGui {
         if ($hwView) {
             if ($Index -eq 17) { & $hwView.StartLive } else { & $hwView.StopLive }
         }
-        $pageGlyphs = @(0xE774, 0xE9D9, 0xE71D, 0xF000, 0xE958, 0xE7F4, 0xE72E, 0xE74E, 0xE756, 0xE838, 0xE713, 0xE899, 0xE90F, 0xE99A, 0xE721, 0xE736, 0xEDA2, 0xE950)
+        if ($browserView) {
+            if ($Index -eq 18) { & $browserView.OnEnterPage } else { & $browserView.OnLeavePage }
+        }
+        $pageGlyphs = @(0xE774, 0xE9D9, 0xE71D, 0xF000, 0xE958, 0xE7F4, 0xE72E, 0xE74E, 0xE756, 0xE838, 0xE713, 0xE899, 0xE90F, 0xE99A, 0xE721, 0xE736, 0xEDA2, 0xE950, 0xEB41)
         if ($controls.IconPageTitle -and $Index -ge 0 -and $Index -lt $pageGlyphs.Count) {
             $controls.IconPageTitle.Text = [string][char]$pageGlyphs[$Index]
         }
         # Breadcrumb: "<group> > <page>" in the title bar
-        $grp = if ($Index -in 0, 1, 11, 12, 13, 14, 17) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9, 15) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
-        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavFirstSetup, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss, $controls.TxtNavDisks, $controls.TxtNavHwDash)
+        $grp = if ($Index -in 0, 1, 11, 12, 13, 14, 17, 18) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9, 15) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
+        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavFirstSetup, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss, $controls.TxtNavDisks, $controls.TxtNavHwDash, $controls.TxtNavBrowser)
         if ($controls.TxtPageTitle) {
             $g = "$($grp.Text)"
             $controls.TxtPageGroup.Text = if ($g.Length -gt 1) { $g.Substring(0, 1) + $g.Substring(1).ToLowerInvariant() } else { $g }
@@ -4419,6 +4431,7 @@ function Start-TechFlexGui {
         if ($refreshCmdGrid) { & $refreshCmdGrid }
         if ($proRefresh) { & $proRefresh }
         if ($hwView) { & $hwView.SetLanguage ($state.Lang -eq 'he') $state.ThemeIsLight }
+        if ($browserView) { & $browserView.SetLanguage ($state.Lang -eq 'he') $state.ThemeIsLight }
         $window.UpdateLayout()
     }
 
@@ -4447,6 +4460,7 @@ function Start-TechFlexGui {
 
         $controls.TxtNavNetwork.Text = $s.NavNetwork
         $controls.TxtNavHwDash.Text = $s.NavHwDash
+        if ($controls.TxtNavBrowser) { $controls.TxtNavBrowser.Text = $s.NavBrowser }
         $controls.TxtNavDiagnostics.Text = $s.NavDiagnostics
         $controls.TxtNavSoftware.Text = $s.NavSoftware
         $controls.TxtNavOffice.Text = $s.NavOffice
@@ -4490,6 +4504,7 @@ function Start-TechFlexGui {
         if ($fsView) { & $fsView.SetLanguage ($Lang -eq 'he') }
         if ($diskView) { & $diskView.SetLanguage ($Lang -eq 'he') }
         if ($hwView) { & $hwView.SetLanguage ($Lang -eq 'he') $state.ThemeIsLight }
+        if ($browserView) { & $browserView.SetLanguage ($Lang -eq 'he') $state.ThemeIsLight }
         $controls.TxtToolboxHeader.Text = $s.ToolboxHeader
         $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
@@ -5435,10 +5450,20 @@ function Start-TechFlexGui {
         } catch { }
     } -LogCallback $writeLog
     $controls.PageHwDash.Child = $hwView.RootElement
+    $browserView = New-TechFlexBrowserView -Hebrew:($defaultLang -eq 'he') -Light:($state.ThemeIsLight) -LogCallback $writeLog
+    $controls.PageBrowser.Child = $browserView.RootElement
+
+    $openUrlInApp = {
+        param([string]$Url, [switch]$NewTab)
+        if (-not $Url) { return }
+        & $setNavHighlight 18
+        & $browserView.OpenUrl $Url -NewTab:$NewTab
+    }
 
     # Navigation Events
     $controls.NavBtnNetwork.Add_Click({ & $setNavHighlight 0 })
     $controls.NavBtnHwDash.Add_Click({ & $setNavHighlight 17 })
+    $controls.NavBtnBrowser.Add_Click({ & $setNavHighlight 18 })
     $controls.NavBtnFirstSetup.Add_Click({ & $setNavHighlight 11 })
     $setNetTab = {
         param([string]$Tab)
@@ -6236,8 +6261,8 @@ function Start-TechFlexGui {
     $controls.BtnDrvSupportPage.Add_Click({
         $prof = if ($state.LastDriverScan -and $state.LastDriverScan.Profile) { $state.LastDriverScan.Profile } elseif ($state.LastBoardProfile) { $state.LastBoardProfile } else { Get-MotherboardAndSystemProfile }
         if ($prof -and $prof.SupportUrl) {
-            & $writeLog "Opening motherboard support page: $($prof.SupportUrl)" 'INFO'
-            Start-Process $prof.SupportUrl
+            & $writeLog "Opening motherboard support page in built-in browser: $($prof.SupportUrl)" 'INFO'
+            & $openUrlInApp $prof.SupportUrl -NewTab
         }
     })
     $controls.BtnDrvRefresh.Add_Click({ & $refreshDriversHw })
@@ -7550,8 +7575,8 @@ function Start-TechFlexGui {
         & $state.WsRefreshPack
     })
     $controls.BtnWsDetInstall.Add_Click({ $a = $state.WsDet; if ($a) { & $installWs @(& $wsPackItem $a (& $wsDetPin)) } })
-    $controls.BtnWsDetHome.Add_Click({ $a = $state.WsDet; if ($a -and $a.PSObject.Properties['Homepage'] -and $a.Homepage -match '^https?://') { Start-Process $a.Homepage } })
-    $controls.BtnWsDetSite.Add_Click({ $a = $state.WsDet; if ($a) { Start-Process "https://winstall.app/apps/$([uri]::EscapeDataString($a.Id))" } })
+    $controls.BtnWsDetHome.Add_Click({ $a = $state.WsDet; if ($a -and $a.PSObject.Properties['Homepage'] -and $a.Homepage -match '^https?://') { & $openUrlInApp $a.Homepage -NewTab } })
+    $controls.BtnWsDetSite.Add_Click({ $a = $state.WsDet; if ($a) { & $openUrlInApp "https://winstall.app/apps/$([uri]::EscapeDataString($a.Id))" -NewTab } })
     $controls.BtnWsDetCopy.Add_Click({ if (& $setClipboardSafe $controls.TxtWsDetCmd.Text) { & $writeLog $state.Strings.WsCopied 'OK' } })
     $controls.BtnWsBack.Add_Click({ & $wsShow $(if ($state.WsBackTo -eq 'pack') { 'pack' } else { 'browse' }) })
 
@@ -7584,7 +7609,7 @@ function Start-TechFlexGui {
     $controls.BtnWsPackBack.Add_Click({ & $wsShow 'browse' })
     $controls.BtnWsPvAddAll.Add_Click({ foreach ($a in @($state.WsPackApps)) { & $wsAdd $a }; & $state.WsRefreshPack })
     $controls.BtnWsPvInstall.Add_Click({ & $installWs @($state.WsPackApps) })
-    $controls.BtnWsPvSite.Add_Click({ $p = $state.WsCurPack; if ($p -and $p.Id) { Start-Process "https://winstall.app/packs/$([uri]::EscapeDataString($p.Id))" } })
+    $controls.BtnWsPvSite.Add_Click({ $p = $state.WsCurPack; if ($p -and $p.Id) { & $openUrlInApp "https://winstall.app/packs/$([uri]::EscapeDataString($p.Id))" -NewTab } })
 
     # Card clicks: the card opens its page, the small button on it adds/removes it from "My pack".
     $wsCardButton = [System.Windows.RoutedEventHandler]{
@@ -8120,7 +8145,7 @@ function Start-TechFlexGui {
     $controls.BtnScanShare.Add_Click({ $r = & $getScanSelection; if ($r) { Start-Process 'explorer.exe' -ArgumentList "\\$($r.IP)" } })
     $controls.BtnScanWeb.Add_Click({
         $r = & $getScanSelection
-        if ($r) { $scheme = if (@($r.OpenPorts) -contains 443 -and @($r.OpenPorts) -notcontains 80) { 'https' } else { 'http' }; Start-Process "${scheme}://$($r.IP)/" }
+        if ($r) { $scheme = if (@($r.OpenPorts) -contains 443 -and @($r.OpenPorts) -notcontains 80) { 'https' } else { 'http' }; & $openUrlInApp "${scheme}://$($r.IP)/" -NewTab }
     })
     $controls.BtnScanCopy.Add_Click({ $r = & $getScanSelection; if ($r -and (& $setClipboardSafe $r.IP)) { & $writeLog "$($state.Strings.CopiedMsg): $($r.IP)" 'OK' } })
     $controls.BtnScanExport.Add_Click({
@@ -8139,7 +8164,7 @@ function Start-TechFlexGui {
         if (-not $r) { return }
         $ports = @($r.OpenPorts)
         if ($ports -contains 3389) { Start-Process 'mstsc.exe' -ArgumentList "/v:$($r.IP)" }
-        elseif ($ports -contains 80 -or $ports -contains 443) { Start-Process "$(if ($ports -contains 80) { 'http' } else { 'https' })://$($r.IP)/" }
+        elseif ($ports -contains 80 -or $ports -contains 443) { & $openUrlInApp "$(if ($ports -contains 80) { 'http' } else { 'https' })://$($r.IP)/" -NewTab }
         elseif ($ports -contains 445) { Start-Process 'explorer.exe' -ArgumentList "\\$($r.IP)" }
     })
 
@@ -8641,7 +8666,7 @@ function Start-TechFlexGui {
         }
         catch { & $writeLog "Pi Agent: $($_.Exception.Message)" 'ERR' }
     })
-    $controls.BtnPiGetKey.Add_Click({ Start-Process 'https://openrouter.ai/keys' })
+    $controls.BtnPiGetKey.Add_Click({ & $openUrlInApp 'https://openrouter.ai/keys' -NewTab })
     $controls.BtnPiTerminal.Add_Click({
         $s = $state.Strings
         try {
@@ -9098,6 +9123,7 @@ function Start-TechFlexGui {
     })
     $window.Add_Closing({
         try { if ($hwView) { & $hwView.StopLive } } catch { }
+        try { if ($browserView) { & $browserView.Cleanup } } catch { }
         try { if ($state.Pro.PS) { $state.Pro.PS.Stop() } } catch { }
     })
     $window.Add_Closed({

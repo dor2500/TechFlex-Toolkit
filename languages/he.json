@@ -661,5 +661,6 @@
   "IsoChkQuickFormat": "פורמט מהיר",
   "IsoChkHideUefiNtfs": "הסתר אוטומטית מחיצת אתחול UEFI:NTFS",
   "IsoChkDisableBitLocker": "בטל הצפנת BitLocker אוטומטית",
-  "IsoBtnOpenRufus": "פתח במנוע Rufus 4.16"
+  "IsoBtnOpenRufus": "פתח במנוע Rufus 4.16",
+  "NavBrowser": "דפדפן פנימי"
 }

@@ -244,7 +244,7 @@ footer a:hover{color:var(--txt)}
     <div class="stats">
       <div class="stat"><b>582</b><span data-en="Pro tools (Ctrl+K)">כלי Pro (Ctrl+K)</span></div>
       <div class="stat"><b>3,800+</b><span data-en="CMD and PowerShell commands">פקודות CMD ו-PowerShell</span></div>
-      <div class="stat"><b>18</b><span data-en="menu screens &amp; modules">מסכים וכלי תפריט</span></div>
+      <div class="stat"><b>19</b><span data-en="menu screens &amp; modules">מסכים וכלי תפריט</span></div>
       <div class="stat"><b>2</b><span data-en="languages: Hebrew (RTL) and English">שפות: עברית ואנגלית</span></div>
     </div>
   </div>
@@ -474,6 +474,15 @@ const MENU_GUIDE = [
       ['אבטחת מידע מובנית + API פרטי','Redaction & Custom AI Providers','סיסמאות Wi-Fi, מפתחות BitLocker ונתונים רגישים מסוננים לפני שליחה לספק (תומך Gemini / OpenRouter / מודלים מקומיים עם מפתח משלך).','Automatically redacts Wi-Fi passwords, BitLocker keys, emails, and PII before sending to Gemini, OpenRouter, or local LLMs.','ok','פרטיות מובטחת','Redacted']
     ]
   },
+  { grp:'main', ico:'net',
+    heTitle:'5ב. דפדפן פנימי מובנה (ללא חלונות חיצוניים)', enTitle:'5b. Built-In In-App Browser (Tab-Based)',
+    heSub:'דפדפן Edge WebView2 מלא בתוך חלון התוכנה — פותח ראוטרים, דפי תמיכה, winstall והמדריך בפנים ולא בחלון חדש.',
+    enSub:'Embedded Chromium/Edge WebView2 multi-tab browser inside TechFlex opening router UIs, vendor pages & docs in-app.',
+    items:[
+      ['טאבים פנימיים ולכידת פתיחות חדשות','In-App Tabs & Popup Capture','פותח קישורים ו-`target=_blank` בטאב פנימי חדש בתוך TechFlex עצמה (ללא קפיצה לחלונות חיצוניים), כולל חזור/קדימה/רענון וחיפוש ב-Google.','Opens links and `target=_blank` popups as internal tabs inside the TechFlex window with Back/Forward/Reload and smart address bar.','ok','בלי חלונות חדשים','Stays in-app'],
+      ['סימניות טכנאים + Fallback לאופליין','Technician Bookmarks & Offline Fallback','כולל סרגל סימניות מהיר (מדריך התפריטים, winstall, Rufus, ממשק ראוטר `192.168.1.1`, SpeedTest, VirusTotal) ומעבר אוטומטי ל-WebBrowser מובנה כשאין WebView2.','Quick bookmark bar (`#menu-guide`, `192.168.1.1`, Rufus, winstall, VirusTotal) plus automatic built-in WebBrowser fallback on offline/WinPE PCs.','read','סימניות מהירות','Bookmarks']
+    ]
+  },
   { grp:'deploy', ico:'apps',
     heTitle:'6. התקנות תוכנה וחנות (WinGet, winstall וחנות Microsoft)', enTitle:'6. Software & Store (WinGet, winstall & MS Store)',
     heSub:'התקנה שקטה של תוכנות מהרשת, חבילות winstall והורדה ישירה מהחנות של מיקרוסופט.',
@@ -685,6 +694,7 @@ const CHANGELOG = [
       'דף לוח חומרה חי חדש בתפריט הראשי (Hardware Dashboard / לוח חומרה חי) בשפת העיצוב של אשף ההגדרה הראשונית, עם אייקונים וגרפיקות וקטוריות לכל כרטיס (כונני NVMe/SSD/HDD, כרטיס מסך דו-מאווררים, לוח אם, עוצמת רשת ומדי אחוז עגולים) ורענון אוטומטי כל 2.5 שניות.',
       'מציג בזמן אמת: אחסון (דגם, SMART, טמפ׳, נפח פנוי/כולל), מעבד (דגם, עומס %, תדר, טמפ׳, ליבות), זיכרון RAM (שימוש/פנוי/כולל, %, מהירות MHz וחריצים), כרטיס מסך, לוח אם ו-BIOS, סוללה בניידים ורשת פעילה — עם צבעי ירוק/צהוב/אדום והגנה מלאה ("לא זמין") למשתמש רגיל, ועצירה מוחלטת בעזיבת הדף.',
       'חדש: TechFlex Bench — כלי בדיקת ביצועים ומאמץ בסגנון Cinebench בלחיצה (Multi-Core / Single-Core Raytracing בזמן אמת אריח-אחר-אריח, מבחן יציבות 30 שניות, מדידת מהירות זיכרון RAM וגרף השוואה מדורג מול מעבדי Desktop/Laptop).',
+      'חדש: דפדפן פנימי מובנה (Edge WebView2 עם טאבים וסימניות טכנאים) — כל הקישורים, ממשקי ראוטר מסורק ה-IP, דפי תמיכת יצרן ומדריך התפריטים נפתחים ישירות בתוך חלון התוכנה ולא בחלון חדש.',
       'חדש ביוצר ה-ISO וה-USB: מנוע צריבה מבוסס Rufus 4.16 (rufus.ie + חתימת Akeo Consulting) מוטמע בפנים — בחירה בין צריבה אוטומטית מלאה עם מחיצת NTFS + UEFI:NTFS (ללא פיצול קובצי Windows וללא מגבלת 32GB!) או FAT32 עם DISM Split או MBR ל-BIOS, הסתרת אות UEFI_NTFS אוטומטית נגד שגיאות Write-Protection, ביטול BitLocker אוטומטי וכפתור פתיחה ישירה ב-Rufus מוכן מראש.',
       'בכלי הדרייברים האוטומטי: גיבוי אוטומטי מלא של הדרייברים המותקנים במחשב (Documents\\TechFlex_Drivers_Backup) במקביל לעקיפת מגבלת 24 השעות ליצירת נקודת שחזור לפני כל התקנת דרייבר או BIOS.'
     ],
@@ -692,6 +702,7 @@ const CHANGELOG = [
       'Added a dedicated Live Hardware Dashboard page matching First Setup Wizard design language with full Hebrew RTL + English localization, custom vector illustrations (NVMe/SSD/HDD drives, dual-fan GPU, CPU/RAM/Battery radial rings, chip/signal art), and lightweight ~2.5s auto-refresh.',
       'Displays live Storage (SMART health, temperature, used/free, media type), CPU (load %, GHz clock, temp, cores), Memory (used/free/total GB, %, MHz, slots), GPU (driver, temp/load), Motherboard + BIOS, Laptop Battery (charge %, wear, cycles), and Network — with Green/Yellow/Red health status and strict read-only lifecycle.',
       'New TechFlex Bench (Cinebench-style 3D CPU & Stress Suite) inside Hardware Dashboard: live tile-by-tile Multi-Core & Single-Core raytracing benchmark, 30s stability stress test, RAM bandwidth speed check, and orange reference CPU ranking comparison.',
+      'New built-in In-App Multi-Tab Browser (Microsoft-signed Edge WebView2 with WebBrowser fallback): opens router admin UIs, motherboard support links, winstall app pages, and the interactive Menu Guide inside TechFlex instead of spawning external browser windows.',
       'Upgraded Windows ISO & USB Creator with Rufus 4.16 Engine & UEFI:NTFS integration (rufus.ie / Akeo Consulting signature-verified): choose full NTFS + UEFI:NTFS dual-partition boot (no 32GB cap / no WIM split), GPT/MBR scheme, cluster size, volume label, auto-hide UEFI_NTFS letter, BitLocker auto-encryption opt-out in autounattend.xml, or one-click launch into preconfigured Rufus 4.16 GUI.',
       'Auto-Drivers installer now automatically exports a backup of existing third-party drivers before installation alongside bypassing the 24h System Restore throttle.'
     ]

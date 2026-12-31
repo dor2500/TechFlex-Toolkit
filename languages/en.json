@@ -661,5 +661,6 @@
   "IsoChkQuickFormat": "Quick Format",
   "IsoChkHideUefiNtfs": "Auto-Hide UEFI:NTFS Boot Partition",
   "IsoChkDisableBitLocker": "Disable BitLocker Auto-Encryption",
-  "IsoBtnOpenRufus": "Open in Rufus 4.16"
+  "IsoBtnOpenRufus": "Open in Rufus 4.16",
+  "NavBrowser": "In-App Browser"
 }

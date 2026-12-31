@@ -579,6 +579,25 @@ if ($rufusLocalCheck) {
     Assert-True ($rufusLocalCheck.SignedBy -match 'Akeo Consulting') 'ISO/Rufus: local Rufus executable passed Akeo Consulting Authenticode signature check'
 }
 
+# In-App Browser (modules/browser.ps1)
+. (Join-Path $root 'modules\browser.ps1')
+foreach ($fn in 'Get-TechFlexBrowserBookmarks', 'Resolve-TechFlexBrowserUrl', 'Initialize-TechFlexWebView2', 'New-TechFlexBrowserView') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Browser: function exists: $fn"
+}
+Assert-True ($mainRawForCtrls -match 'x:Name="NavBtnBrowser"' -and $mainRawForCtrls -match 'x:Name="PageBrowser"') 'Main GUI: NavBtnBrowser and PageBrowser wired'
+$bms = @(Get-TechFlexBrowserBookmarks)
+Assert-True ($bms.Count -ge 6 -and ($bms | Where-Object { $_.Id -eq 'Guide' }).Url -match '#menu-guide') 'Browser: Technician bookmarks include interactive Menu Guide'
+Assert-True ((Resolve-TechFlexBrowserUrl '192.168.1.1') -eq 'http://192.168.1.1') 'Browser: Resolve-TechFlexBrowserUrl prepends http:// for LAN IP'
+Assert-True ((Resolve-TechFlexBrowserUrl 'rufus.ie') -eq 'https://rufus.ie') 'Browser: Resolve-TechFlexBrowserUrl prepends https:// for domains'
+Assert-True ((Resolve-TechFlexBrowserUrl 'techflex nvidia') -match '^https://www\.google\.com/search\?q=') 'Browser: Resolve-TechFlexBrowserUrl searches free text on Google'
+try {
+    $bvTest = New-TechFlexBrowserView -Hebrew:$true
+    Assert-True ($null -ne $bvTest -and $null -ne $bvTest.RootElement -and $null -ne $bvTest.OpenUrl) 'Browser: New-TechFlexBrowserView instantiates WPF control cleanly'
+    & $bvTest.Cleanup
+} catch {
+    Assert-True $false "Browser: New-TechFlexBrowserView failed: $($_.Exception.Message)"
+}
+
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
 }
