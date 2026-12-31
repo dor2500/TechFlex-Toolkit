@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "IT Technician & System Deployment Suite",
-  "VersionBadge": "v1.28.0",
+  "VersionBadge": "v1.29.0",
   "LangToggle": "עברית / HE",
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
@@ -19,6 +19,7 @@
   "BtnCopy": "Copy",
   "CopiedMsg": "Copied to clipboard",
   "NavNetwork": "Dashboard & Network",
+  "NavHwDash": "Hardware Dashboard",
   "NavDiagnostics": "Deep Diagnostics (BSOD)",
   "NavSoftware": "Software & Store",
   "NavOffice": "Microsoft Office",
@@ -347,6 +348,7 @@
   "DrvLoading": "Reading hardware details...",
   "DrvBtnDevMgr": "Device Manager",
   "DrvBtnRstrui": "System Restore...",
+  "DrvChkBackupFirst": "Backup existing drivers first (Recommended)",
   "DrvProblemsNone": "No devices with driver problems",
   "IsoArchiveHint": "Every Windows 10 / 11 release since 2017 comes straight from Microsoft's official archive.",
   "ScanRangeLabel": "Range",
@@ -648,5 +650,16 @@
   "RgStatusIdle": "Search any Microsoft Store app above, pick a category, or paste a Store link to download & install signed .msix/.appx packages.",
   "RgStatusFetching": "Querying Microsoft Store delivery links...",
   "RgStatusFound": "Found {0} package(s) ({1} recommended/selected for install). Click Auto-Install to install with dependencies & SHA-1 verification.",
-  "RgBtnOpenLinkBar": "MS Store & MSIX"
+  "RgBtnOpenLinkBar": "MS Store & MSIX",
+  "IsoRufusGroup": "Rufus 4.16 Engine & Format Settings (rufus.ie + UEFI:NTFS)",
+  "IsoEngineLbl": "Burn Engine",
+  "IsoPartSchemeLbl": "Partition Scheme",
+  "IsoFileSysLbl": "File System",
+  "IsoClusterLbl": "Cluster Size",
+  "IsoVolLabelLbl": "Volume Label",
+  "IsoChkListFixed": "List USB Hard Drives (-x)",
+  "IsoChkQuickFormat": "Quick Format",
+  "IsoChkHideUefiNtfs": "Auto-Hide UEFI:NTFS Boot Partition",
+  "IsoChkDisableBitLocker": "Disable BitLocker Auto-Encryption",
+  "IsoBtnOpenRufus": "Open in Rufus 4.16"
 }

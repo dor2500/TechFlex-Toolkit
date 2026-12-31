@@ -168,7 +168,7 @@ footer a:hover{color:var(--txt)}
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.28.0</span></a>
+    <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.29.0</span></a>
     <nav class="links">
       <a href="#features" data-en="Features">יכולות</a>
       <a href="#changelog" data-en="Changelog">לוג שינויים</a>
@@ -382,7 +382,25 @@ const SHOTS = [
 ];
 
 const CHANGELOG = [
-  { ver:'v1.28.0', date:'2026-12-31', latest:true,
+  { ver:'v1.29.0', date:'2026-12-31', latest:true,
+    heTitle:'לוח חומרה חי + מבחן מאמץ דמוי Cinebench + מנוע צריבה Rufus 4.16 + גיבוי דרייברים אוטומטי',
+    enTitle:'Live Hardware Dashboard + Cinebench-Style Bench + Rufus 4.16 Engine & UEFI:NTFS + Auto Driver Backup',
+    he:[
+      'דף לוח חומרה חי חדש בתפריט הראשי (Hardware Dashboard / לוח חומרה חי) בשפת העיצוב של אשף ההגדרה הראשונית, עם אייקונים וגרפיקות וקטוריות לכל כרטיס (כונני NVMe/SSD/HDD, כרטיס מסך דו-מאווררים, לוח אם, עוצמת רשת ומדי אחוז עגולים) ורענון אוטומטי כל 2.5 שניות.',
+      'מציג בזמן אמת: אחסון (דגם, SMART, טמפ׳, נפח פנוי/כולל), מעבד (דגם, עומס %, תדר, טמפ׳, ליבות), זיכרון RAM (שימוש/פנוי/כולל, %, מהירות MHz וחריצים), כרטיס מסך, לוח אם ו-BIOS, סוללה בניידים ורשת פעילה — עם צבעי ירוק/צהוב/אדום והגנה מלאה ("לא זמין") למשתמש רגיל, ועצירה מוחלטת בעזיבת הדף.',
+      'חדש: TechFlex Bench — כלי בדיקת ביצועים ומאמץ בסגנון Cinebench בלחיצה (Multi-Core / Single-Core Raytracing בזמן אמת אריח-אחר-אריח, מבחן יציבות 30 שניות, מדידת מהירות זיכרון RAM וגרף השוואה מדורג מול מעבדי Desktop/Laptop).',
+      'חדש ביוצר ה-ISO וה-USB: מנוע צריבה מבוסס Rufus 4.16 (rufus.ie + חתימת Akeo Consulting) מוטמע בפנים — בחירה בין צריבה אוטומטית מלאה עם מחיצת NTFS + UEFI:NTFS (ללא פיצול קובצי Windows וללא מגבלת 32GB!) או FAT32 עם DISM Split או MBR ל-BIOS, הסתרת אות UEFI_NTFS אוטומטית נגד שגיאות Write-Protection, ביטול BitLocker אוטומטי וכפתור פתיחה ישירה ב-Rufus מוכן מראש.',
+      'בכלי הדרייברים האוטומטי: גיבוי אוטומטי מלא של הדרייברים המותקנים במחשב (Documents\\TechFlex_Drivers_Backup) במקביל לעקיפת מגבלת 24 השעות ליצירת נקודת שחזור לפני כל התקנת דרייבר או BIOS.'
+    ],
+    en:[
+      'Added a dedicated Live Hardware Dashboard page matching First Setup Wizard design language with full Hebrew RTL + English localization, custom vector illustrations (NVMe/SSD/HDD drives, dual-fan GPU, CPU/RAM/Battery radial rings, chip/signal art), and lightweight ~2.5s auto-refresh.',
+      'Displays live Storage (SMART health, temperature, used/free, media type), CPU (load %, GHz clock, temp, cores), Memory (used/free/total GB, %, MHz, slots), GPU (driver, temp/load), Motherboard + BIOS, Laptop Battery (charge %, wear, cycles), and Network — with Green/Yellow/Red health status and strict read-only lifecycle.',
+      'New TechFlex Bench (Cinebench-style 3D CPU & Stress Suite) inside Hardware Dashboard: live tile-by-tile Multi-Core & Single-Core raytracing benchmark, 30s stability stress test, RAM bandwidth speed check, and orange reference CPU ranking comparison.',
+      'Upgraded Windows ISO & USB Creator with Rufus 4.16 Engine & UEFI:NTFS integration (rufus.ie / Akeo Consulting signature-verified): choose full NTFS + UEFI:NTFS dual-partition boot (no 32GB cap / no WIM split), GPT/MBR scheme, cluster size, volume label, auto-hide UEFI_NTFS letter, BitLocker auto-encryption opt-out in autounattend.xml, or one-click launch into preconfigured Rufus 4.16 GUI.',
+      'Auto-Drivers installer now automatically exports a backup of existing third-party drivers before installation alongside bypassing the 24h System Restore throttle.'
+    ]
+  },
+  { ver:'v1.28.0', date:'2026-12-31', latest:false,
     heTitle:'דגש מערכתי על שחזור מערכת (System Restore) בכל הפעולות הרלוונטיות',
     enTitle:'System Restore safety emphasis & Restore Center across every key workflow',
     he:[

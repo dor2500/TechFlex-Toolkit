@@ -1,7 +1,7 @@
 {
   "AppTitle": "TechFlex Toolkit",
   "AppSubtitle": "ערכת כלים לטכנאי IT והתקנות מערכת",
-  "VersionBadge": "v1.28.0",
+  "VersionBadge": "v1.29.0",
   "LangToggle": "English / EN",
   "ThemeLight": "בהיר",
   "ThemeDark": "כהה",
@@ -19,6 +19,7 @@
   "BtnCopy": "העתק",
   "CopiedMsg": "הועתק ללוח",
   "NavNetwork": "רשת ואבחון",
+  "NavHwDash": "לוח חומרה חי",
   "NavDiagnostics": "אבחון עומק ותקלות (BSOD)",
   "NavSoftware": "התקנות תוכנה וחנות",
   "NavOffice": "חבילות אופיס",
@@ -347,6 +348,7 @@
   "DrvLoading": "קורא את פרטי החומרה...",
   "DrvBtnDevMgr": "מנהל ההתקנים",
   "DrvBtnRstrui": "שחזור מערכת...",
+  "DrvChkBackupFirst": "גבה דרייברים קיימים אוטומטית תחילה (מומלץ!)",
   "DrvProblemsNone": "אין התקנים עם בעיות דרייבר",
   "IsoArchiveHint": "כל גרסה של Windows 10 / 11 מאז 2017 מגיעה ישירות מהארכיון הרשמי של מייקרוסופט.",
   "ScanRangeLabel": "טווח",
@@ -648,5 +650,16 @@
   "RgStatusIdle": "חפשו כל אפליקציה, בחרו קטגוריה למעלה או הדביקו קישור מהחנות לקבלת חבילות התקנה חתומות.",
   "RgStatusFetching": "שולף קישורים ישירים משרתי Microsoft Store...",
   "RgStatusFound": "נמצאו {0} קבצים ({1} מסומנים להתקנה אוטומטית). לחצו על 'התקן מומלץ אוטומטית' לאימות SHA-1 והתקנה ישירה.",
-  "RgBtnOpenLinkBar": "חנות MS וקישור MSIX"
+  "RgBtnOpenLinkBar": "חנות MS וקישור MSIX",
+  "IsoRufusGroup": "מנוע צריבה Rufus 4.16 והגדרות פורמט (rufus.ie + UEFI:NTFS)",
+  "IsoEngineLbl": "מנוע צריבה",
+  "IsoPartSchemeLbl": "טבלת מחיצות",
+  "IsoFileSysLbl": "מערכת קבצים",
+  "IsoClusterLbl": "גודל אשכול",
+  "IsoVolLabelLbl": "תווית כונן",
+  "IsoChkListFixed": "הצג כונני USB קשיחים (-x)",
+  "IsoChkQuickFormat": "פורמט מהיר",
+  "IsoChkHideUefiNtfs": "הסתר אוטומטית מחיצת אתחול UEFI:NTFS",
+  "IsoChkDisableBitLocker": "בטל הצפנת BitLocker אוטומטית",
+  "IsoBtnOpenRufus": "פתח במנוע Rufus 4.16"
 }

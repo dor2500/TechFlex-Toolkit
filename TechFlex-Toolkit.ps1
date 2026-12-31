@@ -84,6 +84,8 @@ if ($isOnlineEphemeralRoot) {
 . (Join-Path $script:ModulesDir 'backup.ps1')
 . (Join-Path $script:ModulesDir 'snapshot.ps1')
 . (Join-Path $script:ModulesDir 'diskmgr.ps1')
+. (Join-Path $script:ModulesDir 'bench.ps1')
+. (Join-Path $script:ModulesDir 'hwmonitor.ps1')
 . (Join-Path $script:ModulesDir 'updates.ps1')
 . (Join-Path $script:ModulesDir 'cmdhub.ps1')
 . (Join-Path $script:ModulesDir 'remote.ps1')
@@ -897,6 +899,12 @@ $script:MainWindowXaml = @'
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE774;" Style="{StaticResource NavIcon}"/>
                             <TextBlock x:Name="TxtNavNetwork" Text="Dashboard &amp; Network" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavBtnHwDash" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE950;" Style="{StaticResource NavIcon}"/>
+                            <TextBlock x:Name="TxtNavHwDash" Text="Hardware Dashboard" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
                     <!-- Deep Diagnostics (BSOD) page: removed from the menu in v1.11.0 (Pi Agent runs the checks now). -->
@@ -2898,6 +2906,53 @@ $script:MainWindowXaml = @'
                                 </StackPanel>
                             </Border>
 
+                            <!-- Rufus 4.16 Engine & Format Settings -->
+                            <Border Background="{DynamicResource BgSurfaceAlt}" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="12" Padding="12,11" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <Border Width="24" Height="24" CornerRadius="6" Background="#0C4A6E" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="TxtIsoRufusGroup" Text="Rufus 4.16 Engine &amp; Format Settings (rufus.ie + UEFI:NTFS)" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.25*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="1.15*"/>
+                                            <ColumnDefinition Width="0.75*"/>
+                                            <ColumnDefinition Width="0.9*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock x:Name="LblIsoEngine" Text="Burn Engine" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <ComboBox x:Name="CmbIsoEngine" FlowDirection="LeftToRight" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                            <TextBlock x:Name="LblIsoPartScheme" Text="Partition Scheme" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <ComboBox x:Name="CmbIsoPartScheme" FlowDirection="LeftToRight" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                                            <TextBlock x:Name="LblIsoFileSys" Text="File System" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <ComboBox x:Name="CmbIsoFileSys" FlowDirection="LeftToRight" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                                            <TextBlock x:Name="LblIsoCluster" Text="Cluster Size" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <ComboBox x:Name="CmbIsoCluster" FlowDirection="LeftToRight" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock x:Name="LblIsoVolLabel" Text="Volume Label" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                            <TextBox x:Name="TxtIsoVolLabel" Text="TECHFLEX_OS" Height="28" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="6,3" FontSize="12" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="ChkIsoListFixedUsb" Content="List USB Hard Drives (-x)" IsChecked="False" FontSize="11.5" Margin="0,0,14,2"/>
+                                        <CheckBox x:Name="ChkIsoQuickFormat" Content="Quick Format" IsChecked="True" FontSize="11.5" Margin="0,0,14,2"/>
+                                        <CheckBox x:Name="ChkIsoHideUefiNtfs" Content="Auto-Hide UEFI:NTFS Boot Partition" IsChecked="True" FontSize="11.5" Margin="0,0,14,2"/>
+                                        <CheckBox x:Name="ChkIsoDisableBitLocker" Content="Disable BitLocker Auto-Encryption" IsChecked="True" FontSize="11.5" Margin="0,0,0,2"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
                             <Border Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="12">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -2940,7 +2995,8 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnIsoDownload" Style="{StaticResource FluentButton}" Content="Download ISO Only" Margin="0,0,8,6"/>
                             <Button x:Name="BtnIsoDownloadBurn" Style="{StaticResource AccentButton}" Content="Download &amp; Burn to USB" Margin="0,0,8,6"/>
                             <Button x:Name="BtnIsoBurnLocal" Style="{StaticResource FluentButton}" Content="Burn Local ISO to USB" Margin="0,0,8,6"/>
-                            <Button x:Name="BtnIsoBuildCustom" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Build Custom .ISO" Margin="0,0,0,6"/>
+                            <Button x:Name="BtnIsoBuildCustom" Style="{StaticResource AccentButton}" Background="#059669" BorderBrush="#34D399" Content="Build Custom .ISO" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnIsoOpenRufus" Style="{StaticResource FluentButton}" BorderBrush="#38BDF8" Content="Open in Rufus 4.16" Margin="0,0,0,6"/>
                         </WrapPanel>
                     </Grid>
                 </Border>
@@ -3031,8 +3087,11 @@ $script:MainWindowXaml = @'
                         </WrapPanel>
                         <Border Grid.Row="3" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,10">
                             <WrapPanel Orientation="Horizontal">
-                                <Border Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,1,16,1" VerticalAlignment="Center">
+                                <Border Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,1,12,1" VerticalAlignment="Center">
                                     <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" FontWeight="SemiBold" Foreground="#ECFDF5" Margin="0" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,1,16,1" VerticalAlignment="Center">
+                                    <CheckBox x:Name="ChkDrvBackupFirst" Content="Backup existing drivers first (Recommended)" IsChecked="True" FontSize="12" FontWeight="SemiBold" Foreground="#ECFDF5" Margin="0" VerticalAlignment="Center"/>
                                 </Border>
                                 <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvBiosUpdate" Content="Update BIOS &amp; Firmware if newer found" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
@@ -3406,6 +3465,8 @@ $script:MainWindowXaml = @'
 
                 <!-- PAGE 16: DISK & PARTITION PRO MANAGER (embedded from modules/diskmgr.ps1) -->
                 <Border x:Name="PageDisks" Style="{StaticResource PageSurface}" Visibility="Collapsed"/>
+                <!-- PAGE 17: LIVE HARDWARE DASHBOARD (embedded from modules/hwmonitor.ps1) -->
+                <Border x:Name="PageHwDash" Style="{StaticResource PageSurface}" Visibility="Collapsed"/>
 
                 <!-- PAGE 14: PI AGENT (OpenRouter key / Claude Code / Codex / Gemini CLI) -->
                 <Border x:Name="PagePiAgent" Style="{StaticResource PageSurface}" Visibility="Collapsed">
@@ -3666,19 +3727,20 @@ function Start-TechFlexGui {
         'LblIPv4', 'ValIPv4', 'BtnCopyIPv4', 'BtnRefreshAll2',
         'LblMAC', 'ValMAC', 'BtnCopyMAC', 'BtnRefreshAll3',
         'LblWindows', 'ValWindows', 'BtnCopyWindows', 'BtnRefreshAll4',
-        'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
+        'NavBtnNetwork', 'TxtNavNetwork', 'NavBtnHwDash', 'TxtNavHwDash', 'NavBtnDiagnostics', 'TxtNavDiagnostics', 'NavBtnSoftware', 'TxtNavSoftware', 'NavBtnOffice', 'TxtNavOffice',
         'NavBtnIso', 'TxtNavIso', 'NavBtnDrivers', 'TxtNavDrivers', 'NavBtnDisks', 'TxtNavDisks', 'NavBtnSecurity', 'TxtNavSecurity', 'NavBtnBackup', 'TxtNavBackup', 'NavBtnCmdHub', 'TxtNavCmdHub',
         'NavBtnOffline', 'TxtNavOffline', 'NavBtnSysTools', 'TxtNavSysTools', 'NavBtnFirstSetup', 'TxtNavFirstSetup', 'NavBtnToolbox', 'TxtNavToolbox', 'TxtNavGrpMain', 'TxtNavGrpDeploy', 'TxtNavGrpMaint', 'TxtSidebarFooter',
         'NavBtnPiAgent', 'TxtNavPiAgent', 'PagePiAgent', 'TxtPiHeader', 'TxtPiSubheader', 'LblPiProvider', 'CmbPiProvider', 'LblPiModel', 'TxtPiModel', 'CmbPiModels', 'BtnPiLoadModels', 'BtnPiRedetect', 'PanelPiKey', 'LblPiKey', 'TxtPiKey', 'ChkPiRemember', 'BtnPiSaveKey', 'BtnPiGetKey', 'TxtPiDetect', 'TxtPiChat', 'TxtPiPrompt', 'BtnPiSend', 'BtnPiTerminal', 'BtnPiCopy', 'BtnPiClear',
         'NavBtnOss', 'TxtNavOss', 'PageOss', 'TxtOssHeader', 'TxtOssSubheader', 'TxtOssSearch', 'TxtOssCount', 'PanelOssCats', 'PanelOssCards',
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
-        'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageDisks', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
+        'PageNetwork', 'PageHwDash', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageDisks', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
-        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvRstrui', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvRstrui', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvBackupFirst', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'LblSecDefender', 'ValSecDefender', 'LblSecFirewall', 'ValSecFirewall', 'LblSecBitLocker', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
         'TxtBkpHeader', 'TxtBkpSubheader', 'LblBkpRestore', 'ValBkpRestore', 'LblBkpProfile', 'ValBkpProfile', 'LblBkpWifi', 'ValBkpWifi', 'TxtBkpRestoreCardTitle', 'TxtBkpRestoreCardDesc', 'BtnBkpManageRestore', 'BtnBkpOpenRstrui', 'TxtBkpQuickTitle', 'TxtBkpBadgeDocs', 'TxtBkpBadgeApps', 'TxtBkpBadgeWifi', 'TxtBkpBadgeGuard', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi', 'TxtBkpSnapTitle', 'TxtBkpSnapWarn', 'BtnBkpSnapshotExport', 'BtnBkpSnapshotImport',
-        'TxtIsoHeader', 'TxtIsoSubheader', 'TxtIsoBadgeUefi', 'TxtIsoBadgeOfficial', 'TxtIsoSourceTitle', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
+        'TxtIsoHeader', 'TxtIsoSubheader', 'TxtIsoBadgeUefi', 'TxtIsoBadgeOfficial', 'TxtIsoSourceTitle', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom', 'BtnIsoOpenRufus',
+        'TxtIsoRufusGroup', 'LblIsoEngine', 'CmbIsoEngine', 'LblIsoPartScheme', 'CmbIsoPartScheme', 'LblIsoFileSys', 'CmbIsoFileSys', 'LblIsoCluster', 'CmbIsoCluster', 'LblIsoVolLabel', 'TxtIsoVolLabel', 'ChkIsoListFixedUsb', 'ChkIsoQuickFormat', 'ChkIsoHideUefiNtfs', 'ChkIsoDisableBitLocker',
         'TxtIsoCustomGroup', 'ChkIsoBypassWin11', 'ChkIsoSkipOobe', 'ChkIsoAutoDebloat', 'ChkIsoPostApps',
         'LblIsoLocalUser', 'TxtIsoLocalUser', 'LblIsoLocalPass', 'TxtIsoLocalPass', 'LblIsoCompName', 'TxtIsoCompName', 'ChkIsoAutoLogon', 'BtnIsoPickApps', 'TxtIsoAppsSummary',
         'TxtDiagHeader', 'TxtDiagSubheader', 'BtnDiagScan', 'BtnDiagAutoFix', 'BtnDiagExport', 'BtnDiagMinidump',
@@ -3835,19 +3897,22 @@ function Start-TechFlexGui {
         & $updateResponsiveLayout
         if ($Index -eq 11 -and -not $state.IsRunning -and $controls.TaskCard) { $controls.TaskCard.Visibility = 'Collapsed' }
 
-        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss, $controls.NavBtnDisks)
-        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageFirstSetup, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss, $controls.PageDisks)
+        $navBtns = @($controls.NavBtnNetwork, $controls.NavBtnDiagnostics, $controls.NavBtnSoftware, $controls.NavBtnOffice, $controls.NavBtnIso, $controls.NavBtnDrivers, $controls.NavBtnSecurity, $controls.NavBtnBackup, $controls.NavBtnCmdHub, $controls.NavBtnOffline, $controls.NavBtnSysTools, $controls.NavBtnFirstSetup, $controls.NavBtnToolbox, $controls.NavBtnPiAgent, $controls.NavBtnPro, $controls.NavBtnOss, $controls.NavBtnDisks, $controls.NavBtnHwDash)
+        $pages = @($controls.PageNetwork, $controls.PageDiagnostics, $controls.PageSoftware, $controls.PageOffice, $controls.PageIso, $controls.PageDrivers, $controls.PageSecurity, $controls.PageBackup, $controls.PageCmdHub, $controls.PageOffline, $controls.PageSysTools, $controls.PageFirstSetup, $controls.PageToolbox, $controls.PagePiAgent, $controls.PagePro, $controls.PageOss, $controls.PageDisks, $controls.PageHwDash)
         for ($i = 0; $i -lt $navBtns.Count; $i++) {
             $navBtns[$i].Tag = if ($i -eq $Index) { 'active' } else { $null }
             $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' }
         }
-        $pageGlyphs = @(0xE774, 0xE9D9, 0xE71D, 0xF000, 0xE958, 0xE7F4, 0xE72E, 0xE74E, 0xE756, 0xE838, 0xE713, 0xE899, 0xE90F, 0xE99A, 0xE721, 0xE736, 0xEDA2)
+        if ($hwView) {
+            if ($Index -eq 17) { & $hwView.StartLive } else { & $hwView.StopLive }
+        }
+        $pageGlyphs = @(0xE774, 0xE9D9, 0xE71D, 0xF000, 0xE958, 0xE7F4, 0xE72E, 0xE74E, 0xE756, 0xE838, 0xE713, 0xE899, 0xE90F, 0xE99A, 0xE721, 0xE736, 0xEDA2, 0xE950)
         if ($controls.IconPageTitle -and $Index -ge 0 -and $Index -lt $pageGlyphs.Count) {
             $controls.IconPageTitle.Text = [string][char]$pageGlyphs[$Index]
         }
         # Breadcrumb: "<group> > <page>" in the title bar
-        $grp = if ($Index -in 0, 1, 11, 12, 13, 14) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9, 15) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
-        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavFirstSetup, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss, $controls.TxtNavDisks)
+        $grp = if ($Index -in 0, 1, 11, 12, 13, 14, 17) { $controls.TxtNavGrpMain } elseif ($Index -in 2, 3, 4, 9, 15) { $controls.TxtNavGrpDeploy } else { $controls.TxtNavGrpMaint }
+        $navTxt = @($controls.TxtNavNetwork, $controls.TxtNavDiagnostics, $controls.TxtNavSoftware, $controls.TxtNavOffice, $controls.TxtNavIso, $controls.TxtNavDrivers, $controls.TxtNavSecurity, $controls.TxtNavBackup, $controls.TxtNavCmdHub, $controls.TxtNavOffline, $controls.TxtNavSysTools, $controls.TxtNavFirstSetup, $controls.TxtNavToolbox, $controls.TxtNavPiAgent, $controls.TxtNavPro, $controls.TxtNavOss, $controls.TxtNavDisks, $controls.TxtNavHwDash)
         if ($controls.TxtPageTitle) {
             $g = "$($grp.Text)"
             $controls.TxtPageGroup.Text = if ($g.Length -gt 1) { $g.Substring(0, 1) + $g.Substring(1).ToLowerInvariant() } else { $g }
@@ -4353,6 +4418,7 @@ function Start-TechFlexGui {
         if ($setNetworkBadge) { & $setNetworkBadge }
         if ($refreshCmdGrid) { & $refreshCmdGrid }
         if ($proRefresh) { & $proRefresh }
+        if ($hwView) { & $hwView.SetLanguage ($state.Lang -eq 'he') $state.ThemeIsLight }
         $window.UpdateLayout()
     }
 
@@ -4380,6 +4446,7 @@ function Start-TechFlexGui {
         foreach ($b in @($controls.BtnRefreshAll1, $controls.BtnRefreshAll2, $controls.BtnRefreshAll3, $controls.BtnRefreshAll4)) { $b.ToolTip = $s.BtnRefresh }
 
         $controls.TxtNavNetwork.Text = $s.NavNetwork
+        $controls.TxtNavHwDash.Text = $s.NavHwDash
         $controls.TxtNavDiagnostics.Text = $s.NavDiagnostics
         $controls.TxtNavSoftware.Text = $s.NavSoftware
         $controls.TxtNavOffice.Text = $s.NavOffice
@@ -4422,6 +4489,7 @@ function Start-TechFlexGui {
         $controls.TxtNavDisks.Text = $s.NavDisks
         if ($fsView) { & $fsView.SetLanguage ($Lang -eq 'he') }
         if ($diskView) { & $diskView.SetLanguage ($Lang -eq 'he') }
+        if ($hwView) { & $hwView.SetLanguage ($Lang -eq 'he') $state.ThemeIsLight }
         $controls.TxtToolboxHeader.Text = $s.ToolboxHeader
         $controls.TxtToolboxSubheader.Text = $s.ToolboxSubheader
         $controls.TxtToolboxSearch.ToolTip = $s.ToolboxSearchHint
@@ -4666,6 +4734,19 @@ function Start-TechFlexGui {
         $controls.BtnIsoDownloadBurn.Content = $s.IsoBtnDownloadBurn
         $controls.BtnIsoBurnLocal.Content = $s.IsoBtnBurnLocal
         $controls.BtnIsoBuildCustom.Content = $s.IsoBtnBuildCustom
+        if ($controls.BtnIsoOpenRufus) { $controls.BtnIsoOpenRufus.Content = $s.IsoBtnOpenRufus }
+        if ($controls.TxtIsoRufusGroup) {
+            $controls.TxtIsoRufusGroup.Text = $s.IsoRufusGroup
+            $controls.LblIsoEngine.Text = $s.IsoEngineLbl
+            $controls.LblIsoPartScheme.Text = $s.IsoPartSchemeLbl
+            $controls.LblIsoFileSys.Text = $s.IsoFileSysLbl
+            $controls.LblIsoCluster.Text = $s.IsoClusterLbl
+            $controls.LblIsoVolLabel.Text = $s.IsoVolLabelLbl
+            $controls.ChkIsoListFixedUsb.Content = $s.IsoChkListFixed
+            $controls.ChkIsoQuickFormat.Content = $s.IsoChkQuickFormat
+            $controls.ChkIsoHideUefiNtfs.Content = $s.IsoChkHideUefiNtfs
+            $controls.ChkIsoDisableBitLocker.Content = $s.IsoChkDisableBitLocker
+        }
         $controls.TxtIsoCustomGroup.Text = $s.IsoCustomGroup
         $controls.ChkIsoBypassWin11.Content = $s.IsoBypassWin11
         $controls.ChkIsoSkipOobe.Content = $s.IsoSkipOobe
@@ -4685,6 +4766,16 @@ function Start-TechFlexGui {
             foreach ($a in @('x64', 'ARM64', 'x86')) { $controls.CmbIsoArch.Items.Add($a) | Out-Null }
             $controls.CmbIsoArch.SelectedIndex = 0
         }
+        if ($controls.CmbIsoEngine -and $controls.CmbIsoEngine.Items.Count -eq 0) {
+            foreach ($eOpt in @('TechFlex + Rufus UEFI:NTFS (Auto-Burn)', 'Rufus 4.16 Official GUI (rufus.ie)')) { $controls.CmbIsoEngine.Items.Add($eOpt) | Out-Null }
+            $controls.CmbIsoEngine.SelectedIndex = 0
+            foreach ($pOpt in @('GPT (UEFI non-CSM)', 'MBR (BIOS / UEFI-CSM)')) { $controls.CmbIsoPartScheme.Items.Add($pOpt) | Out-Null }
+            $controls.CmbIsoPartScheme.SelectedIndex = 0
+            foreach ($fOpt in @('Auto (NTFS + Rufus UEFI:NTFS / FAT32)', 'NTFS (Rufus UEFI:NTFS — Unsplit)', 'FAT32 (Universal + Auto DISM Split)', 'exFAT')) { $controls.CmbIsoFileSys.Items.Add($fOpt) | Out-Null }
+            $controls.CmbIsoFileSys.SelectedIndex = 0
+            foreach ($cOpt in @('Default', '4096 bytes', '8192 bytes', '16 KB', '32 KB')) { $controls.CmbIsoCluster.Items.Add($cOpt) | Out-Null }
+            $controls.CmbIsoCluster.SelectedIndex = 0
+        }
 
         $controls.TxtDrvHeader.Text = $s.DrvHeader
         $controls.TxtDrvSubheader.Text = $s.DrvSubheader
@@ -4702,6 +4793,7 @@ function Start-TechFlexGui {
         $controls.BtnDrvRstrui.Content = $s.DrvBtnRstrui
         $controls.BtnDrvDevMgr.Content = $s.DrvBtnDevMgr
         $controls.ChkDrvRestorePt.Content = $s.DrvChkRestorePt
+        if ($controls.ChkDrvBackupFirst) { $controls.ChkDrvBackupFirst.Content = $s.DrvChkBackupFirst }
         $controls.ChkDrvOemAuto.Content = $s.DrvChkOemAuto
         $controls.ChkDrvBiosUpdate.Content = $s.DrvChkBiosUpdate
         $controls.ChkDrvVendorApps.Content = $s.DrvChkVendorApps
@@ -4806,7 +4898,7 @@ function Start-TechFlexGui {
             BtnAppsSelectAll = 0xE762; BtnAppsTechPack = 0xE7B8; BtnAppsClearAll = 0xE74D; BtnAppsInstall = 0xE896; BtnAppsBulkUninstall = 0xE74D; BtnAppsDownloadOffline = 0xE896
             BtnAppsWinstallOpen = 0xE774; BtnAppsWinstallImport = 0xE896; BtnAppsWinstallExport = 0xE74E
             BtnOfficeDeploy = 0xE896; BtnOfficeSwitch = 0xE8AB; BtnOfficePreviewXml = 0xE943; BtnOfficeScrub = 0xE74D; BtnOfficeQuickRepair = 0xE90F; BtnOfficeFullRepair = 0xE774
-            BtnIsoFetchBuilds = 0xE72C; BtnIsoRefreshUsb = 0xE88E; BtnIsoPickApps = 0xE71D; BtnIsoDownload = 0xE896; BtnIsoDownloadBurn = 0xE945; BtnIsoBurnLocal = 0xE8B7; BtnIsoBuildCustom = 0xE90F
+            BtnIsoFetchBuilds = 0xE72C; BtnIsoRefreshUsb = 0xE88E; BtnIsoPickApps = 0xE71D; BtnIsoDownload = 0xE896; BtnIsoDownloadBurn = 0xE945; BtnIsoBurnLocal = 0xE8B7; BtnIsoBuildCustom = 0xE90F; BtnIsoOpenRufus = 0xE945
             BtnOfflineOpenFolder = 0xE8B7; BtnOfflineOpenOffice = 0xE8A5; BtnOfflineRescan = 0xE72C
             BtnDrvScan = 0xE721; BtnDrvAutoInstall = 0xE896; BtnDrvSupportPage = 0xE774; BtnDrvVendorPicker = 0xE71D; BtnDrvBackup = 0xE74E; BtnDrvRestore = 0xE777; BtnDrvRefresh = 0xE72C; BtnDrvRstrui = 0xE777; BtnDrvDevMgr = 0xE7F4
             BtnSecScan = 0xEA18; BtnSecFirewall = 0xE72E; BtnSecDisableStartup = 0xE74D; BtnSecCreateAdmin = 0xE77B; BtnSecRefresh = 0xE72C
@@ -5164,9 +5256,10 @@ function Start-TechFlexGui {
         param([switch]$Announce)
         if ($state.UsbLoading) { return }
         $state.UsbLoading = $true
+        $incFixed = ($controls.ChkIsoListFixedUsb -and $controls.ChkIsoListFixedUsb.IsChecked -eq $true)
         $bg = [powershell]::Create()
         # Pass the function as it is defined now, so a replaced one (tests, screenshots) is used too.
-        $bg.AddScript({ param($fn) ${function:Get-ConnectedUsbDrives} = [scriptblock]::Create($fn); , @(Get-ConnectedUsbDrives) }).AddArgument([string]${function:Get-ConnectedUsbDrives}) | Out-Null
+        $bg.AddScript({ param($fn, $fx) ${function:Get-ConnectedUsbDrives} = [scriptblock]::Create($fn); , @(Get-ConnectedUsbDrives -IncludeFixedUsb:$fx) }).AddArgument([string]${function:Get-ConnectedUsbDrives}).AddArgument([bool]$incFixed) | Out-Null
         $bgTimer = [System.Windows.Threading.DispatcherTimer]::new()
         $bgTimer.Interval = [TimeSpan]::FromMilliseconds(200)
         $bgTimer.Tag = @{ PS = $bg; Handle = $bg.BeginInvoke(); Announce = [bool]$Announce }
@@ -5330,9 +5423,22 @@ function Start-TechFlexGui {
     $controls.PageFirstSetup.Child = $fsView.RootElement
     $diskView = New-TechFlexDiskManagerView -Hebrew:($defaultLang -eq 'he') -OwnerWindow $window -RunAsyncAction $startAsyncTask -LogCallback $writeLog
     $controls.PageDisks.Child = $diskView.RootElement
+    $hwView = New-TechFlexHardwareDashboardView -Hebrew:($defaultLang -eq 'he') -Light:($state.ThemeIsLight) -ModulesDir $script:ModulesDir -ElevateAction {
+        try {
+            $curExe = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+            if ($curExe -notmatch 'powershell(\.exe)?$|pwsh(\.exe)?$') {
+                Start-Process -FilePath $curExe -Verb RunAs
+            } else {
+                $sf = Join-Path $script:AppRoot 'TechFlex-Toolkit.ps1'
+                Start-Process -FilePath $curExe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$sf`"" -Verb RunAs
+            }
+        } catch { }
+    } -LogCallback $writeLog
+    $controls.PageHwDash.Child = $hwView.RootElement
 
     # Navigation Events
     $controls.NavBtnNetwork.Add_Click({ & $setNavHighlight 0 })
+    $controls.NavBtnHwDash.Add_Click({ & $setNavHighlight 17 })
     $controls.NavBtnFirstSetup.Add_Click({ & $setNavHighlight 11 })
     $setNetTab = {
         param([string]$Tab)
@@ -6099,6 +6205,7 @@ function Start-TechFlexGui {
         if ([System.Windows.MessageBox]::Show($s.DrvAutoConfirm, $s.DrvHeader, 'YesNo', 'Question') -ne 'Yes') { return }
         $opts = @{
             CreateRestorePoint    = ($controls.ChkDrvRestorePt.IsChecked -eq $true)
+            BackupDriversFirst    = (-not $controls.ChkDrvBackupFirst -or $controls.ChkDrvBackupFirst.IsChecked -eq $true)
             UseOemTool            = ($controls.ChkDrvOemAuto.IsChecked -eq $true)
             IncludeBiosUpdates    = ($controls.ChkDrvBiosUpdate.IsChecked -eq $true)
             InstallVendorSoftware = ($controls.ChkDrvVendorApps.IsChecked -eq $true)
@@ -6108,6 +6215,7 @@ function Start-TechFlexGui {
         & $startAsyncTask {
             $res = Invoke-AutoInstallDrivers -ScanReport $TaskParams.ExistingScan `
                 -CreateRestorePoint:$TaskParams.CreateRestorePoint `
+                -BackupDriversFirst:$TaskParams.BackupDriversFirst `
                 -UseWindowsUpdate:$true `
                 -UseOemTool:$TaskParams.UseOemTool `
                 -InstallOemToolIfMissing:$TaskParams.UseOemTool `
@@ -6233,15 +6341,33 @@ function Start-TechFlexGui {
             $selectedIds = @()
         }
         return @{
-            BypassWin11    = ($controls.ChkIsoBypassWin11.IsChecked -eq $true)
-            SkipOobe       = ($controls.ChkIsoSkipOobe.IsChecked -eq $true)
-            AutoDebloat    = ($controls.ChkIsoAutoDebloat.IsChecked -eq $true)
-            LocalUsername  = $controls.TxtIsoLocalUser.Text.Trim()
-            LocalPassword  = $controls.TxtIsoLocalPass.Text
-            ComputerName   = $controls.TxtIsoCompName.Text.Trim()
-            AutoLogon      = ($controls.ChkIsoAutoLogon.IsChecked -eq $true)
-            OfflineAppsDir = $script:OfflineAppsDir
-            WingetIds      = $selectedIds
+            BypassWin11      = ($controls.ChkIsoBypassWin11.IsChecked -eq $true)
+            SkipOobe         = ($controls.ChkIsoSkipOobe.IsChecked -eq $true)
+            DisableBitLocker = ($controls.ChkIsoDisableBitLocker -and $controls.ChkIsoDisableBitLocker.IsChecked -eq $true)
+            AutoDebloat      = ($controls.ChkIsoAutoDebloat.IsChecked -eq $true)
+            LocalUsername    = $controls.TxtIsoLocalUser.Text.Trim()
+            LocalPassword    = $controls.TxtIsoLocalPass.Text
+            ComputerName     = $controls.TxtIsoCompName.Text.Trim()
+            AutoLogon        = ($controls.ChkIsoAutoLogon.IsChecked -eq $true)
+            OfflineAppsDir   = $script:OfflineAppsDir
+            WingetIds        = $selectedIds
+        }
+    }
+
+    $getRufusBurnOptions = {
+        $engIdx = if ($controls.CmbIsoEngine) { $controls.CmbIsoEngine.SelectedIndex } else { 0 }
+        $partIdx = if ($controls.CmbIsoPartScheme) { $controls.CmbIsoPartScheme.SelectedIndex } else { 0 }
+        $fsIdx = if ($controls.CmbIsoFileSys) { $controls.CmbIsoFileSys.SelectedIndex } else { 0 }
+        $clIdx = if ($controls.CmbIsoCluster) { $controls.CmbIsoCluster.SelectedIndex } else { 0 }
+        return @{
+            EngineMode      = if ($engIdx -eq 1) { 'RufusGui' } else { 'NativeRufus' }
+            PartitionScheme = if ($partIdx -eq 1) { 'MBR' } else { 'GPT' }
+            FileSystem      = switch ($fsIdx) { 1 { 'NTFS' } 2 { 'FAT32' } 3 { 'exFAT' } default { 'Auto' } }
+            ClusterSize     = switch ($clIdx) { 1 { 4096 } 2 { 8192 } 3 { 16384 } 4 { 32768 } default { 0 } }
+            VolumeLabel     = if ($controls.TxtIsoVolLabel) { $controls.TxtIsoVolLabel.Text.Trim() } else { 'TECHFLEX_OS' }
+            QuickFormat     = (-not $controls.ChkIsoQuickFormat -or $controls.ChkIsoQuickFormat.IsChecked -eq $true)
+            HideUefiNtfs    = (-not $controls.ChkIsoHideUefiNtfs -or $controls.ChkIsoHideUefiNtfs.IsChecked -eq $true)
+            IncludeFixedUsb = ($controls.ChkIsoListFixedUsb -and $controls.ChkIsoListFixedUsb.IsChecked -eq $true)
         }
     }
 
@@ -6276,6 +6402,10 @@ function Start-TechFlexGui {
         } @{ FidoWin = $os.FidoWin }
     })
     $controls.BtnIsoRefreshUsb.Add_Click({ & $refreshUsbList -Announce })
+    if ($controls.ChkIsoListFixedUsb) {
+        $controls.ChkIsoListFixedUsb.Add_Checked({ & $refreshUsbList })
+        $controls.ChkIsoListFixedUsb.Add_Unchecked({ & $refreshUsbList })
+    }
     $controls.BtnIsoDownload.Add_Click({
         if ($controls.CmbIsoOs.SelectedIndex -lt 0) { return }
         $osItem = $state.IsoCatalog[$controls.CmbIsoOs.SelectedIndex]
@@ -6288,27 +6418,35 @@ function Start-TechFlexGui {
         } @{ Item = $osItem; Rel = $relVal; Ed = $edVal; Lang = $langVal; Arch = $archVal }
     })
     $controls.BtnIsoDownloadBurn.Add_Click({
-        if ($controls.CmbIsoUsb.SelectedIndex -lt 0 -or $state.UsbDrives.Count -eq 0) {
-            [System.Windows.MessageBox]::Show($state.Strings.IsoNoUsbSelected, $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
-            return
+        $rufusOpts = & $getRufusBurnOptions
+        if ($rufusOpts.EngineMode -ne 'RufusGui') {
+            if ($controls.CmbIsoUsb.SelectedIndex -lt 0 -or $state.UsbDrives.Count -eq 0) {
+                [System.Windows.MessageBox]::Show($state.Strings.IsoNoUsbSelected, $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
+                return
+            }
+            if ([System.Windows.MessageBox]::Show($state.Strings.IsoEraseConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
         }
-        if ([System.Windows.MessageBox]::Show($state.Strings.IsoEraseConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
         $osItem = $state.IsoCatalog[$controls.CmbIsoOs.SelectedIndex]
         $relVal = "$($controls.CmbIsoRelease.SelectedItem)"
         $edVal = "$($controls.CmbIsoEdition.SelectedItem)"
         $langVal = "$($controls.CmbIsoLang.SelectedItem)"
         $archVal = "$($controls.CmbIsoArch.SelectedItem)"
-        $diskNum = $state.UsbDrives[$controls.CmbIsoUsb.SelectedIndex].DiskNumber
+        $diskNum = if ($controls.CmbIsoUsb.SelectedIndex -ge 0 -and $state.UsbDrives.Count -gt 0) { $state.UsbDrives[$controls.CmbIsoUsb.SelectedIndex].DiskNumber } else { 0 }
         $customOpts = & $getCustomIsoOptions
         & $startAsyncTask {
             $isoPath = Invoke-DownloadWindowsIso -CatalogItem $TaskParams.Item -Release $TaskParams.Rel -Edition $TaskParams.Ed -Language $TaskParams.Lang -Architecture $TaskParams.Arch -OutDir $OfflineIsoDir -LogCallback $logCb
             if ($isoPath) {
-                Write-IsoToUsb -IsoPath $isoPath -DiskNumber $TaskParams.DiskNum -CustomOptions $TaskParams.CustomOpts -LogCallback $logCb
+                $r = $TaskParams.RufusOpts
+                Write-IsoToUsb -IsoPath $isoPath -DiskNumber $TaskParams.DiskNum -CustomOptions $TaskParams.CustomOpts `
+                    -PartitionScheme $r.PartitionScheme -FileSystem $r.FileSystem -ClusterSize $r.ClusterSize `
+                    -VolumeLabel $r.VolumeLabel -QuickFormat $r.QuickFormat -HideUefiNtfs $r.HideUefiNtfs `
+                    -EngineMode $r.EngineMode -IncludeFixedUsb $r.IncludeFixedUsb -LogCallback $logCb
             }
-        } @{ Item = $osItem; Rel = $relVal; Ed = $edVal; Lang = $langVal; Arch = $archVal; DiskNum = $diskNum; CustomOpts = $customOpts }
+        } @{ Item = $osItem; Rel = $relVal; Ed = $edVal; Lang = $langVal; Arch = $archVal; DiskNum = $diskNum; CustomOpts = $customOpts; RufusOpts = $rufusOpts }
     })
     $controls.BtnIsoBurnLocal.Add_Click({
-        if ($controls.CmbIsoUsb.SelectedIndex -lt 0 -or $state.UsbDrives.Count -eq 0) {
+        $rufusOpts = & $getRufusBurnOptions
+        if ($rufusOpts.EngineMode -ne 'RufusGui' -and ($controls.CmbIsoUsb.SelectedIndex -lt 0 -or $state.UsbDrives.Count -eq 0)) {
             [System.Windows.MessageBox]::Show($state.Strings.IsoNoUsbSelected, $state.Strings.AppTitle, 'OK', 'Warning') | Out-Null
             return
         }
@@ -6320,13 +6458,34 @@ function Start-TechFlexGui {
             $isoFile = $dlg.FileName
         }
         finally { $dlg.Dispose() }
-        if ([System.Windows.MessageBox]::Show($state.Strings.IsoEraseConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
-        $diskNum = $state.UsbDrives[$controls.CmbIsoUsb.SelectedIndex].DiskNumber
+        if ($rufusOpts.EngineMode -ne 'RufusGui') {
+            if ([System.Windows.MessageBox]::Show($state.Strings.IsoEraseConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Warning') -ne 'Yes') { return }
+        }
+        $diskNum = if ($controls.CmbIsoUsb.SelectedIndex -ge 0 -and $state.UsbDrives.Count -gt 0) { $state.UsbDrives[$controls.CmbIsoUsb.SelectedIndex].DiskNumber } else { 0 }
         $customOpts = & $getCustomIsoOptions
         & $startAsyncTask {
-            Write-IsoToUsb -IsoPath $TaskParams.IsoFile -DiskNumber $TaskParams.DiskNum -CustomOptions $TaskParams.CustomOpts -LogCallback $logCb
-        } @{ IsoFile = $isoFile; DiskNum = $diskNum; CustomOpts = $customOpts }
+            $r = $TaskParams.RufusOpts
+            Write-IsoToUsb -IsoPath $TaskParams.IsoFile -DiskNumber $TaskParams.DiskNum -CustomOptions $TaskParams.CustomOpts `
+                -PartitionScheme $r.PartitionScheme -FileSystem $r.FileSystem -ClusterSize $r.ClusterSize `
+                -VolumeLabel $r.VolumeLabel -QuickFormat $r.QuickFormat -HideUefiNtfs $r.HideUefiNtfs `
+                -EngineMode $r.EngineMode -IncludeFixedUsb $r.IncludeFixedUsb -LogCallback $logCb
+        } @{ IsoFile = $isoFile; DiskNum = $diskNum; CustomOpts = $customOpts; RufusOpts = $rufusOpts }
     })
+    if ($controls.BtnIsoOpenRufus) {
+        $controls.BtnIsoOpenRufus.Add_Click({
+            $rufusOpts = & $getRufusBurnOptions
+            $isoPre = ''
+            if (Test-Path -LiteralPath $script:OfflineIsoDir) {
+                $firstIso = Get-ChildItem -LiteralPath $script:OfflineIsoDir -Filter '*.iso' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+                if ($firstIso) { $isoPre = $firstIso.FullName }
+            }
+            $loc = if ($state.Lang -eq 'he') { 'he-IL' } else { 'en-US' }
+            & $startAsyncTask {
+                $r = $TaskParams.RufusOpts
+                Start-RufusPreconfiguredGui -IsoPath $TaskParams.Iso -FileSystem $r.FileSystem -Locale $TaskParams.Loc -IncludeFixedUsb $r.IncludeFixedUsb -LogCallback $logCb | Out-Null
+            } @{ RufusOpts = $rufusOpts; Iso = $isoPre; Loc = $loc }
+        })
+    }
     $controls.BtnIsoBuildCustom.Add_Click({
         $srcDlg = [System.Windows.Forms.OpenFileDialog]::new()
         $saveDlg = [System.Windows.Forms.SaveFileDialog]::new()
@@ -8937,7 +9096,10 @@ function Start-TechFlexGui {
             if ($b) { $e.Handled = $true; $b.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)) }
         }
     })
-    $window.Add_Closing({ try { if ($state.Pro.PS) { $state.Pro.PS.Stop() } } catch { } })
+    $window.Add_Closing({
+        try { if ($hwView) { & $hwView.StopLive } } catch { }
+        try { if ($state.Pro.PS) { $state.Pro.PS.Stop() } } catch { }
+    })
     $window.Add_Closed({
         try {
             if (Get-Command Invoke-FirstSetupCleanup -ErrorAction SilentlyContinue) {

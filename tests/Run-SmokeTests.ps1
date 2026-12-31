@@ -538,6 +538,46 @@ foreach ($fn in 'Get-TechFlexRestorePoints', 'Open-TechFlexSystemRestore', 'Show
 Assert-True ($mainRawForCtrls -match 'x:Name="ChkSysAutoRestore"' -and $mainRawForCtrls -match 'x:Name="BtnBkpManageRestore"' -and $mainRawForCtrls -match 'x:Name="BtnDrvRstrui"') 'Main GUI: System Restore safety emphasis wired across SysTools, Backup, Drivers'
 $rpSnap = Get-TechFlexRestorePoints
 Assert-True ($null -ne $rpSnap -and ($rpSnap.PSObject.Properties.Name -contains 'ProtectionEnabled') -and ($rpSnap.PSObject.Properties.Name -contains 'Points')) 'Backup/Restore: Get-TechFlexRestorePoints returns status and points array'
+Assert-True ($mainRawForCtrls -match 'x:Name="ChkDrvBackupFirst"') 'Drivers: ChkDrvBackupFirst automatic backup option wired'
+
+# Hardware Dashboard (v1.29.0: status thresholds, graceful non-admin degradation, live snapshot + UI)
+. (Join-Path $root 'modules\bench.ps1')
+. (Join-Path $root 'modules\hwmonitor.ps1')
+foreach ($fn in 'Get-HardwareDashboardStatusColor', 'Get-HardwareStatusHex', 'Get-HardwareDashboardStaticSnapshot', 'Get-HardwareDashboardLiveMetrics', 'New-TechFlexHardwareDashboardView') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "HwDash: function exists: $fn"
+}
+Assert-True ($mainRawForCtrls -match 'x:Name="NavBtnHwDash"' -and $mainRawForCtrls -match 'x:Name="PageHwDash"') 'Main GUI: NavBtnHwDash and PageHwDash wired'
+Assert-True ((Get-HardwareDashboardStatusColor -Component 'CPU' -LoadPct 45 -TempC 55) -eq 'Healthy') 'HwDash thresholds: healthy CPU returns Healthy'
+Assert-True ((Get-HardwareDashboardStatusColor -Component 'Memory' -UsedPct 87) -eq 'Warning') 'HwDash thresholds: RAM >85% returns Warning'
+Assert-True ((Get-HardwareDashboardStatusColor -Component 'Disk' -HealthText 'Unhealthy' -FreePct 50) -eq 'Problem') 'HwDash thresholds: SMART Unhealthy returns Problem'
+Assert-True ((Get-HardwareDashboardStatusColor -Component 'Disk' -HealthText 'Healthy' -FreePct 8) -eq 'Problem') 'HwDash thresholds: disk <10% free returns Problem'
+Assert-True ((Get-HardwareDashboardStatusColor -Component 'Disk' -HealthText 'Healthy' -TempC 53 -FreePct 50) -eq 'Warning') 'HwDash thresholds: disk >=50C temp returns Warning'
+Assert-True ((Get-HardwareDashboardStatusColor -Component 'Battery' -HasBattery:$false) -eq 'Unavailable') 'HwDash thresholds: desktop without battery returns Unavailable'
+$hwStatic = Get-HardwareDashboardStaticSnapshot
+$hwLive = Get-HardwareDashboardLiveMetrics -StaticInfo $hwStatic
+Assert-True ($null -ne $hwStatic -and $hwStatic.CpuModel -and $null -ne $hwLive -and $hwLive.Timestamp) 'HwDash: static snapshot and live metrics collect cleanly without crashing'
+
+# TechFlex Bench (Cinebench-style 3D Raytracer, Stress & Memory Suite)
+foreach ($fn in 'Get-TechFlexBenchReferenceScores', 'Invoke-TechFlexBenchQuickSample', 'New-TechFlexBenchView') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Bench: function exists: $fn"
+}
+$benchRefs = @(Get-TechFlexBenchReferenceScores -Mode 'Multi')
+Assert-True ($benchRefs.Count -ge 5 -and ($benchRefs | Where-Object { $_.Score -gt 10000 }).Count -ge 3) 'Bench: Get-TechFlexBenchReferenceScores returns CPU reference leaderboard'
+$benchSample = Invoke-TechFlexBenchQuickSample -ImgW 96 -ImgH 64 -TileSize 32 -Samples 2 -MaxDegree 2
+Assert-True ($benchSample.TileCount -eq 6 -and $benchSample.Score -gt 0) 'Bench: Invoke-TechFlexBenchQuickSample renders all 6 raytraced tiles cleanly'
+
+# Rufus Engine & UEFI:NTFS Integration (v1.29.0)
+. (Join-Path $root 'modules\iso.ps1')
+foreach ($fn in 'Test-RufusAkeoSignature', 'Get-RufusEngineExe', 'Get-RufusUefiNtfsImage', 'Start-RufusPreconfiguredGui', 'Write-IsoToUsb') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "ISO/Rufus: function exists: $fn"
+}
+Assert-True ($mainRawForCtrls -match 'x:Name="CmbIsoEngine"' -and $mainRawForCtrls -match 'x:Name="CmbIsoPartScheme"' -and $mainRawForCtrls -match 'x:Name="CmbIsoFileSys"' -and $mainRawForCtrls -match 'x:Name="BtnIsoOpenRufus"' -and $mainRawForCtrls -match 'x:Name="ChkIsoDisableBitLocker"') 'Main GUI: Rufus engine UI controls wired in PageIso'
+$unattendTest = New-TechFlexAutounattendXml -BypassWin11 $true -SkipOobe $true -DisableBitLocker $true
+Assert-True ($unattendTest -match 'BypassTPMCheck' -and $unattendTest -match 'BypassNRO' -and $unattendTest -match 'PreventDeviceEncryption') 'ISO/Rufus: autounattend.xml injects BypassTPM, BypassNRO & PreventDeviceEncryption'
+$rufusLocalCheck = Get-RufusEngineExe -AllowDownload $false
+if ($rufusLocalCheck) {
+    Assert-True ($rufusLocalCheck.SignedBy -match 'Akeo Consulting') 'ISO/Rufus: local Rufus executable passed Akeo Consulting Authenticode signature check'
+}
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."

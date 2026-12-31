@@ -856,12 +856,13 @@ function Install-RecommendedVendorSoftware {
 }
 
 function Get-MotherboardAndSystemProfile {
+    param([switch]$Fast)
     $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue
     $board = Get-CimInstance -ClassName Win32_BaseBoard -ErrorAction SilentlyContinue
     $bios = Get-CimInstance -ClassName Win32_BIOS -ErrorAction SilentlyContinue
     $cpu = Get-CimInstance -ClassName Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1
     $gpus = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction SilentlyContinue)
-    $nics = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -ne 'Not Present' })
+    $nics = if ($Fast) { @() } else { @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -ne 'Not Present' }) }
 
     $sysVendor = Resolve-BoardVendorName $cs.Manufacturer
     $boardVendor = Resolve-BoardVendorName $board.Manufacturer
@@ -884,9 +885,11 @@ function Get-MotherboardAndSystemProfile {
     $cpuName = if ($cpu -and $cpu.Name) { ($cpu.Name -replace '\s+', ' ').Trim() } else { 'Unknown CPU' }
     $cpuVendor = if ($cpuName -match 'AMD|Ryzen|EPYC|Athlon') { 'AMD' } elseif ($cpuName -match 'Intel|Core|Xeon|Pentium|Celeron') { 'Intel' } elseif ($cpuName -match 'Snapdragon|Qualcomm') { 'Qualcomm' } else { 'Other' }
 
-    $chipsetHits = @(Get-CimInstance -ClassName Win32_PnPEntity -Filter "PNPClass='System'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match 'Chipset|SMBus|LPC|Management Engine|Serial IO|AMD PSP|AMD GPIO|Host Bridge|PCI Express Root' } |
-        Select-Object -ExpandProperty Name -Unique | Select-Object -First 4)
+    $chipsetHits = if ($Fast) { @() } else {
+        @(Get-CimInstance -ClassName Win32_PnPEntity -Filter "PNPClass='System'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match 'Chipset|SMBus|LPC|Management Engine|Serial IO|AMD PSP|AMD GPIO|Host Bridge|PCI Express Root' } |
+            Select-Object -ExpandProperty Name -Unique | Select-Object -First 4)
+    }
 
     $gpuDisplay = @($gpus | ForEach-Object { "$($_.Name) (v$($_.DriverVersion))" }) -join '; '
     if (-not $gpuDisplay) { $gpuDisplay = 'No GPU detected' }
@@ -898,13 +901,15 @@ function Get-MotherboardAndSystemProfile {
     } else { '' }
     $biosDisplay = if ($bios) { "$($bios.SMBIOSBIOSVersion)$(if ($biosDateStr) { " ($biosDateStr)" })" } else { 'Unknown BIOS' }
 
-    $oemTool = Get-InstalledOemUpdateTool -OemVendor $oemVendor
-    $supportUrl = Get-MotherboardSupportUrl -Vendor $oemVendor -BoardProduct $boardProd -SystemModel $sysModel -SerialNumber $bios.SerialNumber
+    $oemTool = if ($Fast) { $null } else { Get-InstalledOemUpdateTool -OemVendor $oemVendor }
+    $supportUrl = if ($Fast) { '' } else { Get-MotherboardSupportUrl -Vendor $oemVendor -BoardProduct $boardProd -SystemModel $sysModel -SerialNumber $bios.SerialNumber }
     $isLaptop = Test-IsLaptopChassis
     $diskNames = @()
-    try { $diskNames = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FriendlyName) } catch { }
+    if (-not $Fast) {
+        try { $diskNames = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FriendlyName) } catch { }
+    }
     $diskDisplay = $diskNames -join '; '
-    $vendorApps = @(Get-RecommendedVendorSoftware -OemVendor $oemVendor -CpuVendor $cpuVendor -GpuDisplay $gpuDisplay -NetDisplay $netDisplay -DiskDisplay $diskDisplay -BoardProduct $boardProd -IsLaptop $isLaptop)
+    $vendorApps = if ($Fast) { @() } else { @(Get-RecommendedVendorSoftware -OemVendor $oemVendor -CpuVendor $cpuVendor -GpuDisplay $gpuDisplay -NetDisplay $netDisplay -DiskDisplay $diskDisplay -BoardProduct $boardProd -IsLaptop $isLaptop) }
 
     return [PSCustomObject]@{
         OemVendor          = $oemVendor
@@ -1282,6 +1287,7 @@ function Invoke-AutoInstallDrivers {
     param(
         [psobject]$ScanReport = $null,
         [bool]$CreateRestorePoint = $true,
+        [bool]$BackupDriversFirst = $true,
         [bool]$UseWindowsUpdate = $true,
         [bool]$UseOemTool = $true,
         [bool]$InstallOemToolIfMissing = $true,
@@ -1314,24 +1320,43 @@ function Invoke-AutoInstallDrivers {
     $origLog = $log
     $log = { param([string]$Msg, [string]$Lvl = 'INFO'); $runLog.Add("[$Lvl] $Msg"); & $origLog $Msg $Lvl }
 
-    # Step 2: Optional Restore Point for safety
+    # Step 2: Optional Restore Point & automatic driver backup before driver/BIOS changes
     if (Get-Command Write-TaskStage -ErrorAction SilentlyContinue) {
-        Write-TaskStage -Step 2 -Total $totalSteps -En 'Creating safety restore point & scanning PnP' -He 'יוצר נקודת שחזור וסורק התקנים'
+        Write-TaskStage -Step 2 -Total $totalSteps -En 'Creating restore point & backing up existing drivers' -He 'יוצר נקודת שחזור ומגבה דרייברים קיימים'
     }
+    $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     if ($CreateRestorePoint) {
-        try {
-            $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-            if ($isAdmin) {
-                & $log 'Creating System Restore Point before driver changes...' 'INFO'
-                Enable-ComputerRestore -Drive "$($env:SystemDrive)\" -ErrorAction SilentlyContinue
-                Checkpoint-Computer -Description "TechFlex Auto-Drivers ($($profile.BoardDisplay))" -RestorePointType 'DEVICE_DRIVER_INSTALL' -ErrorAction Stop
-                & $log 'System Restore Point created.' 'OK'
+        if ($isAdmin) {
+            if (Get-Command Invoke-CreateRestorePoint -ErrorAction SilentlyContinue) {
+                Invoke-CreateRestorePoint -Description "TechFlex Auto-Drivers ($($profile.BoardDisplay))" -LogCallback $log | Out-Null
             } else {
-                & $log 'Skipping Restore Point (requires Administrator).' 'WARN'
+                try {
+                    & $log 'Creating System Restore Point before driver changes...' 'INFO'
+                    Enable-ComputerRestore -Drive "$($env:SystemDrive)\" -ErrorAction SilentlyContinue
+                    $srKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore'
+                    if (Test-Path -LiteralPath $srKey) { try { New-ItemProperty -Path $srKey -Name 'SystemRestorePointCreationFrequency' -Value 0 -PropertyType DWord -Force -ErrorAction SilentlyContinue | Out-Null } catch { } }
+                    Checkpoint-Computer -Description "TechFlex Auto-Drivers ($($profile.BoardDisplay))" -RestorePointType 'DEVICE_DRIVER_INSTALL' -ErrorAction Stop
+                    & $log 'System Restore Point created.' 'OK'
+                } catch {
+                    & $log "Restore point skipped: $($_.Exception.Message)" 'WARN'
+                }
             }
+        } else {
+            & $log 'Skipping Restore Point (requires Administrator).' 'WARN'
         }
-        catch {
-            & $log "Restore point skipped/throttled by Windows: $($_.Exception.Message)" 'WARN'
+    }
+    if ($BackupDriversFirst) {
+        if ($isAdmin) {
+            try {
+                $docsRoot = [Environment]::GetFolderPath('MyDocuments')
+                if ([string]::IsNullOrWhiteSpace($docsRoot)) { $docsRoot = Join-Path $env:USERPROFILE 'Documents' }
+                $drvBakDir = Join-Path $docsRoot ("TechFlex-DriverBackup-$(Get-Date -Format 'yyyyMMdd-HHmm')")
+                Invoke-BackupAllDrivers -DestinationDir $drvBakDir -LogCallback $log
+            } catch {
+                & $log "Pre-install driver backup skipped: $($_.Exception.Message)" 'WARN'
+            }
+        } else {
+            & $log 'Skipping automatic driver backup (requires Administrator).' 'WARN'
         }
     }
 

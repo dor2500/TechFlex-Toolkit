@@ -576,24 +576,268 @@ function Get-FidoLiveReleases {
 }
 
 function Get-ConnectedUsbDrives {
+    param([switch]$IncludeFixedUsb)
     $list = @()
     try {
-        $usbDisks = @(Get-Disk -ErrorAction SilentlyContinue | Where-Object { $_.BusType -eq 'USB' -and $_.Size -gt 1GB })
+        $usbDisks = @(Get-Disk -ErrorAction SilentlyContinue | Where-Object {
+            -not $_.IsBoot -and -not $_.IsSystem -and $_.Size -gt 1GB -and (
+                $_.BusType -eq 'USB' -or ($IncludeFixedUsb -and $_.BusType -in @('USB', 'UAS'))
+            )
+        })
         foreach ($d in $usbDisks) {
             $sizeGb = [math]::Round($d.Size / 1GB, 1)
             $letters = @(Get-Partition -DiskNumber $d.Number -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter } | Select-Object -ExpandProperty DriveLetter)
             $letterStr = if ($letters.Count -gt 0) { ($letters | ForEach-Object { "${_}:" }) -join ', ' } else { 'Unallocated' }
+            $kindTag = if ($d.Size -gt 128GB -or $d.BusType -eq 'UAS') { ' [USB-HDD]' } else { '' }
+            if (-not $IncludeFixedUsb -and $d.Size -gt 256GB -and $d.BusType -ne 'USB') { continue }
             $list += [PSCustomObject]@{
                 DiskNumber   = $d.Number
                 FriendlyName = $d.FriendlyName
                 SizeGB       = $sizeGb
                 DriveLetters = $letterStr
-                Display      = "Disk #$($d.Number) - $($d.FriendlyName) ($sizeGb GB) [$letterStr]"
+                Display      = "Disk #$($d.Number) - $($d.FriendlyName) ($sizeGb GB) [$letterStr]$kindTag"
             }
         }
     }
     catch { }
     return @($list)
+}
+
+function Get-RufusToolsCacheDir {
+    param([string]$PreferredDir = '')
+    if ($PreferredDir -and (Test-Path -LiteralPath $PreferredDir)) { return $PreferredDir }
+    $localTools = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\tools'
+    if (-not (Test-Path -LiteralPath $localTools)) {
+        New-Item -ItemType Directory -Path $localTools -Force | Out-Null
+    }
+    return $localTools
+}
+
+function Test-RufusAkeoSignature {
+    param([Parameter(Mandatory)][string]$FilePath)
+    if (-not (Test-Path -LiteralPath $FilePath)) { return $false }
+    try {
+        $sig = Get-AuthenticodeSignature -LiteralPath $FilePath -ErrorAction Stop
+        return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '^CN=Akeo Consulting,')
+    } catch { return $false }
+}
+
+function Get-RufusEngineExe {
+    [CmdletBinding()]
+    param(
+        [string]$ToolsDir = '',
+        [bool]$AllowDownload = $true,
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$m, [string]$l = 'INFO') if ($LogCallback) { & $LogCallback $m $l } }
+    $cacheDir = Get-RufusToolsCacheDir -PreferredDir $ToolsDir
+
+    $searchDirs = @(
+        $cacheDir,
+        (Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\tools'),
+        (Join-Path $env:USERPROFILE 'Downloads\Programs'),
+        (Join-Path $env:USERPROFILE 'Downloads')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
+
+    foreach ($dir in $searchDirs) {
+        $cands = @(Get-ChildItem -LiteralPath $dir -Filter 'rufus*.exe' -File -ErrorAction SilentlyContinue | Sort-Object Name -Descending)
+        foreach ($cand in $cands) {
+            if (Test-RufusAkeoSignature -FilePath $cand.FullName) {
+                $ver = $cand.VersionInfo.FileVersion
+                return [PSCustomObject]@{
+                    ExePath  = $cand.FullName
+                    Version  = $ver
+                    SignedBy = 'Akeo Consulting (Valid)'
+                    Source   = 'Local'
+                }
+            }
+        }
+    }
+
+    if (-not $AllowDownload) { return $null }
+
+    & $log 'Downloading official signed Rufus portable engine (rufus.ie / pbatard/rufus)...' 'INFO'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $dlUrl = 'https://github.com/pbatard/rufus/releases/download/v4.16/rufus-4.16p.exe'
+    $dlName = 'rufus-4.16p.exe'
+    try {
+        $rel = Invoke-RestMethod 'https://api.github.com/repos/pbatard/rufus/releases/latest' -Headers @{ 'User-Agent' = 'TechFlex-Toolkit' } -TimeoutSec 10
+        $asset = $rel.assets | Where-Object { $_.name -match '^rufus-[0-9\.]+p\.exe$' } | Select-Object -First 1
+        if ($asset -and $asset.browser_download_url) {
+            $dlUrl = $asset.browser_download_url
+            $dlName = $asset.name
+        }
+    } catch { }
+
+    $destExe = Join-Path $cacheDir $dlName
+    Save-UrlToFile -Url $dlUrl -Path $destExe -Label 'Rufus Engine' -LogCallback $LogCallback | Out-Null
+    if (-not (Test-RufusAkeoSignature -FilePath $destExe)) {
+        Remove-Item -LiteralPath $destExe -Force -ErrorAction SilentlyContinue
+        throw "Downloaded Rufus executable failed Akeo Consulting signature check."
+    }
+    $fi = Get-Item -LiteralPath $destExe
+    & $log "Rufus $($fi.VersionInfo.FileVersion) verified (CN=Akeo Consulting) -> $destExe" 'OK'
+    return [PSCustomObject]@{
+        ExePath  = $destExe
+        Version  = $fi.VersionInfo.FileVersion
+        SignedBy = 'Akeo Consulting (Valid)'
+        Source   = 'rufus.ie'
+    }
+}
+
+function Get-RufusUefiNtfsImage {
+    [CmdletBinding()]
+    param(
+        [string]$ToolsDir = '',
+        [scriptblock]$LogCallback
+    )
+    $cacheDir = Get-RufusToolsCacheDir -PreferredDir $ToolsDir
+    $imgPath = Join-Path $cacheDir 'uefi-ntfs.img'
+    $altPath = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\tools\uefi-ntfs.img'
+    foreach ($p in @($imgPath, $altPath)) {
+        if ((Test-Path -LiteralPath $p) -and ((Get-Item -LiteralPath $p).Length -eq 1048576)) {
+            return $p
+        }
+    }
+    if ($LogCallback) { & $LogCallback 'Fetching Rufus UEFI:NTFS bootloader image (uefi-ntfs.img)...' 'INFO' }
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Save-UrlToFile -Url 'https://github.com/pbatard/rufus/raw/master/res/uefi/uefi-ntfs.img' -Path $imgPath -Label 'Rufus UEFI:NTFS' -LogCallback $LogCallback | Out-Null
+    $bytes = [System.IO.File]::ReadAllBytes($imgPath)
+    if ($bytes.Length -lt 524288 -or $bytes[510] -ne 0x55 -or $bytes[511] -ne 0xAA) {
+        Remove-Item -LiteralPath $imgPath -Force -ErrorAction SilentlyContinue
+        throw 'Downloaded uefi-ntfs.img is invalid (missing FAT boot sector signature).'
+    }
+    return $imgPath
+}
+
+function Write-RufusUefiNtfsPartition {
+    param(
+        [Parameter(Mandatory)][int]$DiskNumber,
+        [Parameter(Mandatory)][int]$PartitionNumber,
+        [Parameter(Mandatory)][string]$ImagePath,
+        [bool]$HideDriveLetter = $true,
+        [scriptblock]$LogCallback
+    )
+    if (-not ('TechFlexRufus.RawVolumeWriter' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+
+namespace TechFlexRufus
+{
+    public static class RawVolumeWriter
+    {
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        static extern SafeFileHandle CreateFile(string lpFileName, uint dwDesiredAccess, uint dwShareMode, IntPtr lpSecurityAttributes, uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool DeviceIoControl(SafeFileHandle hDevice, uint dwIoControlCode, IntPtr lpInBuffer, uint nInBufferSize, IntPtr lpOutBuffer, uint nOutBufferSize, out uint lpBytesReturned, IntPtr lpOverlapped);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool WriteFile(SafeFileHandle hFile, byte[] lpBuffer, uint nNumberOfBytesToWrite, out uint lpNumberOfBytesWritten, IntPtr lpOverlapped);
+
+        public static void WriteImageToVolume(string volumePath, byte[] data)
+        {
+            const uint GENERIC_READ = 0x80000000;
+            const uint GENERIC_WRITE = 0x40000000;
+            const uint FILE_SHARE_READ = 1;
+            const uint FILE_SHARE_WRITE = 2;
+            const uint OPEN_EXISTING = 3;
+            const uint FSCTL_LOCK_VOLUME = 0x00090018;
+            const uint FSCTL_DISMOUNT_VOLUME = 0x00090020;
+
+            using (SafeFileHandle h = CreateFile(volumePath, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0x80000000u, IntPtr.Zero))
+            {
+                if (h.IsInvalid) throw new IOException("CreateFile failed on " + volumePath + ": Win32 " + Marshal.GetLastWin32Error());
+                uint dummy;
+                DeviceIoControl(h, FSCTL_LOCK_VOLUME, IntPtr.Zero, 0, IntPtr.Zero, 0, out dummy, IntPtr.Zero);
+                DeviceIoControl(h, FSCTL_DISMOUNT_VOLUME, IntPtr.Zero, 0, IntPtr.Zero, 0, out dummy, IntPtr.Zero);
+                uint written;
+                if (!WriteFile(h, data, (uint)data.Length, out written, IntPtr.Zero) || written != data.Length)
+                {
+                    throw new IOException("WriteFile failed on " + volumePath + ": Win32 " + Marshal.GetLastWin32Error());
+                }
+            }
+        }
+    }
+}
+'@ -Language CSharp
+    }
+
+    $part = Get-Partition -DiskNumber $DiskNumber -PartitionNumber $PartitionNumber -ErrorAction Stop
+    $vol = $part | Get-Volume -ErrorAction SilentlyContinue
+    $volGuid = $null
+    if ($vol -and $vol.UniqueId) { $volGuid = $vol.UniqueId.TrimEnd('\') }
+    elseif ($part.AccessPaths -and $part.AccessPaths.Count -gt 0) {
+        $volGuid = ($part.AccessPaths | Where-Object { $_ -like '\\?\Volume*' } | Select-Object -First 1).TrimEnd('\')
+    }
+    if (-not $volGuid -and $part.DriveLetter) { $volGuid = "\\.\$($part.DriveLetter):" }
+    if (-not $volGuid) { throw 'Could not resolve volume handle for UEFI:NTFS partition.' }
+
+    $bytes = [System.IO.File]::ReadAllBytes($ImagePath)
+    [TechFlexRufus.RawVolumeWriter]::WriteImageToVolume($volGuid, $bytes)
+    if ($LogCallback) { & $LogCallback "Wrote Rufus UEFI:NTFS bootloader ($($bytes.Length / 1KB) KB) to Disk #$DiskNumber Partition #$PartitionNumber." 'OK' }
+
+    if ($HideDriveLetter -and $part.DriveLetter) {
+        try {
+            Remove-PartitionAccessPath -DiskNumber $DiskNumber -PartitionNumber $PartitionNumber -AccessPath "$($part.DriveLetter):\" -ErrorAction SilentlyContinue
+            if ($LogCallback) { & $LogCallback "Hid UEFI_NTFS drive letter $($part.DriveLetter): (prevents Windows write-protection popup)." 'INFO' }
+        } catch { }
+    }
+}
+
+function Start-RufusPreconfiguredGui {
+    [CmdletBinding()]
+    param(
+        [string]$IsoPath = '',
+        [string]$FileSystem = 'NTFS',
+        [string]$Locale = 'en-US',
+        [bool]$IncludeFixedUsb = $false,
+        [string]$ToolsDir = '',
+        [scriptblock]$LogCallback
+    )
+    $log = { param([string]$m, [string]$l = 'INFO') if ($LogCallback) { & $LogCallback $m $l } }
+    $info = Get-RufusEngineExe -ToolsDir $ToolsDir -AllowDownload $true -LogCallback $LogCallback
+    if (-not $info -or -not (Test-Path -LiteralPath $info.ExePath)) {
+        throw 'Could not locate or download Rufus executable.'
+    }
+
+    $sessionDir = Join-Path $env:LOCALAPPDATA 'TechFlex-Toolkit\tools\rufus-session'
+    if (-not (Test-Path -LiteralPath $sessionDir)) { New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null }
+    $portableExe = Join-Path $sessionDir 'rufus-enginep.exe'
+    Copy-Item -LiteralPath $info.ExePath -Destination $portableExe -Force
+
+    # Configure portable rufus.ini pre-tuned for TechFlex workflows (no update prompts, advanced options unlocked)
+    $iniText = @"
+CheckForUpdates = 0
+DisableFileIndexing = 0
+EnableAdvancedBootOptions = 1
+EnableAdvancedFormatOptions = 1
+PreserveTimestamps = 1
+IgnoreBootMarker = 0
+UseGenericIcon = 0
+VerboseUpdateCheck = 0
+"@
+    [System.IO.File]::WriteAllText((Join-Path $sessionDir 'rufus.ini'), $iniText, [System.Text.UTF8Encoding]::new($false))
+
+    $argList = [System.Collections.Generic.List[string]]::new()
+    if ($IncludeFixedUsb) { [void]$argList.Add('-x') }
+    $fsClean = switch -Regex ($FileSystem) {
+        'NTFS|Auto' { 'NTFS' }
+        'FAT32'     { 'FAT32' }
+        'exFAT'     { 'exFAT' }
+        default     { '' }
+    }
+    if ($fsClean) { [void]$argList.Add("-f $fsClean") }
+    if ($Locale) { [void]$argList.Add("-l $Locale") }
+    if ($IsoPath -and (Test-Path -LiteralPath $IsoPath)) { [void]$argList.Add("-i `"$IsoPath`"") }
+
+    $argStr = $argList -join ' '
+    & $log "Launching signed Rufus $($info.Version) Engine ($($info.SignedBy)) $argStr" 'OK'
+    Start-Process -FilePath $portableExe -ArgumentList $argStr
+    return $info
 }
 
 function Get-FidoScriptPath {
@@ -747,6 +991,15 @@ function Write-IsoToUsb {
         [Parameter(Mandatory)][string]$IsoPath,
         [Parameter(Mandatory)][int]$DiskNumber,
         [hashtable]$CustomOptions = $null,
+        [string]$PartitionScheme = 'GPT',
+        [string]$FileSystem = 'Auto',
+        [int]$ClusterSize = 0,
+        [string]$VolumeLabel = 'TECHFLEX_OS',
+        [bool]$QuickFormat = $true,
+        [bool]$HideUefiNtfs = $true,
+        [string]$EngineMode = 'NativeRufus',
+        [bool]$IncludeFixedUsb = $false,
+        [string]$ToolsDir = '',
         [scriptblock]$LogCallback
     )
 
@@ -759,26 +1012,84 @@ function Write-IsoToUsb {
         throw "ISO file not found: $IsoPath"
     }
 
-    $disk = Get-Disk -Number $DiskNumber -ErrorAction Stop
-    if ($disk.BusType -ne 'USB') {
-        throw "Safety abort: Disk #$DiskNumber is not a USB drive (BusType=$($disk.BusType))."
+    if ($EngineMode -eq 'RufusGui') {
+        Start-RufusPreconfiguredGui -IsoPath $IsoPath -FileSystem $FileSystem -IncludeFixedUsb:$IncludeFixedUsb -ToolsDir $ToolsDir -LogCallback $LogCallback | Out-Null
+        return
     }
 
-    & $log "Preparing USB Disk #$DiskNumber ($($disk.FriendlyName))..." 'INFO'
+    $disk = Get-Disk -Number $DiskNumber -ErrorAction Stop
+    if ($disk.IsBoot -or $disk.IsSystem -or ($disk.BusType -notin @('USB', 'UAS'))) {
+        throw "Safety abort: Disk #$DiskNumber is not a USB drive (BusType=$($disk.BusType))."
+    }
+    $cleanLabel = if ([string]::IsNullOrWhiteSpace($VolumeLabel)) { 'TECHFLEX_OS' } else { ($VolumeLabel.Trim() -replace '[^\w\-]', '_').Substring(0, [Math]::Min(11, $VolumeLabel.Trim().Length)) }
+
+    # Clear read-only attribute automatically if stick got write-lock attribute flagged earlier
+    if ($disk.IsReadOnly) {
+        & $log "Disk #$DiskNumber has Read-Only attribute set — clearing via Set-Disk..." 'WARN'
+        try { Set-Disk -Number $DiskNumber -IsReadOnly $false -ErrorAction Stop } catch { }
+    }
+
+    # Resolve target filesystem via Rufus Smart logic (GPT + Auto/NTFS -> Rufus UEFI:NTFS Dual-Partition!)
+    $useUefiNtfs = $false
+    $uefiNtfsImg = $null
+    $targetFs = $FileSystem
+    if ($PartitionScheme -eq 'GPT' -and ($FileSystem -eq 'Auto' -or $FileSystem -eq 'NTFS')) {
+        try {
+            $uefiNtfsImg = Get-RufusUefiNtfsImage -ToolsDir $ToolsDir -LogCallback $LogCallback
+            $targetFs = 'NTFS'
+            $useUefiNtfs = $true
+        } catch {
+            if ($FileSystem -eq 'NTFS') {
+                & $log "UEFI:NTFS unavailable ($($_.Exception.Message)); formatting NTFS directly." 'WARN'
+                $targetFs = 'NTFS'
+            } else {
+                & $log "UEFI:NTFS unavailable offline; falling back cleanly to FAT32 + DISM /Split-Image." 'WARN'
+                $targetFs = 'FAT32'
+            }
+        }
+    } elseif ($FileSystem -eq 'Auto') {
+        $targetFs = 'NTFS'
+    }
+
+    & $log "Rufus Engine: Formatting Disk #$DiskNumber ($($disk.FriendlyName)) | $PartitionScheme + $targetFs $(if($useUefiNtfs){'+ UEFI:NTFS'})..." 'INFO'
     Clear-Disk -Number $DiskNumber -RemoveData -RemoveOEM -Confirm:$false -ErrorAction Stop
-    Initialize-Disk -Number $DiskNumber -PartitionStyle GPT -ErrorAction Stop
-    # Windows refuses to format FAT32 partitions larger than 32 GB
-    $maxFat32 = [int64](31.9GB)
-    if ($disk.Size -gt $maxFat32) {
-        & $log 'USB drive exceeds 32 GB; creating a 31.9 GB FAT32 UEFI boot partition...' 'INFO'
-        $part = New-Partition -DiskNumber $DiskNumber -Size $maxFat32 -AssignDriveLetter -ErrorAction Stop
+    Initialize-Disk -Number $DiskNumber -PartitionStyle $PartitionScheme -ErrorAction Stop
+
+    $usbLetter = $null
+    $ntfsBootPart = $null
+    if ($useUefiNtfs) {
+        # Leave 2 MB unallocated at end of disk for Rufus UEFI:NTFS FAT12 boot partition
+        $mainSize = [int64]($disk.Size - 2MB)
+        $part1 = New-Partition -DiskNumber $DiskNumber -Size $mainSize -AssignDriveLetter -ErrorAction Stop
+        $usbLetter = $part1.DriveLetter
+        $fmtArgs = @{ DriveLetter = $usbLetter; FileSystem = 'NTFS'; NewFileSystemLabel = $cleanLabel; Full = (-not $QuickFormat); Confirm = $false; ErrorAction = 'Stop' }
+        if ($ClusterSize -gt 0) { $fmtArgs['AllocationUnitSize'] = $ClusterSize }
+        Format-Volume @fmtArgs | Out-Null
+
+        # Partition 2: 1 MB Microsoft Basic Data partition carrying Rufus uefi-ntfs.img
+        $ntfsBootPart = New-Partition -DiskNumber $DiskNumber -UseMaximumSize -GptType '{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}' -AssignDriveLetter -ErrorAction Stop
+        try {
+            Write-RufusUefiNtfsPartition -DiskNumber $DiskNumber -PartitionNumber $ntfsBootPart.PartitionNumber -ImagePath $uefiNtfsImg -HideDriveLetter:$HideUefiNtfs -LogCallback $LogCallback
+        } catch {
+            & $log "Raw UEFI:NTFS write fallback ($($_.Exception.Message)): formatting FAT UEFI_NTFS partition." 'WARN'
+            Format-Volume -DriveLetter $ntfsBootPart.DriveLetter -FileSystem FAT -NewFileSystemLabel 'UEFI_NTFS' -Confirm:$false -ErrorAction SilentlyContinue | Out-Null
+        }
+    } else {
+        if ($targetFs -eq 'FAT32' -and $disk.Size -gt [int64](31.9GB)) {
+            & $log 'USB drive exceeds 32 GB FAT32 limit; creating 31.9 GB FAT32 UEFI boot partition...' 'INFO'
+            $part = New-Partition -DiskNumber $DiskNumber -Size ([int64](31.9GB)) -AssignDriveLetter -ErrorAction Stop
+        } else {
+            $part = New-Partition -DiskNumber $DiskNumber -UseMaximumSize -AssignDriveLetter -ErrorAction Stop
+        }
+        $usbLetter = $part.DriveLetter
+        if ($PartitionScheme -eq 'MBR') {
+            try { Set-Partition -DiskNumber $DiskNumber -PartitionNumber $part.PartitionNumber -IsActive $true -ErrorAction SilentlyContinue } catch { }
+        }
+        $fmtArgs = @{ DriveLetter = $usbLetter; FileSystem = $targetFs; NewFileSystemLabel = $cleanLabel; Full = (-not $QuickFormat); Confirm = $false; ErrorAction = 'Stop' }
+        if ($ClusterSize -gt 0) { $fmtArgs['AllocationUnitSize'] = $ClusterSize }
+        & $log "Formatting ${usbLetter}: as $targetFs..." 'INFO'
+        Format-Volume @fmtArgs | Out-Null
     }
-    else {
-        $part = New-Partition -DiskNumber $DiskNumber -UseMaximumSize -AssignDriveLetter -ErrorAction Stop
-    }
-    $usbLetter = $part.DriveLetter
-    & $log "Formatting ${usbLetter}: as FAT32 (UEFI compatible)..." 'INFO'
-    Format-Volume -DriveLetter $usbLetter -FileSystem FAT32 -NewFileSystemLabel 'TECHFLEX_OS' -Confirm:$false -ErrorAction Stop | Out-Null
 
     & $log "Mounting ISO: $IsoPath" 'INFO'
     $img = Mount-DiskImage -ImagePath $IsoPath -PassThru -ErrorAction Stop
@@ -790,7 +1101,7 @@ function Write-IsoToUsb {
 
         $wimPath = Join-Path $srcRoot 'sources\install.wim'
         $needsSplit = $false
-        if (Test-Path -LiteralPath $wimPath) {
+        if ($targetFs -eq 'FAT32' -and (Test-Path -LiteralPath $wimPath)) {
             $wimSize = (Get-Item -LiteralPath $wimPath).Length
             if ($wimSize -gt 3.9GB) { $needsSplit = $true }
         }
@@ -810,18 +1121,19 @@ function Write-IsoToUsb {
             if ($LASTEXITCODE -ne 0) { throw "DISM /Split-Image failed with ExitCode $LASTEXITCODE." }
         }
         else {
-            & $log "Copying ISO contents from $srcRoot to $dstRoot ..." 'INFO'
+            & $log "Copying ISO contents from $srcRoot to $dstRoot ($targetFs)..." 'INFO'
             & robocopy.exe $srcRoot $dstRoot /E /NFL /NDL /NJH /NJS | Out-Null
             if ($LASTEXITCODE -ge 8) { throw "robocopy failed copying ISO files to USB (ExitCode: $LASTEXITCODE)." }
         }
 
         $bootsect = Join-Path $srcRoot 'boot\bootsect.exe'
         if (Test-Path -LiteralPath $bootsect) {
-            & $log "Applying boot sector to ${usbLetter}:..." 'INFO'
-            & $bootsect /nt60 "${usbLetter}:" /force 2>&1 | Out-Null
+            & $log "Applying NT60 boot sector $(if($PartitionScheme -eq 'MBR'){'+ MBR '})to ${usbLetter}:..." 'INFO'
+            if ($PartitionScheme -eq 'MBR') { & $bootsect /nt60 "${usbLetter}:" /force /mbr 2>&1 | Out-Null }
+            else { & $bootsect /nt60 "${usbLetter}:" /force 2>&1 | Out-Null }
         }
 
-        & $log "Bootable USB created successfully on ${usbLetter}: (Disk #$DiskNumber)!" 'OK'
+        & $log "Bootable USB created successfully on ${usbLetter}: (Disk #$DiskNumber | $PartitionScheme | $targetFs)!" 'OK'
 
         if ($CustomOptions) {
             Apply-CustomUnattendedToRoot -TargetRoot $dstRoot -CustomOptions $CustomOptions -LogCallback $LogCallback
@@ -836,6 +1148,7 @@ function New-TechFlexAutounattendXml {
     param(
         [bool]$BypassWin11 = $true,
         [bool]$SkipOobe = $true,
+        [bool]$DisableBitLocker = $true,
         [bool]$HasPostInstall = $false,
         [string]$LocalUsername = '',
         [string]$LocalPassword = '',
@@ -870,16 +1183,21 @@ function New-TechFlexAutounattendXml {
     }
 
     $specBlock = ''
-    if ($SkipOobe -or $compNameXml) {
+    if ($SkipOobe -or $DisableBitLocker -or $compNameXml) {
         $specComponents = [System.Text.StringBuilder]::new()
-        if ($SkipOobe) {
-            [void]$specComponents.AppendLine(@"
-    <component name="Microsoft-Windows-Deployment" processorArchitecture="$Architecture" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-      <RunSynchronous>
-        <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
-      </RunSynchronous>
-    </component>
-"@)
+        if ($SkipOobe -or $DisableBitLocker) {
+            [void]$specComponents.AppendLine("    <component name=`"Microsoft-Windows-Deployment`" processorArchitecture=`"$Architecture`" publicKeyToken=`"31bf3856ad364e35`" language=`"neutral`" versionScope=`"nonSxS`">")
+            [void]$specComponents.AppendLine("      <RunSynchronous>")
+            $ord = 1
+            if ($SkipOobe) {
+                [void]$specComponents.AppendLine("        <RunSynchronousCommand wcm:action=`"add`"><Order>$ord</Order><Path>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>")
+                $ord++
+            }
+            if ($DisableBitLocker) {
+                [void]$specComponents.AppendLine("        <RunSynchronousCommand wcm:action=`"add`"><Order>$ord</Order><Path>reg add HKLM\SYSTEM\CurrentControlSet\Control\BitLocker /v PreventDeviceEncryption /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>")
+            }
+            [void]$specComponents.AppendLine("      </RunSynchronous>")
+            [void]$specComponents.AppendLine("    </component>")
         }
         if ($compNameXml) {
             [void]$specComponents.AppendLine(@"
@@ -979,10 +1297,12 @@ function Apply-CustomUnattendedToRoot {
     $hasDebloat = [bool]$CustomOptions.AutoDebloat
     $hasPost = ($hasApps -or $hasDebloat)
 
+    $hasBitLocker = if ($CustomOptions.ContainsKey('DisableBitLocker')) { [bool]$CustomOptions.DisableBitLocker } else { $true }
     $archVal = if ([string]$CustomOptions.Architecture -eq 'x86') { 'x86' } elseif ([string]$CustomOptions.Architecture -eq 'arm64') { 'arm64' } else { 'amd64' }
     $xml = New-TechFlexAutounattendXml `
         -BypassWin11 ([bool]$CustomOptions.BypassWin11) `
         -SkipOobe ([bool]$CustomOptions.SkipOobe) `
+        -DisableBitLocker $hasBitLocker `
         -HasPostInstall $hasPost `
         -LocalUsername ([string]$CustomOptions.LocalUsername) `
         -LocalPassword ([string]$CustomOptions.LocalPassword) `

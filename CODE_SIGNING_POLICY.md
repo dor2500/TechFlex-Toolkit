@@ -40,6 +40,7 @@ service only when you use a feature that needs it, for example:
 
 - winget, the Microsoft Store and api.winstall.app when you search for or install software;
 - Microsoft download servers when you download Office or a Windows ISO;
+- rufus.ie / pbatard GitHub releases when downloading signed Fido.ps1, Rufus portable engine, or UEFI:NTFS boot image;
 - OpenRouter, Google Gemini or another AI provider you chose, with the API key you entered,
   when you ask the Pi agent something (your question and the results of the checks it runs
   are sent to that provider);
