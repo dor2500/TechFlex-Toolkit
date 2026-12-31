@@ -145,6 +145,38 @@ details code{background:#07090D;border:1px solid var(--line);padding:1px 6px;bor
 .cl-bullets{margin:0;padding-inline-start:20px;color:var(--mut);font-size:14.5px}
 .cl-bullets li{margin:4px 0}
 
+/* menu-guide */
+.mg-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.mg-search{flex:1 1 250px;min-width:210px;background:#07090D;border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:11px;font:inherit;font-size:14.5px}
+.mg-search:focus{outline:none;border-color:var(--acc)}
+.mg-tabs{display:flex;flex-wrap:wrap;gap:7px}
+.mg-count{font-size:13px;color:var(--mut);margin:0 0 14px}
+.mg-list{display:grid;gap:12px}
+.mg-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.15s}
+.mg-card:hover{border-color:#353B4C}
+.mg-summary{cursor:pointer;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;list-style:none;user-select:none}
+.mg-summary::-webkit-details-marker{display:none}
+.mg-summary:after{content:"+";margin-inline-start:auto;color:var(--acc2);font-size:21px;line-height:1;font-weight:600}
+.mg-card[open] .mg-summary:after{content:"–"}
+.mg-ico{width:38px;height:38px;border-radius:10px;background:var(--accSoft);color:var(--acc2);display:grid;place-items:center;flex:none}
+.mg-ico svg{width:19px;height:19px;stroke:currentColor}
+.mg-title{font-size:16.5px;font-weight:700;margin:0}
+.mg-sub{font-size:13.5px;color:var(--mut);margin:2px 0 0}
+.mg-grp{font-size:11.5px;font-weight:600;color:var(--acc2);background:var(--accSoft);padding:2px 9px;border-radius:99px}
+.mg-body{padding:0 20px 18px;border-top:1px solid rgba(255,255,255,.04)}
+.mg-items{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media (max-width:780px){.mg-items{grid-template-columns:1fr}}
+.mg-opt{background:#0B0E14;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.mg-opt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.mg-opt strong{font-size:14px;color:var(--txt)}
+.mg-opt p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.5}
+.mg-opt code{background:#07090D;border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:12px;color:var(--ps);direction:ltr;display:inline-block}
+.mg-badge{font-size:11px;padding:1px 7px;border-radius:99px;font-weight:600;white-space:nowrap}
+.mg-badge.read{background:rgba(56,189,248,.14);color:var(--ps)}
+.mg-badge.chg{background:rgba(251,191,36,.14);color:var(--warn)}
+.mg-badge.ok{background:rgba(74,222,128,.14);color:var(--ok)}
+.mg-empty{text-align:center;color:var(--mut);padding:28px;border:1px dashed var(--line);border-radius:var(--r)}
+
 .cta{margin:80px 0 0;padding:44px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(109,91,245,.22),rgba(56,189,248,.08));text-align:center}
 .cta h2{margin-bottom:10px}
 .cta .run{margin:22px auto 0}
@@ -171,6 +203,7 @@ footer a:hover{color:var(--txt)}
     <a class="brand" href="#top"><img src="site/logo.png" alt="" width="34" height="34">TechFlex Toolkit <span class="ver">v1.29.0</span></a>
     <nav class="links">
       <a href="#features" data-en="Features">יכולות</a>
+      <a href="#menu-guide" data-en="Menu Guide">מדריך תפריטים</a>
       <a href="#changelog" data-en="Changelog">לוג שינויים</a>
       <a href="#video" data-en="Video">וידאו</a>
       <a href="#screens" data-en="Screenshots">צילומי מסך</a>
@@ -211,7 +244,7 @@ footer a:hover{color:var(--txt)}
     <div class="stats">
       <div class="stat"><b>582</b><span data-en="Pro tools (Ctrl+K)">כלי Pro (Ctrl+K)</span></div>
       <div class="stat"><b>3,800+</b><span data-en="CMD and PowerShell commands">פקודות CMD ו-PowerShell</span></div>
-      <div class="stat"><b>17</b><span data-en="screens, one for each job">מסכים, אחד לכל עבודה</span></div>
+      <div class="stat"><b>18</b><span data-en="menu screens &amp; modules">מסכים וכלי תפריט</span></div>
       <div class="stat"><b>2</b><span data-en="languages: Hebrew (RTL) and English">שפות: עברית ואנגלית</span></div>
     </div>
   </div>
@@ -220,8 +253,21 @@ footer a:hover{color:var(--txt)}
 <section id="features">
   <div class="wrap">
     <h2 data-en="What's inside">מה יש בפנים</h2>
-    <p class="sub" data-en="Each screen in the side menu handles one kind of job. Actions that change the PC ask before they run.">כל מסך בתפריט הצד מטפל בסוג אחד של עבודה. פעולות שמשנות משהו במחשב מבקשות אישור לפני שהן רצות.</p>
+    <p class="sub" data-en="Each screen in the side menu handles one kind of job. Actions that change the PC ask before they run.">כל מסך בתפריט הצד מטפל בסוג אחד של עבודה. פעולות שמשנות משהו במחשב מבקשות אישור לפני שהן רצות. <a href="#menu-guide" style="color:var(--acc2);font-weight:600;text-decoration:underline" data-en="See full menu breakdown ↓">לפירוט המלא של כל תפריט וכפתור ↓</a></p>
     <div class="grid" id="fgrid"></div>
+  </div>
+</section>
+
+<section id="menu-guide">
+  <div class="wrap">
+    <h2 data-en="Complete Menu &amp; Options Guide">מדריך תפריטים מלא — כל האופציות ומה בדיוק הן עושות</h2>
+    <p class="sub" data-en="Every item in the TechFlex Toolkit v1.29.0 sidebar menu explained button by button: what it scans, what it installs or changes, and whether it is read-only or asks confirmation.">פירוט מדויק של כל מסך בתפריט הצד ב-TechFlex Toolkit (גרסה v1.29.0), לפי סדר הקבוצות בתוכנה — כולל הסבר על כל כפתור, לשונית והגדרה.</p>
+    <div class="mg-bar">
+      <input class="mg-search" id="mgSearch" type="search" placeholder="חפשו מסך, כפתור או פעולה (למשל: Rufus, ביוס, SMART, אופיס, BitLocker)..." aria-label="Search menu options">
+      <div class="mg-tabs" id="mgTabs" role="tablist"></div>
+    </div>
+    <p class="mg-count" id="mgCount"></p>
+    <div class="mg-list" id="mgList"></div>
   </div>
 </section>
 
@@ -304,7 +350,7 @@ footer a:hover{color:var(--txt)}
 <section id="changelog">
   <div class="wrap">
     <h2 data-en="Changelog">לוג שינויים ועדכונים</h2>
-    <p class="sub" data-en="Latest improvements shipped from v1.20.0 through v1.27.1 — from automated motherboard &amp; driver installation to Disk Manager Pro, Microsoft Office 12-app workbench, and Direct MS Store downloader with official icons.">כל החידושים והשיפורים שנוספו מגרסה v1.20.0 ועד v1.27.1 — סריקת דרייברים וביוס אוטומטית, מנהל כוננים מתקדם, שיבוט הגדרות XML, מרכז פריסת Office מלא ומוריד אפליקציות ישיר מ-Microsoft Store עם אייקונים רשמיים.</p>
+    <p class="sub" data-en="Latest improvements shipped through v1.29.0 — Live Hardware Dashboard, Cinebench-style TechFlex Bench, Rufus 4.16 USB engine, automated motherboard/driver updates &amp; backup, Disk Manager Pro, Microsoft Office 12-app workbench, and Direct MS Store downloader.">כל החידושים והשיפורים עד גרסה v1.29.0 — לוח חומרה חי, מבחן מאמץ TechFlex Bench, מנוע צריבה Rufus 4.16, סריקת דרייברים וגיבוי אוטומטי, מנהל כוננים מתקדם, מרכז פריסת Office ומוריד ישיר מ-Microsoft Store.</p>
     <div class="cl-list" id="cllist"></div>
   </div>
 </section>
@@ -350,23 +396,273 @@ const ICON = {
   bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
 };
 const FEATURES = [
-  ['net','רשת ואבחון','Network & diagnostics','איפוס רשת מלא, ניקוי DNS, חידוש IP, בדיקות Ping ורשימת מתאמים פעילים.','Full network reset, DNS flush, IP renew, ping tests and a live adapter list.'],
-  ['remote','תמיכה מרחוק','Remote support','Quick Assist, שולחן עבודה מרוחק וסורק רשת.','Quick Assist, Remote Desktop and the IP scanner.'],
-  ['scan','סורק רשת','IP scanner','סורק את הרשת המקומית ומציג מחשבים, כתובות ויצרנים.','Scans the local network and lists devices, addresses and vendors.'],
+  ['net','רשת ואבחון','Network & diagnostics','איפוס רשת מלא, ניקוי DNS, חידוש IP, בדיקות Ping, טבלת מתאמים וסורק רשת מקומית.','Full network reset, DNS flush, IP renew, ping tests, adapter table and LAN IP scanner.'],
+  ['hw','לוח חומרה חי + Cinebench','Live Hardware Dashboard & Bench','ניטור חי כל 2.5 שנ׳ (SMART, טמפ׳, CPU, RAM, GPU, לוח אם/BIOS, סוללה, רשת) + מבחן מאמץ 3D Raytracing בסגנון Cinebench.','Real-time 2.5s telemetry (SMART, temps, CPU, RAM, GPU, BIOS, battery, network) + Cinebench-style 3D CPU benchmark & stress suite.','v1.29.0'],
+  ['bolt','אשף הגדרה ראשונית','First Setup Wizard','הגדרת מחשב חדש בלחיצה: פרופילים מוכנים, דיבלוט והקשחת פרטיות, בחירת תוכנות מ-winstall ואופיס עם ייבוא/ייצוא XML.','One-click PC setup: ready profiles, safe debloat, winstall software & multi-language Office with XML export/import.'],
   ['pro','582 כלי Pro','582 Pro tools','מצב מורחב עם חיפוש מהיר (Ctrl+K): Wi-Fi, אבטחה, דיסקים, חומרה, עדכונים, ארגונים ועוד.','Extended mode with quick search (Ctrl+K): Wi-Fi, security, disks, hardware, updates, enterprise and more.','Ctrl+K'],
-  ['ai','סוכן Pi (AI)','Pi agent (AI)','כותבים "האינטרנט איטי" והוא מריץ לבד את הבדיקות המתאימות ומסביר מה מצא.','Type "internet is slow" and it runs the right checks by itself and explains what it found.'],
-  ['apps','התקנות תוכנה וחנות','Software & store','התקנה שקטה של תוכנות דרך winget, חבילות מוכנות וקטלוג winstall מלא.','Silent installs through winget, ready-made packs and the full winstall catalog.'],
-  ['office','פריסת אופיס','Office deployment','‏Office 2013 עד 2024 ו-Microsoft 365, בכל שפה, עם כלי הפריסה הרשמי. גם הסרה נקייה.','Office 2013 to 2024 and Microsoft 365 in any language with the official deployment tool. Clean uninstall too.'],
-  ['iso','‏ISO של Windows וצריבה ל-USB','Windows ISO & USB','הורדת Windows ו-Windows Server מ-Microsoft, כולל גרסאות ישנות, וצריבה לדיסק און קי.','Download Windows and Windows Server from Microsoft, older builds included, and write them to USB.'],
+  ['ai','סוכן Pi (AI)','Pi agent (AI)','כותבים "האינטרנט איטי" והוא מריץ לבד את הבדיקות המתאימות (קריאה בלבד) ומסביר מה מצא.','Type "internet is slow" and it runs the right read-only checks by itself and explains what it found.'],
+  ['apps','התקנות תוכנה, winstall וחנות MS','Software, winstall & MS Store','התקנה שקטה דרך winget ו-winstall.app + גלישה והורדת MSIX/APPX ישירה מחנות Microsoft בלי התחברות.','Silent winget + winstall.app installs plus live Microsoft Store catalog & direct MSIX/APPX downloads with no Store login.'],
+  ['office','מרכז פריסת אופיס (12 תוכנות)','Office 12-app workbench','‏Office 2013–2024 ו-365 כולל Project ו-Visio, 12 אריחי בחירה אינטראקטיביים, החלפת גרסה, תיקון והסרה נקייה.','Office 2013–2024 & 365 with Project/Visio, 12 app toggles, version switcher, repair tools and clean scrub.'],
+  ['iso','‏Windows ISO + מנוע Rufus 4.16','Windows ISO & Rufus 4.16 USB','הורדת Windows 8.1/10/11 ו-Server ממיקרוסופט וצריבה עם מנוע Rufus 4.16 (NTFS + UEFI:NTFS, עקיפת TPM/OOBE, ביטול BitLocker).','Official Microsoft ISO downloads + Rufus 4.16 USB burning engine (NTFS + UEFI:NTFS, TPM/OOBE bypass, BitLocker opt-out).'],
   ['off','מצב אופליין','Offline mode','תיקייה מקומית עם תוכנות, אופיס ו-ISO, להתקנה במקום בלי אינטרנט.','A local folder with apps, Office and ISOs for installs on site without internet.'],
-  ['sys','כלי מערכת מהירים','Quick system tools','‏SFC, ‏DISM, ‏CHKDSK, איפוס Windows Update, ניקוי קבצים זמניים ודוח סוללה.','SFC, DISM, CHKDSK, Windows Update reset, temp cleanup and battery report.'],
-  ['hw','דרייברים, חומרה ורישיון','Drivers, hardware & license','גיבוי והתקנת דרייברים, מידע על חומרה ובדיקת הפעלה של Windows.','Driver backup and install, hardware info and Windows activation check.'],
-  ['sec','אבטחה, הפעלה ומשתמשים','Security, startup & users','‏Defender, חומת אש, תוכניות שעולות בהפעלה ומשתמשים מקומיים.','Defender, firewall, startup programs and local users.'],
-  ['backup','גיבוי, שחזור והעברה','Backup & migration','נקודות שחזור, גיבוי פרופיל משתמש והעברה למחשב חדש.','Restore points, user profile backup and moving to a new PC.'],
+  ['sys','כלי מערכת מהירים','Quick system tools','‏SFC, ‏DISM, ‏CHKDSK, איפוס Windows Update, ניקוי קבצים זמניים, דוח סוללה ושמירת נקודת שחזור אוטומטית.','SFC, DISM, CHKDSK, Windows Update reset, temp cleanup, battery report and auto Restore Point guard.'],
+  ['hw','דרייברים, BIOS וגיבוי אוטומטי','Drivers, BIOS & Auto-Backup','זיהוי לוח אם/חומרה מהרשת, התקנת דרייברים/BIOS ותוכנות OEM — עם גיבוי דרייברים ונקודת שחזור לפני התקנה.','Online motherboard/driver/BIOS & OEM app auto-installer — with automatic driver backup + Restore Point first.'],
+  ['iso','ניהול כוננים מתקדם (Disk Pro)','Disk & Partition Pro','מפת מחיצות ויזואלית, SMART, שינוי גודל, המרת MBR→GPT, הסרת חסימת כתיבה/UEFI_NTFS ו-20 פקודות Windows מובנות.','Visual partition map, SMART health, safe resize, lossless MBR→GPT, USB Write-Protect fix and 20 built-in disk tools.'],
+  ['sec','אבטחה, הפעלה ומשתמשים','Security, startup & users','‏Defender, חומת אש, BitLocker, תוכניות שעולות בהפעלה ומשתמשי מנהל מקומיים.','Defender, firewall, BitLocker, startup programs and local admin users.'],
+  ['backup','גיבוי, מרכז שחזור ושיבוט XML','Backup, Restore & XML Clone','מרכז נקודות שחזור, סריקה וייצוא הגדרות/רג׳יסטרי/תוכנות ל-XML לשפיכה במחשב חדש, גיבוי פרופיל ו-Wi-Fi.','System Restore Center, full PC XML snapshot/restore for new PCs, user profile & Wi-Fi backups.'],
   ['cmd','מרכז פקודות CMD / PS','CMD / PS command hub','‏1,358 פקודות נבחרות ועוד כל פקודה שקיימת במחשב: חיפוש, עזרה והרצה בחלון פלט.','1,358 hand-picked commands plus every command on the PC: search, help, and run in an output window.','3,800+'],
-  ['apps','מדריך לתוכנות קוד פתוח','Open source guide','54 תוכנות נפוצות עם הסבר בעברית, צעדים ראשונים, מדריכים והתקנה בלחיצה.','54 common programs with an explanation, first steps, guides and one-click install.'],
-  ['bolt','240 כלים חינמיים ו-12 ערכות נושא','240 free tools and 12 themes','רובם בקוד פתוח, ב-8 קבוצות בתפריט האפליקציות, עם אייקון והסבר קצר לכל אחד. כל אחד נבדק ב-winget. ו-12 ערכות צבע: כהה, נורד, דרקולה, יער, ניגודיות גבוהה ועוד.','Mostly open source, in 8 groups in the Apps menu, each with an icon and a short description, each checked in winget. Plus 12 colour themes: Dark, Nord, Dracula, Forest, High contrast and more.'],
+  ['apps','מדריך לתוכנות קוד פתוח','Open source guide','54 תוכנות נפוצות עם הסבר בעברית, צעדים ראשונים, מדריכים והתקנה בלחיצה.','54 common programs with an explanation, first steps, guides and one-click install.']
 ];
+
+const MENU_GROUPS = [
+  ['all','הכל (כל התפריטים)','All menus'],
+  ['main','ראשי','Main'],
+  ['deploy','התקנה ופריסה','Install & Deploy'],
+  ['maint','תחזוקה','Maintenance'],
+  ['shell','מצב מורחב וממשק קבוע','Extended & Shell UI']
+];
+
+const MENU_GUIDE = [
+  { grp:'main', ico:'net',
+    heTitle:'1. רשת ואבחון (Dashboard & Network)', enTitle:'1. Dashboard & Network',
+    heSub:'תיקון תקלות אינטרנט, הצגת כרטיסי רשת פעילים וסורק מכשירים ברשת המקומית.',
+    enSub:'Network repairs, active network adapters overview, and built-in LAN IP & port scanner.',
+    items:[
+      ['שחרור וחידוש IP / ניקוי DNS','Release & Renew IP / Flush DNS','שחרור IPv4 (`ipconfig /release`), בקשת כתובת חדשה (`renew`) ומחיקת מטמון DNS המקומי (`flushdns`) כשאתרים לא נטענים.','Runs `ipconfig /release`, `renew`, and `flushdns` to fix stale local DHCP leases or DNS resolution issues.','chg','שינוי','Change'],
+      ['איפוס רשת מלא (Winsock + TCP/IP)','Full Network Reset','איפוס רצוף של Winsock ו-TCP/IP, שחרור/חידוש וניקוי DNS לפתרון בעיות קישוריות קשות (דורש מנהל).','Resets Winsock and TCP/IP stack in sequence along with DHCP/DNS refresh for stubborn connection failures.','chg','שינוי','Change'],
+      ['בדיקת Ping מהירה ומתאמי רשת','Quick Ping Test & Adapters Table','פינג ל-8.8.8.8, 1.1.1.1 ולשער הראוטר עם זמני תגובה + טבלה חיה של מתאמים, סוג חיבור, מהירות, IP ו-MAC ופתיחת `ncpa.cpl`.','Pings 8.8.8.8, 1.1.1.1, and gateway while displaying all active adapters, speed, IP, MAC, and quick `ncpa.cpl` access.','read','קריאה','Read'],
+      ['סורק רשת מקומית (IP & Port Scanner)','LAN IP & Port Scanner','לשונית סריקת טווחי IP/CIDR (`/24`), זיהוי יצרן וסוג מכשיר (ראוטר, מדפסת, RDP, SSH, SMB), בדיקת 8 פורטים, חיבור `mstsc`, פתיחת שיתוף `\\\\IP` וייצוא CSV.','Scans CIDR/IP ranges, identifies device roles/vendors, probes 8 common ports, launches RDP (`mstsc`) or SMB shares, and exports CSV.','read','קריאה','Read']
+    ]
+  },
+  { grp:'main', ico:'hw',
+    heTitle:'2. לוח חומרה חי + כלי מאמץ Cinebench', enTitle:'2. Hardware Dashboard & TechFlex Bench',
+    heSub:'ניטור חומרה בזמן אמת (רענון כל 2.5 שניות) וכלי בדיקת ביצועי מעבד וזיכרון.',
+    enSub:'Real-time read-only hardware telemetry (2.5s auto-refresh) + built-in Cinebench-style 3D CPU benchmark.',
+    items:[
+      ['כרטיסי ניטור חומרה חי','Live Hardware Telemetry Cards','מציג CPU (עומס %, תדר GHz, ליבות, טמפ׳), RAM (שימוש/סה״כ, MHz, חריצים), GPU (דגם, דרייבר, עומס/טמפ׳), לוח אם/BIOS, סוללה בניידים ורשת פעילה.','Shows CPU, RAM, GPU, Motherboard/BIOS, Laptop Battery (charge %, wear, cycles), and Active Network with radial rings and vector art.','read','קריאה בלבד','Read-only'],
+      ['אחסון פיזי, SMART וטמפרטורה','Physical Storage, SMART & Temp','איור ייעודי לכל כונן (`NVMe` / `SSD` / `HDD`), סטטוס SMART, טמפרטורה, נפח פנוי/כולל וצבעי ירוק/צהוב/אדום (צהוב ב-85%+, אדום ב-SMART תקול/<10% פנוי).','Shows custom NVMe/SSD/HDD artwork, SMART status, temperature, and Green/Yellow/Red health bars with safe "Not available" degradation.','read','קריאה בלבד','Read-only'],
+      ['TechFlex Bench — מבחן רינדור ומאמץ 3D','TechFlex Bench — Cinebench-Style 3D','מנוע Raytracing תלת-ממדי אריח-אחר-אריח למדידת Multi-Core ו-Single-Core, יחס שיפור ליבות, מבחן יציבות 30 שניות, מדידת RAM GB/s וגרף השוואה מול מעבדי ייחוס.','Built-in C# tile-by-tile 3D raytracer for Multi-Core / Single-Core scores, 30s thermal/stability stress loop, RAM bandwidth, and CPU leaderboard.','read','ללא שינוי דיסק','Safe bench'],
+      ['עצירה חכמה והשהיה','Pause, Refresh & Auto-Stop','השהייה/רענון יזום, כפתור "הפעל כמנהל" כשחסרים חיישני חום, ועצירת דגימה אוטומטית ביציאה מהדף למניעת עומס CPU.','Includes Pause Live, Refresh Now, Run Elevated button for admin-locked thermal sensors, and automatic polling stop on page exit.','read','קריאה בלבד','Read-only']
+    ]
+  },
+  { grp:'main', ico:'bolt',
+    heTitle:'3. אשף הגדרה ראשונית (First Setup Wizard)', enTitle:'3. First Setup Wizard',
+    heSub:'תהליך מודרך ומלא להכנת מחשב חדש או אחרי פרמוט בלחיצה אחת.',
+    enSub:'Guided end-to-end onboarding wizard to configure a freshly installed PC in one run.',
+    items:[
+      ['פרופילים מוכנים מראש','Ready Profiles (Home / Business / Tech)','בחירה מהירה של פרופיל ביתי, עסקי או טכנאי שקובע ברירות מחדל לדיבלוט, הגדרות ותוכנות — עם ספירה חיה של הנבחרים.','Quick Home, Business, or Technician presets pre-checking debloat steps and apps with live selection counter.','chg','שינוי','Change'],
+      ['דיבלוט והקשחת מערכת ופרטיות','Safe Debloat & System Tweaks','סימון סלקטיבי להסרת אפליקציות Bloat מיותרות, הקשחת פרטיות/טלמטריה, שיפורי סייר ויצירת נקודת שחזור מראש.','Pick-and-choose bloatware removal, telemetry/UI tweaks, and automatic Restore Point creation beforehand.','chg','שינוי','Change'],
+      ['תוכנות מ-winstall ואופיס בכל שפה','winstall Apps & Multi-Language Office','בחירת תוכנות להתקנה מ-winstall + זיהוי ואפשרות התקנה/החלפה של Office בכל שפה עם ניקוי קבצים זמניים אוטומטי בסיום.','Selects software packs via winstall plus optional multi-language Office installation with automatic temp cleanup on exit.','chg','מתקין','Installs'],
+      ['ייצוא וייבוא פרופיל ל-XML','Export & Import Setup XML','שמירת כל הבחירות והגדרות ההתקנה שלך לקובץ XML לטעינה מיידית במחשבים הבאים.','Exports all selected software, tweaks, and Office choices to an XML file for instant reuse on future PCs.','ok','נייד','Portable']
+    ]
+  },
+  { grp:'main', ico:'pro',
+    heTitle:'4. ארגז כלים מקצועי (Pro Toolbox)', enTitle:'4. Pro Toolbox',
+    heSub:'282 כלי תיקון ותחזוקה בלחיצה אחת, מסודרים לפי קטגוריות ועם שורת חיפוש.',
+    enSub:'282 categorized one-click repair, cleanup, update, and system tools with instant search.',
+    items:[
+      ['תיקוני מערכת נפוצים','Core System Repairs','הפעלת Explorer מחדש, בניית מטמון אייקונים, איפוס תור הדפסה (Spooler), סנכרון שעון, תיקון Store ו-WinGet, אינדקס חיפוש ו-WMI.','Restarts Explorer, rebuilds icon/search caches, resets print spooler, fixes time sync, Store, WinGet, and WMI.','chg','פעולות מערכת','Actions'],
+      ['ניקוי, פרטיות ורשת מתקדם','Cleanup, Privacy & Network Cards','כרטיסיות ייעודיות לניקוי מטמון עמוק, הקשחות פרטיות, כלי רשת וניהול כלים ניידים — עם הסבר קצר על כל כרטיס לפני הרצה.','Cards covering deep temp cleanup, privacy hardening, network fixes, and portable technician utilities with clear labels.','chg','מגוון כלים','Mixed tools']
+    ]
+  },
+  { grp:'main', ico:'ai',
+    heTitle:'5. סוכן Pi (AI) — אבחון בעברית פשוטה', enTitle:'5. Pi Agent (AI Diagnostics)',
+    heSub:'עוזר AI טכנאי שמריץ לבד בדיקות קריאה בלבד על המחשב ומסביר מה גילה.',
+    enSub:'AI technician assistant that runs safe read-only checks from plain-language symptoms.',
+    items:[
+      ['אבחון אוטומטי מתיאור הבעיה','Natural-Language Troubleshooting','כותבים תיאור חופשי ("המחשב נתקע", "בדוק למה הרשת איטית") והסוכן בוחר ומריץ פקודות בדיקה מאושרות בלבד.','Describe issues in plain words; Pi automatically executes approved read-only checks and summarizes root causes.','read','קריאה בלבד','Read-only'],
+      ['אבטחת מידע מובנית + API פרטי','Redaction & Custom AI Providers','סיסמאות Wi-Fi, מפתחות BitLocker ונתונים רגישים מסוננים לפני שליחה לספק (תומך Gemini / OpenRouter / מודלים מקומיים עם מפתח משלך).','Automatically redacts Wi-Fi passwords, BitLocker keys, emails, and PII before sending to Gemini, OpenRouter, or local LLMs.','ok','פרטיות מובטחת','Redacted']
+    ]
+  },
+  { grp:'deploy', ico:'apps',
+    heTitle:'6. התקנות תוכנה וחנות (WinGet, winstall וחנות Microsoft)', enTitle:'6. Software & Store (WinGet, winstall & MS Store)',
+    heSub:'התקנה שקטה של תוכנות מהרשת, חבילות winstall והורדה ישירה מהחנות של מיקרוסופט.',
+    enSub:'Silent winget installs, winstall.app packs, and direct official Microsoft Store MSIX downloads.',
+    items:[
+      ['קטלוג תוכנות מהיר + חבילת טכנאי','Curated Catalog & Tech Pack','בחירה מרובה, כפתור "חבילת טכנאי", התקנה שקטה (`winget`), הסרה המונית ותרגום ברור לקודי שגיאה (כמו 0x8A15008E ב-Edge).','Multi-select software install/uninstall, Tech Pack preset, silent winget installs, and bilingual winget exit-code translation.','chg','מתקין תוכנות','Installs'],
+      ['winstall.app מוטמע עם לוגואים רשמיים','Full Embedded winstall.app UI','גלישה ביישומים הפופולריים והטרנדיים, חבילות קהילה, בחירת גרסה מדויקת, אייקונים מקוריים והוספה לחבילה עם ייצוא/ייבוא.','Browse trending/popular apps and community packs, pin versions, view official icons, and build importable/exportable packs.','ok','קטלוג מלא','Full catalog'],
+      ['חנות Microsoft המלאה + קישורי MSIX','Live MS Store Browser & Direct MSIX','חיפוש ישיר בחנות Microsoft או הדבקת קישור/Product ID (`store.rg-adguard.net`): שליפת חבילות `.msix`/`.appx` + תלויות ואימות SHA-1 ללא התחברות לחנות.','Searches live Microsoft Store or parses Store links/IDs to download & install signed `.msix`/`.appx` + dependencies with SHA-1 check.','chg','מתקין MSIX','Direct MSIX']
+    ]
+  },
+  { grp:'deploy', ico:'apps',
+    heTitle:'7. מדריך תוכנות קוד פתוח', enTitle:'7. Open Source Software Guide',
+    heSub:'54 תוכנות קוד פתוח נבחרות עם הסבר מפורט בעברית, מדריכי התחלה והתקנה בלחיצה.',
+    enSub:'54 curated open-source tools with usage explanations, getting-started steps, and 1-click install.',
+    items:[
+      ['קטגוריות והסברים למשתמש','Categorized Guide & First Steps','לכל תוכנה (VLC, 7-Zip, ShareX, Notepad++, LibreOffice, Rufus, KeePassXC ועוד) מופיע תיאור תפקידה, טיפים ראשונים וכפתור התקנה שקטה.','Every app includes purpose description, first-steps usage notes, website link, and one-click silent winget installer.','ok','54 מדריכים','54 guides']
+    ]
+  },
+  { grp:'deploy', ico:'office',
+    heTitle:'8. מרכז פריסת Microsoft Office המלא', enTitle:'8. Microsoft Office Deployment Workbench',
+    heSub:'התקנה, החלפת גרסה, תיקון והסרה נקייה של Office 2013–2024, Microsoft 365, Project ו-Visio.',
+    enSub:'Deploy, switch versions, repair, or scrub Office 2013–2024, Microsoft 365, Project, and Visio.',
+    items:[
+      ['12 אריחי יישומים אינטראקטיביים','12 Clickable Office App Tiles','הכללה או החרגה של Word, Excel, PowerPoint, Outlook, OneNote, Access, Publisher, Teams, OneDrive, Lync, Project ו-Visio (כולל התקנה עצמאית של Project/Visio).','Toggle Word, Excel, PowerPoint, Outlook, OneNote, Access, Publisher, Teams, OneDrive, Lync, Project & Visio independently.','chg','מתקין אופיס','Deploys'],
+      ['כל שפה + תצוגת XML חיה ו-ODT מאומת','All Languages, Live XML & Signed ODT','תבניות מהירות, בחירת שפה ו-Proofing Tools, תצוגה והעתקה של `configuration.xml`, הורדת ODT חתום של מיקרוסופט וניקוי שאריות אוטומטי בסיום.','Supports any language + Proofing Tools, real-time XML preview, Microsoft-signed ODT verification, and auto temp cleanup.','chg','מתקין מאומת','Verified ODT'],
+      ['החלפת גרסה, תיקון והסרה נקייה','Switch Version, Repair & Scrub','כפתור "החלף גרסה" עם דיאלוג ייעודי (למשל מעבר מ-365 ל-2021/2024), תיקון מהיר/מקוון והסרה יסודית כולל ניקוי מטמון רישוי.','Switch Office version dialog, Quick/Online Repair triggers, and deep existing Office scrub with optional license cache cleanup.','chg','משנה התקנה','Modifies Office']
+    ]
+  },
+  { grp:'deploy', ico:'iso',
+    heTitle:'9. הורדת Windows ISO וצריבה ל-USB (מנוע Rufus 4.16)', enTitle:'9. Windows ISO Downloader & Rufus 4.16 USB Engine',
+    heSub:'הורדה ישירה של תמונות ISO רשמיות ממיקרוסופט וצריבה מתקדמת לדיסק און קי על בסיס מנוע Rufus.',
+    enSub:'Download official Microsoft Windows/Server ISOs and create bootable USB drives powered by Rufus 4.16 engine.',
+    items:[
+      ['הורדת ISO מכל הגרסאות (Fido + ארכיון + MCT)','Windows 8.1/10/11 & Server Downloads','תמיכה בכל מהדורות Windows 11, Windows 10 (מ-1607/1703 ועד העדכנית ביותר), Windows 8.1 ו-Windows Server 2012 R2–2025 ישירות ממיקרוסופט (עם בדיקת SHA1).','Fetches Windows 8.1, every Win 10/11 release back to 1607, and Windows Server 2012 R2–2025 directly with SHA1 validation.','ok','הורדה מאומתת','Official ISO'],
+      ['מנוע צריבה Rufus 4.16 + UEFI:NTFS בפנים','Rufus 4.16 & Dual-Partition UEFI:NTFS','בחירה בין צריבה אוטומטית מלאה עם **NTFS + UEFI:NTFS** (ללא פיצול WIM וללא מגבלת 32GB!), `FAT32 + DISM Split` או `MBR`, שינוי אשכול/תווית והסתרת אות `UEFI_NTFS` אוטומטית.','Burns full-capacity GPT **NTFS + Rufus uefi-ntfs.img** (no 32GB cap/WIM split), or FAT32 Split / MBR, cluster size, label & auto-hide UEFI_NTFS letter.','chg','מוחק USB','Formats USB'],
+      ['פתיחה במנוע Rufus הרשמי + קובץ תשובות','Rufus 4.16 GUI Launch & autounattend.xml','אפשרות להזניק את `rufus-4.16` (מאומת חתימת Akeo Consulting) עם `rufus.ini` מוכן, ולייצר ISO/USB אוטומטי העוקף TPM/OOBE, **מבטל BitLocker** ומתקין תוכנות בעלייה ראשונה.','One-click launch of Akeo-signed Rufus 4.16 preloaded with `rufus.ini` + builds `autounattend.xml` with TPM/OOBE bypass, BitLocker off & post-apps.','chg','אוטומציה מלאה','Unattended USB']
+    ]
+  },
+  { grp:'deploy', ico:'off',
+    heTitle:'10. מצב אופליין / תיקייה מקומית', enTitle:'10. Offline Repository',
+    heSub:'התקנת תוכנות, אופיס ו-Windows ללא חיבור אינטרנט מתיקייה מוכנה מראש.',
+    enSub:'Zero-internet software, Office, and Windows ISO installation from your local portable folder.',
+    items:[
+      ['זיהוי וסריקת תיקיות אופליין','OfflineApps / OfflineOffice / OfflineISOs','מאתר מיד מתקיני MSI/EXE/MSIX, חבילות Office מוכנות וקובצי ISO שנשמרו לתיקיות המקומיות, מאפשר פתיחת תיקייה וסריקה מחדש בכל רגע.','Scans `OfflineApps`, `OfflineOffice`, and `OfflineISOs`, showing ready offline installers for field jobs with zero internet access.','read','עבודה בשטח','Field ready']
+    ]
+  },
+  { grp:'maint', ico:'sys',
+    heTitle:'11. כלי מערכת ותיקון מהירים', enTitle:'11. Quick System Tools',
+    heSub:'תיקוני קבצי מערכת, איפוס עדכוני Windows, ניקוי עמוק ושמירת נקודת שחזור מראש.',
+    enSub:'Core Windows integrity repairs, Windows Update reset, temp cleanup, and Restore Point guard.',
+    items:[
+      ['שחזור מערכת אוטומטי כברירת מחדל','Built-in Restore Point Guard','באנר ירוק בולט היוצר נקודת שחזור לפני דיבלוט, טוויקים או איפוס עדכונים (עוקף הגבלת 24 שעות) + פתיחת `rstrui.exe`.','Automatically creates a Windows Restore Point before debloat, tweaks, WinUtil, or update resets alongside quick System Restore controls.','ok','בטיחות מובנית','Safety first'],
+      ['SFC, DISM, CHKDSK ודוח סוללה','SFC / DISM / CHKDSK & Battery Report','תיקון קבצי מערכת פגומים (`sfc /scannow`, `DISM /RestoreHealth`), בדיקת דיסק, ניקוי temp/עדכונים והפקת דוח בריאות סוללה (`powercfg`).','Runs SFC, DISM health repair, CHKDSK, deep cache cleanups, and generates HTML battery health reports.','chg','שינוי ותיקון','Repairs OS'],
+      ['ניהול Windows Update וכלי מערכת','Windows Update & Consoles','השהיה/חידוש עדכונים, חסימת עדכוני דרייברים דרך WU, איפוס שירות העדכונים ופתיחה מהירה של `regedit`, `gpedit`, `msinfo`, `dxdiag`, UEFI.','Pause/resume WU, block automatic WU driver overrides, reset WU cache, and launch built-in Windows consoles or reboot to UEFI.','chg','שליטה מלאה','OS controls']
+    ]
+  },
+  { grp:'maint', ico:'hw',
+    heTitle:'12. דרייברים, לוח אם, BIOS וגיבוי אוטומטי', enTitle:'12. Drivers, Motherboard, BIOS & Auto-Backup',
+    heSub:'זיהוי חומרה ברשת, התקנת דרייברים/BIOS חסרים, תוכנות OEM וגיבוי דרייברים אוטומטי לפני התקנה.',
+    enSub:'Online hardware scan, missing/outdated driver & BIOS installation, OEM apps, and auto driver backup.',
+    items:[
+      ['סריקת לוח אם, דרייברים וביוס מהרשת','Online Motherboard, Driver & BIOS Scan','מזהה יצרן ודגם לוח אם, גרסת BIOS, CPU, GPU, רשת ואחסון, מאתר התקנים עם שגיאות או דרייבר גנרי ובודק זמינות עדכונים.','Detects board/BIOS/CPU/GPU/network/storage models, flags device errors or generic Microsoft drivers, and checks update sources.','read','סריקה מלאה','Full scan'],
+      ['התקנה אוטומטית עם מעקף WinGet + BIOS','Auto-Download & Install All + BIOS','מתקין דרייברים חסרים (WU / winget / YAML ישיר עם SHA-256 ל-NVIDIA וכו׳), מאפשר עדכון BIOS עם בדיקת חשמל ו-BitLocker ותוכנות יצרנים חכמות.','Installs missing drivers via WU, winget, or verified SHA-256 YAML fallbacks, safe BIOS pre-flight updates, and filtered vendor tools.','chg','מתקין דרייברים','Installs'],
+      ['חלון בחירת תוכנות OEM עם אייקונים','OEM Software Picker (Official Icons)','חלון ייעודי המציג תוכנות יצרן מתאימות עם לוגואים רשמיים (Intel, NVIDIA, AMD, Dell, Lenovo, HP, Samsung Magician — ללא דגמי OEM לא נתמכים).','Interactive OEM picker showing official brand icons and skipping incompatible OEM SSD models automatically.','chg','אופציונלי','Optional'],
+      ['גיבוי דרייברים אוטומטי + נקודת שחזור','Auto Driver Backup + Restore Point','כשמסומן (ברירת מחדל), מגבה אוטומטית את כל דרייברי צד ג׳ לתיקיית `Documents` ויוצר נקודת שחזור לפני כל שינוי, עם כפתור שחזור מתיקייה.','Automatically exports all existing third-party drivers to Documents and creates a Restore Point before applying driver/BIOS updates.','ok','גיבוי אוטומטי','Auto-backup']
+    ]
+  },
+  { grp:'maint', ico:'iso',
+    heTitle:'13. ניהול כוננים מתקדם (Disk & Partition Pro)', enTitle:'13. Disk & Partition Pro Manager',
+    heSub:'מנהל דיסקים ומחיצות מקצועי עם מפה ויזואלית, הגנות על מחיצת Windows ו-20 פקודות מובנות.',
+    enSub:'Visual partition map, SMART wear telemetry, safe disk operations, and 20 built-in native disk tools.',
+    items:[
+      ['מפת מחיצות ויזואלית + הרחבה וכיווץ','Proportional Map & Partition Tools','מפה ויזואלית ברורה של כל דיסק, צפייה במחיצות, יצירה, כיווץ/הרחבה בטוחים, פורמט, שינוי אות/תווית והמרת **MBR→GPT ללא מחיקת מידע**.','Visual disk layout with safe partition create, resize, format, drive-letter edit, label change, and lossless **MBR-to-GPT**.','chg','ניהול דיסקים','Disk edits'],
+      ['הגנות מערכת + הסרת חסימת כתיבה מ-USB','Safety Guardrails & USB Write-Protect Fix','חסימה קשיחה של מחיקה או פורמט למחיצת מערכת/Boot + כלי ייעודי המתקן שגיאות "הדיסק מוגן מפני כתיבה" ומסתיר אות `UEFI_NTFS`.','Hard-blocks formatting/deleting active Windows OS/Boot partitions and includes a one-click USB / Rufus `UEFI_NTFS` Write-Protect fixer.','ok','מוגן מטעויות','Protected'],
+      ['20 כלים ופקודות Windows מובנים','20 Native Zero-Software Disk Tools','לשונית כלים מקוריים של Windows (`CHKDSK`, `TRIM/Optimize`, `Shadow Copies`, `Storage Spaces`, `SMART`, `DiskPart`) עם הסבר פשוט לפני ואחרי כל הרצה.','Built-in console tools covering CHKDSK, TRIM, Shadow Copies, SMART, and DiskPart — printing plain-language explanations on every run.','ok','20 כלים מובנים','20 built-in']
+    ]
+  },
+  { grp:'maint', ico:'sec',
+    heTitle:'14. אבטחה, תוכניות הפעלה ומשתמשים', enTitle:'14. Security, Startup & Local Users',
+    heSub:'ניטור Windows Defender, חומת אש, BitLocker, תוכניות עלייה והקמת משתמש מנהל.',
+    enSub:'Windows Defender status, Firewall, BitLocker check, startup item cleanup, and local admins.',
+    items:[
+      ['Defender, חומת אש ו-BitLocker','Security Status & Quick Actions','הצגת מצב ההגנות בזמן אמת, הרצת סריקת Defender מהירה והפעלת חומת אש מלאה לכל הפרופילים בלחיצה.','Shows real-time protection status plus 1-click Defender Quick Scan and full Firewall enforcement.','chg','אבטחה','Security'],
+      ['ניהול תוכניות הפעלה ומשתמשי מנהל','Startup Apps & Admin Accounts','רשימת התוכנות שעולות עם Windows ואפשרות השבתה בטוחה, וכן יצירת משתמש מנהל מקומי חדש בשניות.','Inspect and disable unwanted startup entries and create local administrator accounts cleanly.','chg','משנה משתמשים/עלייה','Modifies Startup']
+    ]
+  },
+  { grp:'maint', ico:'backup',
+    heTitle:'15. גיבוי, שחזור והעברה (כולל שיבוט הגדרות XML)', enTitle:'15. Backup, System Restore & XML Cloning',
+    heSub:'מרכז שחזור מערכת, גיבוי תיקיות פרופיל וסיסמאות Wi-Fi, ושיבוט מלא של המחשב בקובץ XML.',
+    enSub:'System Restore Center, user profile & Wi-Fi export, and full PC settings XML cloning for migrations.',
+    items:[
+      ['מרכז שחזור מערכת (Restore Center)','System Restore Manager & rstrui','צפייה ברשימת כל נקודות השחזור ותאריכיהן, הפעלת הגנת המערכת, יצירת נקודת שחזור מיידית והרצת `rstrui.exe`.','View restore points, enable System Protection, force-create restore points (bypassing 24h throttle), and open `rstrui.exe`.','ok','נקודות שחזור','Restore Points'],
+      ['שיבוט והעברת הגדרות מחשב ב-XML','PC Settings Scan & XML Snapshot Restore','סורק את המחשב (תוכנות, פיצ׳רי Windows, שינויי רג׳יסטרי, שפה ורקע) לקובץ XML — ומאפשר לייבא ("לשפוך") למחשב חדש עם סינון מפתחות מסוכנים ולוג מסודר.','Captures Windows features, customized registry tweaks, wallpaper, languages, and apps to portable XML with safe restore validation.','chg','ייצוא/שחזור XML','XML Clone'],
+      ['גיבוי פרופיל, רשימת תוכנות ו-Wi-Fi','Profile, Apps CSV & Wi-Fi Export','העתקת תיקיות המשתמש החשובות, ייצוא רשימת התוכנות המותקנות לקובץ CSV וגיבוי פרופילי רשתות Wi-Fi שמורות.','Backs up user folders (Desktop/Documents/Pictures/Downloads), installed app CSV inventory, and Wi-Fi profiles.','ok','גיבוי','Backup']
+    ]
+  },
+  { grp:'maint', ico:'cmd',
+    heTitle:'16. מרכז פקודות CMD ו-PowerShell', enTitle:'16. CMD & PowerShell Command Hub',
+    heSub:'אינדקס של יותר מ-3,800 פקודות (1,358 נבחרות + כל פקודות המחשב) עם הסבר והרצה מיידית.',
+    enSub:'3,800+ searchable CMD and PowerShell commands (1,358 curated + every installed command) with instant runner.',
+    items:[
+      ['חיפוש חופשי, תגיות צבע והרצה חיה','Search, Category Filter & Live Console','סיווג צבעוני של `PS`, `CMD` ומסופי ניהול, תיאור קצר, הרצת פקודה קיימת או הקלדת פקודה מותאמת אישית עם פלט חי בקונסולה.','Color-coded PS/CMD/GUI command badges, category tabs, built-in descriptions, and custom PS/CMD runner with live output.','chg','מריץ פקודות','Runs commands']
+    ]
+  },
+  { grp:'shell', ico:'pro',
+    heTitle:'17. כלי Pro (מצב מורחב Ctrl+K) ואבחון עומק', enTitle:'17. Pro Tools (582 Ctrl+K Tools) & Diagnostics',
+    heSub:'מצב העבודה המורחב לטכנאים מנוסים: 582 כלי Pro עם תיוג בטיחות, מצב -DryRun ומסך BSOD.',
+    enSub:'Extended technician mode unlocking 582 Pro tools (Ctrl+K), -DryRun previews, and deep crash checks.',
+    items:[
+      ['582 כלי Pro בחיפוש Ctrl+K','582 Pro Tools (Extended Mode)','מעבר ל-`מורחב` בפס העליון פותח 582 כלים בקטגוריות Wi-Fi, חומרה, אבטחה, דיסקים, עדכונים וארגונים — עם תצוגת `-DryRun` לפני הרצה.','Switching to Extended mode unlocks 582 tools with Read/Change/Launch safety tags, plan previews, and dry-run checks.','chg','מצב מורחב','Extended'],
+      ['אבחון עומק וקריסות (BSOD)','Deep System & Minidump Diagnostics','זיהוי קובצי Minidump / קריסות מערכת (BSOD), בדיקת עומס חומרה, תהליכים ושירותים תקולים וייצוא דוח אבחון מלא.','Inspects BSOD Minidumps, event logs, top resource processes, and failing services with report export and Pi AI integration.','read','אבחון','Diagnostics']
+    ]
+  },
+  { grp:'shell', ico:'sys',
+    heTitle:'18. פס כלים קבוע, ערכות נושא וקונסולה חיה', enTitle:'18. Persistent Top Bar, 12 Themes & Live Console',
+    heSub:'שליטה קבועה על שפה, הרשאות, נושא, מצב רשת, תיקון ניקוי אוטומטי והרצה בלי שאריות.',
+    enSub:'Always-available top controls, 12 color themes, live execution console, and clean exit lifecycle.',
+    items:[
+      ['שפה, 12 ערכות נושא וסטטוס עליון','Bilingual Toggle, Themes & Live Status','החלפה מיידית בין עברית RTL לאנגלית, עיצוב בהיר/כהה (12 ערכות צבע), מצב מנהל, חיווי אינטרנט וכרטיסי מחשב/IP/MAC למעלה.','Live RTL Hebrew / English toggle, Dark/Light & 12 color themes, admin badge, internet badge, and 1-click PC/IP/MAC copy cards.','ok','בכל מסך','Global UI'],
+      ['קונסולת פלט חיה + אפס שאריות ב-AppData','Live Console & Zero AppData Leftovers','לוג צבעוני רץ ברקע עם העתקה והגדלה, והרצה אונליין נקייה מתוך `%TEMP%` שנמחקת אוטומטית ביציאה (בלי להשאיר זבל ב-AppData).','Non-blocking background task console plus ephemeral `%TEMP%` online execution that cleans up automatically on exit.','ok','הרצה נקייה','Clean runtime']
+    ]
+  }
+];
+
+let mgGrp = 'all';
+function buildMenuGuide(){
+  const tabsEl = document.getElementById('mgTabs');
+  const listEl = document.getElementById('mgList');
+  const cntEl = document.getElementById('mgCount');
+  const searchEl = document.getElementById('mgSearch');
+  if (!tabsEl || !listEl) return;
+
+  searchEl.placeholder = lang==='en'
+    ? 'Search a menu, button, or action (e.g. Rufus, BIOS, SMART, Office, BitLocker)...'
+    : 'חפשו מסך, כפתור או פעולה (למשל: Rufus, ביוס, SMART, אופיס, BitLocker)...';
+
+  tabsEl.innerHTML = '';
+  for (const g of MENU_GROUPS) {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button'; b.role = 'tab';
+    b.textContent = lang==='en' ? g[2] : g[1];
+    b.setAttribute('aria-selected', g[0] === mgGrp);
+    b.onclick = ()=>{ mgGrp = g[0]; buildMenuGuide(); };
+    tabsEl.appendChild(b);
+  }
+
+  const q = (searchEl.value || '').trim().toLowerCase();
+  listEl.innerHTML = '';
+  let shown = 0;
+  for (const m of MENU_GUIDE) {
+    if (mgGrp !== 'all' && m.grp !== mgGrp) continue;
+    const title = lang==='en' ? m.enTitle : m.heTitle;
+    const sub = lang==='en' ? m.enSub : m.heSub;
+    const grpObj = MENU_GROUPS.find(x=>x[0]===m.grp);
+    const grpLabel = grpObj ? (lang==='en'?grpObj[2]:grpObj[1]) : m.grp;
+
+    const matchingItems = m.items.filter(it => {
+      if (!q) return true;
+      const hay = (title + ' ' + sub + ' ' + it[0] + ' ' + it[1] + ' ' + it[2] + ' ' + it[3]).toLowerCase();
+      return hay.includes(q);
+    });
+    if (q && matchingItems.length === 0 && !(title + ' ' + sub).toLowerCase().includes(q)) continue;
+
+    const itemsToShow = (q && matchingItems.length > 0) ? matchingItems : m.items;
+    const det = document.createElement('details');
+    det.className = 'mg-card';
+    if (shown < 2 || Boolean(q)) det.open = true;
+
+    const fmtMenu = s => String(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    const cardsHtml = itemsToShow.map(it => {
+      const iTitle = lang==='en' ? it[1] : it[0];
+      const iDesc = fmtMenu(lang==='en' ? it[3] : it[2]);
+      const bCls = it[4] || 'ok';
+      const bTxt = lang==='en' ? it[6] : it[5];
+      return `<div class="mg-opt"><div class="mg-opt-head"><strong>${iTitle}</strong><span class="mg-badge ${bCls}">${bTxt}</span></div><p>${iDesc}</p></div>`;
+    }).join('');
+
+    det.innerHTML = `<summary class="mg-summary"><span class="mg-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[m.ico]||ICON.sys}</svg></span><div><h3 class="mg-title">${title}</h3><p class="mg-sub">${sub}</p></div><span class="mg-grp">${grpLabel}</span></summary><div class="mg-body"><div class="mg-items">${cardsHtml}</div></div>`;
+    listEl.appendChild(det);
+    shown++;
+  }
+
+  if (shown === 0) {
+    listEl.innerHTML = `<div class="mg-empty">${lang==='en'?'No matching menu options found. Clear the search box to see everything.':'לא נמצאו תפריטים תואמים לחיפוש. נקו את תיבת החיפוש כדי לראות את הכל.'}</div>`;
+  }
+  cntEl.textContent = lang==='en'
+    ? `Showing ${shown} menu section(s) of ${MENU_GUIDE.length}`
+    : `מציג ${shown} מתוך ${MENU_GUIDE.length} חלקי תפריט (לחצו על כל תפריט לפירוט הכפתורים שבו)`;
+}
 const SHOTS = [
   ['network','רשת ואבחון','Network & diagnostics'],
   ['protools','כלי Pro','Pro tools'],
@@ -629,8 +925,9 @@ function applyLang(){
   if (!h.dataset.heSrc) h.dataset.heSrc = h.getAttribute('src');
   h.src = lang==='en' ? h.dataset.enSrc : h.dataset.heSrc;
   document.getElementById('lang').textContent = lang==='en' ? 'עברית' : 'English';
-  buildFeatures(); buildTabs(); showShot(); buildChangelog();
+  buildFeatures(); buildMenuGuide(); buildTabs(); showShot(); buildChangelog();
 }
+document.getElementById('mgSearch').addEventListener('input', ()=>buildMenuGuide());
 document.getElementById('lang').onclick = ()=>{ lang = lang==='en'?'he':'en'; localStorage.setItem('tf-lang', lang); applyLang(); };
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
   const txt = document.getElementById(b.dataset.copy).textContent;
