@@ -584,7 +584,7 @@ if ($rufusLocalCheck) {
 foreach ($fn in 'Get-TechFlexBrowserBookmarks', 'Resolve-TechFlexBrowserUrl', 'Initialize-TechFlexWebView2', 'New-TechFlexBrowserView') {
     Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Browser: function exists: $fn"
 }
-Assert-True ($mainRawForCtrls -match 'x:Name="NavBtnBrowser"' -and $mainRawForCtrls -match 'x:Name="PageBrowser"') 'Main GUI: NavBtnBrowser and PageBrowser wired'
+Assert-True ($mainRawForCtrls -match 'x:Name="NavBtnBrowser"' -and $mainRawForCtrls -match 'x:Name="PageBrowser"' -and $mainRawForCtrls -match 'x:Name="ConsoleHost"') 'Main GUI: NavBtnBrowser, PageBrowser and fullscreen ConsoleHost toggle wired'
 $bms = @(Get-TechFlexBrowserBookmarks)
 Assert-True ($bms.Count -ge 6 -and ($bms | Where-Object { $_.Id -eq 'Guide' }).Url -match '#menu-guide') 'Browser: Technician bookmarks include interactive Menu Guide'
 Assert-True ((Resolve-TechFlexBrowserUrl '192.168.1.1') -eq 'http://192.168.1.1') 'Browser: Resolve-TechFlexBrowserUrl prepends http:// for LAN IP'

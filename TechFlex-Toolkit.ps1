@@ -3650,7 +3650,7 @@ $script:MainWindowXaml = @'
             </Grid>
 
         <!-- LIVE CONSOLE / LOG PANEL -->
-        <Border Grid.Row="2" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Margin="18,2,18,16" Padding="14,12">
+        <Border x:Name="ConsoleHost" Grid.Row="2" Background="{DynamicResource BgConsole}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Margin="18,2,18,16" Padding="14,12">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -3791,7 +3791,7 @@ function Start-TechFlexGui {
         'TxtSysUpdatesGroup', 'TxtWuStatusBadge', 'BtnSysWuPause', 'BtnSysWuResume', 'BtnSysWuBlockDrv', 'BtnSysWuAllowDrv', 'BtnSysWuNoReboot', 'BtnSysWingetUpgrade',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
         'PageFirstSetup', 'NetRepairPane', 'BtnNetTabRepair', 'BtnNetTabMgmt',
-        'TxtLogHeader', 'TxtTaskTimer', 'BtnCopyLog', 'BtnExpandLog', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress', 'ConsoleRow', 'TaskCard', 'TxtTaskStep', 'TxtTaskTitle', 'TxtTaskPct', 'TaskBigProgress', 'TxtTaskDetail'
+        'ConsoleHost', 'TxtLogHeader', 'TxtTaskTimer', 'BtnCopyLog', 'BtnExpandLog', 'BtnClearLog', 'TxtConsole', 'TxtStatus', 'TaskProgress', 'ConsoleRow', 'TaskCard', 'TxtTaskStep', 'TxtTaskTitle', 'TxtTaskPct', 'TaskBigProgress', 'TxtTaskDetail'
     )) {
         $controls[$name] = $window.FindName($name)
     }
@@ -3887,14 +3887,22 @@ function Start-TechFlexGui {
         if ($controls.BadgeAppsIntegrity) {
             $controls.BadgeAppsIntegrity.Visibility = if ($ultraCompactW -or $compactH) { 'Collapsed' } else { 'Visible' }
         }
-        if (-not $state.ConsoleExpanded -and $controls.ConsoleRow) {
-            $idx = $state.ActivePage
-            $baseH = if ($idx -in 2, 3, 4, 11, 16 -and -not $state.IsRunning) {
-                if ($compactH) { 112 } else { 155 }
-            } else {
-                if ($compactH) { 172 } else { 250 }
+        $isBrowserPage = ($state.ActivePage -eq 18)
+        if ($controls.ConsoleHost) {
+            $controls.ConsoleHost.Visibility = if ($isBrowserPage) { 'Collapsed' } else { 'Visible' }
+        }
+        if ($controls.ConsoleRow) {
+            if ($isBrowserPage) {
+                $controls.ConsoleRow.Height = [System.Windows.GridLength]::new(0)
+            } elseif (-not $state.ConsoleExpanded) {
+                $idx = $state.ActivePage
+                $baseH = if ($idx -in 2, 3, 4, 11, 16 -and -not $state.IsRunning) {
+                    if ($compactH) { 112 } else { 155 }
+                } else {
+                    if ($compactH) { 172 } else { 250 }
+                }
+                $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($baseH)
             }
-            $controls.ConsoleRow.Height = [System.Windows.GridLength]::new($baseH)
         }
     }
 
