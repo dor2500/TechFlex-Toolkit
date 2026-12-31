@@ -776,12 +776,14 @@ $localStyles
                             </Border>
                             <TextBlock x:Name="TxtFsGrpSys" Text="$([System.Security.SecurityElement]::Escape((& $t '1. System & Drivers' '1. מערכת ודרייברים')))" FontSize="13.5" FontWeight="SemiBold" Foreground="$rFgMain" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <CheckBox x:Name="ChkFsRestore" IsChecked="True" Margin="0,3,0,3">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#3B82F6" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBlock x:Name="TxtFsRestore" Text="$([System.Security.SecurityElement]::Escape((& $t 'Create System Restore Point before changes' 'יצירת נקודת שחזור מערכת לפני שינויים')))" Foreground="$rFgMain" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </CheckBox>
+                        <Border Background="#064E3B28" BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="0,2,0,5">
+                            <CheckBox x:Name="ChkFsRestore" IsChecked="True" Margin="0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE777;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#10B981" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="TxtFsRestore" Text="$([System.Security.SecurityElement]::Escape((& $t 'Create System Restore Point before changes (Recommended)' 'יצירת נקודת שחזור מערכת לפני שינויים (מומלץ!)')))" FontWeight="SemiBold" Foreground="$rFgMain" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
                         <CheckBox x:Name="ChkFsDrivers" IsChecked="True" Margin="0,3,0,3">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE964;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#0284C7" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -1883,7 +1885,7 @@ function New-FirstSetupView {
         $st.C.TxtFsImportXml.Text = & $st.T 'Import XML' 'ייבוא XML'
         $st.C.TxtFsExportXml.Text = & $st.T 'Export XML' 'ייצוא XML'
         $st.C.TxtFsGrpSys.Text = & $st.T '1. System & Drivers' '1. מערכת ודרייברים'
-        $st.C.TxtFsRestore.Text = & $st.T 'Create System Restore Point before changes' 'יצירת נקודת שחזור מערכת לפני שינויים'
+        $st.C.TxtFsRestore.Text = & $st.T 'Create System Restore Point before changes (Recommended)' 'יצירת נקודת שחזור מערכת לפני שינויים (מומלץ!)'
         $st.C.TxtFsDrivers.Text = & $st.T 'Windows Update + OEM Drivers Scan & Install' 'Windows Update + סריקה והתקנת דרייברי יצרן'
         $st.C.TxtFsHealth.Text = & $st.T 'Hardware & Security Health Check + Customer Report' 'בדיקת בריאות (דיסק, סוללה, אבטחה) + דוח ללקוח'
         $st.C.ChkFsDebloat.Content = & $st.T '2. Windows Debloat (choose what to clean)' '2. דיבלוט וניקוי מערכת (בחר מה לנקות)'

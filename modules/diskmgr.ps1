@@ -1087,6 +1087,7 @@ function New-TechFlexDiskManagerView {
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="BtnDiskRescan" Style="{DynamicResource AccentButton}" Content="Rescan Disks &amp; SMART" Padding="13,7" Margin="0,0,8,0"/>
+            <Button x:Name="BtnDiskRestoreMgr" Style="{DynamicResource FluentButton}" Foreground="#34D399" BorderBrush="#10B981" Content="System Restore..." Padding="11,7" Margin="0,0,8,0"/>
             <Button x:Name="BtnDiskLegacyMgmt" Style="{DynamicResource FluentButton}" Content="diskmgmt.msc" Padding="11,7"/>
         </StackPanel>
     </Grid>
@@ -1210,7 +1211,7 @@ function New-TechFlexDiskManagerView {
     $rootEl = [System.Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$xaml)))
     $c = @{}
     foreach ($n in @(
-        'DiskRootGrid','TxtDiskHeader','TxtDiskSubheader','BtnDiskRescan','BtnDiskLegacyMgmt',
+        'DiskRootGrid','TxtDiskHeader','TxtDiskSubheader','BtnDiskRescan','BtnDiskRestoreMgr','BtnDiskLegacyMgmt',
         'LblKpiDisks','ValKpiDisks','LblKpiTotalCap','ValKpiTotalCap','LblKpiUnalloc','ValKpiUnalloc','LblKpiSmart','ValKpiSmart',
         'BtnDskCreate','BtnDskExtend','BtnDskShrink','BtnDskLetter','BtnDskRename','BtnDskOptimize','BtnDskCheck',
         'BtnDskSpace','BtnDskExplore','BtnDskInit','BtnDskOnlineRO','BtnDskWriteProtect','BtnDskMbrGpt','BtnDskFormat','BtnDskDelete',
@@ -1449,6 +1450,15 @@ function New-TechFlexDiskManagerView {
     $c.BtnDiskRescan.Tag = $st
     $c.BtnDiskRescan.Add_Click({ param($s2,$e2) & $s2.Tag['Refresh'] -Rescan })
     $c.BtnDiskLegacyMgmt.Add_Click({ Start-Process diskmgmt.msc })
+    $c.BtnDiskRestoreMgr.Tag = $st
+    $c.BtnDiskRestoreMgr.Add_Click({
+        param($s2,$e2) $s = $s2.Tag
+        if (Get-Command Show-TechFlexRestoreManagerDialog -ErrorAction SilentlyContinue) {
+            Show-TechFlexRestoreManagerDialog -Hebrew:$s['LangHe'] -OwnerWindow $s['OwnerWindow'] -LogCallback $s['LogCallback']
+        } elseif (Get-Command Open-TechFlexSystemRestore -ErrorAction SilentlyContinue) {
+            Open-TechFlexSystemRestore -Mode 'Wizard' -LogCallback $s['LogCallback'] | Out-Null
+        } else { Start-Process rstrui.exe }
+    })
 
     $c.BtnDskExplore.Tag = $st
     $c.BtnDskExplore.Add_Click({
@@ -1741,6 +1751,7 @@ function New-TechFlexDiskManagerView {
         $c.LblKpiSmart.Text = & $st['T'] 'SMART Health' 'בריאות SMART'
         $dskBtns = @(
             @($c.BtnDiskRescan, 0xE72C, (& $st['T'] 'Rescan Disks & SMART' 'רענן כוננים ו-SMART')),
+            @($c.BtnDiskRestoreMgr, 0xE777, (& $st['T'] 'System Restore...' 'שחזור מערכת...')),
             @($c.BtnDiskLegacyMgmt, 0xE713, (& $st['T'] 'Windows diskmgmt.msc' 'ניהול דיסקים הקלאסי')),
             @($c.BtnDskCreate, 0xE710, (& $st['T'] 'Create Partition' 'צור מחיצה')),
             @($c.BtnDskExtend, 0xE740, (& $st['T'] 'Extend' 'הרחב')),

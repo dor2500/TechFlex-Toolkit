@@ -2445,6 +2445,20 @@ $script:MainWindowXaml = @'
                                     <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="13.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="TxtSysRepairGroup" Text="Windows Integrity &amp; Repair" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
+                                <Border Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE777;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#6EE7B7" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <CheckBox x:Name="ChkSysAutoRestore" Grid.Column="1" IsChecked="True" Foreground="#ECFDF5" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" Content="Auto-create System Restore Point before Debloat, Tweaks, WinUtil &amp; Update Reset (Recommended)"/>
+                                        <Button x:Name="BtnSysRestorePt" Grid.Column="2" Style="{StaticResource AccentButton}" Background="#10B981" BorderBrush="#34D399" Content="Create Restore Point Now" Padding="11,6" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                        <Button x:Name="BtnSysRstrui" Grid.Column="3" Style="{StaticResource FluentButton}" Content="Open System Restore (rstrui)" Padding="10,6" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
                                 <UniformGrid Columns="3" Margin="0,0,0,14">
                                     <Button x:Name="BtnSysSfc" Style="{StaticResource AccentButton}" Margin="0,0,8,8" HorizontalContentAlignment="Stretch" Padding="12">
                                         <StackPanel>
@@ -2566,6 +2580,7 @@ $script:MainWindowXaml = @'
                                     <Button x:Name="BtnSysMdsched" Style="{StaticResource FluentButton}" Content="Memory Diagnostic" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysControl" Style="{StaticResource FluentButton}" Content="Control Panel" Margin="0,0,8,8"/>
                                     <Button x:Name="BtnSysAppWiz" Style="{StaticResource FluentButton}" Content="Programs &amp; Features" Margin="0,0,8,8"/>
+                                    <Button x:Name="BtnSysProtectCfg" Style="{StaticResource FluentButton}" Content="System Restore / Protection" Margin="0,0,8,8"/>
                                 </WrapPanel>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,12,0,6">
@@ -3011,11 +3026,14 @@ $script:MainWindowXaml = @'
                             <Button x:Name="BtnDrvBackup" Style="{StaticResource FluentButton}" Content="Backup All Drivers" Margin="0,0,8,6"/>
                             <Button x:Name="BtnDrvRestore" Style="{StaticResource FluentButton}" Content="Restore Drivers from Folder" Margin="0,0,8,6"/>
                             <Button x:Name="BtnDrvRefresh" Style="{StaticResource FluentButton}" Content="Refresh Hardware" Margin="0,0,8,6"/>
+                            <Button x:Name="BtnDrvRstrui" Style="{StaticResource FluentButton}" Foreground="#34D399" BorderBrush="#10B981" Content="System Restore..." Margin="0,0,8,6"/>
                             <Button x:Name="BtnDrvDevMgr" Style="{StaticResource FluentButton}" Content="Device Manager" Margin="0,0,0,6"/>
                         </WrapPanel>
                         <Border Grid.Row="3" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,10">
                             <WrapPanel Orientation="Horizontal">
-                                <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
+                                <Border Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,1,16,1" VerticalAlignment="Center">
+                                    <CheckBox x:Name="ChkDrvRestorePt" Content="Create Restore Point first" IsChecked="True" FontSize="12" FontWeight="SemiBold" Foreground="#ECFDF5" Margin="0" VerticalAlignment="Center"/>
+                                </Border>
                                 <CheckBox x:Name="ChkDrvOemAuto" Content="Auto-run/install OEM tool (Dell/Lenovo/HP)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvBiosUpdate" Content="Update BIOS &amp; Firmware if newer found" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ChkDrvVendorApps" Content="Install vendor apps (Intel/NVIDIA/OEM/Samsung)" IsChecked="True" FontSize="12" Margin="0,2,16,2" VerticalAlignment="Center"/>
@@ -3183,6 +3201,23 @@ $script:MainWindowXaml = @'
                             </Border>
                         </UniformGrid>
 
+                        <Border Background="#064E3B" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="#043A2C" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE777;" FontFamily="Segoe MDL2 Assets" FontSize="14.5" Foreground="#6EE7B7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock x:Name="TxtBkpRestoreCardTitle" Text="Windows System Restore &amp; Safety Center" FontSize="14.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtBkpRestoreCardDesc" Text="Create a Windows Restore Point before driver updates, debloat, or registry/partition changes." FontSize="11.5" Foreground="#D1FAE5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnBkpRestorePt" Style="{StaticResource AccentButton}" Background="#10B981" BorderBrush="#34D399" Content="Create Restore Point Now" Margin="0,0,8,4" Padding="14,10"/>
+                                    <Button x:Name="BtnBkpManageRestore" Style="{StaticResource FluentButton}" Content="View &amp; Manage Restore Points..." Margin="0,0,8,4" Padding="12,10"/>
+                                    <Button x:Name="BtnBkpOpenRstrui" Style="{StaticResource FluentButton}" Content="Launch System Restore Wizard (rstrui)" Margin="0,0,0,4" Padding="12,10"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
                         <Border Background="{DynamicResource BgSurfaceAlt}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,12">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -3191,10 +3226,9 @@ $script:MainWindowXaml = @'
                                     </Border>
                                     <TextBlock x:Name="TxtBkpQuickTitle" Text="Profile Backup, Apps &amp; Wi-Fi Export" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <UniformGrid Columns="2">
-                                    <Button x:Name="BtnBkpProfile" Style="{StaticResource AccentButton}" Content="Backup User Profile" Margin="0,0,6,8" Padding="14,11"/>
-                                    <Button x:Name="BtnBkpRestorePt" Style="{StaticResource FluentButton}" Content="Create Restore Point" Margin="6,0,0,8" Padding="14,11"/>
-                                    <Button x:Name="BtnBkpAppsCsv" Style="{StaticResource FluentButton}" Content="Export Installed Apps (.csv)" Margin="0,0,6,0" Padding="14,11"/>
+                                <UniformGrid Columns="3">
+                                    <Button x:Name="BtnBkpProfile" Style="{StaticResource AccentButton}" Content="Backup User Profile" Margin="0,0,6,0" Padding="14,11"/>
+                                    <Button x:Name="BtnBkpAppsCsv" Style="{StaticResource FluentButton}" Content="Export Installed Apps (.csv)" Margin="3,0,3,0" Padding="14,11"/>
                                     <Button x:Name="BtnBkpWifi" Style="{StaticResource FluentButton}" Content="Export Wi-Fi Profiles (.txt)" Margin="6,0,0,0" Padding="14,11"/>
                                 </UniformGrid>
                             </StackPanel>
@@ -3640,10 +3674,10 @@ function Start-TechFlexGui {
         'PageToolbox', 'TxtToolboxHeader', 'TxtToolboxSubheader', 'TxtToolboxSearch', 'TxtToolboxCount', 'PanelToolboxCats', 'PanelToolboxCards',
         'PageNetwork', 'PageSoftware', 'PageOffice', 'PageIso', 'PageDrivers', 'PageDisks', 'PageSecurity', 'PageBackup', 'PageCmdHub', 'PageOffline', 'PageSysTools', 'PageDiagnostics',
         'TxtCmdHeader', 'TxtCmdSubheader', 'TxtCmdSearch', 'TxtCmdCount', 'PanelCmdCategories', 'PanelCmdCards', 'TxtCmdCustom', 'BtnCmdRunCustomPs', 'BtnCmdRunCustomCmd',
-        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
+        'TxtDrvHeader', 'TxtDrvSubheader', 'LblDrvCardBoard', 'ValDrvBoard', 'LblDrvCardChipGpu', 'ValDrvChipGpu', 'LblDrvCardHealth', 'ValDrvHealth', 'LblDrvCardUpdates', 'ValDrvUpdates', 'BtnDrvScan', 'BtnDrvAutoInstall', 'BtnDrvSupportPage', 'BtnDrvVendorPicker', 'BtnDrvBackup', 'BtnDrvRestore', 'BtnDrvRefresh', 'BtnDrvRstrui', 'BtnDrvDevMgr', 'ChkDrvRestorePt', 'ChkDrvOemAuto', 'ChkDrvBiosUpdate', 'ChkDrvVendorApps', 'ChkDrvOpenVendorPicker', 'ChkDrvSdioFallback', 'GridDriversHw',
         'TxtSecHeader', 'TxtSecSubheader', 'LblSecDefender', 'ValSecDefender', 'LblSecFirewall', 'ValSecFirewall', 'LblSecBitLocker', 'ValSecBitLocker',
         'BtnSecScan', 'BtnSecFirewall', 'BtnSecDisableStartup', 'BtnSecCreateAdmin', 'BtnSecRefresh', 'TxtSecGrpStartup', 'GridSecStartup', 'TxtSecGrpUsers', 'GridSecUsers',
-        'TxtBkpHeader', 'TxtBkpSubheader', 'LblBkpRestore', 'ValBkpRestore', 'LblBkpProfile', 'ValBkpProfile', 'LblBkpWifi', 'ValBkpWifi', 'TxtBkpQuickTitle', 'TxtBkpBadgeDocs', 'TxtBkpBadgeApps', 'TxtBkpBadgeWifi', 'TxtBkpBadgeGuard', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi', 'TxtBkpSnapTitle', 'TxtBkpSnapWarn', 'BtnBkpSnapshotExport', 'BtnBkpSnapshotImport',
+        'TxtBkpHeader', 'TxtBkpSubheader', 'LblBkpRestore', 'ValBkpRestore', 'LblBkpProfile', 'ValBkpProfile', 'LblBkpWifi', 'ValBkpWifi', 'TxtBkpRestoreCardTitle', 'TxtBkpRestoreCardDesc', 'BtnBkpManageRestore', 'BtnBkpOpenRstrui', 'TxtBkpQuickTitle', 'TxtBkpBadgeDocs', 'TxtBkpBadgeApps', 'TxtBkpBadgeWifi', 'TxtBkpBadgeGuard', 'BtnBkpProfile', 'BtnBkpRestorePt', 'BtnBkpAppsCsv', 'BtnBkpWifi', 'TxtBkpSnapTitle', 'TxtBkpSnapWarn', 'BtnBkpSnapshotExport', 'BtnBkpSnapshotImport',
         'TxtIsoHeader', 'TxtIsoSubheader', 'TxtIsoBadgeUefi', 'TxtIsoBadgeOfficial', 'TxtIsoSourceTitle', 'LblIsoOs', 'CmbIsoOs', 'LblIsoRelease', 'CmbIsoRelease', 'BtnIsoFetchBuilds', 'LblIsoEdition', 'CmbIsoEdition', 'LblIsoLang', 'CmbIsoLang', 'LblIsoArch', 'CmbIsoArch', 'LblIsoUsb', 'CmbIsoUsb', 'BtnIsoRefreshUsb', 'BtnIsoDownload', 'BtnIsoDownloadBurn', 'BtnIsoBurnLocal', 'BtnIsoBuildCustom',
         'TxtIsoCustomGroup', 'ChkIsoBypassWin11', 'ChkIsoSkipOobe', 'ChkIsoAutoDebloat', 'ChkIsoPostApps',
         'LblIsoLocalUser', 'TxtIsoLocalUser', 'LblIsoLocalPass', 'TxtIsoLocalPass', 'LblIsoCompName', 'TxtIsoCompName', 'ChkIsoAutoLogon', 'BtnIsoPickApps', 'TxtIsoAppsSummary',
@@ -3676,13 +3710,13 @@ function Start-TechFlexGui {
         'TxtOfflineHeader', 'TxtOfflineSubheader', 'LblOfflinePath', 'ValOfflinePath', 'LblOfflineCount', 'ValOfflineCount',
         'LblOfflineOfficeCache', 'ValOfflineOfficeCache', 'ChkForceOffline', 'BtnOfflineOpenFolder', 'BtnOfflineOpenOffice',
         'BtnOfflineRescan', 'GridOfflineFiles', 'OfflineEmptyCard', 'TxtOfflineEmptyTitle', 'TxtOfflineEmptyDesc', 'BtnOfflineGoWinstall', 'TxtOfflineQuickWinstall', 'BtnOfflineGoOffice', 'TxtOfflineQuickOffice',
-        'TxtSysHeader', 'TxtSysSubheader', 'TxtSysRepairGroup', 'BtnSysSfc', 'TxtSysSfc', 'TxtSysSfcDesc',
+        'TxtSysHeader', 'TxtSysSubheader', 'TxtSysRepairGroup', 'ChkSysAutoRestore', 'BtnSysRestorePt', 'BtnSysRstrui', 'BtnSysSfc', 'TxtSysSfc', 'TxtSysSfcDesc',
         'BtnSysDism', 'TxtSysDism', 'TxtSysDismDesc', 'BtnSysDismClean', 'TxtSysDismClean', 'TxtSysDismCleanDesc',
         'BtnSysWinUpdateReset', 'TxtSysWinUpdateReset', 'TxtSysWinUpdateResetDesc', 'BtnSysChkdsk', 'TxtSysChkdsk', 'TxtSysChkdskDesc',
         'BtnSysClearTemp', 'TxtSysClearTemp', 'TxtSysClearTempDesc', 'BtnSysBatteryReport', 'TxtSysBatteryReport', 'TxtSysBatteryReportDesc',
         'BtnSysUpdate', 'TxtSysUpdate', 'TxtSysUpdateDesc', 'BtnSysWinUtil', 'TxtSysWinUtil', 'TxtSysWinUtilDesc', 'BtnSysDebloatAll', 'TxtSysDebloatAll', 'TxtSysDebloatAllDesc', 'BtnSysDebloatTweaks', 'TxtSysDebloatTweaks', 'TxtSysDebloatTweaksDesc',
         'TxtSysConsolesGroup', 'BtnSysTaskMgr', 'BtnSysDevMgmt', 'BtnSysServices', 'BtnSysDiskMgmt', 'BtnSysEventVwr',
-        'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz',
+        'BtnSysResMon', 'BtnSysPerfMon', 'BtnSysRegedit', 'BtnSysGpedit', 'BtnSysMsinfo', 'BtnSysDxdiag', 'BtnSysMdsched', 'BtnSysControl', 'BtnSysAppWiz', 'BtnSysProtectCfg',
         'TxtSysUpdatesGroup', 'TxtWuStatusBadge', 'BtnSysWuPause', 'BtnSysWuResume', 'BtnSysWuBlockDrv', 'BtnSysWuAllowDrv', 'BtnSysWuNoReboot', 'BtnSysWingetUpgrade',
         'TxtSysPowerGroup', 'BtnSysRestart', 'BtnSysShutdown', 'BtnSysUefi', 'BtnSysAdvStartup',
         'PageFirstSetup', 'NetRepairPane', 'BtnNetTabRepair', 'BtnNetTabMgmt',
@@ -4155,9 +4189,11 @@ function Start-TechFlexGui {
             param($IsHe)
             $rpTxt = if ($IsHe) { '0 נקודות (מוכן)' } else { '0 points (Ready)' }
             try {
-                $rps = @(Get-ComputerRestorePoint -ErrorAction SilentlyContinue)
+                $rps = @(Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Sort-Object -Property SequenceNumber -Descending)
                 if ($rps.Count -gt 0) {
-                    $rpTxt = if ($IsHe) { "$($rps.Count) נקודות (מוכן)" } else { "$($rps.Count) points (Ready)" }
+                    $latestDt = ''
+                    try { $latestDt = ([System.Management.ManagementDateTimeConverter]::ToDateTime([string]$rps[0].CreationTime)).ToString('dd/MM HH:mm') } catch { }
+                    $rpTxt = if ($IsHe) { "$($rps.Count) נקודות ($latestDt)" } else { "$($rps.Count) points ($latestDt)" }
                 }
             } catch { }
             $wifiCnt = 0
@@ -4559,6 +4595,9 @@ function Start-TechFlexGui {
         $controls.TxtSysHeader.Text = $s.SysHeader
         $controls.TxtSysSubheader.Text = $s.SysSubheader
         $controls.TxtSysRepairGroup.Text = $s.SysRepairGroup
+        $controls.ChkSysAutoRestore.Content = $s.SysAutoRestoreChk
+        $controls.BtnSysRestorePt.Content = $s.SysBtnRestorePt
+        $controls.BtnSysRstrui.Content = $s.SysBtnRstrui
         $controls.TxtSysSfc.Text = $s.SysSfc
         $controls.TxtSysSfcDesc.Text = $s.SysSfcDesc
         $controls.TxtSysDism.Text = $s.SysDism
@@ -4596,6 +4635,7 @@ function Start-TechFlexGui {
         $controls.BtnSysMdsched.Content = $s.SysMdsched
         $controls.BtnSysControl.Content = $s.SysControl
         $controls.BtnSysAppWiz.Content = $s.SysAppWiz
+        $controls.BtnSysProtectCfg.Content = $s.SysBtnProtectCfg
         $controls.TxtSysUpdatesGroup.Text = $s.SysUpdatesGroup
         $controls.BtnSysWuPause.Content = $s.SysWuPause
         $controls.BtnSysWuResume.Content = $s.SysWuResume
@@ -4659,6 +4699,7 @@ function Start-TechFlexGui {
         $controls.BtnDrvBackup.Content = $s.DrvBtnBackup
         $controls.BtnDrvRestore.Content = $s.DrvBtnRestore
         $controls.BtnDrvRefresh.Content = $s.DrvBtnRefresh
+        $controls.BtnDrvRstrui.Content = $s.DrvBtnRstrui
         $controls.BtnDrvDevMgr.Content = $s.DrvBtnDevMgr
         $controls.ChkDrvRestorePt.Content = $s.DrvChkRestorePt
         $controls.ChkDrvOemAuto.Content = $s.DrvChkOemAuto
@@ -4692,6 +4733,10 @@ function Start-TechFlexGui {
         $controls.LblBkpProfile.Text = $s.BkpKpiProfile
         $controls.ValBkpProfile.Text = $s.BkpKpiProfileVal
         $controls.LblBkpWifi.Text = $s.BkpKpiWifi
+        $controls.TxtBkpRestoreCardTitle.Text = $s.BkpRestoreCardTitle
+        $controls.TxtBkpRestoreCardDesc.Text = $s.BkpRestoreCardDesc
+        $controls.BtnBkpManageRestore.Content = $s.BkpBtnManageRestore
+        $controls.BtnBkpOpenRstrui.Content = $s.BkpBtnOpenRstrui
         $controls.TxtBkpQuickTitle.Text = $s.BkpQuickTitle
         $controls.TxtBkpBadgeDocs.Text = $s.BkpBadgeDocs
         $controls.TxtBkpBadgeApps.Text = $s.BkpBadgeApps
@@ -4763,10 +4808,10 @@ function Start-TechFlexGui {
             BtnOfficeDeploy = 0xE896; BtnOfficeSwitch = 0xE8AB; BtnOfficePreviewXml = 0xE943; BtnOfficeScrub = 0xE74D; BtnOfficeQuickRepair = 0xE90F; BtnOfficeFullRepair = 0xE774
             BtnIsoFetchBuilds = 0xE72C; BtnIsoRefreshUsb = 0xE88E; BtnIsoPickApps = 0xE71D; BtnIsoDownload = 0xE896; BtnIsoDownloadBurn = 0xE945; BtnIsoBurnLocal = 0xE8B7; BtnIsoBuildCustom = 0xE90F
             BtnOfflineOpenFolder = 0xE8B7; BtnOfflineOpenOffice = 0xE8A5; BtnOfflineRescan = 0xE72C
-            BtnDrvScan = 0xE721; BtnDrvAutoInstall = 0xE896; BtnDrvSupportPage = 0xE774; BtnDrvVendorPicker = 0xE71D; BtnDrvBackup = 0xE74E; BtnDrvRestore = 0xE777; BtnDrvRefresh = 0xE72C; BtnDrvDevMgr = 0xE7F4
+            BtnDrvScan = 0xE721; BtnDrvAutoInstall = 0xE896; BtnDrvSupportPage = 0xE774; BtnDrvVendorPicker = 0xE71D; BtnDrvBackup = 0xE74E; BtnDrvRestore = 0xE777; BtnDrvRefresh = 0xE72C; BtnDrvRstrui = 0xE777; BtnDrvDevMgr = 0xE7F4
             BtnSecScan = 0xEA18; BtnSecFirewall = 0xE72E; BtnSecDisableStartup = 0xE74D; BtnSecCreateAdmin = 0xE77B; BtnSecRefresh = 0xE72C
-            BtnBkpProfile = 0xE8B7; BtnBkpRestorePt = 0xE777; BtnBkpAppsCsv = 0xE8FD; BtnBkpWifi = 0xE701; BtnBkpSnapshotExport = 0xE74E; BtnBkpSnapshotImport = 0xE896
-            BtnSysWuPause = 0xE769; BtnSysWuResume = 0xE768; BtnSysWuBlockDrivers = 0xE72E; BtnSysWuAllowDrivers = 0xE785; BtnSysWuNoReboot = 0xE7E8; BtnSysWingetUpgrade = 0xE896
+            BtnBkpProfile = 0xE8B7; BtnBkpRestorePt = 0xE777; BtnBkpManageRestore = 0xE81C; BtnBkpOpenRstrui = 0xE777; BtnBkpAppsCsv = 0xE8FD; BtnBkpWifi = 0xE701; BtnBkpSnapshotExport = 0xE74E; BtnBkpSnapshotImport = 0xE896
+            BtnSysRestorePt = 0xE777; BtnSysRstrui = 0xE81C; BtnSysProtectCfg = 0xE777; BtnSysWuPause = 0xE769; BtnSysWuResume = 0xE768; BtnSysWuBlockDrivers = 0xE72E; BtnSysWuAllowDrivers = 0xE785; BtnSysWuNoReboot = 0xE7E8; BtnSysWingetUpgrade = 0xE896
             BtnSysTaskMgr = 0xE9D9; BtnSysDevMgmt = 0xE7F4; BtnSysServices = 0xE912; BtnSysDiskMgmt = 0xEDA2; BtnSysEventVwr = 0xE81C; BtnSysResMon = 0xE9D2; BtnSysPerfMon = 0xE9D9
             BtnSysRegedit = 0xE943; BtnSysGpedit = 0xEA18; BtnSysMsinfo = 0xE946; BtnSysDxdiag = 0xE7FC; BtnSysMdsched = 0xE964; BtnSysControl = 0xE713; BtnSysAppWiz = 0xE71D
             BtnCmdRunCustomPs = 0xE756; BtnCmdRunCustomCmd = 0xE756
@@ -6088,6 +6133,10 @@ function Start-TechFlexGui {
         }
     })
     $controls.BtnDrvRefresh.Add_Click({ & $refreshDriversHw })
+    $controls.BtnDrvRstrui.Add_Click({
+        $pal = (Get-TfxThemes)[$state.Theme].Colors
+        Show-TechFlexRestoreManagerDialog -Hebrew:($state.Lang -eq 'he') -OwnerWindow $window -Palette $pal -LogCallback $writeLog
+    })
     $controls.BtnDrvDevMgr.Add_Click({ Start-Process 'devmgmt.msc' })
     $controls.BtnDrvBackup.Add_Click({
         $fbd = [System.Windows.Forms.FolderBrowserDialog]::new()
@@ -6129,8 +6178,15 @@ function Start-TechFlexGui {
         & $startAsyncTask { Invoke-UserProfileBackup -TargetRoot $TaskParams.Dest -LogCallback $logCb | Out-Null } @{ Dest = $dest }
     })
     $controls.BtnBkpRestorePt.Add_Click({
-        & $startAsyncTask { Invoke-CreateRestorePoint -LogCallback $logCb }
+        & $startAsyncTask { Invoke-CreateRestorePoint -Description ("TechFlex Manual Restore $(Get-Date -Format 'HH:mm')") -LogCallback $logCb | Out-Null }
+        $refreshBackupKpis.Invoke()
     })
+    $controls.BtnBkpManageRestore.Add_Click({
+        $pal = (Get-TfxThemes)[$state.Theme].Colors
+        Show-TechFlexRestoreManagerDialog -Hebrew:($state.Lang -eq 'he') -OwnerWindow $window -Palette $pal -LogCallback $writeLog
+        & $refreshBackupKpis
+    })
+    $controls.BtnBkpOpenRstrui.Add_Click({ Open-TechFlexSystemRestore -Mode 'Wizard' -LogCallback $writeLog | Out-Null })
     $controls.BtnBkpAppsCsv.Add_Click({
         $outCsv = Join-Path $script:AppRoot ("InstalledApps-$($env:COMPUTERNAME)-$(Get-Date -Format 'yyyyMMdd-HHmm').csv")
         & $startAsyncTask { Export-InstalledAppsList -OutCsvPath $TaskParams.Out -LogCallback $logCb | Out-Null } @{ Out = $outCsv }
@@ -7753,10 +7809,25 @@ function Start-TechFlexGui {
     $controls.BtnOfflineRescan.Add_Click({ & $refreshOfflineRepo; & $buildAppCards; & $writeLog 'Offline repository rescanned.' 'OK' })
 
     # System Tools Events
+    $controls.BtnSysRestorePt.Add_Click({
+        & $startAsyncTask { Invoke-CreateRestorePoint -Description ("TechFlex Pre-Repair $(Get-Date -Format 'HH:mm')") -LogCallback $logCb | Out-Null }
+    })
+    $controls.BtnSysRstrui.Add_Click({
+        $pal = (Get-TfxThemes)[$state.Theme].Colors
+        Show-TechFlexRestoreManagerDialog -Hebrew:($state.Lang -eq 'he') -OwnerWindow $window -Palette $pal -LogCallback $writeLog
+    })
     $controls.BtnSysSfc.Add_Click({ & $startAsyncTask { Invoke-SfcScan -LogCallback $logCb } })
     $controls.BtnSysDism.Add_Click({ & $startAsyncTask { Invoke-DismRestoreHealth -LogCallback $logCb } })
     $controls.BtnSysDismClean.Add_Click({ & $startAsyncTask { Invoke-DismComponentCleanup -LogCallback $logCb } })
-    $controls.BtnSysWinUpdateReset.Add_Click({ & $startAsyncTask { Invoke-ResetWindowsUpdate -LogCallback $logCb } })
+    $controls.BtnSysWinUpdateReset.Add_Click({
+        $autoRp = ($controls.ChkSysAutoRestore -and $controls.ChkSysAutoRestore.IsChecked -eq $true)
+        & $startAsyncTask {
+            if ($TaskParams.AutoRestore -and (Get-Command Invoke-CreateRestorePoint -ErrorAction SilentlyContinue)) {
+                Invoke-CreateRestorePoint -Description 'TechFlex Pre-WindowsUpdateReset' -LogCallback $logCb | Out-Null
+            }
+            Invoke-ResetWindowsUpdate -LogCallback $logCb
+        } @{ AutoRestore = $autoRp }
+    })
     $controls.BtnSysChkdsk.Add_Click({ & $startAsyncTask { Invoke-ChkdskScan -LogCallback $logCb } })
     $controls.BtnSysClearTemp.Add_Click({ & $startAsyncTask { Invoke-ClearTempCache -LogCallback $logCb } })
     $controls.BtnSysBatteryReport.Add_Click({ & $startAsyncTask { Invoke-BatteryReport -LogCallback $logCb } })
@@ -7766,16 +7837,31 @@ function Start-TechFlexGui {
             & $writeLog 'Chris Titus WinUtil requires an active internet connection.' 'WARN'
             return
         }
+        if ($controls.ChkSysAutoRestore -and $controls.ChkSysAutoRestore.IsChecked -eq $true) {
+            Invoke-CreateRestorePoint -Description 'TechFlex Pre-WinUtil' -LogCallback $writeLog | Out-Null
+        }
         Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "irm https://christitus.com/win | iex"' -Verb RunAs
     })
     $controls.BtnSysDebloatAll.Add_Click({
         if ([System.Windows.MessageBox]::Show($state.Strings.DebloatConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Question') -eq 'Yes') {
-            & $startAsyncTask { Invoke-WindowsDebloat -RemoveBloatApps $true -DisableTelemetry $true -DisableBingAndAds $true -ClassicContextAndExtensions $true -LogCallback $logCb }
+            $autoRp = ($controls.ChkSysAutoRestore -and $controls.ChkSysAutoRestore.IsChecked -eq $true)
+            & $startAsyncTask {
+                if ($TaskParams.AutoRestore -and (Get-Command Invoke-CreateRestorePoint -ErrorAction SilentlyContinue)) {
+                    Invoke-CreateRestorePoint -Description 'TechFlex Pre-SafeDebloat' -LogCallback $logCb | Out-Null
+                }
+                Invoke-WindowsDebloat -RemoveBloatApps $true -DisableTelemetry $true -DisableBingAndAds $true -ClassicContextAndExtensions $true -LogCallback $logCb
+            } @{ AutoRestore = $autoRp }
         }
     })
     $controls.BtnSysDebloatTweaks.Add_Click({
         if ([System.Windows.MessageBox]::Show($state.Strings.DebloatConfirm, $state.Strings.ConfirmTitle, 'YesNo', 'Question') -eq 'Yes') {
-            & $startAsyncTask { Invoke-WindowsDebloat -RemoveBloatApps $false -DisableTelemetry $true -DisableBingAndAds $true -ClassicContextAndExtensions $true -LogCallback $logCb }
+            $autoRp = ($controls.ChkSysAutoRestore -and $controls.ChkSysAutoRestore.IsChecked -eq $true)
+            & $startAsyncTask {
+                if ($TaskParams.AutoRestore -and (Get-Command Invoke-CreateRestorePoint -ErrorAction SilentlyContinue)) {
+                    Invoke-CreateRestorePoint -Description 'TechFlex Pre-PrivacyTweaks' -LogCallback $logCb | Out-Null
+                }
+                Invoke-WindowsDebloat -RemoveBloatApps $false -DisableTelemetry $true -DisableBingAndAds $true -ClassicContextAndExtensions $true -LogCallback $logCb
+            } @{ AutoRestore = $autoRp }
         }
     })
     $controls.BtnSysTaskMgr.Add_Click({ Start-SysTool 'taskmgr.exe' })
@@ -7792,6 +7878,10 @@ function Start-TechFlexGui {
     $controls.BtnSysMdsched.Add_Click({ Start-SysTool 'mdsched.exe' })
     $controls.BtnSysControl.Add_Click({ Start-SysTool 'control.exe' })
     $controls.BtnSysAppWiz.Add_Click({ Start-SysTool 'appwiz.cpl' })
+    $controls.BtnSysProtectCfg.Add_Click({
+        $pal = (Get-TfxThemes)[$state.Theme].Colors
+        Show-TechFlexRestoreManagerDialog -Hebrew:($state.Lang -eq 'he') -OwnerWindow $window -Palette $pal -LogCallback $writeLog
+    })
 
     $refreshWuStatus = {
         $wu = Get-WindowsUpdateControlStatus

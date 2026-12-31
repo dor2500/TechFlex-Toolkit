@@ -531,6 +531,13 @@ Assert-True ($mainRawForCtrls -match 'x:Name="TileOfficeOneDrive"' -and $mainRaw
 $wgMismatch = Resolve-WinGetExitCode -ExitCode (-1978335090)
 $wgUpToDate = Resolve-WinGetExitCode -ExitCode (-1978335189)
 Assert-True ($wgMismatch.Hex -eq '0x8A15008E' -and -not $wgMismatch.TreatAsOk -and $wgMismatch.MessageHe -match 'מתקין' -and $wgUpToDate.TreatAsOk) 'WinGet: Resolve-WinGetExitCode translates -1978335090 (tech mismatch) and -1978335189 (up to date)'
+. (Join-Path $root 'modules\backup.ps1')
+foreach ($fn in 'Get-TechFlexRestorePoints', 'Open-TechFlexSystemRestore', 'Show-TechFlexRestoreManagerDialog') {
+    Assert-True ([bool](Get-Command $fn -ErrorAction SilentlyContinue)) "Backup/Restore: function exists: $fn"
+}
+Assert-True ($mainRawForCtrls -match 'x:Name="ChkSysAutoRestore"' -and $mainRawForCtrls -match 'x:Name="BtnBkpManageRestore"' -and $mainRawForCtrls -match 'x:Name="BtnDrvRstrui"') 'Main GUI: System Restore safety emphasis wired across SysTools, Backup, Drivers'
+$rpSnap = Get-TechFlexRestorePoints
+Assert-True ($null -ne $rpSnap -and ($rpSnap.PSObject.Properties.Name -contains 'ProtectionEnabled') -and ($rpSnap.PSObject.Properties.Name -contains 'Points')) 'Backup/Restore: Get-TechFlexRestorePoints returns status and points array'
 
 if ($failures -gt 0) {
     throw "$failures smoke test(s) failed."
